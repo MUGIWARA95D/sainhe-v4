@@ -437,7 +437,7 @@ def build(out: Path, ts_render: str, stock_live: bool) -> dict:
         llms += ["- [Glossary](/glossary.md): every term, with the formula the code uses"]
     llms += ["", "## API and MCP server (read-only, no key, the same facts registry)", "",
              f"- MCP server (Streamable HTTP, JSON-RPC 2.0): {SITE_URL}/mcp — tools get_company, list_companies, get_indicator, "
-             "list_sectors, compare_companies, explain_term, get_data_freshness",
+             "compare_companies, list_sectors, get_watchlist, explain_term, get_data_freshness",
              f"- REST API: {SITE_URL}/api (index), OpenAPI description: {SITE_URL}/api/openapi.json",
              "- Facts registry files: /data/facts/manifest.json (start here), /data/facts/market.json, /data/facts/companies.json, "
              "/data/facts/company/{TICKER}.json, /data/facts/sectors.json, /data/facts/watchlist.json, /data/facts/glossary.json",
