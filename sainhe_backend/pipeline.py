@@ -219,9 +219,29 @@ def _fx_history(src: str, dst: str):
     return None
 
 
+_ECB = {}
+
+
+def _ecb_usd_rates() -> tuple[dict, str | None]:
+    """Taux de référence BCE (api.frankfurter.app), unités par 1 USD, et leur date — la MÊME source
+    que le sélecteur de devise du Dashboard (scripts/fetch_fx.py), pour qu'un agent ne lise pas deux
+    EUR/USD sur le site (écart Yahoo/BCE ≈ 0,15 % mesuré le 29 nov. 2026). {} si indisponible."""
+    if "r" not in _ECB:
+        try:
+            import requests
+            j = requests.get("https://api.frankfurter.app/latest?from=USD", timeout=15).json()
+            _ECB["r"] = ({k: float(v) for k, v in (j.get("rates") or {}).items() if v}, j.get("date"))
+        except Exception as e:
+            log.warning("BCE (frankfurter) indisponible (%s) → Yahoo pour toutes les devises", e)
+            _ECB["r"] = ({}, None)
+    return _ECB["r"]
+
+
 def _fx_snapshot(reports: list[dict]) -> dict:
     """Dernier cours de chaque devise utile (comptes, cotation, affichage) en USD, avec date et
-    source — la page convertit les niveaux absolus avec ces taux et les cite. Absent → N/D."""
+    source — la page convertit les niveaux absolus avec ces taux et les cite. Absent → N/D.
+    Taux de référence BCE d'abord (même source que le Dashboard), clôture Yahoo pour les devises
+    que la BCE ne publie pas (TWD, SAR, KZT…) ou si la BCE est indisponible ; la source est écrite."""
     curs = set(config.DISPLAY_CURRENCIES)
     for r in reports:
         m = r.get("meta", {}) or {}
@@ -229,7 +249,16 @@ def _fx_snapshot(reports: list[dict]) -> dict:
             if m.get(k):
                 curs.add("GBP" if m[k] in ("GBp", "GBX") else m[k])
     out = {"USD": {"usd_per_unit": 1.0, "date": None, "source": "identity"}}
+    ecb, ecb_date = _ecb_usd_rates()
     for c in sorted(curs - {"USD"}):
+        if c in config.FX_FIXED_PEGS:
+            out[c] = {"usd_per_unit": 1.0 / config.FX_FIXED_PEGS[c], "date": None,
+                      "source": f"official peg: {config.FX_FIXED_PEGS[c]:g} {c} per US dollar", "peg": config.RF_USD_PEGS.get(c)}
+            continue
+        if ecb.get(c):
+            out[c] = {"usd_per_unit": 1.0 / ecb[c], "date": ecb_date,
+                      "source": "ECB reference rate (api.frankfurter.app)", "peg": config.RF_USD_PEGS.get(c)}
+            continue
         s = _fx_history(c, "USD")
         if s is None or not len(s):
             out[c] = {"usd_per_unit": None, "date": None, "source": "N/D"}

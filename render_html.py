@@ -185,6 +185,8 @@ def _build_macro_dataset(macro_data: dict, ts_render: str) -> dict:
     fields = {}
     for m in schema.MACRO_METRICS:
         obj = {"value": _dig(macro_data, m["path"]), "unit": m["unit"]}
+        if m.get("date_path") and _dig(macro_data, m["date_path"]):
+            obj["obs_date"] = str(_dig(macro_data, m["date_path"]))[:10]   # date of the observation, not of the fetch
         if m.get("thresholds"):
             obj["thresholds"] = m["thresholds"]
         regime_path = schema.MACRO_REGIME_PATHS.get(m["key"])
@@ -250,7 +252,9 @@ def write_data_layer(boxes_by_id: dict, ts_render: str) -> list[dict]:
         "generated": ts_render,
         "datasets":  manifest_entries,
         "units_legend": {
-            "index": "index level", "pct": "percent", "pct_points": "percentage points",
+            "index": "index level", "pct": "percent (4.94 = 4.94 %), macro.json only",
+            "fraction": "decimal share (0.061 = 6.1 %): returns and changes in the collections",
+            "pct_points": "percentage points",
             "bps": "basis points", "ratio": "dimensionless ratio", "fx_per_usd": "units per 1 USD",
             "trillion_usd": "trillions USD", "trillion_eur": "trillions EUR",
             "billion_usd": "billions USD", "category": "categorical label",
@@ -355,9 +359,15 @@ def render(currency: str = DEFAULT_CURRENCY):
         "  Cache-Control: no-cache, must-revalidate\n\n"
         "/llms*.txt\n"
         "  Content-Type: text/plain; charset=utf-8\n"
-        "  Cache-Control: no-cache, must-revalidate\n"
+        "  Cache-Control: no-cache, must-revalidate\n\n"
+        "/data/*\n"
+        "  Access-Control-Allow-Origin: *\n"
     )
     (OUTPUT_DIR / "_headers").write_text(headers_content, encoding="utf-8")
+    # Edge functions (functions/api, functions/mcp) run only on these paths: every other request stays
+    # a static file and never counts against the Functions quota.
+    (OUTPUT_DIR / "_routes.json").write_text(json.dumps(
+        {"version": 1, "include": ["/api", "/api/*", "/mcp", "/mcp/*"], "exclude": []}), encoding="utf-8")
     log.info("_headers written")
 
     con       = db.connect()
@@ -431,6 +441,11 @@ def render(currency: str = DEFAULT_CURRENCY):
             "page_description": _page_description(page),
             "page_nav"        : page["nav"],
         })
+
+    # ── Facts registry (one record per number, consistency gate) → read by ai_layer and the edge API / MCP ──
+    import facts
+    fx_rows = con.execute("SELECT pair, rate, MAX(ts) FROM fx_rates GROUP BY pair").fetchall()
+    log.info("Facts : %s", facts.build(OUTPUT_DIR, ts_render, stock_analysis_live and stock_vmap is not None, fx_rows))
 
     # ── AI / crawler layer: static text version of the figures, Markdown mirrors, llms.txt, sitemap ──
     import ai_layer

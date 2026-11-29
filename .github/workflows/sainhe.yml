@@ -159,6 +159,11 @@ jobs:
         env:
           STOCK_ANALYSIS_LIVE: "true"
 
+      # API + MCP server (functions/, edge/core.js) on this build's facts registry: protocol, REST
+      # contract, and 20 questions checked against the source JSON. Fails → nothing is deployed.
+      - name: Edge tests (API + MCP)
+        run: node tests_front/test_edge.mjs output
+
       - name: Deploy to Cloudflare Pages (dev preview, or preview.sainhe.pages.dev from the preview branch)
         uses: cloudflare/wrangler-action@v4
         with:

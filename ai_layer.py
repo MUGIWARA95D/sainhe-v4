@@ -11,7 +11,9 @@ What this module writes, at each build, from the SAME JSON the pages draw (no se
   2. one Markdown mirror per page (/dashboard.md, /stock-analysis.md, /learn.md, /about.md),
      announced in each page head with <link rel="alternate" type="text/markdown">;
   3. /llms.txt (index, llmstxt.org convention) and /llms-full.txt (everything in one file);
-  4. /sitemap.xml and /robots.txt (which points to both).
+  4. /sitemap.xml and /robots.txt (which points to both);
+  5. one fact sheet per company (/stock/{TICKER}.md) and /glossary.md, from the facts registry
+     (facts.py, /data/facts/), which the API (/api) and the MCP server (/mcp) also read.
 Called by render_html.render() after the pages are written.
 """
 from __future__ import annotations
@@ -252,7 +254,9 @@ forecasts prices or recommends trades. Every figure carries its source.
    secondary. A missing figure is N/D, never interpolated or imputed.
 3. **Compute** (Python, SQLite): returns, moving averages, money flow; reverse DCF, earnings power value, residual earnings, ROIC vs
    WACC per currency; portfolio statistics, bootstrap Monte Carlo with an extreme-value tail, crisis replay, turbulence.
-4. **Render**: static HTML (Jinja2) plus a JSON data layer (/data/*.json), deployed to Cloudflare Pages.
+4. **Render**: static HTML (Jinja2) plus a JSON data layer (/data/*.json), deployed to Cloudflare Pages, and a facts
+   registry (/data/facts/): one record per published number with unit, date, source and method. A build stops if the
+   same fact carries two values anywhere on the site.
 5. **Check**: unit tests on the valuation engine, the portfolio engine and the front-end arithmetic run on every change; a quality
    pass cross-checks XBRL against a second source; every Monday a job compares the published values with FRED, the ECB, the
    Bundesbank, Damodaran, the SEC and Yahoo and opens an issue on any drift or silent source.
@@ -264,6 +268,14 @@ forecasts prices or recommends trades. Every figure carries its source.
 - Each number links to its formula, inputs and filing (XBRL tag, accession number).
 - No language model anywhere in the data pipeline: everything is deterministic and reproducible.
 
+## For AI agents and developers
+
+- Facts registry: {SITE_URL}/data/facts/manifest.json (one id = one value; dates, listings and sources are explicit)
+- Read-only REST API: {SITE_URL}/api (OpenAPI: {SITE_URL}/api/openapi.json)
+- MCP server (Streamable HTTP): {SITE_URL}/mcp — tools get_company, list_companies, compare_companies, get_indicator,
+  list_sectors, get_watchlist, explain_term, get_data_freshness
+- One fact sheet per company: {SITE_URL}/stock/{{TICKER}}.md · glossary: {SITE_URL}/glossary.md
+
 ## Source code
 
 Public repository: {GITHUB}
@@ -272,6 +284,80 @@ Public repository: {GITHUB}
 
 {DISCLAIMER} No cookies, no tracking, no analytics. Hosted by Cloudflare. Full text: {SITE_URL}/contact#ct-legal
 """
+
+
+# ───────────────────────────── fact sheets (from the facts registry) ─────────────────────────────
+def _cell(f: dict) -> list:
+    src = f.get("source", "")
+    if f.get("source_url"):
+        src += f" ({f['source_url']})"
+    return [f["label"], f["display"], f.get("as_of") or "", src + (f" — {f['note']}" if f.get("note") else "")]
+
+
+def company_sheet(c: dict) -> str:
+    """One company, every figure next to its date and source (generated from /data/facts/company/{T}.json)."""
+    t = c["ticker"]
+    head = (f"# {c['name']} ({t}) — SAINHE fact sheet\n\n"
+            f"> Sector: {c.get('sector') or 'N/D'}. Accounts: {c.get('accounts')} in {c.get('currency')}, fiscal year ending "
+            f"{c['as_of'].get('fiscal_year_end')}. Valuation as of {c['as_of'].get('valuation')}; price of {c['as_of'].get('price')}.\n\n"
+            f"{DISCLAIMER}\n\nMachine-readable: {SITE_URL}/data/facts/company/{t}.json · API: {SITE_URL}/api/companies/{t} · "
+            f"full audit trail: {c.get('audit_trail')} · page: {c.get('page')}\n\n"
+            "Units: percentages are written out; amounts are in the currency shown. Each row has its own as-of date: "
+            "a market price and a fiscal-year figure are not from the same day.\n")
+    groups = [("Price and valuation", ("price.", "valuation.", "consensus.")),
+              ("Balance sheet and health", ("balance.", "health.", "dupont.")),
+              ("Identity", ("fiscal_year_end", "accounts_source", "stale_financials"))]
+    out = [head]
+    for title, prefixes in groups:
+        rows = [_cell(f) for f in c["facts"] if f["id"].split(".", 2)[2].startswith(prefixes)]
+        if rows:
+            out.append(Table(title, ["Measure", "Value", "As of", "Source"], rows).md())
+    if c.get("flags"):
+        out.append(Table("Flags (checks that say where a number needs care, not verdicts)", ["Flag", "Severity", "Details"],
+                         [[f["title"], f.get("severity") or "", json.dumps(f.get("details") or {}, ensure_ascii=False)[:300]]
+                          for f in c["flags"]]).md())
+    if c.get("financials"):
+        out.append(Table("Filed figures (last fiscal year, as tagged in the filing)", ["Line", "Value", "Period end", "XBRL tag", "Filing"],
+                         [[f["label"], f["display"], f.get("as_of") or "", f.get("xbrl_tag") or "", f.get("source_url") or f.get("source", "")]
+                          for f in c["financials"]]).md())
+    return "\n".join(out)
+
+
+def glossary_markdown(terms: list[dict]) -> str:
+    out = [f"# {SITE_NAME} — Glossary\n", "> What each number on the site means and the formula the code uses. "
+           f"Machine-readable: {SITE_URL}/data/facts/glossary.json · API: {SITE_URL}/api/glossary/{{term}}\n"]
+    for g in terms:
+        out.append(f"## {g['name']}\n")
+        out.append(g["definition"])
+        for k, lbl in (("inputs", "Inputs"), ("reading", "How to read it")):
+            if g.get(k):
+                out.append(f"\n**{lbl}:** {g[k]}")
+        if g.get("aliases"):
+            out.append(f"\n*Also called:* {', '.join(g['aliases'])} · id `{g['term']}`")
+        out.append("")
+    return "\n".join(out) + "\n"
+
+
+def fact_sheets(out: Path) -> list[str]:
+    """/stock/{TICKER}.md for every company in the registry, and /glossary.md. Returns the URLs written."""
+    facts_dir = out / "data" / "facts"
+    urls = []
+    sd = out / "stock"
+    if sd.exists():
+        for p in sd.glob("*.md"):
+            p.unlink()
+    for p in sorted((facts_dir / "company").glob("*.json")):
+        c = _load(p)
+        if not c:
+            continue
+        sd.mkdir(exist_ok=True)
+        (sd / f"{c['ticker']}.md").write_text(company_sheet(c), encoding="utf-8")
+        urls.append(f"/stock/{c['ticker']}.md")
+    g = _load(facts_dir / "glossary.json")
+    if g:
+        (out / "glossary.md").write_text(glossary_markdown(g["terms"]), encoding="utf-8")
+        urls.append("/glossary.md")
+    return urls
 
 
 # ───────────────────────────── writers ─────────────────────────────
@@ -319,7 +405,9 @@ def build(out: Path, ts_render: str, stock_live: bool) -> dict:
             f"returns its own accounts show (ROIC vs WACC, sustainable growth), with every input traced to the filing. "
             f"As of {s_asof} (built {ts_render}). Page: {SITE_URL}/stock-analysis\n\n{DISCLAIMER}\n\n"
             + "\n".join(t.md() for t in s_tables)
-            + "\n### Full audit trail per company\n\nEach report holds every input, its XBRL tag, fiscal year and filing: "
+            + "\n### One fact sheet per company\n\n"
+            + ", ".join(f"[{r['ticker']}](/stock/{r['ticker']}.md)" for r in sorted(vmap.get("rows", []), key=lambda r: r["ticker"]))
+            + "\n\n### Full audit trail per company\n\nEach report holds every input, its XBRL tag, fiscal year and filing: "
             + ", ".join(f"[{r.replace('_report.json', '')}](/data/stock/{r})" for r in reports)
             + ".\nMap data: /data/stock/valuation_map.json · Lab and crises: /data/stock/lab_data.json · quality checks: /data/stock/quality_report.json\n")
         _inject(out / "stock-analysis.html", "/stock-analysis.md",
@@ -334,6 +422,8 @@ def build(out: Path, ts_render: str, stock_live: bool) -> dict:
 
     for url, text in docs.items():
         (out / url.lstrip("/")).write_text(text, encoding="utf-8")
+    sheets = fact_sheets(out)
+    company_sheets = [u for u in sheets if u.startswith("/stock/")]
 
     # llms.txt (index) + llms-full.txt (everything)
     llms = [f"# {SITE_NAME}", "",
@@ -341,6 +431,17 @@ def build(out: Path, ts_render: str, stock_live: bool) -> dict:
             "share price assumes against what the company's filings show. Every number is traced to its source; nothing is forecast.",
             "", DISCLAIMER, "", "## Pages (Markdown versions, regenerated at every build)", ""]
     llms += [f"- [{t}]({md}): HTML at {SITE_URL}{u}" for _, u, md, t in PAGES if md in docs]
+    if sheets:
+        llms += ["", "## One page per company and the glossary (Markdown, every figure next to its date and source)", ""]
+        llms += [f"- [{WATCHLIST.get(u[7:-3], {}).get('nom', u[7:-3])} ({u[7:-3]})]({u})" for u in company_sheets]
+        llms += ["- [Glossary](/glossary.md): every term, with the formula the code uses"]
+    llms += ["", "## API and MCP server (read-only, no key, the same facts registry)", "",
+             f"- MCP server (Streamable HTTP, JSON-RPC 2.0): {SITE_URL}/mcp — tools get_company, list_companies, get_indicator, "
+             "list_sectors, compare_companies, explain_term, get_data_freshness",
+             f"- REST API: {SITE_URL}/api (index), OpenAPI description: {SITE_URL}/api/openapi.json",
+             "- Facts registry files: /data/facts/manifest.json (start here), /data/facts/market.json, /data/facts/companies.json, "
+             "/data/facts/company/{TICKER}.json, /data/facts/sectors.json, /data/facts/watchlist.json, /data/facts/glossary.json",
+             "- Every fact: id, label, value, unit, display (ready to quote), as_of, source; responses add stale and a disclaimer."]
     llms += ["", "## Data (JSON, with units and sources)", "",
              "- [Manifest](/data/index.json): every dataset, its source and timestamp",
              "- [Macro](/data/macro.json): each metric with value, unit, thresholds and regime",
@@ -352,6 +453,10 @@ def build(out: Path, ts_render: str, stock_live: bool) -> dict:
                  "- [Lab data](/data/stock/lab_data.json): daily returns in 1e-5 units, FX, crisis windows"]
     llms += ["", "## Notes for agents", "",
              "- Quote the as-of date: market figures change daily, filings quarterly.",
+             "- Prefer the facts registry (or the API / MCP): one id = one value. A concept seen at two dates, on two listings "
+             "or from two sources has two ids, e.g. rate.USD.10y.latest (Dashboard) vs rate.USD.10y.at_valuation (Stock "
+             "Analysis), company.ASML.price.watchlist (US ADR, USD) vs company.ASML.price.valuation (Amsterdam, EUR).",
+             "- Units: in the registry, 'fraction' means 0.061 = 6.1 % and 'percent' means 4.94 = 4.94 %; quote the 'display' field.",
              "- N/D means the figure is not in the filings; it is never estimated. n/m means not meaningful by construction.",
              "- The dashboard's « earnings yield gap » is not the equity risk premium used in Stock Analysis (Damodaran implied ERP).",
              "- Momentum labels on the watchlist are mechanical price and volume readings, not recommendations: "
@@ -361,16 +466,22 @@ def build(out: Path, ts_render: str, stock_live: bool) -> dict:
              "- Regime boundaries for each macro indicator are in /data/macro.json (field thresholds).",
              "", "## Optional", "", f"- [Everything in one file](/llms-full.txt)", f"- [Source code]({GITHUB})"]
     (out / "llms.txt").write_text("\n".join(llms) + "\n", encoding="utf-8")
-    (out / "llms-full.txt").write_text("\n\n---\n\n".join(docs[m] for _, _, m, _ in PAGES if m in docs), encoding="utf-8")
+    full = [docs[m] for _, _, m, _ in PAGES if m in docs]
+    full += [(out / u.lstrip("/")).read_text(encoding="utf-8") for u in sheets if u == "/glossary.md"]
+    # fact sheets without their filed-figure tables (kept in each /stock/{T}.md): one file an agent can still read whole
+    full += [(out / u.lstrip("/")).read_text(encoding="utf-8").split("### Filed figures")[0] for u in company_sheets]
+    (out / "llms-full.txt").write_text("\n\n---\n\n".join(full), encoding="utf-8")
 
     # sitemap + robots
-    urls = [u for _, u, _, _ in PAGES] + list(docs) + ["/llms.txt", "/llms-full.txt", "/data/index.json"]
+    urls = ([u for _, u, _, _ in PAGES] + list(docs) + sheets +
+            ["/llms.txt", "/llms-full.txt", "/data/index.json", "/data/facts/manifest.json", "/api", "/api/openapi.json"])
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"  <url><loc>{SITE_URL}{u}</loc><lastmod>{now}</lastmod></url>" for u in urls]
     sm.append("</urlset>")
     (out / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
     (out / "robots.txt").write_text(
         "User-agent: *\nAllow: /\n\n"
-        "# AI agents: start at /llms.txt (overview and Markdown versions of every page), raw data at /data/index.json\n"
+        "# AI agents: start at /llms.txt (overview and Markdown versions of every page), facts at /data/facts/manifest.json,\n"
+        "# MCP server at /mcp, REST API at /api (read-only, no key)\n"
         f"Sitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
-    return {"docs": sorted(docs), "dashboard_tables": len(d_tables), "stock_tables": len(s_tables)}
+    return {"docs": sorted(docs), "fact_sheets": len(company_sheets), "dashboard_tables": len(d_tables), "stock_tables": len(s_tables)}

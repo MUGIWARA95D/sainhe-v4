@@ -51,6 +51,24 @@ La vraie base `sainhe.db` est sur Google Drive (téléchargée par la CI) ; la c
 
 Un bloc = une seule fonction `render(con)` qui alimente à la fois le HTML et le JSON : ne jamais dupliquer un calcul.
 
+**Registre de faits, API et MCP (29 nov. 2026).** `facts.py` (appelé par `render_html.render()` avant
+`ai_layer.build`) écrit `output/data/facts/` : 1 fait = id, value, unit, display, as_of, source (+ method,
+currency, listing, XBRL). Règle : un id = une valeur ; même concept à deux dates / deux cotations / deux
+sources = deux ids (`rate.USD.10y.latest` vs `…at_valuation`, `company.ASML.price.watchlist` vs `…price.valuation`).
+**Porte de cohérence** : même fait, même date, même source, deux valeurs → `FactConflict`, le rendu échoue,
+rien n'est déployé (`FACTS_GATE=warn` pour publier quand même). Les écarts de date, de cotation et de source
+sont journalisés et publiés dans `manifest.json` (`consistency`). Unités : `fraction` (0,061 = 6,1 %) vs
+`percent` (4,94 = 4,94 %) ; dans `/data/*.json`, les rendements des collections sont des fractions
+(`schema.py` les étiquetait « pct » à tort jusqu'au 29 nov.). Termes : `glossary.py` (formule du code ;
+la changer si la méthode change). `ai_layer.fact_sheets` → `/stock/{TICKER}.md`, `/glossary.md`.
+Edge : `functions/api/*`, `functions/mcp.js` → `edge/core.js` (Pages Functions, déployées par le même
+`wrangler pages deploy output` lancé depuis la racine ; `_routes.json` limite les Functions à `/api*` et
+`/mcp*`). Elles ne calculent rien : sélection + `stale` + disclaimer. Pas de séries de prix brutes. Tests :
+`node tests_front/test_edge.mjs output` (CI, avant déploiement). Taux de change : Stock Analysis prend
+désormais le taux de référence BCE (même source que le Dashboard), la parité officielle pour SAR
+(`config.FX_FIXED_PEGS`), Yahoo pour le reste. Registre MCP : `server.json` (publication = connexion
+GitHub de l'utilisateur, voir README).
+
 ## Commandes (Windows)
 
 `python` n'est pas dans le PATH de cette machine (l'alias Microsoft Store intercepte la commande) :

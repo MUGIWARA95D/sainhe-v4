@@ -14,7 +14,7 @@
   Every number on the page opens its formula, its inputs and the filing it came from.
 </p>
 
-<p align="center"><a href="https://sainhe.com"><b>→ sainhe.com</b></a> · <a href="https://sainhe.com/llms.txt">llms.txt</a> · <a href="https://sainhe.com/data/index.json">JSON data</a></p>
+<p align="center"><a href="https://sainhe.com"><b>→ sainhe.com</b></a> · <a href="https://sainhe.com/llms.txt">llms.txt</a> · <a href="https://sainhe.com/data/index.json">JSON data</a> · <a href="https://sainhe.com/api">API</a> · MCP: <code>https://sainhe.com/mcp</code></p>
 
 ---
 
@@ -99,6 +99,33 @@ No server runs at request time: the site is static files on a CDN, and every cha
 
 On the dashboard, a crawler that does not run JavaScript went from 0 readable numbers to more than 300.
 
+**One fact, one value — and an API and MCP server that only read it.** The same concept can appear on two pages
+with two true values: the US 10-year on the Dashboard (latest) and in Stock Analysis (on the valuation date), ASML's
+US share in dollars on the watchlist and its Amsterdam share in euros in the valuation. An agent that sees both
+without the reason picks one at random. [`facts.py`](./facts.py) therefore writes, at each build, a registry of
+about 1,800 facts (`/data/facts/`), each with `id`, `value`, `unit`, a ready-to-quote `display`, `as_of`, `source`
+and, where it applies, `method`, `currency`, listing and filing (XBRL tag, accession number):
+- a concept seen at two dates, on two listings or from two sources gets two ids
+  (`rate.USD.10y.latest` / `rate.USD.10y.at_valuation`, `company.ASML.price.watchlist` / `…price.valuation`);
+- a consistency gate stops the build when the same fact (same id, date and source) carries two values
+  (for example the valuation map and a company report, or two dashboard boxes reading one ETF);
+- the units are explicit (`fraction` 0.061 = 6.1 %, `percent` 4.94 = 4.94 %), every fact is validated against
+  [`facts.schema.json`](https://sainhe.com/data/facts/facts.schema.json), and terms link to a
+  [glossary](https://sainhe.com/glossary.md) that states the formula the code uses.
+
+From the registry: one fact sheet per company (`/stock/{TICKER}.md`), a read-only REST API
+([`/api`](https://sainhe.com/api), [OpenAPI](https://sainhe.com/api/openapi.json)) and an MCP server at
+`https://sainhe.com/mcp` (Streamable HTTP, stateless JSON-RPC) with eight tools: `get_company`, `list_companies`,
+`compare_companies`, `get_indicator`, `list_sectors`, `get_watchlist`, `explain_term`, `get_data_freshness`.
+Both run as Cloudflare Pages Functions ([`functions/`](./functions), logic in [`edge/core.js`](./edge/core.js)),
+deployed with the pages in one upload, so the API can never serve another version than the site. They compute
+nothing: they select facts and add `stale` (dataset older than its `stale_after_hours`) and the disclaimer.
+Daily price series are not redistributed.
+
+```json
+{ "mcpServers": { "sainhe": { "type": "http", "url": "https://sainhe.com/mcp" } } }
+```
+
 **A static front end without a framework.**
 - Jinja2 templates with plain JavaScript and Chart.js.
 - A small engine changes pages by swipe without reloading: it swaps `<main>` and re-runs that page's scripts.
@@ -112,6 +139,8 @@ On the dashboard, a crawler that does not run JavaScript went from 0 readable nu
 | `sainhe_backend/tests/test_pipeline.py` | Valuation engine on recorded filings, without network | every change, every data run |
 | `sainhe_backend/tests/test_full.py` | Portfolio engine: returns, risk, HRP, Monte Carlo, stress tests | every change, every data run |
 | `tests_front/test_calc.js` | The browser's arithmetic (Node) against the Python engine's own outputs | every change |
+| `tests_front/test_edge.mjs` | API and MCP server on the build's facts: protocol, REST contract, 20 questions answered against the source files | every change, before deploy |
+| `facts.py` gate | Same fact, two values anywhere on the site → the build stops | every build |
 | `scripts/verify_live.py` | The live site against its sources | every Monday |
 
 ## Data sources
@@ -146,7 +175,11 @@ Pushing to `preview` deploys only to preview.sainhe.pages.dev for review; pushin
 config.py              tickers, thresholds, sources (dashboard)
 schema.py              contract of the JSON layer: units and thresholds
 render_html.py         Jinja2 render + JSON layer
-ai_layer.py            text versions, Markdown mirrors, llms.txt, sitemap
+ai_layer.py            text versions, Markdown mirrors, fact sheets, llms.txt, sitemap
+facts.py               facts registry (/data/facts/) and its consistency gate
+glossary.py            terms and the formulas the code uses
+functions/ edge/       read-only REST API (/api) and MCP server (/mcp), Cloudflare Pages Functions
+server.json            MCP registry entry
 boxes/                 one module per dashboard box: render(con) -> {meta, data}
 scripts/               fetchers, indicators, DB init, Google Drive sync, verify_live.py
 sainhe_backend/        Stock Analysis and portfolio engine
@@ -161,6 +194,15 @@ templates/             HTML, CSS and JavaScript (Stock Analysis in partials/stoc
 tests_front/           browser arithmetic tested under Node
 data/stock/            versioned outputs: git history is the history of the analyses
 ```
+
+## Listing the MCP server in the MCP registry
+
+[`server.json`](./server.json) describes the remote server for the official registry (registry.modelcontextprotocol.io).
+Publishing proves ownership of the `io.github.MUGIWARA95D` namespace, so it is done by the repository owner:
+
+1. Download `mcp-publisher` from the [registry releases](https://github.com/modelcontextprotocol/registry/releases).
+2. In the repository folder: `mcp-publisher login github` (browser sign-in), then `mcp-publisher publish`.
+3. Bump `version` in `server.json` before each later publish.
 
 ## Run it locally
 

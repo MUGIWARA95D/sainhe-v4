@@ -248,6 +248,9 @@ FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
 # Devises ancrées au dollar : le US 10Y est un substitut défendable (signalé comme tel)
 RF_USD_PEGS = {"SAR": "riyal pegged to the dollar at 3.75", "HKD": "Hong Kong dollar pegged to the dollar",
                "AED": "dirham pegged to the dollar"}
+# Parités officielles : le Dashboard (scripts/fetch_fx.py FX_PEGS) et Stock Analysis affichent le même
+# taux. Yahoo SARUSD=X cotait 3,632 riyals par dollar le 29 nov. 2026, 3 % à côté de la parité 3,75.
+FX_FIXED_PEGS = {"SAR": 3.75}   # unités par 1 USD
 DEFAULT_RISK_FREE = 0.042
 DISPLAY_CURRENCIES = ("USD", "EUR", "CHF", "HKD")   # sélecteur de l'en-tête du site
 
