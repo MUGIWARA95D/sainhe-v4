@@ -169,6 +169,11 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   Japon) pour Industrials ; Luxury MONDE = GLUX.DE (luxe mondial, avec hôtels/croisières/Tesla, dit dans Learn).
   Devise d'un ETF = celle de sa place (`db_init._etf_devise`, suffixe .SS/.SZ/.T/.DE…), jamais celle de sa colonne ;
   place ambiguë (.L) → la devise détectée par `fetch_prices` (Yahoo) n'est plus écrasée (ISAG.L était converti en EUR).
+- **Fenêtre du gros fetch (29 nov.)** : Nasdaq/NYSE Arca cotent 23 h/24 à partir du 6 déc. 2026 ; seule pause 20:00-21:00
+  New York (01:00-02:00 UTC l'hiver, 00:00-01:00 l'été). `sainhe.yml` : job « Wait for the US market pause » (hors verrou,
+  attend 20:00 NY, s'arrête si un autre run attend ou a déjà fait la pause), lancé par 3 créneaux (20:13, 22:13, 00:13 UTC)
+  car GitHub démarre les schedules avec 1-7 h de retard ; `fetch_prices.py` reçoit FETCH_DEADLINE et raccourcit ses
+  pauses pour finir avant 20:57 NY. Verrou base `sainhe-db` au niveau des jobs (jamais pendant l'attente).
 - NVIDIA : capex des exercices ≤ 2021 sous `nvda:PurchasesOfPropertyAndEquipmentAndIntangibleAssets`
   (lu dans 8 rapports annuels, pages d'index EDGAR archivées comprises).
 - `ANT` (Anthropic, IPO 2026-11-19) : historique de prix très court → exclu de Portfolio Sim (< 400 jours) ;

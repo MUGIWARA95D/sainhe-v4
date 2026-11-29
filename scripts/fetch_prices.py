@@ -35,6 +35,7 @@ import statistics
 import time
 import logging
 import argparse
+import os
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
@@ -364,12 +365,44 @@ def insert_prices(con: sqlite3.Connection, rows: list[tuple]) -> int:
 #  MAIN
 # ============================================================
 
+# Fenêtre de marché (sainhe.yml, job « wait for the market pause ») : FETCH_DEADLINE (ISO UTC) = fin de la
+# pause des marchés US (20:00-21:00 New York, 23 h de cotation/jour à partir du 6 déc. 2026). Les pauses
+# entre tickers restent aléatoires (SLEEP_MIN-SLEEP_MAX) tant que le temps le permet, puis raccourcissent
+# (jamais sous SLEEP_FLOOR) pour finir avant l'échéance. Sans FETCH_DEADLINE : comportement inchangé.
+SLEEP_FLOOR        = 2.0    # pause minimale entre deux tickers (secondes)
+EST_FETCH_SECONDS  = 3.0    # durée estimée d'un téléchargement Yahoo
+DEADLINE_MARGIN    = 90.0   # marge avant l'échéance (secondes)
+_DEADLINE = None
+_deadline_warned = False
+
+
+def _pause(left: int) -> float:
+    """Pause avant le ticker suivant ; left = tickers restants après celui-ci."""
+    global _deadline_warned
+    p = random.uniform(SLEEP_MIN, SLEEP_MAX)
+    if _DEADLINE is None or left <= 0:
+        return p
+    budget = (_DEADLINE - datetime.now(timezone.utc)).total_seconds() - DEADLINE_MARGIN - EST_FETCH_SECONDS * left
+    per_gap = budget / left
+    if per_gap < p and not _deadline_warned:
+        _deadline_warned = True
+        log.warning("Fenêtre de marché : pauses raccourcies à %.1fs (échéance %s UTC)",
+                    max(SLEEP_FLOOR, per_gap), _DEADLINE.strftime("%H:%M"))
+    return max(SLEEP_FLOOR, min(p, per_gap))
+
+
 def main(mode: str = "update", half: int = -1, tickers_filter: list[str] | None = None):
     """
     mode           : "update" | "full" | "backfill"
     half           : -1 = tous | 0 = première moitié | 1 = deuxième moitié (ignoré si tickers_filter)
     tickers_filter : liste de tickers à restreindre (ex: ["LDO.MI","CAT","KAP.L"])
     """
+    global _DEADLINE
+    dl = os.environ.get("FETCH_DEADLINE")
+    if dl:
+        _DEADLINE = datetime.fromisoformat(dl.replace("Z", "+00:00"))
+        log.info("Échéance du fetch : %s UTC (fin de la pause des marchés US)", _DEADLINE.strftime("%Y-%m-%d %H:%M"))
+    started = datetime.now(timezone.utc)
     tickers = _all_tickers()
 
     if tickers_filter:
@@ -439,13 +472,17 @@ def main(mode: str = "update", half: int = -1, tickers_filter: list[str] | None 
             _maybe_update_devise(con, ticker, detected_currency)
 
         if i < len(tickers) - 1:
-            time.sleep(random.uniform(SLEEP_MIN, SLEEP_MAX))
+            time.sleep(_pause(len(tickers) - 1 - i))
 
     con.close()
     summary = f"Terminé — {total_ok} OK, {total_skip} skip"
     if mode == "backfill":
         summary += f" ({total_done} déjà à cible)"
     summary += f", {total_inserted} nouvelles lignes insérées."
+    ended = datetime.now(timezone.utc)
+    summary += f" Début {started:%H:%M:%S} UTC, fin {ended:%H:%M:%S} UTC"
+    if _DEADLINE is not None:
+        summary += " — dans la fenêtre." if ended <= _DEADLINE else f" — APRÈS l'échéance ({_DEADLINE:%H:%M} UTC)."
     log.info(summary)
 
 
