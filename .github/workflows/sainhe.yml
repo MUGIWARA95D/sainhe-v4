@@ -47,8 +47,12 @@ on:
     - cron: "23 */2 * * *"
     # FX — midi Paris (CEST UTC+2) + 21h UTC (décalé de 22h pour éviter collision full pipeline)
     - cron: "37 10,21 * * *"
-    # Full pipeline — lun-ven minuit Paris (CEST UTC+2)
-    - cron: "11 22 * * 1-5"
+    # Full pipeline — prices fetched INSIDE the US market pause (20:00-21:00 New York; Nasdaq and NYSE
+    # Arca trade 23 h a day from 6 Dec 2026). GitHub starts schedules 1-7 h late, so three slots:
+    # the first run to start waits for the pause; the others see it waiting or done and stop.
+    - cron: "13 20 * * 1-5"
+    - cron: "13 22 * * 1-5"
+    - cron: "13 0 * * 2-6"
 
   workflow_dispatch:
 
@@ -64,10 +68,6 @@ permissions:
   contents: read
   deployments: write
 
-concurrency:
-  group: sainhe-data-pipeline
-  cancel-in-progress: false
-
 jobs:
 
   # ════════════════════════════════════════════════════════════
@@ -82,6 +82,9 @@ jobs:
   deploy:
     name: Deploy
     runs-on: ubuntu-latest
+    concurrency:
+      group: sainhe-db
+      cancel-in-progress: false
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
 
     steps:
@@ -192,6 +195,9 @@ jobs:
   news:
     name: Fetch News
     runs-on: ubuntu-latest
+    concurrency:
+      group: sainhe-db
+      cancel-in-progress: false
     if: |
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'schedule' && contains(github.event.schedule, '23 */2 * * *')) ||
@@ -274,6 +280,9 @@ jobs:
   fx:
     name: Fetch FX
     runs-on: ubuntu-latest
+    concurrency:
+      group: sainhe-db
+      cancel-in-progress: false
     if: |
       (github.event_name == 'schedule' && contains(github.event.schedule, '37 10,21 * * *')) ||
       (github.event_name == 'repository_dispatch' && github.event.action == 'fx')
@@ -340,12 +349,77 @@ jobs:
   #  Cron : lun-ven minuit Paris (CEST, UTC+2) → 22H UTC
   #  Fetche tout : prix (lent) + FX + news → calc → render → deploy
   # ════════════════════════════════════════════════════════════
+  market_pause:
+    name: Wait for the US market pause
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    permissions:
+      actions: read
+      contents: read
+    if: |
+      (github.event_name == 'schedule' && (contains(github.event.schedule, '13 20 * * 1-5') || contains(github.event.schedule, '13 22 * * 1-5') || contains(github.event.schedule, '13 0 * * 2-6'))) ||
+      (github.event_name == 'repository_dispatch' && github.event.action == 'pipeline')
+    outputs:
+      skip: ${{ steps.w.outputs.skip }}
+      deadline: ${{ steps.w.outputs.deadline }}
+    steps:
+      - name: Wait for 20:00 New York, or stop if another run has it
+        id: w
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          SELF: ${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, time
+          from datetime import datetime, timedelta, timezone
+          from zoneinfo import ZoneInfo
+          ny = datetime.now(timezone.utc).astimezone(ZoneInfo("America/New_York"))
+          start = ny.replace(hour=20, minute=0, second=0, microsecond=0)
+          if ny.hour < 4:                      # after midnight New York: the pause was the previous evening
+              start -= timedelta(days=1)
+          s_utc = start.astimezone(timezone.utc)
+          e_utc = s_utc + timedelta(hours=1)
+          deadline = e_utc - timedelta(minutes=3)
+          out = open(os.environ["GITHUB_OUTPUT"], "a")
+          def say(skip, dl):
+              out.write(f"skip={skip}\ndeadline={dl}\n"); out.flush()
+          print(f"US market pause: {s_utc:%Y-%m-%d %H:%M}-{e_utc:%H:%M} UTC (20:00-21:00 New York)")
+          if os.environ["EVENT"] != "schedule":
+              print("Dispatched run: fetch now, no window."); say("false", ""); raise SystemExit
+          def gh(path, jq):
+              return subprocess.run(["gh", "api", path, "--jq", jq], capture_output=True, text=True).stdout.split()
+          since = (s_utc - timedelta(hours=8)).strftime("%Y-%m-%dT%H:%M:%SZ")
+          for rid in gh(f"repos/{os.environ['REPO']}/actions/workflows/sainhe.yml/runs?per_page=30&created=>={since}", ".workflow_runs[].id"):
+              if rid == os.environ["SELF"]:
+                  continue
+              done = gh(f"repos/{os.environ['REPO']}/actions/runs/{rid}/jobs", '.jobs[] | select(.name=="Full Data Pipeline" and .conclusion=="success") | .completed_at')
+              if any(datetime.fromisoformat(c.replace("Z", "+00:00")) >= s_utc for c in done):
+                  print(f"Prices already fetched in this pause (run {rid}): nothing to do."); say("true", ""); raise SystemExit
+              waiting = gh(f"repos/{os.environ['REPO']}/actions/runs/{rid}/jobs", '.jobs[] | select(.name=="Wait for the US market pause" and .status=="in_progress") | .name')
+              if waiting:
+                  print(f"Run {rid} is already waiting for this pause: nothing to do."); say("true", ""); raise SystemExit
+          now = datetime.now(timezone.utc)
+          if now < s_utc:
+              wait = (s_utc - now).total_seconds() + 20
+              print(f"Waiting {wait / 60:.0f} min for the pause."); time.sleep(wait)
+              say("false", deadline.strftime("%Y-%m-%dT%H:%M:%SZ"))
+          elif now < deadline - timedelta(minutes=10):
+              print("Inside the pause: fetch now."); say("false", deadline.strftime("%Y-%m-%dT%H:%M:%SZ"))
+          else:
+              print("::warning::GitHub started this run after the US market pause: fetching anyway (daily bars are final), outside the window.")
+              say("false", "")
+          PY
+
   pipeline:
     name: Full Data Pipeline
+    needs: market_pause
     runs-on: ubuntu-latest
-    if: |
-      (github.event_name == 'schedule' && contains(github.event.schedule, '11 22 * * 1-5')) ||
-      (github.event_name == 'repository_dispatch' && github.event.action == 'pipeline')
+    concurrency:
+      group: sainhe-db
+      cancel-in-progress: false
+    if: needs.market_pause.outputs.skip != 'true'
 
     steps:
       - uses: actions/checkout@v5
@@ -372,8 +446,10 @@ jobs:
       - name: Fetch FX rates
         run: python scripts/fetch_fx.py
 
-      - name: Fetch Prices
+      - name: Fetch Prices (inside the US market pause)
         run: python scripts/fetch_prices.py
+        env:
+          FETCH_DEADLINE: ${{ needs.market_pause.outputs.deadline }}
 
       - name: Fetch Fundamentals (P/E S&P 500 → ERP)
         run: python scripts/fetch_fundamentals.py

@@ -133,7 +133,7 @@ On the dashboard, a crawler that does not run JavaScript went from 0 readable nu
 
 | Workflow (on `main`) | Cadence (UTC) | Does |
 |---|---|---|
-| `sainhe.yml` | news and macro 02, 08, 12, 16, 20 h · FX 10, 21 h · full pipeline 22 h on weekdays · every push to `dev` | Fetch, compute, render, deploy |
+| `sainhe.yml` | news and macro every 2 h · FX 10:37, 21:37 · full pipeline on weekdays, prices fetched **inside the US market pause** (20:00-21:00 New York; three launch slots, the first waits for the pause) · every push to `dev` | Fetch, compute, render, deploy |
 | `stock-analysis.yml` | 22:45 on weekdays · after each filing season | Tests, filings, valuation, lab, quality check, redeploy; opens an issue on anomalies |
 | `verify-live.yml` | Monday 07:30 | Published values against their sources |
 | `keepalive.yml` | daily 06:17 | Keeps schedules alive, alerts on stale data |
