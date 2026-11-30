@@ -17,10 +17,12 @@ def wacc(cd: CompanyData, price: float | None, beta: float | None = None,
     Rf live (US 10Y du dashboard) ; β ajusté Blume ; Kd N/D avec dette > 0 → WACC = Ke
     (all-equity, PRUDENT : surestime le WACC) au lieu d'un coût de la dette à 0 %."""
     rf_src, rf_proxy, rf_cur, rf_reason = "argument", False, (currency or "USD").upper(), None
+    rf_infl = None
     if rf is None:   # taux souverain 10 ans de la devise des COMPTES (flux et taux cohérents)
         info = market_inputs.risk_free_info(currency)
         rf, rf_src, rf_proxy, rf_cur = info["rf"], info["source"], info["proxy"], info["currency"]
         rf_reason = info.get("proxy_reason")
+        rf_infl = info.get("inflation")
     erp_meta = {"source": "argument", "date": None, "url": None}
     if erp is None:
         e = market_inputs.erp_info()
@@ -50,7 +52,7 @@ def wacc(cd: CompanyData, price: float | None, beta: float | None = None,
         w = ke * (e / v) + (kd or 0.0) * (1 - t) * (d / v)
         detail = "complet"
     return {"wacc": w, "ke": ke, "kd": kd, "tax_rate": t, "E": e, "D": d,
-            "rf": rf, "rf_source": rf_src, "rf_currency": rf_cur, "rf_proxy": rf_proxy, "rf_proxy_reason": rf_reason,
+            "rf": rf, "rf_source": rf_src, "rf_currency": rf_cur, "rf_proxy": rf_proxy, "rf_proxy_reason": rf_reason, "rf_inflation": rf_infl,
             "erp": erp, "erp_source": erp_meta["source"], "erp_date": erp_meta["date"], "erp_url": erp_meta["url"],
             "beta": beta, "beta_raw": beta_raw, "mode": detail}
 

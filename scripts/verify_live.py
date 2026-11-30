@@ -148,7 +148,7 @@ def main():
     # ── Stock Analysis: share prices (main listings) ──
     for t, q in (("AAPL", "AAPL"), ("MSFT", "MSFT"), ("KO", "KO"), ("ASML", "ASML.AS"), ("RMS.PA", "RMS.PA"), ("NESN.SW", "NESN.SW")):
         if t in rows:
-            check("stock", f"{t} price", rows[t]["prix"], lambda q=q: yahoo_closes(q), f"Yahoo {q}", 0.01)
+            check("stock", f"{t} price", rows[t].get("price", rows[t].get("prix")), lambda q=q: yahoo_closes(q), f"Yahoo {q}", 0.01)
 
     # ── Stock Analysis: filings (SEC) ──
     email = os.environ.get("EDGAR_CONTACT_EMAIL")

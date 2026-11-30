@@ -114,10 +114,9 @@ GLOSSARY = [
      "definition": "Running total of volume, added on up days and subtracted on down days; its direction over 90 days is read "
                    "as accumulation (rising) or distribution (falling)."},
     {"term": "momentum_label", "name": "Momentum label (watchlist)",
-     "aliases": ["signal", "buy", "avoid", "watch"],
-     "definition": "A mechanical reading of trend and volume, not a recommendation. Buy = 3-month return above +5%, price above "
-                   "its 200-day average and on-balance volume not distributing; Avoid = 3-month return below −5%, or price below "
-                   "the 200-day average with on-balance volume distributing; Watch = every other case."},
+     "aliases": ["signal", "uptrend", "downtrend", "mixed", "buy", "avoid", "watch"],
+     "definition": "A mechanical reading of trend and volume, not a recommendation. " + 'Uptrend = 3-month return above +5%, price above its 200-day average and on-balance volume not distributing; Downtrend = 3-month return below −5%, or price below the 200-day average with on-balance volume distributing; Mixed = every other case.' +
+                   " Until 30 Nov 2026 the labels were Buy / Avoid / Watch."},
     {"term": "breadth", "name": "Breadth",
      "aliases": ["market breadth", "sectors above 200-day"],
      "definition": "Share of the sector ETFs (16 sectors × up to 4 regions) whose price is above its 200-day average."},

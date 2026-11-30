@@ -1,6 +1,6 @@
 <!-- ═══ BOX_06 — PORTFOLIO SCANNER ══════════════════════════ -->
 <!-- DATA: box_portfolio = {currency, tickers:[{ticker,nom,secteur,close,chg_pct,ret_1m,ret_3m,ret_6m,ret_1y,above_dma200,rvol,mfi,dma_200,signal,sparkline,ts_update}], total:int} -->
-<!-- NOTE: the composite 'score' has been retired. Signal (BUY/WATCH/AVOID) is now -->
+<!-- NOTE: the composite 'score' has been retired. Trend reading (UPTREND/MIXED/DOWNTREND, formerly Buy/Watch/Avoid) is now -->
 <!--       derived from documented independent inputs (ret_3m + DMA200 + OBV) in   -->
 <!--       boxes/box_06_portfolio.py:_compute_signal().                            -->
 <style>
@@ -146,12 +146,12 @@
 
   function sigLabel(s){
     var I18N=window.SAINHE_I18N||{};
-    return s==="BUY"?(I18N.signal_buy_display||"↑ Buy"):
-           s==="AVOID"?(I18N.signal_avoid_display||"↓ Avoid"):
-           s==="WATCH"?(I18N.signal_watch_display||"→ Watch"):
+    return s==="UPTREND"?"↑ Uptrend":
+           s==="DOWNTREND"?"↓ Downtrend":
+           s==="MIXED"?"→ Mixed":
            (I18N.signal_na||"N/A");
   }
-  function sigCls(s){return s==="BUY"?"sig-buy":s==="AVOID"?"sig-avoid":s==="WATCH"?"sig-watch":"sig-na";}
+  function sigCls(s){return s==="UPTREND"?"sig-up":s==="DOWNTREND"?"sig-down":s==="MIXED"?"sig-mixed":"sig-na";}
 
   function getSortLabels(){
     var I18N=window.SAINHE_I18N||{};
@@ -264,9 +264,9 @@
     var avg3m=valid.length?valid.reduce(function(s,p){return s+p.ret_3m;},0)/valid.length:null;
     var above=PORT.filter(function(p){return p.above_dma200===1;}).length;
     var total=PORT.length;
-    var up=PORT.filter(function(p){return p.signal==="BUY";}).length;
-    var neut=PORT.filter(function(p){return p.signal==="WATCH";}).length;
-    var dn=PORT.filter(function(p){return p.signal==="AVOID";}).length;
+    var up=PORT.filter(function(p){return p.signal==="UPTREND";}).length;
+    var neut=PORT.filter(function(p){return p.signal==="MIXED";}).length;
+    var dn=PORT.filter(function(p){return p.signal==="DOWNTREND";}).length;
     var avgColor=avg3m==null?"var(--muted)":avg3m>0?"var(--green)":"var(--red)";
     var avgArrow=avg3m==null?"":avg3m>0?"▲ ":"▼ ";
     var dmaRatio=total>0?above/total:0;

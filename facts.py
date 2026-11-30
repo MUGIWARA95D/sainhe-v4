@@ -129,10 +129,9 @@ FLAG_TITLES = {  # English titles, same text as FLAG_EN in templates/partials/st
     "secondary_field": "Figure taken from a second source",
     "ebit_proxy": "Operating income not tagged this year",
     "rf_currency_proxy": "Risk-free rate proxy",
+    "currency_rate_gap": "Discount rate set by the reporting currency",
 }
-MOMENTUM_DEFINITION = ("Mechanical reading of trend and volume, not a recommendation. Buy = 3-month return above +5%, price "
-                       "above its 200-day average and on-balance volume not distributing; Avoid = 3-month return below −5%, "
-                       "or price below the 200-day average with on-balance volume distributing; Watch = every other case.")
+MOMENTUM_DEFINITION = ("Mechanical reading of trend and volume, not a recommendation. " + 'Uptrend = 3-month return above +5%, price above its 200-day average and on-balance volume not distributing; Downtrend = 3-month return below −5%, or price below the 200-day average with on-balance volume distributing; Mixed = every other case.')
 FINANCIAL_LABELS = {
     "revenue": "Revenue", "cogs": "Cost of goods sold", "gross_profit": "Gross profit", "sga": "Selling, general and administrative",
     "rnd": "Research and development", "ebit": "Operating income (EBIT)", "dep_amort": "Depreciation and amortisation",
@@ -448,6 +447,7 @@ def company_facts(reg: Registry, data: Path, vmap: dict, watch: dict) -> tuple[l
     sectors = {t: w.get("secteur") for t, w in WATCHLIST.items()}
     wl = {r["ticker"]: r for r in watch.get("rows", [])}
     summary, files = [], {}
+    vm_common = vmap.get("common_rate") or {}
     for row in sorted(vmap.get("rows", []), key=lambda r: r["ticker"]):
         t = row["ticker"]
         rep = _load(data / "stock" / f"{t}_report.json") or {}
@@ -478,12 +478,12 @@ def company_facts(reg: Registry, data: Path, vmap: dict, watch: dict) -> tuple[l
 
         # prices: valuation (home listing, accounts currency) vs watchlist (its own listing)
         qt = meta.get("quote_ticker") or t
-        pv = add("price.valuation", f"Share price used in the valuation ({qt})", row.get("prix"), "per_share", currency=cur,
+        pv = add("price.valuation", f"Share price used in the valuation ({qt})", _vm(row, "price", "prix"), "per_share", currency=cur,
                  as_of=meta.get("price_date") or v_asof, source=f"Yahoo Finance close {qt}" + (
                      f", converted from {meta.get('listing_currency')} at {meta.get('fx_listing_to_reporting')}"
                      if meta.get("listing_currency") and meta.get("listing_currency") != cur else ""),
                  term="home_listing", extra={"listing": qt, "adr_ratio": meta.get("adr_ratio")})
-        reg.check("conflict", f"{t}: price in the valuation map vs the company report", row.get("prix"), A.get("prix"),
+        reg.check("conflict", f"{t}: price in the valuation map vs the company report", _vm(row, "price", "prix"), A.get("prix"),
                   a_label="valuation_map", b_label="report", tol=1e-6)
         w = wl.get(t)
         if w and _num(w["close"]["value"]):
@@ -533,7 +533,10 @@ def company_facts(reg: Registry, data: Path, vmap: dict, watch: dict) -> tuple[l
         add("valuation.cost_of_equity", "Cost of equity (ke)", wd.get("ke"), "fraction", term="cost_of_equity", method="rf + beta × ERP")
         add("valuation.risk_free_rate", f"Risk-free rate used ({wd.get('rf_currency') or row.get('rf_currency')})", row.get("rf"), "fraction",
             source=rf_source_en(wd.get("rf_source"), row.get("rf_currency")), term="risk_free_rate",
-            note="US 10-year used as a proxy (no free 10-year yield in this currency, or currency pegged to the dollar)" if row.get("rf_proxy") else None,
+            note=(("US 10-year adjusted for the inflation gap (Fisher, IMF realised inflation): no free 10-year yield in this currency"
+                   if wd.get("rf_proxy_reason") == "inflation_differential" else
+                   "US 10-year used as a proxy (currency pegged to the dollar)" if wd.get("rf_proxy_reason") == "usd_peg" else
+                   "US 10-year used as a proxy (no free 10-year yield in this currency)") if row.get("rf_proxy") else None),
             extra={"rf_currency": row.get("rf_currency"), "proxy": bool(row.get("rf_proxy"))})
         add("valuation.erp", "Equity risk premium", wd.get("erp"), "fraction", source=wd.get("erp_source") or "Damodaran",
             source_url=wd.get("erp_url"), term="erp", as_of=wd.get("erp_date") or v_asof)
@@ -541,7 +544,22 @@ def company_facts(reg: Registry, data: Path, vmap: dict, watch: dict) -> tuple[l
             term="beta", extra={"beta_raw": wd.get("beta_raw")})
         add("valuation.epv_per_share", "Earnings power value per share (no growth)", row.get("epv_per_share"), "per_share", currency=cur,
             term="epv", method="EBIT_adj × (1 − t) / WACC − net debt, per diluted share")
-        add("valuation.epv_vs_price", "EPV per share vs price", row.get("ecart_pct"), "fraction", term="epv", method="EPV per share / price − 1")
+        add("valuation.epv_vs_price", "EPV per share vs price (positive = price below the no-growth value)", _vm(row, "epv_vs_price_pct", "ecart_pct"),
+            "fraction", term="epv", method="EPV per share / price − 1")
+        add("valuation.no_growth_multiple", "No-growth multiple: 1 / WACC", row.get("no_growth_multiple"), "multiple", term="epv",
+            method="1 / WACC — what one unit of after-tax operating income is worth with zero growth")
+        cr, crt = row.get("common_rate"), vm_common
+        if isinstance(cr, dict) and crt.get("rf") is not None:
+            why = (f"same company with its {row.get('rf_currency')} risk-free rate replaced by the common {crt.get('currency')} rate "
+                   f"({display(crt.get('rf'), 'fraction')}) in the cost of equity and of debt; beta, debt and tax unchanged — the view "
+                   "in which companies reporting in different currencies can be ranked")
+            add("valuation.common_rate.wacc", "WACC at the common risk-free rate", cr.get("wacc"), "fraction", term="wacc", method=why)
+            add("valuation.common_rate.epv_per_share", "EPV per share at the common risk-free rate", cr.get("epv_per_share"), "per_share",
+                currency=cur, term="epv", method=why)
+            add("valuation.common_rate.epv_vs_price", "EPV per share vs price at the common risk-free rate", cr.get("epv_vs_price_pct"),
+                "fraction", term="epv", method=why)
+            add("valuation.common_rate.implied_growth", "Implied growth at the common risk-free rate", cr.get("implied_growth"), "fraction",
+                term="implied_growth", method=why)
         add("valuation.residual_earnings_per_share", "Residual earnings value per share", row.get("re_per_share"), "per_share",
             currency=cur, term="residual_earnings")
         cons = A.get("consensus") or {}
@@ -588,9 +606,18 @@ def company_facts(reg: Registry, data: Path, vmap: dict, watch: dict) -> tuple[l
                         "implied_growth": display(row.get("implied_growth"), "fraction"),
                         "sgr": "n/m" if row.get("sgr_status") == "n/m" else display(row.get("sgr"), "fraction"),
                         "roic_years_above_wacc": row.get("roic_years_above_wacc"), "wacc": display(row.get("wacc"), "fraction"),
-                        "epv_vs_price": display(row.get("ecart_pct"), "fraction"), "flags": [f["id"] for f in flags],
+                        "epv_vs_price": display(_vm(row, "epv_vs_price_pct", "ecart_pct"), "fraction"),
+                        "epv_vs_price_common_rate": display((row.get("common_rate") or {}).get("epv_vs_price_pct")
+                                                            if isinstance(row.get("common_rate"), dict) else None, "fraction"),
+                        "flags": [f["id"] for f in flags],
                         "url": f"/data/facts/company/{_safe(t)}.json"})
     return summary, files
+
+
+def _vm(row: dict, key: str, legacy: str):
+    """Champ de valuation_map.json, schéma 2.x, avec repli sur le nom 1.x (prix, ecart_pct)."""
+    v = row.get(key)
+    return row.get(legacy) if v is None else v
 
 
 def _safe(t: str) -> str:

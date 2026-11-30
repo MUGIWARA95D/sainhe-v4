@@ -1,42 +1,42 @@
 {
   "ticker": "ASML",
   "cik": 937966,
-  "as_of": "2026-11-28",
+  "as_of": "2026-11-30",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 1198.0,
+    "prix": 1222.0,
     "EPV": {
-      "epv_ev": 107524772627.6192,
-      "epv_equity": 116033372627.6192,
-      "epv_per_share": 298.363005,
+      "epv_ev": 107742319849.56148,
+      "epv_equity": 116250919849.56148,
+      "epv_per_share": 298.922396,
       "inputs": {
         "ebit_adj": 11301400000.0,
         "tax": 0.17652,
-        "wacc": 0.086552,
+        "wacc": 0.086377,
         "net_debt": -8508600000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 59.849575,
-      "high": 250.907753,
+      "low": 59.961785,
+      "high": 251.378172,
       "fcf_p25": 2182975000.0,
       "fcf_p75": 9151700000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 334.480214,
-      "central": 298.363005,
-      "plus_100bps": 269.727198
+      "minus_100bps": 335.195486,
+      "central": 298.922396,
+      "plus_100bps": 270.176622
     },
     "RE_valuation": {
-      "re_value_equity": 110249012686.18794,
-      "re_value_per_share": 283.489361,
+      "re_value_equity": 110487758528.27803,
+      "re_value_per_share": 284.103262,
       "inputs": {
         "B0": 19612200000.0,
-        "RE": 7899983560.902849,
-        "ke": 0.087161,
+        "RE": 7903677328.18233,
+        "ke": 0.086973,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.0333
+        "g_cap": 0.0331
       }
     },
     "consensus": {
@@ -50,12 +50,12 @@
       "dispersion": 0.581601
     },
     "reverse_dcf": {
-      "implied_g": 0.061301,
+      "implied_g": 0.061624,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 457393600000.0,
+        "ev": 466727200000.0,
         "fcf_adj": 10882600000.0,
-        "wacc": 0.086552,
+        "wacc": 0.086377,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -81,6 +81,19 @@
         "reason": "negative_net_reinvestment",
         "rr": -0.041949,
         "sgr": -0.03516
+      }
+    },
+    {
+      "id": "currency_rate_gap",
+      "severity": "medium",
+      "message": "Discount rate built on the EUR risk-free rate (3.31%) against the common USD rate (4.94%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "details": {
+        "rf": 0.0331,
+        "rf_currency": "EUR",
+        "rf_common": 0.04936,
+        "common_currency": "USD",
+        "gap": -0.016260000000000004,
+        "threshold": 0.01
       }
     }
   ],
@@ -217,7 +230,7 @@
     "retained_earnings_test": {
       "ratio": 5.417878,
       "retained_5y": 36527400000.0,
-      "delta_mcap": 197900995019.53125,
+      "delta_mcap": 197901005966.18652,
       "passes": true,
       "window": [
         2020,
@@ -244,45 +257,45 @@
     "g_axis": [
       0.0,
       0.0083,
-      0.0167,
-      0.025,
-      0.0333
+      0.0165,
+      0.0248,
+      0.0331
     ],
     "matrix": [
       [
-        212.02,
-        224.24,
-        239.34,
-        258.48,
-        283.54
+        212.48,
+        224.69,
+        239.76,
+        258.85,
+        283.8
       ],
       [
-        217.16,
-        229.76,
-        245.34,
-        265.09,
-        290.95
+        217.63,
+        230.22,
+        245.77,
+        265.47,
+        291.21
       ],
       [
-        245.72,
-        260.49,
-        278.74,
-        301.87,
-        332.16
+        246.26,
+        261.01,
+        279.22,
+        302.29,
+        332.45
       ],
       [
-        261.79,
-        277.77,
-        297.52,
-        322.56,
-        355.34
+        262.36,
+        278.32,
+        298.04,
+        323.0,
+        355.63
       ],
       [
-        294.12,
-        312.54,
-        335.31,
-        364.18,
-        401.97
+        294.76,
+        313.16,
+        335.89,
+        364.67,
+        402.3
       ]
     ]
   },
@@ -302,25 +315,26 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.086552,
-      "ke": 0.087161,
+      "wacc": 0.086377,
+      "ke": 0.086973,
       "kd": 0.026942,
       "tax_rate": 0.17652,
-      "E": 465902200000.0,
+      "E": 475235800000.0,
       "D": 4407400000.0,
-      "rf": 0.0333,
+      "rf": 0.0331,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "EUR",
       "rf_proxy": false,
       "rf_proxy_reason": "N/D",
+      "rf_inflation": "N/D",
       "erp": 0.0379,
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-11-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.421131,
-      "beta_raw": 1.628554,
+      "beta": 1.421439,
+      "beta_raw": 1.629013,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -1275,31 +1289,13 @@
     },
     "edgar_filings_index": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000937966&type=10-K&dateb=&owner=include&count=40"
   },
-  "score_composite": {
-    "value_0_100": 47.8,
-    "pillars": {
-      "valuation": 0,
-      "balance_sheet_health": 85,
-      "earnings_quality": 70,
-      "smart_money": 50,
-      "momentum": 50
-    },
-    "weights": {
-      "valuation": 0.3,
-      "balance_sheet_health": 0.25,
-      "earnings_quality": 0.2,
-      "smart_money": 0.15,
-      "momentum": 0.1
-    },
-    "note": "pondérations modifiables par l'utilisateur (.txt Couche 4)"
-  },
   "meta": {
     "source": "SEC EDGAR 20-F",
     "listing_currency": "EUR",
     "reporting_currency": "EUR",
-    "price_listing": 1198.0,
-    "price_in_reporting_currency": 1198.0,
-    "price_date": "2026-11-27",
+    "price_listing": 1222.0,
+    "price_in_reporting_currency": 1222.0,
+    "price_date": "2026-11-30",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "ASML.AS",

@@ -123,7 +123,7 @@ q("Q5 ASML price: two listings, two facts, each with its currency", async () => 
   const r = await tool("get_company", { ticker: "ASML" });
   const pv = fact(r, "price.valuation"), pw = fact(r, "price.watchlist");
   const w = port.find((x) => x.ticker === "ASML");
-  return close(pv.value, row("ASML").prix) && pv.currency === row("ASML").currency
+  return close(pv.value, (row("ASML").price ?? row("ASML").prix)) && pv.currency === row("ASML").currency
     && (!w || !w.close || (close(pw.value, w.close) && pw.currency === w.native_devise && /Different security/.test(pw.note || "")));
 });
 q("Q6 TSMC is valued in TWD on its home listing", async () => {

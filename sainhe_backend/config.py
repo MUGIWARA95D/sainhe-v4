@@ -251,6 +251,13 @@ RF_USD_PEGS = {"SAR": "riyal pegged to the dollar at 3.75", "HKD": "Hong Kong do
 # Parités officielles : le Dashboard (scripts/fetch_fx.py FX_PEGS) et Stock Analysis affichent le même
 # taux. Yahoo SARUSD=X cotait 3,632 riyals par dollar le 29 nov. 2026, 3 % à côté de la parité 3,75.
 FX_FIXED_PEGS = {"SAR": 3.75}   # unités par 1 USD
+# Devise sans taux publié ET non ancrée (KZT, TWD) : le US 10Y seul actualiserait des tenges au taux du
+# dollar (KAP.IL : +35 % d'EPV par simple décalage de devise). Parité de Fisher, convention Damodaran :
+# rf_local = (1 + rf_USD) × (1 + inflation_locale) / (1 + inflation_US) − 1, inflation RÉALISÉE (FMI WEO,
+# moyenne des RF_INFLATION_YEARS derniers exercices clos, pas les projections). Signalé (rf_currency_proxy).
+IMF_INFLATION_URL = "https://www.imf.org/external/datamapper/api/v1/PCPIPCH"
+IMF_COUNTRY_BY_CURRENCY = {"USD": "USA", "KZT": "KAZ", "TWD": "TWN"}
+RF_INFLATION_YEARS = 3
 DEFAULT_RISK_FREE = 0.042
 DISPLAY_CURRENCIES = ("USD", "EUR", "CHF", "HKD")   # sélecteur de l'en-tête du site
 
@@ -319,14 +326,17 @@ SPLIT_INTEGER_TOLERANCE = 0.01
 # (ex. XOM → "ExxonMobil Holdings Corp" CIK 2115436, historique sous Exxon Mobil Corp 34088).
 CIK_FALLBACK = {"XOM": 34088}
 
-# ---------------------------------------------------------------- Score composite
-SCORE_WEIGHTS = {
-    "valuation":          0.30,
-    "balance_sheet_health": 0.25,
-    "earnings_quality":   0.20,
-    "smart_money":        0.15,
-    "momentum":           0.10,
-}
+# ---------------------------------------------------------------- Biais de devise (30 nov. 2026)
+# Le WACC est bâti sur le taux sans risque de la devise des COMPTES (cohérent pour chaque société).
+# En coupe transversale, un taux bas (CHF 0,5 %) gonfle mécaniquement l'EPV (multiple 1/WACC) : la vue
+# « taux commun » remplace ce taux par celui de la devise de référence de la prime de risque (l'ERP de
+# Damodaran est mesurée sur le S&P 500 contre le 10 ans américain), relu à chaque exécution.
+COMMON_RF_CURRENCY = "USD"
+# Flag currency_rate_gap : taux sans risque de la devise des comptes à au moins 1 pt du taux commun.
+# 1 pt d'écart déplace la valeur sans croissance d'environ 15 % pour un WACC de 7 % (1/0,07 vs 1/0,08).
+CURRENCY_RATE_GAP = 0.01
+# Contrat publié de valuation_map.json (version + journal des changements de champs)
+VALUATION_MAP_SCHEMA_VERSION = "2.0"
 
 # Peers
 PEER_MARKET_CAP_BUCKETS = [(0, 2e9), (2e9, 10e9), (10e9, 200e9), (200e9, float("inf"))]

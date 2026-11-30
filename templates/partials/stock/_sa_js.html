@@ -90,9 +90,28 @@ ROWS.forEach(r => {
   r.roic_share = m && +m[2] > 0 ? (+m[1]) / (+m[2]) : null;
   r.roic_txt = m ? m[1] + '/' + m[2] + ' yrs' : 'N/D';
   r.src_kind = /Yahoo/.test(r.source || '') ? 'YF' : /20-F/.test(r.source || '') ? '20-F' : /ESEF/.test(r.source || '') ? 'ESEF' : '10-K';
-  ['implied_growth', 'sgr', 'ecart_pct', 'prix', 'epv_per_share', 're_per_share', 'rf'].forEach(k => { if(!isNum(r[k])) r[k] = null; });
+  if(!isNum(r.price) && isNum(r.prix)) r.price = r.prix;                                      // schema 1.x
+  if(!isNum(r.epv_vs_price_pct) && isNum(r.ecart_pct)) r.epv_vs_price_pct = r.ecart_pct;
+  ['implied_growth', 'sgr', 'epv_vs_price_pct', 'price', 'epv_per_share', 're_per_share', 'rf', 'no_growth_multiple', 'wacc'].forEach(k => { if(!isNum(r[k])) r[k] = null; });
+  r._own = {wacc: r.wacc, implied_growth: r.implied_growth, epv_vs_price_pct: r.epv_vs_price_pct,
+            epv_per_share: r.epv_per_share, no_growth_multiple: r.no_growth_multiple, rf: r.rf};
 });
 const ROW = {}; ROWS.forEach(r => { ROW[r.ticker] = r; });
+/* Discount-rate view, ONE state for the map, the table, the comparison and the file.
+ * 'own'    : risk-free rate of the currency of the accounts (default; internally consistent)
+ * 'common' : that rate swapped for the common one (VM.common_rate), beta, leverage and tax kept —
+ *            the view in which companies reporting in different currencies can be ranked.
+ * The swap is done on the row fields themselves, so every renderer follows without a special case. */
+const CR = VM.common_rate || {};
+const crOf = r => (r.common_rate && typeof r.common_rate === 'object') ? r.common_rate : {};
+function applyRateView(v){
+  ROWS.forEach(r => {
+    const c = crOf(r), o = r._own, pick = k => v === 'common' ? (isNum(c[k]) ? c[k] : null) : o[k];
+    ['wacc', 'implied_growth', 'epv_vs_price_pct', 'epv_per_share', 'no_growth_multiple'].forEach(k => { r[k] = pick(k); });
+    r.rf = v === 'common' ? (isNum(CR.rf) ? CR.rf : null) : o.rf;
+  });
+}
+const mult = v => isNum(v) ? v.toFixed(1) + '×' : 'N/D';
 const SRC_NAME = {'10-K': 'US 10-K', '20-F': 'Foreign 20-F', 'ESEF': 'Europe ESEF', 'YF': 'Yahoo (secondary)'};
 const asOf = $('#sa-asof'); if(asOf && VM.as_of) asOf.textContent = 'as of ' + VM.as_of;
 
@@ -104,7 +123,7 @@ const asOf = $('#sa-asof'); if(asOf && VM.as_of) asOf.textContent = 'as of ' + V
  * `selected` (the company in focus) drives the audit drawer and section 02.
  * Every figure comes from valuation_map.json; recomputations are arithmetic only. */
 const TH = VM.thresholds || {};
-const st = {hover: null, brush: null, compare: [], dW: 0, src: 'all', hideStale: false, sort: {k: 'gap', dir: -1}, xmode: 'nominal', ymode: 'share', cmpMode: false};
+const st = {hover: null, brush: null, compare: [], dW: 0, src: 'all', hideStale: false, sort: {k: 'gap', dir: -1}, xmode: 'nominal', ymode: 'share', cmpMode: false, rv: 'own'};
 let mapChart = null, selected = null, drag = null, noClick = false, xRange = null, yRange = null;
 /* vertical axis: 'share' = share of fiscal years with ROIC above WACC (default) ;
  * 'spread' = median ROIC − WACC over the same years, in points — spreads apart companies that
@@ -127,6 +146,7 @@ function alpha(c, a){
 }
 const filtered = () => ROWS.filter(r => (st.src === 'all' || r.src_kind === st.src) && !(st.hideStale && r.stale_financials));
 function rfLines(rows){
+  if(st.rv === 'common') return isNum(CR.rf) ? [{rf: CR.rf, cur: new Set(['common ' + (CR.currency || '')]), proxy: new Set()}] : [];
   const m = {};
   rows.forEach(r => { if(!isNum(r.rf)) return; const k = r.rf.toFixed(4);
     const l = (m[k] = m[k] || {rf: r.rf, cur: new Set(), proxy: new Set()}); l[r.rf_proxy ? 'proxy' : 'cur'].add(r.rf_currency); });
@@ -380,7 +400,7 @@ const SORTV = {
   ticker: r => r.ticker, sector: r => r.sector || null,
   g: (r, d) => isNum(d.g) ? d.g : null, sgr: (r, d) => d.sgrOk ? r.sgr : null,
   gap: (r, d) => isNum(d.gap) ? d.gap : null, roic: (r, d) => d.share,
-  epv: r => isNum(r.ecart_pct) ? r.ecart_pct : null, flags: r => (r.flags || []).length,
+  epv: r => isNum(r.epv_vs_price_pct) ? r.epv_vs_price_pct : null, flags: r => (r.flags || []).length,
   acc: r => r.fiscal_year_end || null
 };
 const flagTitle = id => (FLAG_EN[id] || [String(id || '').replace(/_/g, ' ')])[0];
@@ -401,7 +421,13 @@ function sparkHTML(d){
   return '<span class="sa-spark" role="img" aria-label="ROIC above WACC in ' + d.up + ' of ' + d.n + ' years: ' +
     esc(d.cells.map(c => c.y + ' ' + CELL_WORD[c.s]).join(', ')) + '">' +
     d.cells.map(c => '<i class="sa-sc ' + c.s + '" data-tt="' + esc(cellTip(c, d.w)) + '"></i>').join('') + '</span>' +
-    '<span class="sa-spark-n">' + (d.n ? d.up + '/' + d.n : 'N/D') + '</span>';
+    '<span class="sa-spark-n" tabindex="0" data-tt="' + esc(roicCountTip(d)) + '">' + (d.n ? d.up + '/' + d.n : 'N/D') + '</span>';
+}
+function roicCountTip(d){
+  const k = d.cells.filter(c => c.s === 'nm').length;
+  return (d.n ? d.up + ' of ' + d.n + ' years with ROIC above WACC' : 'No year counted') +
+    (k ? '; ' + k + ' year' + (k > 1 ? 's' : '') + ' excluded as not meaningful (invested capital below ' + icTxt + ' of total assets)' : '') +
+    (st.rv === 'common' ? '; WACC at the common rate' : '');
 }
 function flagsHTML(r){
   const f = r.flags || []; if(!f.length) return '—';
@@ -422,7 +448,7 @@ function rowHTML(r, d){
     '<td>' + sgrCell(r, d) + '</td>' +
     '<td>' + gapCell(r, d) + '</td>' +
     '<td class="l">' + sparkHTML(d) + '</td>' +
-    '<td>' + H(pctS(r.ecart_pct, 0)) + '</td>' +
+    '<td>' + H(pctS(r.epv_vs_price_pct, 0)) + '</td>' +
     '<td>' + flagsHTML(r) + '</td>' +
     '<td class="l">' + (r.src_kind === 'YF' ? '<span class="sa-nm" tabindex="0" data-tt="' + esc('Secondary source: ' + String(r.source || '').replace(/^.*— /, '') +
       '. Figures come from Yahoo Finance statements, not from the filing itself; they are tested for accounting identities, and against the ESEF report where one exists.') + '">' + esc(SRC_NAME[r.src_kind]) + '</span>' : esc(SRC_NAME[r.src_kind])) +
@@ -475,10 +501,12 @@ function renderCompareInto(el){
     ['Sustainable growth', (r, d) => sgrCell(r, d)],
     ['Gap (implied − sustainable)', (r, d) => gapCell(r, d)],
     ['ROIC > WACC', (r, d) => sparkHTML(d)],
-    ['No-growth value (EPV) vs price', r => H(pctS(r.ecart_pct, 0))],
+    ['No-growth value (EPV) vs price', r => H(pctS(r.epv_vs_price_pct, 0)) + (st.rv === 'common' ? ' <span class="sa-co">common rate</span>' : '')],
+    ['No-growth multiple (1 / WACC)', r => H(mult(r.no_growth_multiple))],
     ['WACC' + (st.dW ? ' (shifted ' + signed(st.dW, 2, ' pt') + ')' : ''), (r, d) => H(pct(d.w))],
-    ['Risk-free', r => isNum(r.rf) ? esc((r.rf_currency || '') + ' ' + pct(r.rf)) + (r.rf_proxy ? ' <span class="sa-co">US proxy</span>' : '') : NDH],
-    ['Price (accounts currency)', r => H(money(r.prix, r.currency)) + dualSub(r.prix, r.currency, 'money')],
+    ['Risk-free', r => isNum(r.rf) ? (st.rv === 'common' ? esc((CR.currency || '') + ' ' + pct(r.rf)) + ' <span class="sa-co">common rate · own ' + esc((r.rf_currency || '') + ' ' + pct(r._own.rf)) + '</span>'
+      : esc((r.rf_currency || '') + ' ' + pct(r.rf)) + (r.rf_proxy ? ' <span class="sa-co">proxy</span>' : '')) : NDH],
+    ['Price (accounts currency)', r => H(money(r.price, r.currency)) + dualSub(r.price, r.currency, 'money')],
     ['Flags', r => (r.flags || []).length ? r.flags.map(f => esc(flagTitle(f.id))).join('<br>') : '—'],
     ['Accounts', r => esc(SRC_NAME[r.src_kind]) + '<br>FY end ' + esc(r.fiscal_year_end || 'N/D') + (r.stale_financials ? ' <span class="badge badge-red">old</span>' : '')]
   ];
@@ -517,6 +545,21 @@ $$('#sa-map-card .sa-chip[data-ym]').forEach(b => b.addEventListener('click', ()
   st.ymode = b.dataset.ym; $$('#sa-map-card .sa-chip[data-ym]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
   renderMap(true);
 }));
+function rateViewNote(){
+  const el = $('#sa-rv-note'); if(!el) return;
+  const c = isNum(CR.rf) ? (CR.currency || '') + ' ' + pct(CR.rf, 2) : 'N/D';
+  el.textContent = (st.rv === 'common'
+    ? 'Common rate: each company\'s own risk-free rate is replaced by the ' + c + ' (the rate the equity risk premium is measured against); beta, debt and tax stay its own. It reads every company as if its cash flows were in dollars and flat in dollars. '
+    : 'Currency of the accounts: each company is discounted at the risk-free rate of the currency it reports in. A low-rate currency (CHF ' + (ROWS.some(r => r.rf_currency === 'CHF') ? pct((ROWS.find(r => r.rf_currency === 'CHF') || {})._own.rf, 2) : '') + ') mechanically raises the no-growth value. ') +
+    'Neither view is more correct for a single company: the currency-of-accounts view is internally consistent; the common-rate view is the one you can rank across currencies.';
+  const th = $('#sa-tbl th[data-k="epv"] .sa-sort'); if(th) th.textContent = st.rv === 'common' ? 'EPV vs price (common rate)' : 'EPV vs price';
+}
+$$('#sa-map-card .sa-chip[data-rv]').forEach(b => b.addEventListener('click', () => {
+  st.rv = b.dataset.rv; applyRateView(st.rv);
+  $$('#sa-map-card .sa-chip[data-rv]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+  rateViewNote(); renderS1(true);
+}));
+rateViewNote();
 $$('#sa-map-card .sa-chip[data-xm]').forEach(b => b.addEventListener('click', () => {
   st.xmode = b.dataset.xm; $$('#sa-map-card .sa-chip[data-xm]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
   renderMap(true);
@@ -690,9 +733,12 @@ function drillHTML(row, rep){
   const ke = n_(wd.ke), kd = n_(wd.kd), t = n_(wd.tax_rate), eq = n_(wd.E), debt = n_(wd.D), V = isNum(eq) && isNum(debt) ? eq + debt : null;
   const full = wd.mode === 'complet' && V && isNum(ke) && isNum(kd) && isNum(t);
   h += '<div class="sa-dsec"><h4>Discount rate (WACC)</h4><dl class="sa-kv">' +
-    kv('Risk-free rate (' + (wd.rf_currency || 'N/D') + ')', pct(wd.rf, 2), wd.rf_proxy ? '<strong>Proxy:</strong> no free 10-year government yield in this currency; the US 10-year is used instead.' : 'Ten-year government yield in the currency of the accounts.') +
+    kv('Risk-free rate (' + (wd.rf_currency || 'N/D') + ')', pct(wd.rf, 2), wd.rf_proxy ? (wd.rf_proxy_reason === 'inflation_differential'
+      ? '<strong>Proxy:</strong> no free 10-year government yield in this currency; US 10-year × (1 + local inflation) / (1 + US inflation), realised inflation, IMF. ' + esc(wd.rf_source || '')
+      : wd.rf_proxy_reason === 'usd_peg' ? '<strong>Proxy:</strong> currency pegged to the dollar; the US 10-year is used.'
+      : '<strong>Proxy:</strong> no free 10-year government yield in this currency; the US 10-year is used instead.') : 'Ten-year government yield in the currency of the accounts.') +
     kv('Beta raw → adjusted', num(wd.beta_raw, 2) + ' → ' + num(wd.beta, 2), esc(wd.beta_source || 'N/D') + '; adjusted = 0.67 × raw + 0.33 (Blume)') +
-    kv('Equity risk premium', pct(wd.erp, 2), esc(wd.erp_source || 'N/D') + (wd.erp_date ? ', ' + esc(wd.erp_date) : '') + (/^https:\/\//.test(wd.erp_url || '') ? ' · <a href="' + esc(wd.erp_url) + '" target="_blank" rel="noopener">source ↗</a>' : '') + ' — one mature-market premium for every currency') +
+    kv('Equity risk premium', pct(wd.erp, 2), esc(wd.erp_source || 'N/D') + (wd.erp_date ? ', ' + esc(wd.erp_date) : '') + (/^https:\/\//.test(wd.erp_url || '') ? ' · <a href="' + esc(wd.erp_url) + '" target="_blank" rel="noopener">source ↗</a>' : '') + ' — mature-market premium, no country adjustment applied; one premium for every currency') +
     kv('Cost of equity = rf + β × ERP', pct(ke, 2)) +
     kv('Cost of debt', pct(kd, 2), 'interest expense / debt' + (sm.interest_expense ? ' · ' + tagLine(sm.interest_expense) : '')) +
     kv('Tax rate', pct(t)) +
@@ -709,7 +755,11 @@ function drillHTML(row, rep){
     kv('Tax rate', pct(tax), taxNote(objOf(dd.tax_detail)) + (sm.tax_expense ? ' · ' + tagLine(sm.tax_expense) : '')) + '</dl>' +
     '<pre class="sa-formula">EPV = EBIT × (1 − t) / WACC − net debt\n    = ' + big(ebit) + ' × (1 − ' + pct(tax) + ') / ' + pct(ew, 2) + ' − (' + big(nd) + ')\n    = ' +
       big(n_(E.epv_equity)) + '\n÷ ' + big(shares) + ' shares = ' + money(n_(E.epv_per_share), cur) + '   (price ' + money(price, cur) + ')</pre>' +
-    '<dl class="sa-kv">' + kv('EPV per share', money(n_(E.epv_per_share), cur), '', dualSub(n_(E.epv_per_share), cur, 'money')) + '</dl></div>';
+    '<dl class="sa-kv">' + kv('EPV per share', money(n_(E.epv_per_share), cur), '', dualSub(n_(E.epv_per_share), cur, 'money')) +
+    kv('No-growth multiple', isNum(ew) ? mult(1 / ew) : 'N/D', 'no-growth multiple ' + (isNum(ew) ? mult(1 / ew) : 'N/D') + ' at a WACC of ' + pct(ew, 2) + ': what one unit of after-tax operating income is worth with zero growth') +
+    (isNum(crOf(row).wacc) ? kv('At the common rate (' + esc(CR.currency || '') + ' ' + pct(CR.rf, 2) + ')', isNum(crOf(row).epv_per_share) ? money(crOf(row).epv_per_share, cur) : 'N/D',
+      'WACC ' + pct(crOf(row).wacc, 2) + ' · multiple ' + mult(crOf(row).no_growth_multiple) + ' · EPV vs price ' + (isNum(crOf(row).epv_vs_price_pct) ? pctS(crOf(row).epv_vs_price_pct, 0) : 'N/D') +
+      ' — own risk-free rate replaced by the common one, beta, debt and tax unchanged') : '') + '</dl></div>';
   h += '<div class="sa-dsec"><h4>Sustainable growth</h4><dl class="sa-kv">' +
     kv('ROIC, FY ' + (fy || 'N/D'), pct(n_(S.roic))) +
     kv('Net reinvestment rate', pct(n_(S.rr)), '(capex − depreciation + change in working capital) / after-tax operating profit') +
@@ -745,7 +795,13 @@ const FLAG_EN = {
   secondary_field: ['Figure taken from a second source', d => esc(d.field === 'dep_amort' ? 'Depreciation and amortisation' : d.field) + ' is not tagged in the filing; it comes from Yahoo Finance for ' + esc((d.years || []).join(', ')) + ', kept only where it matches Yahoo\'s own EBITDA − EBIT.'],
   ebit_proxy: ['Operating income not tagged this year', d => 'The ' + esc(String(d.fy)) + ' filing does not tag operating income; pre-tax income is used instead (' + esc(d.tag || '') + '). In earlier years operating income was 0–20% higher, so returns are, if anything, understated.'],
   rf_currency_proxy: ['Risk-free rate proxy', d => d.reason === 'usd_peg' ? esc(d.currency) + ' is pegged to the US dollar: the US 10-year (' + pct(d.rf, 2) + ') is used.'
-    : 'No free 10-year government yield in ' + esc(d.currency) + ': the US 10-year (' + pct(d.rf, 2) + ') is used instead, so the discount rate is not in the currency of the accounts.']
+    : d.reason === 'inflation_differential' ? 'No free 10-year government yield in ' + esc(d.currency) + ': the US 10-year adjusted for the inflation gap (Fisher) is used, ' + pct(d.rf, 2) +
+      (d.inflation ? ' — ' + esc(d.currency) + ' inflation ' + pct(d.inflation.inflation_local, 1) + ' against US ' + pct(d.inflation.inflation_us, 1) + ', mean ' + esc((d.inflation.years || []).join('–').replace(/–.*–/, '–')) + ', IMF' : '') +
+      '. An estimate, not a market yield.'
+    : 'No free 10-year government yield in ' + esc(d.currency) + ': the US 10-year (' + pct(d.rf, 2) + ') is used instead, so the discount rate is not in the currency of the accounts.'],
+  currency_rate_gap: ['Discount rate set by the reporting currency', d => 'Built on the ' + esc(d.rf_currency) + ' risk-free rate (' + pct(d.rf, 2) + ') against the common ' + esc(d.common_currency) + ' rate (' + pct(d.rf_common, 2) + '). A ' +
+    (d.gap < 0 ? 'lower rate mechanically raises EPV and lowers implied growth' : 'higher rate mechanically lowers EPV and raises implied growth') +
+    '. Compare this company with others in the same currency, or switch the map to the common rate.']
 };
 const SEV = {high: 'high', medium: 'medium', info: 'info', low: 'info'};
 function flagsListHTML(rep){
@@ -1116,7 +1172,9 @@ function renderFacts(row, rep, cur){
   const sm = (rep.drill_down || {}).source_map_per_tag || {}, fcfL = lastOf((rep.bloc_D_trends || {}).fcf_adj_10y), revL = (sm.revenue || {}).value;
   const ics = S.invested_capital_share_of_assets;
   $('#sa-facts').innerHTML = '<div class="sa-tiles">' +
-    tile('wacc', 'Cost of capital', 'β ' + esc(num(wd.beta, 2)) + ' · risk-free ' + esc(wd.rf_currency || cur) + ' ' + esc(pct(wd.rf)) + ' · ERP ' + esc(pct(wd.erp, 2))) +
+    tile('wacc', 'Cost of capital', 'β ' + esc(num(wd.beta, 2)) + ' · risk-free ' + esc(wd.rf_currency || cur) + ' ' + esc(pct(wd.rf)) + ' · ERP ' + esc(pct(wd.erp, 2)) +
+      (isNum(wd.wacc) ? '<br>no-growth multiple ' + esc(mult(1 / wd.wacc)) + ' at a WACC of ' + esc(pct(wd.wacc, 2)) : '') +
+      (isNum(crOf(row).wacc) ? '<br>at the common ' + esc(CR.currency || '') + ' rate: WACC ' + esc(pct(crOf(row).wacc, 2)) + ', multiple ' + esc(mult(crOf(row).no_growth_multiple)) : '')) +
     tile('roic', 'ROIC', 'ROIC > WACC: ' + esc(row.roic_txt) + (isNum(ics) && ics < 0.5 ? '<br>invested capital is ' + esc(pct(ics, 0)) +
       ' of total assets — ROIC reflects capital structure (buybacks, net cash, expensed R&D) as well as operations' : '')) +
     tile('sgr', 'Sustainable growth', S.status === 'n/m' ? 'n/m — computed value kept: ' + esc(pct(S.sgr)) : 'self-financed') +

@@ -1,14 +1,30 @@
 {
-  "as_of": "2026-11-28",
+  "as_of": "2026-11-30",
+  "schema_version": "2.0",
+  "changelog": [
+    {
+      "version": "2.0",
+      "date": "2026-11-30",
+      "changes": [
+        "prix renamed price (alias kept for 2.x)",
+        "ecart_pct renamed epv_vs_price_pct (alias kept for 2.x)",
+        "score removed (composite score, not a measurement)",
+        "added no_growth_multiple, epv_inputs, implied_minus_sustainable_pts, common_rate, units, schema_version",
+        "flag currency_rate_gap; risk-free rate of currencies without a free yield and without a dollar peg: US 10-year adjusted for the inflation gap (Fisher)"
+      ]
+    }
+  ],
   "rows": [
     {
       "ticker": "NVDA",
-      "prix": 150.49,
-      "epv_per_share": 41.902344,
-      "re_per_share": 60.579614,
-      "ecart_pct": -0.7216,
-      "implied_growth": 0.086742,
+      "price": 151.05,
+      "epv_per_share": 41.599765,
+      "re_per_share": 60.356688,
+      "epv_vs_price_pct": -0.7246,
+      "no_growth_multiple": 8.73,
+      "implied_growth": 0.087693,
       "sgr": 0.256005,
+      "implied_minus_sustainable_pts": -0.168312,
       "roic_years_above_wacc": "8/8",
       "roic_by_year": {
         "2019": 0.8398,
@@ -21,20 +37,33 @@
         "2026": 1.0724
       },
       "roic_nm_years": [],
-      "wacc": 0.113735,
-      "rf": 0.04848,
+      "wacc": 0.114609,
+      "rf": 0.04936,
       "rf_currency": "USD",
       "rf_proxy": false,
       "sgr_status": "ok",
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.238723,
       "rdcf": {
-        "ev": 3635023860000.0,
+        "ev": 3648751700000.0005,
         "fcf_adj": 90290000000.0,
-        "market_cap": 3689111860000.0,
+        "market_cap": 3702839700000.0005,
         "net_debt": -54088000000.0,
         "fiscal_year": 2026,
         "fcf_basis": "last_year"
+      },
+      "epv_inputs": {
+        "nopat": 110676397210.0,
+        "net_debt": -54088000000.0,
+        "shares": 24513999863.91351
+      },
+      "common_rate": {
+        "wacc": 0.114609,
+        "no_growth_multiple": 8.73,
+        "epv_per_share": 41.59969,
+        "epv_vs_price_pct": -0.7246,
+        "implied_growth": 0.087694,
+        "implied_minus_sustainable_pts": -0.168311
       },
       "flags": [
         {
@@ -42,22 +71,25 @@
           "severity": "info"
         }
       ],
-      "score": 43.8,
       "n_flags": 1,
       "consensus_median": 240.0,
       "currency": "USD",
       "source": "SEC EDGAR 10-K",
       "fiscal_year_end": "2026-01-25",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 151.05,
+      "ecart_pct": -0.7246
     },
     {
       "ticker": "AAPL",
-      "prix": 358.54,
-      "epv_per_share": 99.126119,
-      "re_per_share": 101.562711,
-      "ecart_pct": -0.7235,
-      "implied_growth": 0.063879,
+      "price": 354.71,
+      "epv_per_share": 98.142242,
+      "re_per_share": 100.571527,
+      "epv_vs_price_pct": -0.7233,
+      "no_growth_multiple": 11.2,
+      "implied_growth": 0.064473,
       "sgr": -0.02856,
+      "implied_minus_sustainable_pts": "N/D",
       "roic_years_above_wacc": "10/10",
       "roic_by_year": {
         "2017": 0.2017,
@@ -72,20 +104,33 @@
         "2026": 0.9581
       },
       "roic_nm_years": [],
-      "wacc": 0.088409,
-      "rf": 0.04848,
+      "wacc": 0.089281,
+      "rf": 0.04936,
       "rf_currency": "USD",
       "rf_proxy": false,
       "sgr_status": "n/m",
       "sgr_nm_reason": "negative_net_reinvestment",
       "sgr_rr": -0.029809,
       "rdcf": {
-        "ev": 5302663513240.0,
+        "ev": 5246284741260.0,
         "fcf_adj": 122267000000.0,
-        "market_cap": 5277818513240.0,
+        "market_cap": 5221439741260.0,
         "net_debt": 24845000000.0,
         "fiscal_year": 2026,
         "fcf_basis": "last_year"
+      },
+      "epv_inputs": {
+        "nopat": 131200509276.0,
+        "net_debt": 24845000000.0,
+        "shares": 14720306073.19256
+      },
+      "common_rate": {
+        "wacc": 0.089281,
+        "no_growth_multiple": 11.2,
+        "epv_per_share": 98.141865,
+        "epv_vs_price_pct": -0.7233,
+        "implied_growth": 0.064473,
+        "implied_minus_sustainable_pts": "N/D"
       },
       "flags": [
         {
@@ -93,22 +138,25 @@
           "severity": "info"
         }
       ],
-      "score": 40.0,
       "n_flags": 1,
       "consensus_median": 355.0,
       "currency": "USD",
       "source": "SEC EDGAR 10-K",
       "fiscal_year_end": "2026-09-26",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 354.71,
+      "ecart_pct": -0.7233
     },
     {
       "ticker": "MSFT",
-      "prix": 492.85,
-      "epv_per_share": 188.4164,
-      "re_per_share": 330.486101,
-      "ecart_pct": -0.6177,
-      "implied_growth": 0.071446,
+      "price": 490.1,
+      "epv_per_share": 186.569029,
+      "re_per_share": 328.597729,
+      "epv_vs_price_pct": -0.6193,
+      "no_growth_multiple": 11.35,
+      "implied_growth": 0.072193,
       "sgr": 0.155972,
+      "implied_minus_sustainable_pts": -0.083779,
       "roic_years_above_wacc": "10/10",
       "roic_by_year": {
         "2017": 0.1466,
@@ -123,20 +171,33 @@
         "2026": 0.2649
       },
       "roic_nm_years": [],
-      "wacc": 0.087238,
-      "rf": 0.04848,
+      "wacc": 0.088084,
+      "rf": 0.04936,
       "rf_currency": "USD",
       "rf_proxy": false,
       "sgr_status": "ok",
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.588891,
       "rdcf": {
-        "ev": 3703256050000.0,
+        "ev": 3682760300000.0,
         "fcf_adj": 54582000000.0,
-        "market_cap": 3673211050000.0,
+        "market_cap": 3652715300000.0,
         "net_debt": 30045000000.0,
         "fiscal_year": 2026,
         "fcf_basis": "last_year"
+      },
+      "epv_inputs": {
+        "nopat": 125126765769.0,
+        "net_debt": 30045000000.0,
+        "shares": 7453000002.033618
+      },
+      "common_rate": {
+        "wacc": 0.088084,
+        "no_growth_multiple": 11.35,
+        "epv_per_share": 186.568375,
+        "epv_vs_price_pct": -0.6193,
+        "implied_growth": 0.072193,
+        "implied_minus_sustainable_pts": -0.083779
       },
       "flags": [
         {
@@ -144,22 +205,25 @@
           "severity": "medium"
         }
       ],
-      "score": 47.8,
       "n_flags": 1,
       "consensus_median": 631.0,
       "currency": "USD",
       "source": "SEC EDGAR 10-K",
       "fiscal_year_end": "2026-06-30",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 490.1,
+      "ecart_pct": -0.6193
     },
     {
       "ticker": "ISRG",
-      "prix": 430.18,
-      "epv_per_share": 91.117852,
-      "re_per_share": 104.063675,
-      "ecart_pct": -0.7882,
-      "implied_growth": 0.082097,
+      "price": 428.08,
+      "epv_per_share": 90.431303,
+      "re_per_share": 102.431094,
+      "epv_vs_price_pct": -0.7888,
+      "no_growth_multiple": 10.5,
+      "implied_growth": 0.0829,
       "sgr": 0.043704,
+      "implied_minus_sustainable_pts": 0.039196,
       "roic_years_above_wacc": "10/10",
       "roic_by_year": {
         "2016": 0.2208,
@@ -174,20 +238,33 @@
         "2025": 0.2152
       },
       "roic_nm_years": [],
-      "wacc": 0.094371,
-      "rf": 0.04848,
+      "wacc": 0.095246,
+      "rf": 0.04936,
       "rf_currency": "USD",
       "rf_proxy": false,
       "sgr_status": "ok",
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.203068,
       "rdcf": {
-        "ev": 150091386000.0,
+        "ev": 149329716000.0,
         "fcf_adj": 1702500000.0,
-        "market_cap": 156026286000.0,
+        "market_cap": 155264616000.0,
         "net_debt": -5934900000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
+      },
+      "epv_inputs": {
+        "nopat": 2558744068.0,
+        "net_debt": -5934900000.0,
+        "shares": 362700001.25056386
+      },
+      "common_rate": {
+        "wacc": 0.095246,
+        "no_growth_multiple": 10.5,
+        "epv_per_share": 90.431439,
+        "epv_vs_price_pct": -0.7888,
+        "implied_growth": 0.0829,
+        "implied_minus_sustainable_pts": 0.039196
       },
       "flags": [
         {
@@ -195,22 +272,25 @@
           "severity": "medium"
         }
       ],
-      "score": 40.0,
       "n_flags": 1,
       "consensus_median": 500.0,
       "currency": "USD",
       "source": "SEC EDGAR 10-K",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 428.08,
+      "ecart_pct": -0.7888
     },
     {
       "ticker": "ZTS",
-      "prix": 82.45,
-      "epv_per_share": 77.668674,
-      "re_per_share": 139.388011,
-      "ecart_pct": -0.058,
-      "implied_growth": 0.018391,
+      "price": 82.0965,
+      "epv_per_share": 76.802278,
+      "re_per_share": 136.06321,
+      "epv_vs_price_pct": -0.0645,
+      "no_growth_multiple": 14.13,
+      "implied_growth": 0.01884,
       "sgr": 0.047477,
+      "implied_minus_sustainable_pts": -0.028637,
       "roic_years_above_wacc": "10/10",
       "roic_by_year": {
         "2016": 0.1778,
@@ -225,38 +305,54 @@
         "2025": 0.283
       },
       "roic_nm_years": [],
-      "wacc": 0.070096,
-      "rf": 0.04848,
+      "wacc": 0.070756,
+      "rf": 0.04936,
       "rf_currency": "USD",
       "rf_proxy": false,
       "sgr_status": "ok",
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.167742,
       "rdcf": {
-        "ev": 43331195750.0,
+        "ev": 43174300077.5,
         "fcf_adj": 2200000000.0,
-        "market_cap": 36594195750.0,
+        "market_cap": 36437300077.5,
         "net_debt": 6737000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
+      "epv_inputs": {
+        "nopat": 2888591216.0,
+        "net_debt": 6737000000.0,
+        "shares": 443834998.6801892
+      },
+      "common_rate": {
+        "wacc": 0.070756,
+        "no_growth_multiple": 14.13,
+        "epv_per_share": 76.802601,
+        "epv_vs_price_pct": -0.0645,
+        "implied_growth": 0.01884,
+        "implied_minus_sustainable_pts": -0.028637
+      },
       "flags": [],
-      "score": 52.8,
       "n_flags": 0,
       "consensus_median": 85.0,
       "currency": "USD",
       "source": "SEC EDGAR 10-K",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 82.0965,
+      "ecart_pct": -0.0645
     },
     {
       "ticker": "XOM",
-      "prix": 160.18,
-      "epv_per_share": 99.233586,
-      "re_per_share": 101.087641,
-      "ecart_pct": -0.3805,
-      "implied_growth": 0.031914,
+      "price": 162.73,
+      "epv_per_share": 97.811892,
+      "re_per_share": 99.64248,
+      "epv_vs_price_pct": -0.3989,
+      "no_growth_multiple": 15.03,
+      "implied_growth": 0.033261,
       "sgr": 0.009673,
+      "implied_minus_sustainable_pts": 0.023588,
       "roic_years_above_wacc": "6/10",
       "roic_by_year": {
         "2016": 0.0249,
@@ -271,38 +367,54 @@
         "2025": 0.1033
       },
       "roic_nm_years": [],
-      "wacc": 0.065641,
-      "rf": 0.04848,
+      "wacc": 0.066526,
+      "rf": 0.04936,
       "rf_currency": "USD",
       "rf_proxy": false,
       "sgr_status": "ok",
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.093613,
       "rdcf": {
-        "ev": 722442853731.3433,
+        "ev": 733420794029.8506,
         "fcf_adj": 23612000000.0,
-        "market_cap": 689586853731.3433,
+        "market_cap": 700564794029.8506,
         "net_debt": 32856000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
+      "epv_inputs": {
+        "nopat": 30198914427.0,
+        "net_debt": 32856000000.0,
+        "shares": 4305074637.189935
+      },
+      "common_rate": {
+        "wacc": 0.066526,
+        "no_growth_multiple": 15.03,
+        "epv_per_share": 97.811436,
+        "epv_vs_price_pct": -0.3989,
+        "implied_growth": 0.033261,
+        "implied_minus_sustainable_pts": 0.023588
+      },
       "flags": [],
-      "score": 47.8,
       "n_flags": 0,
       "consensus_median": 184.5,
       "currency": "USD",
       "source": "SEC EDGAR 10-K",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 162.73,
+      "ecart_pct": -0.3989
     },
     {
       "ticker": "LMT",
-      "prix": 605.88,
-      "epv_per_share": 347.54766,
-      "re_per_share": 329.326922,
-      "ecart_pct": -0.4264,
-      "implied_growth": 0.02437,
+      "price": 605.99,
+      "epv_per_share": 342.787813,
+      "re_per_share": 324.901016,
+      "epv_vs_price_pct": -0.4343,
+      "no_growth_multiple": 14.78,
+      "implied_growth": 0.025108,
       "sgr": 0.006337,
+      "implied_minus_sustainable_pts": 0.018771,
       "roic_years_above_wacc": "10/10",
       "roic_by_year": {
         "2016": 0.3054,
@@ -317,38 +429,54 @@
         "2025": 0.2695
       },
       "roic_nm_years": [],
-      "wacc": 0.066903,
-      "rf": 0.04848,
+      "wacc": 0.067665,
+      "rf": 0.04936,
       "rf_currency": "USD",
       "rf_proxy": false,
       "sgr_status": "ok",
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.023513,
       "rdcf": {
-        "ev": 159051980000.0,
+        "ev": 159077665000.0,
         "fcf_adj": 6604000000.0,
-        "market_cap": 141472980000.0,
+        "market_cap": 141498665000.0,
         "net_debt": 17579000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
+      "epv_inputs": {
+        "nopat": 6605462460.0,
+        "net_debt": 17579000000.0,
+        "shares": 233500000.01747778
+      },
+      "common_rate": {
+        "wacc": 0.067665,
+        "no_growth_multiple": 14.78,
+        "epv_per_share": 342.788335,
+        "epv_vs_price_pct": -0.4343,
+        "implied_growth": 0.025108,
+        "implied_minus_sustainable_pts": 0.018771
+      },
       "flags": [],
-      "score": 41.5,
       "n_flags": 0,
       "consensus_median": 661.5,
       "currency": "USD",
       "source": "SEC EDGAR 10-K",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 605.99,
+      "ecart_pct": -0.4343
     },
     {
       "ticker": "TSLA",
-      "prix": 400.0,
-      "epv_per_share": 19.228846,
-      "re_per_share": 3.90495,
-      "ecart_pct": -0.9519,
-      "implied_growth": 0.105049,
+      "price": 412.98,
+      "epv_per_share": 19.153267,
+      "re_per_share": 3.670536,
+      "epv_vs_price_pct": -0.9536,
+      "no_growth_multiple": 9.2,
+      "implied_growth": 0.106036,
       "sgr": 0.067443,
+      "implied_minus_sustainable_pts": 0.038593,
       "roic_years_above_wacc": "4/6",
       "roic_by_year": {
         "2020": 0.1025,
@@ -359,20 +487,33 @@
         "2025": 0.0685
       },
       "roic_nm_years": [],
-      "wacc": 0.107777,
-      "rf": 0.04848,
+      "wacc": 0.108678,
+      "rf": 0.04936,
       "rf_currency": "USD",
       "rf_proxy": false,
       "sgr_status": "ok",
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.984957,
       "rdcf": {
-        "ev": 1375517000000.0,
+        "ev": 1421310440000.0,
         "fcf_adj": 3395000000.0,
-        "market_cap": 1411200000000.0,
+        "market_cap": 1456993440000.0,
         "net_debt": -35683000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
+      },
+      "epv_inputs": {
+        "nopat": 3465700550.0,
+        "net_debt": -35683000000.0,
+        "shares": 3528000084.2394843
+      },
+      "common_rate": {
+        "wacc": 0.108678,
+        "no_growth_multiple": 9.2,
+        "epv_per_share": 19.153238,
+        "epv_vs_price_pct": -0.9536,
+        "implied_growth": 0.106036,
+        "implied_minus_sustainable_pts": 0.038593
       },
       "flags": [
         {
@@ -384,22 +525,25 @@
           "severity": "medium"
         }
       ],
-      "score": 47.8,
       "n_flags": 2,
       "consensus_median": 442.0,
       "currency": "USD",
       "source": "SEC EDGAR 10-K",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 412.98,
+      "ecart_pct": -0.9536
     },
     {
       "ticker": "GEV",
-      "prix": 735.31,
-      "epv_per_share": 72.212564,
-      "re_per_share": 194.318332,
-      "ecart_pct": -0.9018,
-      "implied_growth": 0.076193,
+      "price": 773.6967,
+      "epv_per_share": 71.826984,
+      "re_per_share": 192.508113,
+      "epv_vs_price_pct": -0.9072,
+      "no_growth_multiple": 10.24,
+      "implied_growth": 0.078128,
       "sgr": 1.457132,
+      "implied_minus_sustainable_pts": "N/D",
       "roic_years_above_wacc": "N/D",
       "roic_by_year": {
         "2024": 0.1763,
@@ -409,20 +553,33 @@
         "2024",
         "2025"
       ],
-      "wacc": 0.096727,
-      "rf": 0.04848,
+      "wacc": 0.097636,
+      "rf": 0.04936,
       "rf_currency": "USD",
       "rf_proxy": false,
       "sgr_status": "n/m",
       "sgr_nm_reason": "invested_capital_near_zero",
       "sgr_rr": 3.968874,
       "rdcf": {
-        "ev": 194438560000.0,
+        "ev": 205033289200.0,
         "fcf_adj": 3710000000.0,
-        "market_cap": 202945560000.0,
+        "market_cap": 213540289200.0,
         "net_debt": -8507000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
+      },
+      "epv_inputs": {
+        "nopat": 1104975384.0000002,
+        "net_debt": -8507000000.0,
+        "shares": 276000000.75387585
+      },
+      "common_rate": {
+        "wacc": 0.097636,
+        "no_growth_multiple": 10.24,
+        "epv_per_share": 71.827154,
+        "epv_vs_price_pct": -0.9072,
+        "implied_growth": 0.078128,
+        "implied_minus_sustainable_pts": "N/D"
       },
       "flags": [
         {
@@ -434,22 +591,25 @@
           "severity": "info"
         }
       ],
-      "score": 40.0,
       "n_flags": 2,
       "consensus_median": 1176.0,
       "currency": "USD",
       "source": "SEC EDGAR 10-K",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 773.6967,
+      "ecart_pct": -0.9072
     },
     {
       "ticker": "DE",
-      "prix": 654.24,
-      "epv_per_share": 68.753672,
-      "re_per_share": 221.980583,
-      "ecart_pct": -0.8949,
-      "implied_growth": 0.046339,
+      "price": 658.975,
+      "epv_per_share": 66.347825,
+      "re_per_share": 219.659612,
+      "epv_vs_price_pct": -0.8993,
+      "no_growth_multiple": 13.42,
+      "implied_growth": 0.04719,
       "sgr": -0.007412,
+      "implied_minus_sustainable_pts": "N/D",
       "roic_years_above_wacc": "4/6",
       "roic_by_year": {
         "2020": 0.0657,
@@ -460,20 +620,33 @@
         "2025": 0.0666
       },
       "roic_nm_years": [],
-      "wacc": 0.073777,
-      "rf": 0.04848,
+      "wacc": 0.074496,
+      "rf": 0.04936,
       "rf_currency": "USD",
       "rf_proxy": false,
       "sgr_status": "n/m",
       "sgr_nm_reason": "negative_net_reinvestment",
       "sgr_rr": -0.111244,
       "rdcf": {
-        "ev": 226821008000.0,
+        "ev": 228107507500.0,
         "fcf_adj": 5948000000.0,
-        "market_cap": 177757008000.0,
+        "market_cap": 179043507500.0,
         "net_debt": 49064000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
+      },
+      "epv_inputs": {
+        "nopat": 4997997745.0,
+        "net_debt": 49064000000.0,
+        "shares": 271700002.04371154
+      },
+      "common_rate": {
+        "wacc": 0.074496,
+        "no_growth_multiple": 13.42,
+        "epv_per_share": 66.348252,
+        "epv_vs_price_pct": -0.8993,
+        "implied_growth": 0.04719,
+        "implied_minus_sustainable_pts": "N/D"
       },
       "flags": [
         {
@@ -485,22 +658,25 @@
           "severity": "info"
         }
       ],
-      "score": 30.2,
       "n_flags": 2,
       "consensus_median": 702.0,
       "currency": "USD",
       "source": "SEC EDGAR 10-K",
       "fiscal_year_end": "2025-11-02",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 658.975,
+      "ecart_pct": -0.8993
     },
     {
       "ticker": "CTVA",
-      "prix": 8.26,
+      "price": 8.1501,
       "epv_per_share": null,
       "re_per_share": null,
-      "ecart_pct": "N/D",
+      "epv_vs_price_pct": "N/D",
+      "no_growth_multiple": 12.5,
       "implied_growth": "N/D",
       "sgr": "N/D",
+      "implied_minus_sustainable_pts": "N/D",
       "roic_years_above_wacc": "1/6",
       "roic_by_year": {
         "2020": 0.0215,
@@ -511,8 +687,8 @@
         "2025": 0.06
       },
       "roic_nm_years": [],
-      "wacc": 0.079128,
-      "rf": 0.04848,
+      "wacc": 0.08,
+      "rf": 0.04936,
       "rf_currency": "USD",
       "rf_proxy": false,
       "sgr_status": "N/D",
@@ -526,36 +702,48 @@
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
+      "epv_inputs": {
+        "nopat": null,
+        "net_debt": null,
+        "shares": null
+      },
+      "common_rate": {
+        "wacc": 0.08,
+        "no_growth_multiple": 12.5,
+        "epv_per_share": "N/D",
+        "epv_vs_price_pct": "N/D",
+        "implied_growth": "N/D",
+        "implied_minus_sustainable_pts": "N/D"
+      },
       "flags": [
         {
           "id": "nt_filing",
           "severity": "high"
         },
         {
-          "id": "sgr_not_meaningful",
-          "severity": "info"
-        },
-        {
           "id": "corporate_action_after_filing",
           "severity": "high"
         }
       ],
-      "score": 62.8,
-      "n_flags": 3,
+      "n_flags": 2,
       "consensus_median": 13.0,
       "currency": "USD",
       "source": "SEC EDGAR 10-K",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 8.1501,
+      "ecart_pct": "N/D"
     },
     {
       "ticker": "ECL",
-      "prix": 311.67,
-      "epv_per_share": 69.873787,
-      "re_per_share": 90.326026,
-      "ecart_pct": -0.7758,
-      "implied_growth": 0.06227,
+      "price": 311.14,
+      "epv_per_share": 68.94442,
+      "re_per_share": 89.286376,
+      "epv_vs_price_pct": -0.7784,
+      "no_growth_multiple": 12.12,
+      "implied_growth": 0.063021,
       "sgr": 0.012707,
+      "implied_minus_sustainable_pts": 0.050314,
       "roic_years_above_wacc": "10/10",
       "roic_by_year": {
         "2016": 0.1066,
@@ -570,20 +758,33 @@
         "2025": 0.1296
       },
       "roic_nm_years": [],
-      "wacc": 0.081734,
-      "rf": 0.04848,
+      "wacc": 0.082529,
+      "rf": 0.04936,
       "rf_currency": "USD",
       "rf_proxy": false,
       "sgr_status": "ok",
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.098081,
       "rdcf": {
-        "ev": 96478384000.0,
+        "ev": 96327228000.0,
         "fcf_adj": 1767700000.0,
-        "market_cap": 88888284000.0,
+        "market_cap": 88737128000.0,
         "net_debt": 7590100000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
+      },
+      "epv_inputs": {
+        "nopat": 2249154670.4,
+        "net_debt": 7590100000.0,
+        "shares": 285199998.7901003
+      },
+      "common_rate": {
+        "wacc": 0.082529,
+        "no_growth_multiple": 12.12,
+        "epv_per_share": 68.943903,
+        "epv_vs_price_pct": -0.7784,
+        "implied_growth": 0.063022,
+        "implied_minus_sustainable_pts": 0.050315
       },
       "flags": [
         {
@@ -591,22 +792,25 @@
           "severity": "medium"
         }
       ],
-      "score": 45.2,
       "n_flags": 1,
       "consensus_median": 345.0,
       "currency": "USD",
       "source": "SEC EDGAR 10-K",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 311.14,
+      "ecart_pct": -0.7784
     },
     {
       "ticker": "KO",
-      "prix": 97.4,
-      "epv_per_share": 32.473647,
-      "re_per_share": 45.0783,
-      "ecart_pct": -0.6666,
-      "implied_growth": 0.054118,
+      "price": 96.445,
+      "epv_per_share": 32.023871,
+      "re_per_share": 44.493085,
+      "epv_vs_price_pct": -0.668,
+      "no_growth_multiple": 15.02,
+      "implied_growth": 0.054755,
       "sgr": 0.003574,
+      "implied_minus_sustainable_pts": 0.051181,
       "roic_years_above_wacc": "10/10",
       "roic_by_year": {
         "2016": 0.1245,
@@ -621,38 +825,54 @@
         "2025": 0.1772
       },
       "roic_nm_years": [],
-      "wacc": 0.065826,
-      "rf": 0.04848,
+      "wacc": 0.066578,
+      "rf": 0.04936,
       "rf_currency": "USD",
       "rf_proxy": false,
       "sgr_status": "ok",
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.020175,
       "rdcf": {
-        "ev": 451706200000.0,
+        "ev": 447587285000.0,
         "fcf_adj": 5017000000.0,
-        "market_cap": 420086200000.0,
+        "market_cap": 415967285000.0,
         "net_debt": 31620000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
+      "epv_inputs": {
+        "nopat": 11300872730.0,
+        "net_debt": 31620000000.0,
+        "shares": 4313000001.18655
+      },
+      "common_rate": {
+        "wacc": 0.066578,
+        "no_growth_multiple": 15.02,
+        "epv_per_share": 32.023845,
+        "epv_vs_price_pct": -0.668,
+        "implied_growth": 0.054755,
+        "implied_minus_sustainable_pts": 0.051181
+      },
       "flags": [],
-      "score": 36.2,
       "n_flags": 0,
       "consensus_median": 100.0,
       "currency": "USD",
       "source": "SEC EDGAR 10-K",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 96.445,
+      "ecart_pct": -0.668
     },
     {
       "ticker": "CAT",
-      "prix": 561.74,
-      "epv_per_share": 148.817301,
-      "re_per_share": 337.09052,
-      "ecart_pct": -0.7351,
-      "implied_growth": 0.05896,
+      "price": 576.735,
+      "epv_per_share": 146.847718,
+      "re_per_share": 330.765895,
+      "epv_vs_price_pct": -0.7454,
+      "no_growth_multiple": 10.84,
+      "implied_growth": 0.06057,
       "sgr": 0.046521,
+      "implied_minus_sustainable_pts": 0.014049,
       "roic_years_above_wacc": "9/10",
       "roic_by_year": {
         "2016": 0.0239,
@@ -667,38 +887,54 @@
         "2025": 0.1783
       },
       "roic_nm_years": [],
-      "wacc": 0.091353,
-      "rf": 0.04848,
+      "wacc": 0.092242,
+      "rf": 0.04936,
       "rf_currency": "USD",
       "rf_proxy": false,
       "sgr_status": "ok",
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.260956,
       "rdcf": {
-        "ev": 291539802000.0,
+        "ev": 298621940500.0,
         "fcf_adj": 8918000000.0,
-        "market_cap": 265309802000.0,
+        "market_cap": 272391940500.0,
         "net_debt": 26230000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
+      "epv_inputs": {
+        "nopat": 8817084241.0,
+        "net_debt": 26230000000.0,
+        "shares": 472299998.9754476
+      },
+      "common_rate": {
+        "wacc": 0.092242,
+        "no_growth_multiple": 10.84,
+        "epv_per_share": 146.848271,
+        "epv_vs_price_pct": -0.7454,
+        "implied_growth": 0.060569,
+        "implied_minus_sustainable_pts": 0.014048
+      },
       "flags": [],
-      "score": 41.5,
       "n_flags": 0,
       "consensus_median": 792.5,
       "currency": "USD",
       "source": "SEC EDGAR 10-K",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 576.735,
+      "ecart_pct": -0.7454
     },
     {
       "ticker": "ASML",
-      "prix": 1198.0,
-      "epv_per_share": 298.363005,
-      "re_per_share": 283.489361,
-      "ecart_pct": -0.7509,
-      "implied_growth": 0.061301,
+      "price": 1222.0,
+      "epv_per_share": 298.922396,
+      "re_per_share": 284.103262,
+      "epv_vs_price_pct": -0.7554,
+      "no_growth_multiple": 11.58,
+      "implied_growth": 0.061624,
       "sgr": -0.03516,
+      "implied_minus_sustainable_pts": "N/D",
       "roic_years_above_wacc": "10/10",
       "roic_by_year": {
         "2016": 0.1477,
@@ -713,43 +949,63 @@
         "2025": 0.8381
       },
       "roic_nm_years": [],
-      "wacc": 0.086552,
-      "rf": 0.0333,
+      "wacc": 0.086377,
+      "rf": 0.0331,
       "rf_currency": "EUR",
       "rf_proxy": false,
       "sgr_status": "n/m",
       "sgr_nm_reason": "negative_net_reinvestment",
       "sgr_rr": -0.041949,
       "rdcf": {
-        "ev": 457393600000.0,
+        "ev": 466727200000.0,
         "fcf_adj": 10882600000.0,
-        "market_cap": 465902200000.0,
+        "market_cap": 475235800000.0,
         "net_debt": -8508600000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
+      },
+      "epv_inputs": {
+        "nopat": 9306476872.0,
+        "net_debt": -8508600000.0,
+        "shares": 388900000.15108097
+      },
+      "common_rate": {
+        "wacc": 0.102611,
+        "no_growth_multiple": 9.75,
+        "epv_per_share": 255.092849,
+        "epv_vs_price_pct": -0.7912,
+        "implied_growth": 0.077487,
+        "implied_minus_sustainable_pts": "N/D"
       },
       "flags": [
         {
           "id": "sgr_not_meaningful",
           "severity": "info"
+        },
+        {
+          "id": "currency_rate_gap",
+          "severity": "medium"
         }
       ],
-      "score": 47.8,
-      "n_flags": 1,
+      "n_flags": 2,
       "consensus_median": 2100.0,
       "currency": "EUR",
       "source": "SEC EDGAR 20-F",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 1222.0,
+      "ecart_pct": -0.7554
     },
     {
       "ticker": "TSM",
-      "prix": 2180.0,
-      "epv_per_share": 807.236445,
-      "re_per_share": 1222.192564,
-      "ecart_pct": -0.6297,
-      "implied_growth": 0.067824,
+      "price": 2280.0,
+      "epv_per_share": 904.553245,
+      "re_per_share": 1309.302941,
+      "epv_vs_price_pct": -0.6033,
+      "no_growth_multiple": 12.98,
+      "implied_growth": 0.058301,
       "sgr": 0.211493,
+      "implied_minus_sustainable_pts": -0.153192,
       "roic_years_above_wacc": "6/6",
       "roic_by_year": {
         "2020": 0.3907,
@@ -760,43 +1016,63 @@
         "2025": 0.5816
       },
       "roic_nm_years": [],
-      "wacc": 0.087648,
-      "rf": 0.04848,
+      "wacc": 0.077047,
+      "rf": 0.037843,
       "rf_currency": "TWD",
       "rf_proxy": true,
       "sgr_status": "ok",
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.363647,
       "rdcf": {
-        "ev": 53935201646341.836,
+        "ev": 56528151088834.586,
         "fcf_adj": 1001319000000.0,
-        "market_cap": 56526297846341.836,
+        "market_cap": 59119247288834.586,
         "net_debt": -2591096200000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
+      },
+      "epv_inputs": {
+        "nopat": 1607478855759.0002,
+        "net_debt": -2591096200000.0,
+        "shares": 25929494427.717197
+      },
+      "common_rate": {
+        "wacc": 0.088558,
+        "no_growth_multiple": 11.29,
+        "epv_per_share": 799.968071,
+        "epv_vs_price_pct": -0.6491,
+        "implied_growth": 0.069611,
+        "implied_minus_sustainable_pts": -0.141882
       },
       "flags": [
         {
           "id": "rf_currency_proxy",
           "severity": "medium"
+        },
+        {
+          "id": "currency_rate_gap",
+          "severity": "medium"
         }
       ],
-      "score": 47.8,
-      "n_flags": 1,
+      "n_flags": 2,
       "consensus_median": 3320.0,
       "currency": "TWD",
       "source": "SEC EDGAR 20-F",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 2280.0,
+      "ecart_pct": -0.6033
     },
     {
       "ticker": "RACE",
-      "prix": 376.65,
-      "epv_per_share": 140.341426,
-      "re_per_share": 129.011078,
-      "ecart_pct": -0.6274,
-      "implied_growth": 0.039928,
+      "price": 369.5,
+      "epv_per_share": 140.634376,
+      "re_per_share": 129.297163,
+      "epv_vs_price_pct": -0.6194,
+      "no_growth_multiple": 14.43,
+      "implied_growth": 0.039211,
       "sgr": -0.019111,
+      "implied_minus_sustainable_pts": "N/D",
       "roic_years_above_wacc": "7/7",
       "roic_by_year": {
         "2016": -3.1573,
@@ -815,43 +1091,63 @@
         "2017",
         "2020"
       ],
-      "wacc": 0.069451,
-      "rf": 0.0333,
+      "wacc": 0.069298,
+      "rf": 0.0331,
       "rf_currency": "EUR",
       "rf_proxy": false,
       "sgr_status": "n/m",
       "sgr_nm_reason": "negative_net_reinvestment",
       "sgr_rr": -0.028507,
       "rdcf": {
-        "ev": 65661702097.098206,
+        "ev": 64387374993.303566,
         "fcf_adj": 1864096000.0,
-        "market_cap": 67129413097.098206,
+        "market_cap": 65855085993.303566,
         "net_debt": -1467711000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
+      },
+      "epv_inputs": {
+        "nopat": 1635232432.736,
+        "net_debt": -1467711000.0,
+        "shares": 178227566.9107017
+      },
+      "common_rate": {
+        "wacc": 0.085558,
+        "no_growth_multiple": 11.69,
+        "epv_per_share": 115.471875,
+        "epv_vs_price_pct": -0.6875,
+        "implied_growth": 0.055014,
+        "implied_minus_sustainable_pts": "N/D"
       },
       "flags": [
         {
           "id": "sgr_not_meaningful",
           "severity": "info"
+        },
+        {
+          "id": "currency_rate_gap",
+          "severity": "medium"
         }
       ],
-      "score": 47.8,
-      "n_flags": 1,
+      "n_flags": 2,
       "consensus_median": 405.5,
       "currency": "EUR",
       "source": "SEC EDGAR 20-F",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 369.5,
+      "ecart_pct": -0.6194
     },
     {
       "ticker": "RMS.PA",
-      "prix": 1283.5,
-      "epv_per_share": 659.540534,
-      "re_per_share": 561.874192,
-      "ecart_pct": -0.4861,
-      "implied_growth": 0.041973,
+      "price": 1269.0,
+      "epv_per_share": 661.097027,
+      "re_per_share": 563.483766,
+      "epv_vs_price_pct": -0.479,
+      "no_growth_multiple": 13.08,
+      "implied_growth": 0.041339,
       "sgr": -0.001055,
+      "implied_minus_sustainable_pts": "N/D",
       "roic_years_above_wacc": "7/7",
       "roic_by_year": {
         "2019": 0.7006,
@@ -863,20 +1159,33 @@
         "2025": 0.6594
       },
       "roic_nm_years": [],
-      "wacc": 0.076654,
-      "rf": 0.0333,
+      "wacc": 0.076435,
+      "rf": 0.0331,
       "rf_currency": "EUR",
       "rf_proxy": false,
       "sgr_status": "n/m",
       "sgr_nm_reason": "negative_net_reinvestment",
       "sgr_rr": -0.0016,
       "rdcf": {
-        "ev": 122611670536.3362,
+        "ev": 121088615045.27513,
         "fcf_adj": 4081000000.0,
-        "market_cap": 134816670536.3362,
+        "market_cap": 133293615045.27513,
         "net_debt": -12205000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
+      },
+      "epv_inputs": {
+        "nopat": 4374809482.0,
+        "net_debt": -12205000000.0,
+        "shares": 105038309.77871794
+      },
+      "common_rate": {
+        "wacc": 0.092695,
+        "no_growth_multiple": 10.79,
+        "epv_per_share": 565.51504,
+        "epv_vs_price_pct": -0.5544,
+        "implied_growth": 0.057069,
+        "implied_minus_sustainable_pts": "N/D"
       },
       "flags": [
         {
@@ -886,24 +1195,31 @@
         {
           "id": "secondary_field",
           "severity": "info"
+        },
+        {
+          "id": "currency_rate_gap",
+          "severity": "medium"
         }
       ],
-      "score": 44.0,
-      "n_flags": 2,
+      "n_flags": 3,
       "consensus_median": 1473.15,
       "currency": "EUR",
       "source": "ESEF (filings.xbrl.org)",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 1269.0,
+      "ecart_pct": -0.479
     },
     {
       "ticker": "LDO.MI",
-      "prix": 52.18,
-      "epv_per_share": 41.354246,
-      "re_per_share": 51.751902,
-      "ecart_pct": -0.2075,
-      "implied_growth": 0.031836,
+      "price": 52.19,
+      "epv_per_share": 41.123742,
+      "re_per_share": 50.92616,
+      "epv_vs_price_pct": -0.212,
+      "no_growth_multiple": 17.61,
+      "implied_growth": 0.032142,
       "sgr": 0.115456,
+      "implied_minus_sustainable_pts": -0.083314,
       "roic_years_above_wacc": "4/4",
       "roic_by_year": {
         "2022": 0.0877,
@@ -912,38 +1228,59 @@
         "2025": 0.1356
       },
       "roic_nm_years": [],
-      "wacc": 0.056475,
-      "rf": 0.0333,
+      "wacc": 0.056783,
+      "rf": 0.0331,
       "rf_currency": "EUR",
       "rf_proxy": false,
       "sgr_status": "ok",
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.851558,
       "rdcf": {
-        "ev": 30738962960.0,
+        "ev": 30744730680.0,
         "fcf_adj": 734000000.0,
-        "market_cap": 30095962960.0,
+        "market_cap": 30101730680.0,
         "net_debt": 643000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
-      "flags": [],
-      "score": 50.3,
-      "n_flags": 0,
+      "epv_inputs": {
+        "nopat": 1383347250.0,
+        "net_debt": 643000000.0,
+        "shares": 576771995.8940556
+      },
+      "common_rate": {
+        "wacc": 0.072688,
+        "no_growth_multiple": 13.76,
+        "epv_per_share": 31.881282,
+        "epv_vs_price_pct": -0.3891,
+        "implied_growth": 0.047676,
+        "implied_minus_sustainable_pts": -0.06778
+      },
+      "flags": [
+        {
+          "id": "currency_rate_gap",
+          "severity": "medium"
+        }
+      ],
+      "n_flags": 1,
       "consensus_median": 68.0,
       "currency": "EUR",
       "source": "Yahoo Finance statements (secondary) — ESEF 2024 incomplete (ebit, ocf, capex, pretax_income not tagged)",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 52.19,
+      "ecart_pct": -0.212
     },
     {
       "ticker": "ROP.SW",
-      "prix": 404.1,
-      "epv_per_share": 622.318494,
-      "re_per_share": 661.869337,
-      "ecart_pct": 0.54,
-      "implied_growth": -0.00651,
+      "price": 403.7,
+      "epv_per_share": 621.768972,
+      "re_per_share": 661.115671,
+      "epv_vs_price_pct": 0.5402,
+      "no_growth_multiple": 34.31,
+      "implied_growth": -0.006519,
       "sgr": 0.048016,
+      "implied_minus_sustainable_pts": -0.054535,
       "roic_years_above_wacc": "4/4",
       "roic_by_year": {
         "2022": 0.3324,
@@ -952,7 +1289,7 @@
         "2025": 0.3006
       },
       "roic_nm_years": [],
-      "wacc": 0.029117,
+      "wacc": 0.029142,
       "rf": 0.0051,
       "rf_currency": "CHF",
       "rf_proxy": false,
@@ -960,30 +1297,51 @@
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.15971,
       "rdcf": {
-        "ev": 340652300000.0,
+        "ev": 340331100000.0,
         "fcf_adj": 12216000000.0,
-        "market_cap": 324492300000.0,
+        "market_cap": 324171100000.0,
         "net_debt": 16160000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
-      "flags": [],
-      "score": 77.8,
-      "n_flags": 0,
+      "epv_inputs": {
+        "nopat": 15020932572.0,
+        "net_debt": 16160000000.0,
+        "shares": 802999999.6282755
+      },
+      "common_rate": {
+        "wacc": 0.072666,
+        "no_growth_multiple": 13.76,
+        "epv_per_share": 237.299791,
+        "epv_vs_price_pct": -0.4122,
+        "implied_growth": 0.035497,
+        "implied_minus_sustainable_pts": -0.012519
+      },
+      "flags": [
+        {
+          "id": "currency_rate_gap",
+          "severity": "medium"
+        }
+      ],
+      "n_flags": 1,
       "consensus_median": 410.0,
       "currency": "CHF",
       "source": "Yahoo Finance statements (secondary) — Switzerland: no ESEF, no SEC filing",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 403.7,
+      "ecart_pct": 0.5402
     },
     {
       "ticker": "NESN.SW",
-      "prix": 87.34,
-      "epv_per_share": 152.150947,
-      "re_per_share": 152.141279,
-      "ecart_pct": 0.7421,
-      "implied_growth": -0.021195,
+      "price": 86.82,
+      "epv_per_share": 152.073214,
+      "re_per_share": 152.044505,
+      "epv_vs_price_pct": 0.7516,
+      "no_growth_multiple": 36.58,
+      "implied_growth": -0.021466,
       "sgr": 0.027865,
+      "implied_minus_sustainable_pts": -0.049331,
       "roic_years_above_wacc": "4/4",
       "roic_by_year": {
         "2022": 0.3365,
@@ -992,7 +1350,7 @@
         "2025": 0.3924
       },
       "roic_nm_years": [],
-      "wacc": 0.027325,
+      "wacc": 0.027339,
       "rf": 0.0051,
       "rf_currency": "CHF",
       "rf_proxy": false,
@@ -1000,30 +1358,51 @@
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.07101,
       "rdcf": {
-        "ev": 219057840000.0,
+        "ev": 217718319999.99997,
         "fcf_adj": 10859000000.0,
-        "market_cap": 224987840000.0,
+        "market_cap": 223648319999.99997,
         "net_debt": -5930000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
-      "flags": [],
-      "score": 74.0,
-      "n_flags": 0,
+      "epv_inputs": {
+        "nopat": 10547839621.0,
+        "net_debt": -5930000000.0,
+        "shares": 2576000000.0805655
+      },
+      "common_rate": {
+        "wacc": 0.071599,
+        "no_growth_multiple": 13.97,
+        "epv_per_share": 59.490782,
+        "epv_vs_price_pct": -0.3148,
+        "implied_growth": 0.020691,
+        "implied_minus_sustainable_pts": -0.007174
+      },
+      "flags": [
+        {
+          "id": "currency_rate_gap",
+          "severity": "medium"
+        }
+      ],
+      "n_flags": 1,
       "consensus_median": 90.35,
       "currency": "CHF",
       "source": "Yahoo Finance statements (secondary) — Switzerland: no ESEF, no SEC filing",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 86.82,
+      "ecart_pct": 0.7516
     },
     {
       "ticker": "GEBN.SW",
-      "prix": 591.4,
-      "epv_per_share": 441.541939,
-      "re_per_share": 471.644308,
-      "ecart_pct": -0.2534,
-      "implied_growth": 0.005919,
+      "price": 579.8,
+      "epv_per_share": 443.061251,
+      "re_per_share": 473.058437,
+      "epv_vs_price_pct": -0.2358,
+      "no_growth_multiple": 24.66,
+      "implied_growth": 0.005143,
       "sgr": 0.012875,
+      "implied_minus_sustainable_pts": -0.007732,
       "roic_years_above_wacc": "4/4",
       "roic_by_year": {
         "2022": 0.3186,
@@ -1032,7 +1411,7 @@
         "2025": 0.2801
       },
       "roic_nm_years": [],
-      "wacc": 0.040685,
+      "wacc": 0.040552,
       "rf": 0.0051,
       "rf_currency": "CHF",
       "rf_proxy": false,
@@ -1040,30 +1419,51 @@
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.045969,
       "rdcf": {
-        "ev": 20312178800.0,
+        "ev": 19927731600.0,
         "fcf_adj": 702000000.0,
-        "market_cap": 19600178800.0,
+        "market_cap": 19215731600.0,
         "net_debt": 712000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
-      "flags": [],
-      "score": 47.8,
-      "n_flags": 0,
+      "epv_inputs": {
+        "nopat": 624328947.2,
+        "net_debt": 712000000.0,
+        "shares": 33142000.037147313
+      },
+      "common_rate": {
+        "wacc": 0.084291,
+        "no_growth_multiple": 11.86,
+        "epv_per_share": 202.005546,
+        "epv_vs_price_pct": -0.6516,
+        "implied_growth": 0.047394,
+        "implied_minus_sustainable_pts": 0.034519
+      },
+      "flags": [
+        {
+          "id": "currency_rate_gap",
+          "severity": "medium"
+        }
+      ],
+      "n_flags": 1,
       "consensus_median": 600.0,
       "currency": "CHF",
       "source": "Yahoo Finance statements (secondary) — Switzerland: no ESEF, no SEC filing",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 579.8,
+      "ecart_pct": -0.2358
     },
     {
       "ticker": "6954.T",
-      "prix": 5339.0,
-      "epv_per_share": 3061.794654,
-      "re_per_share": 2743.17595,
-      "ecart_pct": -0.4265,
-      "implied_growth": 0.010179,
+      "price": 5481.0,
+      "epv_per_share": 3060.063794,
+      "re_per_share": 2741.069375,
+      "epv_vs_price_pct": -0.4417,
+      "no_growth_multiple": 15.36,
+      "implied_growth": 0.011811,
       "sgr": -0.031795,
+      "implied_minus_sustainable_pts": "N/D",
       "roic_years_above_wacc": "4/4",
       "roic_by_year": {
         "2023": 0.1332,
@@ -1072,43 +1472,63 @@
         "2026": 0.1232
       },
       "roic_nm_years": [],
-      "wacc": 0.065061,
-      "rf": 0.02704,
+      "wacc": 0.065111,
+      "rf": 0.02709,
       "rf_currency": "JPY",
       "rf_proxy": false,
       "sgr_status": "n/m",
       "sgr_nm_reason": "negative_net_reinvestment",
       "sgr_rr": -0.258142,
       "rdcf": {
-        "ev": 4228228916140.0,
+        "ev": 4360736537060.0,
         "fcf_adj": 229715000000.0,
-        "market_cap": 4982099916140.0,
+        "market_cap": 5114607537060.0,
         "net_debt": -753871000000.0,
         "fiscal_year": 2026,
         "fcf_basis": "last_year"
+      },
+      "epv_inputs": {
+        "nopat": 136839301712.99998,
+        "net_debt": -753871000000.0,
+        "shares": 933152260.1334815
+      },
+      "common_rate": {
+        "wacc": 0.087381,
+        "no_growth_multiple": 11.44,
+        "epv_per_share": 2486.066426,
+        "epv_vs_price_pct": -0.5464,
+        "implied_growth": 0.032966,
+        "implied_minus_sustainable_pts": "N/D"
       },
       "flags": [
         {
           "id": "sgr_not_meaningful",
           "severity": "info"
+        },
+        {
+          "id": "currency_rate_gap",
+          "severity": "medium"
         }
       ],
-      "score": 44.0,
-      "n_flags": 1,
+      "n_flags": 2,
       "consensus_median": 7000.0,
       "currency": "JPY",
       "source": "Yahoo Finance statements (secondary) — Japan: EDINET requires an API key",
       "fiscal_year_end": "2026-03-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 5481.0,
+      "ecart_pct": -0.4417
     },
     {
       "ticker": "2222.SR",
-      "prix": 26.38,
-      "epv_per_share": 24.256512,
-      "re_per_share": 50.174474,
-      "ecart_pct": -0.0805,
-      "implied_growth": 0.011954,
+      "price": 26.66,
+      "epv_per_share": 23.95925,
+      "re_per_share": 49.842103,
+      "epv_vs_price_pct": -0.1013,
+      "no_growth_multiple": 15.75,
+      "implied_growth": 0.013201,
       "sgr": 0.054099,
+      "implied_minus_sustainable_pts": -0.040898,
       "roic_years_above_wacc": "4/4",
       "roic_by_year": {
         "2022": 0.4688,
@@ -1117,20 +1537,33 @@
         "2025": 0.2457
       },
       "roic_nm_years": [],
-      "wacc": 0.062701,
-      "rf": 0.04848,
+      "wacc": 0.063478,
+      "rf": 0.04936,
       "rf_currency": "SAR",
       "rf_proxy": true,
       "sgr_status": "ok",
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.220209,
       "rdcf": {
-        "ev": 6388190160000.0,
+        "ev": 6455917120000.0,
         "fcf_adj": 320354000000.0,
-        "market_cap": 6380847160000.0,
+        "market_cap": 6448574120000.0,
         "net_debt": 7343000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
+      },
+      "epv_inputs": {
+        "nopat": 368340167208.0,
+        "net_debt": 7343000000.0,
+        "shares": 241881997460.93243
+      },
+      "common_rate": {
+        "wacc": 0.063478,
+        "no_growth_multiple": 15.75,
+        "epv_per_share": 23.959203,
+        "epv_vs_price_pct": -0.1013,
+        "implied_growth": 0.013201,
+        "implied_minus_sustainable_pts": -0.040898
       },
       "flags": [
         {
@@ -1138,22 +1571,25 @@
           "severity": "info"
         }
       ],
-      "score": 57.9,
       "n_flags": 1,
       "consensus_median": 29.55,
       "currency": "SAR",
       "source": "Yahoo Finance statements (secondary) — Saudi Arabia: no public XBRL feed",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 26.66,
+      "ecart_pct": -0.1013
     },
     {
       "ticker": "600111.SS",
-      "prix": 32.36,
-      "epv_per_share": 23.969789,
-      "re_per_share": 23.668628,
-      "ecart_pct": -0.2593,
-      "implied_growth": 0.03177,
+      "price": 32.57,
+      "epv_per_share": 24.05134,
+      "re_per_share": 23.716986,
+      "epv_vs_price_pct": -0.2615,
+      "no_growth_multiple": 27.34,
+      "implied_growth": 0.031678,
       "sgr": 0.102769,
+      "implied_minus_sustainable_pts": -0.071091,
       "roic_years_above_wacc": "4/4",
       "roic_by_year": {
         "2022": 0.4221,
@@ -1162,43 +1598,63 @@
         "2025": 0.1265
       },
       "roic_nm_years": [],
-      "wacc": 0.036694,
-      "rf": 0.01597,
+      "wacc": 0.036571,
+      "rf": 0.01584,
       "rf_currency": "CNY",
       "rf_proxy": false,
       "sgr_status": "ok",
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.81256,
       "rdcf": {
-        "ev": 117670604359.7,
+        "ev": 118429825710.98,
         "fcf_adj": 561662295.295,
-        "market_cap": 116992394892.48,
+        "market_cap": 117751616243.76,
         "net_debt": 678209467.22,
         "fiscal_year": 2025,
         "fcf_basis": "median_5y"
+      },
+      "epv_inputs": {
+        "nopat": 3204785359.1045504,
+        "net_debt": 678209467.22,
+        "shares": 3615339834.8103113
+      },
+      "common_rate": {
+        "wacc": 0.069845,
+        "no_growth_multiple": 14.32,
+        "epv_per_share": 12.503882,
+        "epv_vs_price_pct": -0.6161,
+        "implied_growth": 0.064796,
+        "implied_minus_sustainable_pts": -0.037973
       },
       "flags": [
         {
           "id": "fcf_basis_median",
           "severity": "info"
+        },
+        {
+          "id": "currency_rate_gap",
+          "severity": "medium"
         }
       ],
-      "score": 38.8,
-      "n_flags": 1,
+      "n_flags": 2,
       "consensus_median": 56.0,
       "currency": "CNY",
       "source": "Yahoo Finance statements (secondary) — China: no public XBRL feed",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 32.57,
+      "ecart_pct": -0.2615
     },
     {
       "ticker": "KAP.IL",
-      "prix": 24803.794592,
-      "epv_per_share": 33435.180993,
-      "re_per_share": 29654.975416,
-      "ecart_pct": 0.348,
-      "implied_growth": -0.018175,
+      "price": 25048.531799,
+      "epv_per_share": 16307.293631,
+      "re_per_share": 13771.99522,
+      "epv_vs_price_pct": -0.349,
+      "no_growth_multiple": 6.38,
+      "implied_growth": 0.058385,
       "sgr": "N/D",
+      "implied_minus_sustainable_pts": "N/D",
       "roic_years_above_wacc": "4/4",
       "roic_by_year": {
         "2022": 0.281,
@@ -1207,81 +1663,122 @@
         "2025": 0.3006
       },
       "roic_nm_years": [],
-      "wacc": 0.074004,
-      "rf": 0.04848,
+      "wacc": 0.156741,
+      "rf": 0.133363,
       "rf_currency": "KZT",
       "rf_proxy": true,
       "sgr_status": "N/D",
       "sgr_nm_reason": null,
       "sgr_rr": "N/D",
       "rdcf": {
-        "ev": 6176997754071.302,
+        "ev": 6240472061875.305,
         "fcf_adj": 579929000000.0,
-        "market_cap": 6433037754071.302,
+        "market_cap": 6496512061875.305,
         "net_debt": -256040000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
+      },
+      "epv_inputs": {
+        "nopat": 622792056664.0,
+        "net_debt": -256040000000.0,
+        "shares": 259356999.9969076
+      },
+      "common_rate": {
+        "wacc": 0.073261,
+        "no_growth_multiple": 13.65,
+        "epv_per_share": 33764.648087,
+        "epv_vs_price_pct": 0.348,
+        "implied_growth": -0.017997,
+        "implied_minus_sustainable_pts": "N/D"
       },
       "flags": [
         {
           "id": "rf_currency_proxy",
           "severity": "medium"
+        },
+        {
+          "id": "currency_rate_gap",
+          "severity": "medium"
         }
       ],
-      "score": 72.8,
-      "n_flags": 1,
+      "n_flags": 2,
       "consensus_median": 24622.5,
       "currency": "KZT",
       "source": "Yahoo Finance statements (secondary) — Kazakhstan: no public XBRL feed",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 25048.531799,
+      "ecart_pct": -0.349
     },
     {
       "ticker": "SAF.PA",
-      "prix": 305.1,
-      "epv_per_share": 121.590627,
-      "re_per_share": 402.519652,
-      "ecart_pct": -0.6015,
-      "implied_growth": 0.035697,
+      "price": 304.2,
+      "epv_per_share": 121.609477,
+      "re_per_share": 400.819268,
+      "epv_vs_price_pct": -0.6002,
+      "no_growth_multiple": 14.87,
+      "implied_growth": 0.035595,
       "sgr": 0.12519,
+      "implied_minus_sustainable_pts": -0.089595,
       "roic_years_above_wacc": "2/2",
       "roic_by_year": {
         "2023": 0.2189,
         "2025": 0.2611
       },
       "roic_nm_years": [],
-      "wacc": 0.067248,
-      "rf": 0.0333,
+      "wacc": 0.067237,
+      "rf": 0.0331,
       "rf_currency": "EUR",
       "rf_proxy": false,
       "sgr_status": "ok",
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.479422,
       "rdcf": {
-        "ev": 125134129538.6,
+        "ev": 124758034761.2,
         "fcf_adj": 3812000000.0,
-        "market_cap": 127496129538.6,
+        "market_cap": 127120034761.2,
         "net_debt": -2362000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
-      "flags": [],
-      "score": 43.8,
-      "n_flags": 0,
+      "epv_inputs": {
+        "nopat": 3258088288.0,
+        "net_debt": -2362000000.0,
+        "shares": 417883084.7805191
+      },
+      "common_rate": {
+        "wacc": 0.083334,
+        "no_growth_multiple": 12.0,
+        "epv_per_share": 99.211289,
+        "epv_vs_price_pct": -0.6739,
+        "implied_growth": 0.051214,
+        "implied_minus_sustainable_pts": -0.073976
+      },
+      "flags": [
+        {
+          "id": "currency_rate_gap",
+          "severity": "medium"
+        }
+      ],
+      "n_flags": 1,
       "consensus_median": 351.5,
       "currency": "EUR",
       "source": "Yahoo Finance statements (secondary) — ESEF report not indexed on filings.xbrl.org",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 304.2,
+      "ecart_pct": -0.6002
     },
     {
       "ticker": "RHM.DE",
-      "prix": 791.1,
-      "epv_per_share": 442.666219,
-      "re_per_share": 348.214741,
-      "ecart_pct": -0.4404,
-      "implied_growth": 0.023832,
+      "price": 774.4,
+      "epv_per_share": 439.0053,
+      "re_per_share": 340.807135,
+      "epv_vs_price_pct": -0.4331,
+      "no_growth_multiple": 15.53,
+      "implied_growth": 0.023516,
       "sgr": 0.207868,
+      "implied_minus_sustainable_pts": -0.184352,
       "roic_years_above_wacc": "4/4",
       "roic_by_year": {
         "2022": 0.1948,
@@ -1290,32 +1787,190 @@
         "2025": 0.2964
       },
       "roic_nm_years": [],
-      "wacc": 0.063855,
-      "rf": 0.0333,
+      "wacc": 0.064407,
+      "rf": 0.0331,
       "rf_currency": "EUR",
       "rf_proxy": false,
       "sgr_status": "ok",
       "sgr_nm_reason": "N/D",
       "sgr_rr": 0.701354,
       "rdcf": {
-        "ev": 36197726000.0,
+        "ev": 35418504000.0,
         "fcf_adj": 1415000000.0,
-        "market_cap": 36912726000.0,
+        "market_cap": 36133504000.0,
         "net_debt": -715000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
-      "flags": [],
-      "score": 47.8,
-      "n_flags": 0,
+      "epv_inputs": {
+        "nopat": 1273252584.0,
+        "net_debt": -715000000.0,
+        "shares": 46659999.95124601
+      },
+      "common_rate": {
+        "wacc": 0.080559,
+        "no_growth_multiple": 12.41,
+        "epv_per_share": 354.054113,
+        "epv_vs_price_pct": -0.5428,
+        "implied_growth": 0.039048,
+        "implied_minus_sustainable_pts": -0.16882
+      },
+      "flags": [
+        {
+          "id": "currency_rate_gap",
+          "severity": "medium"
+        }
+      ],
+      "n_flags": 1,
       "consensus_median": 1275.0,
       "currency": "EUR",
       "source": "Yahoo Finance statements (secondary) — ESEF report not indexed on filings.xbrl.org",
       "fiscal_year_end": "2025-12-31",
-      "stale_financials": false
+      "stale_financials": false,
+      "prix": 774.4,
+      "ecart_pct": -0.4331
     }
   ],
-  "note": "prix et valeurs par action dans la devise des comptes (champ currency)",
+  "note": "price and per-share values in the currency of the accounts (field currency)",
+  "common_rate": {
+    "rf": 0.04936,
+    "currency": "USD",
+    "definition": "Risk-free rate of the currency in which the equity risk premium is measured (Damodaran implied ERP: S&P 500 against the US 10-year). The common-rate view swaps each company's own risk-free rate for this one, in the cost of equity and in the cost of debt; beta, leverage and tax stay the company's own.",
+    "gap_flag_threshold": 0.01
+  },
+  "units": {
+    "ticker": {
+      "unit": "text",
+      "definition": "Ticker of the listing used for the price."
+    },
+    "price": {
+      "unit": "per_share",
+      "definition": "Share price used in the valuation, in the currency of the accounts (field currency)."
+    },
+    "epv_per_share": {
+      "unit": "per_share",
+      "definition": "Earnings power value per share: NOPAT / WACC minus net debt, divided by diluted shares (zero growth)."
+    },
+    "re_per_share": {
+      "unit": "per_share",
+      "definition": "Residual earnings value per share (book value plus discounted excess returns)."
+    },
+    "epv_vs_price_pct": {
+      "unit": "fraction",
+      "definition": "EPV per share divided by price, minus one.",
+      "sign": "positive = price below the no-growth value"
+    },
+    "no_growth_multiple": {
+      "unit": "multiple",
+      "definition": "1 / WACC: what one unit of NOPAT is worth with zero growth (EV / NOPAT behind the EPV)."
+    },
+    "implied_growth": {
+      "unit": "fraction",
+      "definition": "Perpetual FCF growth that makes the reverse DCF equal the market enterprise value: (WACC x EV - FCF) / (EV + FCF).",
+      "sign": "higher = the price assumes more growth"
+    },
+    "sgr": {
+      "unit": "fraction",
+      "definition": "Sustainable growth rate: ROIC x reinvestment rate (sgr_status says whether it is meaningful)."
+    },
+    "implied_minus_sustainable_pts": {
+      "unit": "fraction",
+      "definition": "Implied growth minus sustainable growth, in rate points (0.02 = 2 points).",
+      "sign": "positive = the price assumes more growth than the company finances itself"
+    },
+    "roic_years_above_wacc": {
+      "unit": "text",
+      "definition": "Fiscal years with ROIC above today's WACC / fiscal years counted. Years listed in roic_nm_years are excluded from both numbers."
+    },
+    "roic_by_year": {
+      "unit": "fraction",
+      "definition": "Return on invested capital per fiscal year."
+    },
+    "roic_nm_years": {
+      "unit": "list",
+      "definition": "Fiscal years whose ROIC is not meaningful (invested capital below thresholds.ic_nm_min_share_of_assets of total assets): excluded from the count."
+    },
+    "wacc": {
+      "unit": "fraction",
+      "definition": "Weighted average cost of capital, built on the risk-free rate of the currency of the accounts."
+    },
+    "rf": {
+      "unit": "fraction",
+      "definition": "10-year risk-free rate of the currency of the accounts (rf_currency)."
+    },
+    "rf_currency": {
+      "unit": "text",
+      "definition": "Currency of the risk-free rate."
+    },
+    "rf_proxy": {
+      "unit": "boolean",
+      "definition": "True when the currency has no free 10-year yield and a substitute is used (see flag rf_currency_proxy)."
+    },
+    "sgr_status": {
+      "unit": "text",
+      "definition": "ok, n/m (not meaningful, reason in sgr_nm_reason) or N/D (not available)."
+    },
+    "sgr_nm_reason": {
+      "unit": "text",
+      "definition": "Why sustainable growth is not meaningful."
+    },
+    "sgr_rr": {
+      "unit": "fraction",
+      "definition": "Reinvestment rate used by the sustainable growth rate."
+    },
+    "rdcf": {
+      "unit": "object",
+      "definition": "Reverse DCF inputs (ev, fcf_adj, market_cap, net_debt in the currency of the accounts), enough to recompute implied growth at any WACC."
+    },
+    "epv_inputs": {
+      "unit": "object",
+      "definition": "EPV inputs: nopat and net_debt (currency of the accounts) and diluted shares, enough to recompute EPV at any WACC."
+    },
+    "common_rate": {
+      "unit": "object",
+      "definition": "The same company with the risk-free rate of its currency replaced by the common rate (top-level common_rate): wacc, no_growth_multiple, epv_per_share, epv_vs_price_pct, implied_growth, implied_minus_sustainable_pts."
+    },
+    "flags": {
+      "unit": "list",
+      "definition": "Warnings {id, severity}; severity info < medium < high."
+    },
+    "n_flags": {
+      "unit": "count",
+      "definition": "Number of flags."
+    },
+    "consensus_median": {
+      "unit": "per_share",
+      "definition": "Median analyst target price (external, Yahoo Finance), in the listing currency."
+    },
+    "currency": {
+      "unit": "text",
+      "definition": "Currency of the accounts: prices and per-share values of this row are in it."
+    },
+    "source": {
+      "unit": "text",
+      "definition": "Where the financial statements come from."
+    },
+    "fiscal_year_end": {
+      "unit": "date",
+      "definition": "End of the last fiscal year used."
+    },
+    "stale_financials": {
+      "unit": "boolean",
+      "definition": "True when the last accounts are more than 15 months old."
+    },
+    "prix": {
+      "unit": "per_share",
+      "deprecated": true,
+      "replaced_by": "price",
+      "definition": "Deprecated alias of price, removed after schema 2.x."
+    },
+    "ecart_pct": {
+      "unit": "fraction",
+      "deprecated": true,
+      "replaced_by": "epv_vs_price_pct",
+      "definition": "Deprecated alias of epv_vs_price_pct, removed after schema 2.x."
+    }
+  },
   "out_of_scope": {
     "GLD": "gold ETF: no company accounts",
     "BTC-USD": "crypto-asset: no company accounts",
@@ -1332,7 +1987,8 @@
     "tax_rate_valid_range": [
       0.0,
       0.6
-    ]
+    ],
+    "currency_rate_gap": 0.01
   },
   "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security.",
   "fx": {
@@ -1342,50 +1998,50 @@
       "source": "identity"
     },
     "CHF": {
-      "usd_per_unit": 1.1983222961425781,
-      "date": "2026-11-27",
-      "source": "Yahoo Finance daily close CHFUSD=X",
+      "usd_per_unit": 1.1902069769932992,
+      "date": "2026-11-30",
+      "source": "ECB reference rate (api.frankfurter.app)",
       "peg": null
     },
     "CNY": {
-      "usd_per_unit": 0.15028329193592072,
-      "date": "2026-11-28",
-      "source": "Yahoo Finance daily close CNYUSD=X",
+      "usd_per_unit": 0.1503194287861706,
+      "date": "2026-11-30",
+      "source": "ECB reference rate (api.frankfurter.app)",
       "peg": null
     },
     "EUR": {
-      "usd_per_unit": 1.0972130298614502,
-      "date": "2026-11-27",
-      "source": "Yahoo Finance daily close EURUSD=X",
+      "usd_per_unit": 1.0893958210776304,
+      "date": "2026-11-30",
+      "source": "ECB reference rate (api.frankfurter.app)",
       "peg": null
     },
     "HKD": {
-      "usd_per_unit": 0.12771882116794586,
-      "date": "2026-11-28",
-      "source": "Yahoo Finance daily close HKDUSD=X",
+      "usd_per_unit": 0.12767478678310606,
+      "date": "2026-11-30",
+      "source": "ECB reference rate (api.frankfurter.app)",
       "peg": "Hong Kong dollar pegged to the dollar"
     },
     "JPY": {
-      "usd_per_unit": 0.006278212647885084,
-      "date": "2026-11-27",
-      "source": "Yahoo Finance daily close JPYUSD=X",
+      "usd_per_unit": 0.006264094211976949,
+      "date": "2026-11-30",
+      "source": "ECB reference rate (api.frankfurter.app)",
       "peg": null
     },
     "KZT": {
-      "usd_per_unit": 0.0022617506328970194,
-      "date": "2026-11-27",
+      "usd_per_unit": 0.002187752863392234,
+      "date": "2026-11-30",
       "source": "Yahoo Finance daily close KZTUSD=X",
       "peg": null
     },
     "SAR": {
-      "usd_per_unit": 0.2752942442893982,
-      "date": "2026-11-27",
-      "source": "Yahoo Finance daily close SARUSD=X",
+      "usd_per_unit": 0.26666666666666666,
+      "date": "2026-11-30",
+      "source": "official peg: 3.75 SAR per US dollar",
       "peg": "riyal pegged to the dollar at 3.75"
     },
     "TWD": {
-      "usd_per_unit": 0.030378608033061028,
-      "date": "2026-11-27",
+      "usd_per_unit": 0.030439546331763268,
+      "date": "2026-11-30",
       "source": "Yahoo Finance daily close TWDUSD=X",
       "peg": null
     }

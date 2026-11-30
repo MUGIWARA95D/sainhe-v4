@@ -315,6 +315,22 @@ def load_stock_valuation_map() -> dict | None:
     return vmap
 
 
+def _manifest_add_valuation_map() -> None:
+    """Déclare valuation_map.json dans /data/index.json avec sa version de schéma et son journal de champs :
+    un agent qui revient après un renommage le voit sans relire tout le fichier."""
+    path, vm_path = OUTPUT_DIR / "data" / "index.json", OUTPUT_DIR / "data" / "stock" / "valuation_map.json"
+    try:
+        man, vm = json.loads(path.read_text(encoding="utf-8")), json.loads(vm_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        log.warning("Manifest : valuation_map non déclarée (%s)", e)
+        return
+    man["datasets"] = [d for d in man.get("datasets", []) if d.get("dataset") != "stock/valuation_map"]
+    man["datasets"].append({"dataset": "stock/valuation_map", "url": "/data/stock/valuation_map.json", "as_of": vm.get("as_of"),
+                            "schema_version": vm.get("schema_version", "1.0"), "changelog": vm.get("changelog", []),
+                            "units": "field units, definitions and signs in the file's own units block"})
+    path.write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def publish_stock_data(live: bool) -> int:
     """live → copie data/stock/*.json dans output/data/stock ; sinon supprime ce dossier."""
     dest = OUTPUT_DIR / "data" / "stock"
@@ -387,7 +403,8 @@ def render(currency: str = DEFAULT_CURRENCY):
     # Feature flags
     stock_analysis_live = os.getenv("STOCK_ANALYSIS_LIVE", "false").strip().lower() == "true"
     log.info("STOCK_ANALYSIS_LIVE = %s", stock_analysis_live)
-    publish_stock_data(stock_analysis_live)
+    if publish_stock_data(stock_analysis_live):
+        _manifest_add_valuation_map()
     stock_vmap = load_stock_valuation_map() if stock_analysis_live else None
 
     # Shared base context (EN-only build)

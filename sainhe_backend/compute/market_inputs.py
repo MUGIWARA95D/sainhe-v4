@@ -66,6 +66,44 @@ def _fred_rate(series: str | None) -> tuple[float, str] | None:
     return out
 
 
+def _imf_inflation(country: str) -> tuple[float, list[str]] | None:
+    """Inflation réalisée moyenne (décimale) des config.RF_INFLATION_YEARS derniers exercices CLOS
+    (FMI WEO, indicateur PCPIPCH) et les années retenues, ou None."""
+    import datetime
+    key = f"imf_{country}"
+    if key in _cache:
+        return _cache[key]
+    out = None
+    try:
+        r = requests.get(f"{config.IMF_INFLATION_URL}/{country}", timeout=20)
+        r.raise_for_status()
+        series = (r.json().get("values", {}).get("PCPIPCH", {}) or {}).get(country) or {}
+        last = datetime.date.today().year - 1          # exercices clos seulement, jamais les projections
+        years = [str(y) for y in range(last - config.RF_INFLATION_YEARS + 1, last + 1)]
+        vals = [series.get(y) for y in years]
+        if all(isinstance(v, (int, float)) for v in vals):
+            out = (sum(vals) / len(vals) / 100, years)
+    except Exception as e:
+        log.warning("FMI inflation %s indisponible (%s)", country, type(e).__name__)
+    _cache[key] = out
+    return out
+
+
+def fisher_rf(cur: str, us_rf: float) -> dict | None:
+    """Taux sans risque d'une devise sans taux publié par parité de Fisher sur le 10 ans US, ou None."""
+    loc, us = config.IMF_COUNTRY_BY_CURRENCY.get(cur), config.IMF_COUNTRY_BY_CURRENCY["USD"]
+    if not loc:
+        return None
+    a, b = _imf_inflation(loc), _imf_inflation(us)
+    if not a or not b:
+        return None
+    rf = (1 + us_rf) * (1 + a[0]) / (1 + b[0]) - 1
+    return {"rf": rf, "inflation_local": a[0], "inflation_us": b[0], "years": a[1],
+            "source": (f"PROXY : no free {cur} 10-year yield → US 10Y {us_rf:.2%} adjusted for the inflation "
+                       f"gap (Fisher): {cur} inflation {a[0]:.2%} vs US {b[0]:.2%}, mean {a[1][0]}–{a[1][-1]}, "
+                       f"IMF WEO ({config.IMF_INFLATION_URL})")}
+
+
 def risk_free_info(currency: str | None = "USD") -> dict:
     """{rf, source, currency, field, proxy}. proxy=True : la devise n'a pas de taux publié,
     le US 10Y est utilisé à sa place (à signaler dans le rapport)."""
@@ -92,7 +130,13 @@ def risk_free_info(currency: str | None = "USD") -> dict:
                 "source": f"FRED {config.RF_FRED_SERIES_BY_CURRENCY[cur]} (OECD long-term yield, {fred[1]})"}
     else:
         us = _field_rate(data, config.RF_FIELD_BY_CURRENCY["USD"])
-        if us is not None:
+        fisher = (fisher_rf(cur, us) if us is not None and cur != "USD" and not config.RF_USD_PEGS.get(cur)
+                  else None)
+        if fisher is not None:
+            info = {"rf": fisher["rf"], "currency": cur, "field": "us_10y+imf_inflation", "proxy": True,
+                    "proxy_reason": "inflation_differential", "source": fisher["source"],
+                    "inflation": {k: fisher[k] for k in ("inflation_local", "inflation_us", "years")}}
+        elif us is not None:
             peg = config.RF_USD_PEGS.get(cur)
             info = {"rf": us, "currency": cur, "field": "us_10y", "proxy": cur != "USD",
                     "proxy_reason": ("usd_peg" if peg else "no_source") if cur != "USD" else None,

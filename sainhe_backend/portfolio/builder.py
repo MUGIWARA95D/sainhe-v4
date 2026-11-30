@@ -2,7 +2,7 @@
 
 Sort portfolio_report.json structuré en 4 blocs (Performance → Risque → HRP → Simulation)
 + la TABLE CROISÉE par holding qui joint :
-  poids | return contrib | beta contrib | cluster HRP | EPV vs prix | n_flags | score
+  poids | return contrib | beta contrib | cluster HRP | EPV vs prix | n_flags
 C'est le différenciateur du plan : aucune banque privée ne croise fondamental et risque
 portefeuille dans une seule vue.
 """
@@ -170,8 +170,6 @@ def build_portfolio_report(
             "hrp_cluster": clusters.get(t),
             "epv_vs_price_pct": ecart,
             "n_flags": len(sa.get("bloc_B_flags", [])) if isinstance(sa, dict) else None,
-            "composite_score": (sa.get("score_composite", {}) or {}).get("value_0_100")
-                                if isinstance(sa, dict) else None,
         })
     crossed.sort(key=lambda r: r["weight"], reverse=True)
 

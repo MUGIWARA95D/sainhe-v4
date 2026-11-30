@@ -245,11 +245,11 @@ crossed = report["table_croisee_holdings"]
 check("Table croisée sur tous les holdings", len(crossed) == 5)
 check("Holding avec Stock Analysis : EPV vs prix présent",
        any(r.get("epv_vs_price_pct") is not None for r in crossed))
-check("Holding avec Stock Analysis : score + flags croisés",
-       any(r.get("composite_score") is not None for r in crossed))
+check("Holding avec Stock Analysis : flags croisés, aucun score composite",
+       any(r.get("n_flags") is not None for r in crossed) and all("composite_score" not in r for r in crossed))
 check("Toutes les colonnes du contrat conv présentes",
        all(set(["ticker", "weight", "return_contribution", "beta_contribution_spy",
-                 "hrp_cluster", "epv_vs_price_pct", "n_flags", "composite_score"])
+                 "hrp_cluster", "epv_vs_price_pct", "n_flags"])
             <= set(r.keys()) for r in crossed))
 
 # Sauvegarde

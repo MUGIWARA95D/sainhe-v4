@@ -1,10 +1,10 @@
 {
   "ticker": "CTVA",
   "cik": 1755672,
-  "as_of": "2026-11-28",
+  "as_of": "2026-11-30",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 8.26,
+    "prix": 8.1501,
     "EPV": {
       "value": "N/D",
       "note": "N/D — comptes antérieurs à une opération sur titres (spin-off)"
@@ -54,16 +54,6 @@
             "date": "2026-11-10"
           }
         ]
-      }
-    },
-    {
-      "id": "sgr_not_meaningful",
-      "severity": "info",
-      "message": "SGR non significatif (negative_net_reinvestment) : taux de réinvestissement -23%",
-      "details": {
-        "reason": "negative_net_reinvestment",
-        "rr": -0.227411,
-        "sgr": -0.013652
       }
     },
     {
@@ -191,7 +181,7 @@
     "retained_earnings_test": {
       "ratio": 0.783098,
       "retained_5y": 3455000000.0,
-      "delta_mcap": 2705602572.822571,
+      "delta_mcap": 2705602864.456177,
       "passes": false,
       "window": [
         2020,
@@ -308,25 +298,26 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.079128,
-      "ke": 0.079128,
+      "wacc": 0.08,
+      "ke": 0.08,
       "kd": 0.069767,
       "tax_rate": 0.28673,
       "E": "N/D",
       "D": 2580000000.0,
-      "rf": 0.04848,
+      "rf": 0.04936,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
       "rf_proxy": false,
       "rf_proxy_reason": "N/D",
+      "rf_inflation": "N/D",
       "erp": 0.0379,
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-11-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.808652,
-      "beta_raw": 0.714406,
+      "beta": 0.808437,
+      "beta_raw": 0.714085,
       "mode": "fallback all-equity (prix ou shares indisponible)",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -1225,31 +1216,13 @@
     },
     "edgar_filings_index": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001755672&type=10-K&dateb=&owner=include&count=40"
   },
-  "score_composite": {
-    "value_0_100": 62.8,
-    "pillars": {
-      "valuation": 50,
-      "balance_sheet_health": 85,
-      "earnings_quality": 70,
-      "smart_money": 50,
-      "momentum": 50
-    },
-    "weights": {
-      "valuation": 0.3,
-      "balance_sheet_health": 0.25,
-      "earnings_quality": 0.2,
-      "smart_money": 0.15,
-      "momentum": 0.1
-    },
-    "note": "pondérations modifiables par l'utilisateur (.txt Couche 4)"
-  },
   "meta": {
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 8.26,
-    "price_in_reporting_currency": 8.26,
-    "price_date": "2026-11-27",
+    "price_listing": 8.1501,
+    "price_in_reporting_currency": 8.1501,
+    "price_date": "2026-11-30",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "CTVA",

@@ -227,11 +227,16 @@ os.environ["SAINHE_RF_LIVE"] = "1"
 market_inputs._cache.clear()
 market_inputs._cache["macro"] = {"us_10y": {"value": 4.5}, "bund_10y": {"value": 2.6}, "uk_10y": 4.4}
 market_inputs._cache["erp"] = {"erp": 0.05, "date": None, "url": None, "source": "test"}   # pas de réseau
+market_inputs._cache["imf_TWN"] = (0.02, ["2023", "2024", "2025"])   # inflation réalisée simulée
+market_inputs._cache["imf_USA"] = (0.03, ["2023", "2024", "2025"])
 eur, twd, usd = (market_inputs.risk_free_info(c) for c in ("EUR", "TWD", "USD"))
+xyz = market_inputs.risk_free_info("XYZ")
 check("Rf EUR = Bund 10 ans", eur["rf"], 0.026, tol=1e-9)
 check_true("Rf EUR non substitué", eur["proxy"] is False and eur["field"] == "bund_10y")
-check("Rf TWD = substitut US 10 ans", twd["rf"], 0.045, tol=1e-9)
-check_true("Rf TWD signalé comme substitut", twd["proxy"] is True and "PROXY" in twd["source"])
+check("Rf TWD = US 10 ans corrigé de l'écart d'inflation (Fisher)", twd["rf"], 1.045 * 1.02 / 1.03 - 1, tol=1e-12)
+check_true("Rf TWD signalé comme substitut", twd["proxy"] is True and "PROXY" in twd["source"]
+           and twd["proxy_reason"] == "inflation_differential")
+check("Rf devise sans inflation FMI = substitut US 10 ans", xyz["rf"], 0.045, tol=1e-9)
 check_true("Rf USD non substitué", usd["proxy"] is False)
 check_true("WACC EUR : Ke au Bund", abs(valuation.wacc(cd, price=15.0, currency="EUR")["ke"] - (0.026 + 0.05)) < 1e-9)
 market_inputs._cache["fred_IRLTLT01CHM156N"] = (0.0051, "2026-10-01")
@@ -304,10 +309,9 @@ rep = report_builder.build_report(
     price_history={2018: 9.0, 2023: 15.0})
 for bloc in ["bloc_A_verdict", "bloc_B_flags", "bloc_C_dupont", "bloc_D_trends",
              "bloc_E_health", "bloc_F_peers", "bloc_G_smart_money",
-             "bloc_H_sensitivity", "bloc_I_macro", "score_composite", "drill_down"]:
+             "bloc_H_sensitivity", "bloc_I_macro", "drill_down"]:
     check_true(f"bloc présent : {bloc}", bloc in rep)
-check_true("score composite 0-100",
-           0 <= rep["score_composite"]["value_0_100"] <= 100)
+check_true("aucun score composite publié (règle produit : mesurer, jamais noter)", "score_composite" not in rep)
 check_true("consensus dispersion calculée",
            isinstance(rep["bloc_A_verdict"]["consensus"]["dispersion"], float))
 vmap = report_builder.build_valuation_map([rep])
@@ -317,6 +321,29 @@ for k in ("roic_by_year", "roic_nm_years", "wacc", "rf", "rf_currency", "sgr_sta
     check_true(f"valuation map : champ {k}", k in row)
 check_true("valuation map : entrées du DCF inverse",
            all(k in row["rdcf"] for k in ("ev", "fcf_adj", "market_cap", "net_debt", "fiscal_year")))
+check_true("valuation map : aucun champ score", "score" not in row)
+check_true("valuation map : price et epv_vs_price_pct (+ alias 1.x)",
+           row["price"] == row["prix"] and row["epv_vs_price_pct"] == row["ecart_pct"])
+check_true("valuation map : chaque champ d'une ligne a une entrée units",
+           all(k in vmap["units"] for k in row))
+check_true("valuation map : schéma versionné + journal", vmap["schema_version"] and vmap["changelog"])
+# Vue à taux commun : même taux → mêmes valeurs ; taux commun plus haut → EPV plus bas
+same = report_builder.common_rate_wacc(rep["drill_down"]["wacc_detail"], rep["drill_down"]["wacc_detail"]["rf"])
+check_true("taux commun = taux propre → WACC inchangé", abs(same - rep["drill_down"]["wacc_detail"]["wacc"]) < 1e-12)
+wd0 = dict(rep["drill_down"]["wacc_detail"], rf=rep["drill_down"]["wacc_detail"]["rf"] - 0.03)
+check_true("taux propre 3 pts sous le commun → WACC commun plus haut, ≤ +3 pts",
+           0 < report_builder.common_rate_wacc(wd0, wd0["rf"] + 0.03) - wd0["wacc"] <= 0.03 + 1e-12)
+c = row["common_rate"]
+check_true("vue à taux commun publiée", isinstance(c, dict) and {"wacc", "epv_per_share", "implied_growth"} <= set(c))
+if isinstance(c, dict) and isinstance(c["epv_per_share"], float) and isinstance(row["epv_per_share"], float):
+    check_true("EPV recalculé depuis epv_inputs au WACC du rapport = EPV publié",
+               abs((row["epv_inputs"]["nopat"] / row["wacc"] - row["epv_inputs"]["net_debt"]) / row["epv_inputs"]["shares"]
+                   - row["epv_per_share"]) < 1e-4 * max(1, abs(row["epv_per_share"])))
+gapf = report_builder.currency_rate_gap_flag(0.005, "CHF", 0.0485)
+check_true("flag currency_rate_gap : CHF 0,5 % vs USD 4,85 %", gapf and gapf["severity"] == "medium" and "raises EPV" in gapf["message"])
+check_true("pas de flag sous le seuil", report_builder.currency_rate_gap_flag(0.045, "EUR", 0.0485) is None)
+report_builder.apply_universe_flags([rep], vmap)
+check_true("flags d'univers idempotents", sum(f["id"] == "currency_rate_gap" for f in rep["bloc_B_flags"]) <= 1)
 check_true("valuation map : compte ROIC > WACC cohérent avec la série",
            row["roic_years_above_wacc"].endswith("/" + str(len([v for v in row["roic_by_year"].values()
                                                                   if isinstance(v, float)]))))

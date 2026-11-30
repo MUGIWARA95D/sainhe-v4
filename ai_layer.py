@@ -184,17 +184,22 @@ def stock_tables(data: Path) -> tuple[str, list[Table], dict]:
         gap = (r["implied_growth"] - sg) if isinstance(r.get("implied_growth"), (int, float)) and isinstance(sg, (int, float)) \
             and r.get("sgr_status") != "n/m" else None
         rows.append([r["ticker"], names.get(r["ticker"], ""), r.get("source", "").split(" — ")[0], r.get("fiscal_year_end") or "",
-                     f"{_num(r.get('prix'))} {r.get('currency', '')}", _pct(r.get("implied_growth"), 1, False), sgr_txt,
+                     f"{_num(r.get('price', r.get('prix')))} {r.get('currency', '')}", _pct(r.get("implied_growth"), 1, False), sgr_txt,
                      ("N/D" if gap is None else ("−" if gap < 0 else "+") + f"{abs(gap) * 100:.1f} pts"), r.get("roic_years_above_wacc") or "N/D",
                      _pct(r.get("wacc"), 1, False), f"{r.get('rf_currency', '')} {_pct(r.get('rf'), 2, False)}",
                      f"{_num(r.get('epv_per_share'))} {r.get('currency', '')}" if isinstance(r.get("epv_per_share"), (int, float)) else "N/D",
-                     _pct(r.get("ecart_pct"), 0), ", ".join(f["id"] for f in r.get("flags", [])) or "—"])
+                     _pct(r.get("epv_vs_price_pct", r.get("ecart_pct")), 0),
+                     _pct((r.get("common_rate") or {}).get("epv_vs_price_pct") if isinstance(r.get("common_rate"), dict) else None, 0),
+                     ", ".join(f["id"] for f in r.get("flags", [])) or "—"])
     erp = v.get("erp") or {}
     t1 = Table("Quality × Price — every company", [
         "Ticker", "Company", "Accounts", "Fiscal year end", "Price (accounts currency)", "Implied growth (reverse DCF)",
         "Sustainable growth (ROIC × reinvestment)", "Gap", "Years ROIC > WACC", "WACC", "Risk-free (10Y)", "EPV per share",
-        "EPV vs price", "Flags"], rows,
+        "EPV vs price", "EPV vs price at the common rate", "Flags"], rows,
         f"Implied growth = perpetual free-cash-flow growth that the market price assumes, solved from EV = FCF×(1+g)/(WACC−g). "
+        f"Each WACC uses the risk-free rate of the currency of the accounts, so a low-rate currency (CHF) mechanically raises the "
+        f"no-growth value; the common-rate column swaps that rate for the {(v.get('common_rate') or {}).get('currency', 'USD')} "
+        f"{_pct((v.get('common_rate') or {}).get('rf'), 2, False)} (beta, debt and tax unchanged) and is the one to rank across currencies. "
         f"EPV = earnings power value (no growth). Equity risk premium in the WACC: {_pct(erp.get('erp'), 2, False)} "
         f"(Damodaran implied ERP, {erp.get('date', '')}). n/m = not meaningful (e.g. negative net reinvestment); "
         f"N/D = not available in the filings, never imputed.")
@@ -459,10 +464,17 @@ def build(out: Path, ts_render: str, stock_live: bool) -> dict:
              "- Units: in the registry, 'fraction' means 0.061 = 6.1 % and 'percent' means 4.94 = 4.94 %; quote the 'display' field.",
              "- N/D means the figure is not in the filings; it is never estimated. n/m means not meaningful by construction.",
              "- The dashboard's « earnings yield gap » is not the equity risk premium used in Stock Analysis (Damodaran implied ERP).",
+             "- Comparing companies across currencies: each WACC is built on the risk-free rate of the currency of the accounts. "
+             "A low-rate currency mechanically raises EPV (the no-growth multiple is 1 / WACC) and lowers implied growth. "
+             "Rank across currencies with the common-rate view (valuation_map.json rows[].common_rate, facts valuation.common_rate.*); "
+             "companies whose rate is at least 1 point from the common rate carry the flag currency_rate_gap.",
+             "- valuation_map.json is versioned (schema_version, changelog, units with a definition and sign for every field). "
+             "Schema 2.0 renamed prix → price and ecart_pct → epv_vs_price_pct (old names kept as aliases during 2.x) and removed "
+             "the composite score.",
              "- Momentum labels on the watchlist are mechanical price and volume readings, not recommendations: "
-             "Buy = 3-month return above +5 %, price above its 200-day average and on-balance volume not distributing; "
-             "Avoid = 3-month return below −5 %, or price below the 200-day average with on-balance volume distributing; "
-             "Watch = every other case.",
+             "Uptrend = 3-month return above +5 %, price above its 200-day average and on-balance volume not distributing; "
+             "Downtrend = 3-month return below −5 %, or price below the 200-day average with on-balance volume distributing; "
+             "Mixed = every other case (until 30 Nov 2026 these labels were Buy / Avoid / Watch).",
              "- Regime boundaries for each macro indicator are in /data/macro.json (field thresholds).",
              "", "## Optional", "", f"- [Everything in one file](/llms-full.txt)", f"- [Source code]({GITHUB})"]
     (out / "llms.txt").write_text("\n".join(llms) + "\n", encoding="utf-8")

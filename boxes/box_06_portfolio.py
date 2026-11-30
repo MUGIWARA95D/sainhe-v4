@@ -101,7 +101,7 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
             dma_50, dma_200, above_dma200,
             rvol, rvol_dir,
             mfi, obv_dir,
-            signal,           ← synthèse : "BUY" | "WATCH" | "AVOID"
+            signal,           ← lecture de tendance : "UPTREND" | "MIXED" | "DOWNTREND"
             sparkline_json,
             ts_update,
           },
@@ -197,12 +197,13 @@ def _build_evidence(item: dict) -> str:
 
 def _compute_signal(item: dict) -> str:
     """
-    Synthetic BUY/WATCH/AVOID built from independent documented signals
-    (no composite score):
+    Trend reading UPTREND/MIXED/DOWNTREND built from independent documented signals
+    (no composite score). It names the measured state, never an action: the labels were
+    Buy/Watch/Avoid until 30 Nov 2026 — the canonical words of a recommendation.
 
-      BUY   : 3M return > +5%  AND  DMA200 above  AND  OBV not distributing
-      AVOID : 3M return < −5%  OR  (DMA200 below AND OBV distributing)
-      WATCH : otherwise
+      UPTREND   : 3M return > +5%  AND  DMA200 above  AND  OBV not distributing
+      DOWNTREND : 3M return < −5%  OR  (DMA200 below AND OBV distributing)
+      MIXED     : otherwise
 
     3M return is the trader's de-facto medium-term trend (cf. AQR Momentum
     12-1 month signal — same family, shorter horizon).
@@ -217,7 +218,7 @@ def _compute_signal(item: dict) -> str:
     distributing = (obv == -1)
 
     if r3 > 0.05 and above == 1 and not distributing:
-        return "BUY"
+        return "UPTREND"
     if r3 < -0.05 or (above == 0 and distributing):
-        return "AVOID"
-    return "WATCH"
+        return "DOWNTREND"
+    return "MIXED"

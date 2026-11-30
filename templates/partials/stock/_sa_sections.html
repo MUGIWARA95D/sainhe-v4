@@ -53,10 +53,15 @@
         <button class="sa-chip on" data-xm="nominal" aria-pressed="true">Nominal</button>
         <button class="sa-chip" data-xm="excess" aria-pressed="false" title="Implied growth minus the risk-free rate of the company's own currency">Above risk-free</button>
         <span class="sa-sep" aria-hidden="true"></span>
+        <span class="sa-kicker">Discount rate</span>
+        <button class="sa-chip on" data-rv="own" aria-pressed="true" title="Each company at the risk-free rate of the currency it reports in">Currency of the accounts</button>
+        <button class="sa-chip" data-rv="common" aria-pressed="false" title="Each company's risk-free rate replaced by one common rate; beta, debt and tax unchanged. Applies to the map, the table, the comparison and the company file.">Common rate</button>
+        <span class="sa-sep" aria-hidden="true"></span>
         <span class="sa-kicker">Record</span>
         <button class="sa-chip on" data-ym="share" aria-pressed="true">Years above WACC</button>
         <button class="sa-chip" data-ym="spread" aria-pressed="false" title="Median of ROIC − WACC over the fiscal years measured, in percentage points">Median ROIC − WACC spread</button>
       </div>
+      <p class="sa-note" id="sa-rv-note" aria-live="polite"></p>
       <div class="sa-filters sa-wacc-row">
         <label for="sa-dw">Adjust WACC assumption — base case shown in outline</label>
         <input type="range" class="sa-range sa-dw" id="sa-dw" min="-2" max="2" step="0.25" value="0">
@@ -336,6 +341,11 @@
               <li>Freshness: a badge turns amber when revenue growth since the last annual accounts exceeds 15% a year pro rata (four-quarter figures from 10-Qs where filed).</li>
             </ul>
           </div>
+        </div>
+        <div class="sa-method-wide">
+          <h3>Comparing companies across currencies</h3>
+          <p>Each company is discounted at the ten-year risk-free rate of the currency its accounts are in: Swiss francs at the Swiss rate, euros at the Bund, dollars at the Treasury. That is the consistent choice for one company — discounting franc cash flows at a dollar rate would mix two currencies. Across companies it creates a bias. The value with no growth is today's after-tax operating income divided by the WACC, so its multiple is 1 / WACC: a company reporting in Swiss francs can get a multiple more than twice that of a US company with a similar beta, mostly because the franc's risk-free rate is several points below the dollar's (the exact rates and multiples are in each audit trail). A company reporting in a low-rate currency therefore looks cheap against its no-growth value, and one reporting in a high-rate currency looks dear, before anything about the business is measured. Companies whose rate sits at least one point from the common rate carry the flag <em>Discount rate set by the reporting currency</em>.</p>
+          <p>The page shows two views and keeps both. <strong>Currency of the accounts</strong> (the default) is internally consistent for each company. <strong>Common rate</strong> replaces each company's risk-free rate with one rate — the US ten-year, the rate the equity risk premium is measured against — in the cost of equity and the cost of debt, and keeps its own beta, debt and tax. It reads every company as if its cash flows were in dollars and flat in dollars, which is what makes a ranking across currencies meaningful. Neither view is more correct for a single company; the switch above the map moves the map, the table, the comparison and the company file together. Currencies without a free ten-year yield and without a dollar peg (Kazakh tenge, Taiwan dollar) use the US ten-year adjusted for the inflation gap (Fisher, realised inflation from the IMF) and are flagged. The equity risk premium is a single mature-market premium: no country risk premium is added, which understates the discount rate of companies whose business sits in riskier markets.</p>
         </div>
         <div class="sa-mnotes" id="sa-method-full">
           <h3>Point by point</h3>

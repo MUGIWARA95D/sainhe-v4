@@ -1,42 +1,42 @@
 {
   "ticker": "KAP.IL",
   "cik": 0,
-  "as_of": "2026-11-28",
+  "as_of": "2026-11-30",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 24803.794592,
+    "prix": 25048.531799,
     "EPV": {
-      "epv_ev": 8415608236702.69,
-      "epv_equity": 8671648236702.69,
-      "epv_per_share": 33435.180993,
+      "epv_ev": 3973370754204.8384,
+      "epv_equity": 4229410754204.8384,
+      "epv_per_share": 16307.293631,
       "inputs": {
         "ebit_adj": 768676000000.0,
         "tax": 0.189786,
-        "wacc": 0.074004,
+        "wacc": 0.156741,
         "net_debt": -256040000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 13711.875371,
-      "high": 30016.116077,
+      "low": 6687.67362,
+      "high": 14639.717926,
       "fcf_p25": 237830750000.0,
       "fcf_p75": 520625750000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 38504.830504,
-      "central": 33435.180993,
-      "plus_100bps": 29572.528153
+      "minus_100bps": 17351.312662,
+      "central": 16307.293631,
+      "plus_100bps": 15388.500721
     },
     "RE_valuation": {
-      "re_value_equity": 7691225458878.658,
-      "re_value_per_share": 29654.975416,
+      "re_value_equity": 3571863364211.6226,
+      "re_value_per_share": 13771.99522,
       "inputs": {
         "B0": 2327943000000.0,
-        "RE": 397795920539.55786,
-        "ke": 0.07417,
+        "RE": 198665721112.98712,
+        "ke": 0.159709,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.04848
+        "g_cap": 0.133363
       }
     },
     "consensus": {
@@ -51,12 +51,12 @@
       "dispersion": 0.240194
     },
     "reverse_dcf": {
-      "implied_g": -0.018175,
+      "implied_g": 0.058385,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 6176997754071.302,
+        "ev": 6240472061875.305,
         "fcf_adj": 579929000000.0,
-        "wacc": 0.074004,
+        "wacc": 0.156741,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -74,11 +74,33 @@
     {
       "id": "rf_currency_proxy",
       "severity": "medium",
-      "message": "Aucun taux 10 ans KZT publié : US 10Y utilisé en substitut",
+      "message": "Aucun taux 10 ans KZT publié : US 10Y corrigé de l'écart d'inflation (Fisher, FMI)",
       "details": {
         "currency": "KZT",
-        "rf": 0.04848,
-        "reason": "no_source"
+        "rf": 0.133363,
+        "reason": "inflation_differential",
+        "inflation": {
+          "inflation_local": 0.115333,
+          "inflation_us": 0.032667,
+          "years": [
+            "2023",
+            "2024",
+            "2025"
+          ]
+        }
+      }
+    },
+    {
+      "id": "currency_rate_gap",
+      "severity": "medium",
+      "message": "Discount rate built on the KZT risk-free rate (13.34%) against the common USD rate (4.94%). A higher rate mechanically lowers EPV and raises implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "details": {
+        "rf": 0.133363,
+        "rf_currency": "KZT",
+        "rf_common": 0.04936,
+        "common_currency": "USD",
+        "gap": 0.08400300000000001,
+        "threshold": 0.01
       }
     }
   ],
@@ -181,46 +203,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0121,
-      0.0242,
-      0.0364,
-      0.0485
+      0.0333,
+      0.0667,
+      0.1,
+      0.1334
     ],
     "matrix": [
       [
-        31506.36,
-        34811.86,
-        39722.12,
-        47780.33,
-        63441.84
+        14631.79,
+        15456.78,
+        16873.1,
+        19871.73,
+        30459.75
       ],
       [
-        32375.41,
-        35808.41,
-        40908.07,
-        49277.1,
-        65542.71
+        15035.38,
+        15919.24,
+        17436.63,
+        20649.23,
+        31992.78
       ],
       [
-        34141.16,
-        37833.22,
-        43317.7,
-        52318.26,
-        69811.29
+        15855.41,
+        16858.88,
+        18581.61,
+        22228.97,
+        35107.61
       ],
       [
-        34604.64,
-        38364.7,
-        43950.19,
-        53116.51,
-        70931.72
+        16070.65,
+        17105.51,
+        18882.15,
+        22643.62,
+        35925.2
       ],
       [
-        35476.3,
-        39364.24,
-        45139.7,
-        54617.78,
-        73038.9
+        16475.46,
+        17569.37,
+        19447.37,
+        23423.46,
+        37462.84
       ]
     ]
   },
@@ -240,25 +262,34 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.074004,
-      "ke": 0.07417,
+      "wacc": 0.156741,
+      "ke": 0.159709,
       "kd": 0.085357,
       "tax_rate": 0.189786,
-      "E": 6433037754071.302,
+      "E": 6496512061875.305,
       "D": 220146000000.0,
-      "rf": 0.04848,
-      "rf_source": "PROXY : aucun taux 10 ans KZT publié → US 10Y (sainhe macro.json us_10y)",
+      "rf": 0.133363,
+      "rf_source": "PROXY : no free KZT 10-year yield → US 10Y 4.94% adjusted for the inflation gap (Fisher): KZT inflation 11.53% vs US 3.27%, mean 2023–2025, IMF WEO (https://www.imf.org/external/datamapper/api/v1/PCPIPCH)",
       "rf_currency": "KZT",
       "rf_proxy": true,
-      "rf_proxy_reason": "no_source",
+      "rf_proxy_reason": "inflation_differential",
+      "rf_inflation": {
+        "inflation_local": 0.115333,
+        "inflation_us": 0.032667,
+        "years": [
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "erp": 0.0379,
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-11-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.677843,
-      "beta_raw": 0.519168,
+      "beta": 0.695155,
+      "beta_raw": 0.545007,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -847,32 +878,14 @@
     },
     "edgar_filings_index": "https://finance.yahoo.com/quote/KAP.IL/financials"
   },
-  "score_composite": {
-    "value_0_100": 72.8,
-    "pillars": {
-      "valuation": 100,
-      "balance_sheet_health": 65,
-      "earnings_quality": 70,
-      "smart_money": 50,
-      "momentum": 50
-    },
-    "weights": {
-      "valuation": 0.3,
-      "balance_sheet_health": 0.25,
-      "earnings_quality": 0.2,
-      "smart_money": 0.15,
-      "momentum": 0.1
-    },
-    "note": "pondérations modifiables par l'utilisateur (.txt Couche 4)"
-  },
   "meta": {
     "source": "Yahoo Finance statements (secondary) — Kazakhstan: no public XBRL feed",
     "listing_currency": "USD",
     "reporting_currency": "KZT",
-    "price_listing": 56.1,
-    "price_in_reporting_currency": 24803.794592285158,
-    "price_date": "2026-11-27",
-    "fx_listing_to_reporting": 442.1353759765625,
+    "price_listing": 54.8,
+    "price_in_reporting_currency": 25048.531799316406,
+    "price_date": "2026-11-30",
+    "fx_listing_to_reporting": 457.0899963378906,
     "adr_ratio": 1.0,
     "quote_ticker": "KAP.IL",
     "fiscal_year_end": "2025-12-31",

@@ -252,7 +252,8 @@ def _fx_snapshot(reports: list[dict]) -> dict:
     ecb, ecb_date = _ecb_usd_rates()
     for c in sorted(curs - {"USD"}):
         if c in config.FX_FIXED_PEGS:
-            out[c] = {"usd_per_unit": 1.0 / config.FX_FIXED_PEGS[c], "date": None,
+            # une parité officielle n'a pas de cotation datée : date du relevé (la page cite toujours une date)
+            out[c] = {"usd_per_unit": 1.0 / config.FX_FIXED_PEGS[c], "date": datetime.date.today().isoformat(),
                       "source": f"official peg: {config.FX_FIXED_PEGS[c]:g} {c} per US dollar", "peg": config.RF_USD_PEGS.get(c)}
             continue
         if ecb.get(c):
@@ -476,6 +477,10 @@ def run_ticker(client: EdgarClient, ticker: str, esef=None) -> dict:
             va[k] = {"value": "N/D", "note": note}
         va["prix"] = price
         report["bloc_H_sensitivity"] = {"value": "N/D", "note": note}
+        # Les flags qui qualifiaient ces valeurs disparaissent avec elles (CTVA affichait « SGR non
+        # significatif » à côté d'un SGR N/D : deux états contradictoires pour une même case).
+        voided = {"sgr_not_meaningful", "invested_capital_near_zero", "fcf_basis_median"}
+        report["bloc_B_flags"] = [f for f in report["bloc_B_flags"] if f.get("id") not in voided]
         report["bloc_B_flags"].append({
             "id": "corporate_action_after_filing", "severity": "high",
             "message": (f"Opération sur titres ×{ca['ratio']:.4f} le {', '.join(ca['dates'])}, après le "
@@ -549,6 +554,9 @@ def main(tickers: list[str]) -> dict:
             failed[t] = f"{type(e).__name__}: {e}"
     if reports:
         vmap = report_builder.build_valuation_map(reports)
+        report_builder.apply_universe_flags(reports, vmap)
+        for r in reports:   # le flag d'écart de taux dépend de l'univers : rapports réécrits
+            report_builder.save(r, os.path.join(OUT_DIR, f"{r['ticker']}_report.json"))
         vmap["disclaimer"] = config.DISCLAIMER
         vmap["fx"] = _fx_snapshot(reports)
         vmap["erp"] = market_inputs.erp_info()

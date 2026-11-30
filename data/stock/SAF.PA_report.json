@@ -1,42 +1,42 @@
 {
   "ticker": "SAF.PA",
   "cik": 0,
-  "as_of": "2026-11-28",
+  "as_of": "2026-11-30",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 305.1,
+    "prix": 304.2,
     "EPV": {
-      "epv_ev": 48448666646.30755,
-      "epv_equity": 50810666646.30755,
-      "epv_per_share": 121.590627,
+      "epv_ev": 48456543387.30559,
+      "epv_equity": 50818543387.30559,
+      "epv_per_share": 121.609477,
       "inputs": {
         "ebit_adj": 4592000000.0,
         "tax": 0.290486,
-        "wacc": 0.067248,
+        "wacc": 0.067237,
         "net_debt": -2362000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 86.551985,
-      "high": 115.777434,
+      "low": 86.565403,
+      "high": 115.795382,
       "fcf_p25": 2713500000.0,
       "fcf_p75": 3629750000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 141.842479,
-      "central": 121.590627,
-      "plus_100bps": 106.582092
+      "minus_100bps": 141.868489,
+      "central": 121.609477,
+      "plus_100bps": 106.596376
     },
     "RE_valuation": {
-      "re_value_equity": 168206154416.35846,
-      "re_value_per_share": 402.519652,
+      "re_value_equity": 167495592610.00592,
+      "re_value_per_share": 400.819268,
       "inputs": {
         "B0": 14839000000.0,
-        "RE": 6154701493.148675,
-        "ke": 0.068893,
-        "g": 0.0333,
+        "RE": 6154797305.830679,
+        "ke": 0.068886,
+        "g": 0.0331,
         "g_sgr": 0.12519,
-        "g_cap": 0.0333
+        "g_cap": 0.0331
       }
     },
     "consensus": {
@@ -50,12 +50,12 @@
       "dispersion": 0.279649
     },
     "reverse_dcf": {
-      "implied_g": 0.035697,
+      "implied_g": 0.035595,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 125134129538.6,
+        "ev": 124758034761.2,
         "fcf_adj": 3812000000.0,
-        "wacc": 0.067248,
+        "wacc": 0.067237,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -72,7 +72,21 @@
     },
     "flag_growth_unfinanceable": false
   },
-  "bloc_B_flags": [],
+  "bloc_B_flags": [
+    {
+      "id": "currency_rate_gap",
+      "severity": "medium",
+      "message": "Discount rate built on the EUR risk-free rate (3.31%) against the common USD rate (4.94%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "details": {
+        "rf": 0.0331,
+        "rf_currency": "EUR",
+        "rf_common": 0.04936,
+        "common_currency": "USD",
+        "gap": -0.016260000000000004,
+        "threshold": 0.01
+      }
+    }
+  ],
   "bloc_C_dupont": {
     "available": true,
     "fy": 2025,
@@ -181,25 +195,26 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.067248,
-      "ke": 0.068893,
+      "wacc": 0.067237,
+      "ke": 0.068886,
       "kd": 0.029723,
       "tax_rate": 0.290486,
-      "E": 127496129538.6,
+      "E": 127120034761.2,
       "D": 4542000000.0,
-      "rf": 0.0333,
+      "rf": 0.0331,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "EUR",
       "rf_proxy": false,
       "rf_proxy_reason": "N/D",
+      "rf_inflation": "N/D",
       "erp": 0.0379,
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-11-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.939121,
-      "beta_raw": 0.909136,
+      "beta": 0.944228,
+      "beta_raw": 0.916758,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -803,31 +818,13 @@
     },
     "edgar_filings_index": "https://finance.yahoo.com/quote/SAF.PA/financials"
   },
-  "score_composite": {
-    "value_0_100": 43.8,
-    "pillars": {
-      "valuation": 0,
-      "balance_sheet_health": 85,
-      "earnings_quality": 50,
-      "smart_money": 50,
-      "momentum": 50
-    },
-    "weights": {
-      "valuation": 0.3,
-      "balance_sheet_health": 0.25,
-      "earnings_quality": 0.2,
-      "smart_money": 0.15,
-      "momentum": 0.1
-    },
-    "note": "pondérations modifiables par l'utilisateur (.txt Couche 4)"
-  },
   "meta": {
     "source": "Yahoo Finance statements (secondary) — ESEF report not indexed on filings.xbrl.org",
     "listing_currency": "EUR",
     "reporting_currency": "EUR",
-    "price_listing": 305.1,
-    "price_in_reporting_currency": 305.1,
-    "price_date": "2026-11-27",
+    "price_listing": 304.2,
+    "price_in_reporting_currency": 304.2,
+    "price_date": "2026-11-30",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "SAF.PA",

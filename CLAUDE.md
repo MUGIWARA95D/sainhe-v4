@@ -192,6 +192,15 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   attend 20:00 NY, s'arrête si un autre run attend ou a déjà fait la pause), lancé par 3 créneaux (20:13, 22:13, 00:13 UTC)
   car GitHub démarre les schedules avec 1-7 h de retard ; `fetch_prices.py` reçoit FETCH_DEADLINE et raccourcit ses
   pauses pour finir avant 20:57 NY. Verrou base `sainhe-db` au niveau des jobs (jamais pendant l'attente).
+- **Biais de devise et hygiène des données (30 nov. 2026)** : le WACC reste bâti sur le Rf de la devise des comptes
+  (vue par défaut), mais en coupe transversale un taux bas (CHF 0,5 %) gonflait l'EPV (multiple 1/WACC : Nestlé +75 %).
+  `report_builder.build_valuation_map` publie `common_rate` par ligne (Rf remplacé par le US 10Y, référence de l'ERP, dans ke ET kd ;
+  β, dette, impôt inchangés) et le flag `currency_rate_gap` (|Rf − Rf commun| ≥ `config.CURRENCY_RATE_GAP`, ajouté aux rapports
+  par `apply_universe_flags`). Front : bascule « Discount rate » = UN état partagé carte/table/comparaison/fiche (`applyRateView`
+  échange les champs des lignes). KZT/TWD (sans taux publié, non ancrés) : US 10Y × (1+π local)/(1+π US), inflation RÉALISÉE FMI
+  (`market_inputs.fisher_rf`). Schéma `valuation_map` 2.0 : `price`, `epv_vs_price_pct` (alias `prix`/`ecart_pct` pendant 2.x),
+  bloc `units`, `changelog` ; `score` composite SUPPRIMÉ (règle : mesurer, jamais noter). Watchlist : Buy/Watch/Avoid →
+  UPTREND/MIXED/DOWNTREND (états mesurés, jamais des actions). Pas de prime de risque pays (dit dans Method & limits).
 - NVIDIA : capex des exercices ≤ 2021 sous `nvda:PurchasesOfPropertyAndEquipmentAndIntangibleAssets`
   (lu dans 8 rapports annuels, pages d'index EDGAR archivées comprises).
 - `ANT` (Anthropic, IPO 2026-11-19) : historique de prix très court → exclu de Portfolio Sim (< 400 jours) ;
