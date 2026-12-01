@@ -1,39 +1,39 @@
 {
   "ticker": "600111.SS",
   "cik": 0,
-  "as_of": "2026-11-30",
+  "as_of": "2026-12-01",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 32.57,
+    "prix": 35.83,
     "EPV": {
-      "epv_ev": 87631977049.78664,
-      "epv_equity": 86953767582.56664,
-      "epv_per_share": 24.05134,
+      "epv_ev": 85409874933.08418,
+      "epv_equity": 84731665465.86418,
+      "epv_per_share": 23.436709,
       "inputs": {
         "ebit_adj": 3793866616.36,
         "tax": 0.155272,
-        "wacc": 0.036571,
+        "wacc": 0.037522,
         "net_debt": 678209467.22
       }
     },
     "EPV_confidence_range": {
-      "low": 68.673489,
-      "high": -393.652078,
+      "low": 66.918539,
+      "high": -383.592305,
       "fcf_p25": -544825692.155,
       "fcf_p75": 3123064930.75
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 33.173676,
-      "central": 24.05134,
-      "plus_100bps": 18.846611
+      "minus_100bps": 32.02036,
+      "central": 23.436709,
+      "plus_100bps": 18.46552
     },
     "RE_valuation": {
-      "re_value_equity": 85744962219.89227,
-      "re_value_per_share": 23.716986,
+      "re_value_equity": 81923902277.22989,
+      "re_value_per_share": 22.660084,
       "inputs": {
         "B0": 24660969712.52,
-        "RE": 1347975413.922644,
-        "ke": 0.036629,
+        "RE": 1323584294.260647,
+        "ke": 0.037618,
         "g": 0.01584,
         "g_sgr": 0.102769,
         "g_cap": 0.01584
@@ -50,12 +50,12 @@
       "dispersion": 0.660483
     },
     "reverse_dcf": {
-      "implied_g": 0.031678,
+      "implied_g": 0.033066,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 118429825710.98,
+        "ev": 130215833354.65999,
         "fcf_adj": 561662295.295,
-        "wacc": 0.036571,
+        "wacc": 0.037522,
         "fcf_basis": "median_5y",
         "fcf_years": [
           2022,
@@ -215,39 +215,39 @@
     ],
     "matrix": [
       [
-        17.66,
-        18.8,
-        20.25,
-        22.17,
-        24.81
+        17.2,
+        18.25,
+        19.58,
+        21.33,
+        23.71
       ],
       [
-        19.84,
-        21.21,
-        22.95,
-        25.25,
-        28.43
+        19.32,
+        20.59,
+        22.19,
+        24.3,
+        27.16
       ],
       [
-        27.4,
-        29.56,
-        32.31,
-        35.95,
-        40.97
+        26.68,
+        28.69,
+        31.25,
+        34.58,
+        39.14
       ],
       [
-        48.26,
-        52.61,
-        58.17,
-        65.49,
-        75.61
+        47.0,
+        51.07,
+        56.24,
+        62.99,
+        72.2
       ],
       [
-        83.61,
-        91.67,
-        101.95,
-        115.52,
-        134.27
+        81.41,
+        88.98,
+        98.57,
+        111.11,
+        128.21
       ]
     ]
   },
@@ -267,11 +267,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.036571,
-      "ke": 0.036629,
+      "wacc": 0.037522,
+      "ke": 0.037618,
       "kd": 0.041916,
       "tax_rate": 0.155272,
-      "E": 117751616243.76,
+      "E": 129537623887.43999,
       "D": 5831939592.8,
       "rf": 0.01584,
       "rf_source": "sainhe macro.json cgb_10y (https://sainhe.pages.dev/data/macro.json)",
@@ -279,14 +279,14 @@
       "rf_proxy": false,
       "rf_proxy_reason": "N/D",
       "rf_inflation": "N/D",
-      "erp": 0.0379,
+      "erp": 0.0397,
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
-      "erp_date": "2026-11-01",
+      "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.548512,
-      "beta_raw": 0.326137,
+      "beta": 0.548555,
+      "beta_raw": 0.326202,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 248 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 249 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -895,14 +895,14 @@
     "source": "Yahoo Finance statements (secondary) — China: no public XBRL feed",
     "listing_currency": "CNY",
     "reporting_currency": "CNY",
-    "price_listing": 32.57,
-    "price_in_reporting_currency": 32.57,
-    "price_date": "2026-11-30",
+    "price_listing": 35.83,
+    "price_in_reporting_currency": 35.83,
+    "price_date": "2026-12-01",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "600111.SS",
     "fiscal_year_end": "2025-12-31",
-    "months_since_fiscal_year_end": 11,
+    "months_since_fiscal_year_end": 12,
     "stale_financials": false,
     "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
   },

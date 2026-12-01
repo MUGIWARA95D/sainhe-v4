@@ -1,39 +1,39 @@
 {
   "ticker": "GEV",
   "cik": 1996810,
-  "as_of": "2026-11-30",
+  "as_of": "2026-12-01",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 773.6967,
+    "prix": 776.26,
     "EPV": {
-      "epv_ev": 11317247638.148628,
-      "epv_equity": 19824247638.14863,
-      "epv_per_share": 71.826984,
+      "epv_ev": 11060502354.22205,
+      "epv_equity": 19567502354.22205,
+      "epv_per_share": 70.896748,
       "inputs": {
         "ebit_adj": 1564000000.0,
         "tax": 0.293494,
-        "wacc": 0.097636,
+        "wacc": 0.099903,
         "net_debt": -8507000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": -6.964894,
-      "high": 62.098397,
+      "low": -6.874691,
+      "high": 61.294156,
       "fcf_p25": -359750000.0,
       "fcf_p75": 3207500000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 76.505918,
-      "central": 71.826984,
-      "plus_100bps": 68.017446
+      "minus_100bps": 75.354256,
+      "central": 70.896748,
+      "plus_100bps": 67.250411
     },
     "RE_valuation": {
-      "re_value_equity": 53132239325.67189,
-      "re_value_per_share": 192.508113,
+      "re_value_equity": 51926870996.950226,
+      "re_value_per_share": 188.140837,
       "inputs": {
         "B0": 11178000000.0,
-        "RE": 4096263255.558526,
-        "ke": 0.097636,
+        "RE": 4070929257.3114,
+        "ke": 0.099903,
         "g": 0.0,
         "g_sgr": "N/D",
         "g_cap": 0.04936
@@ -50,12 +50,12 @@
       "dispersion": 0.53649
     },
     "reverse_dcf": {
-      "implied_g": 0.078128,
+      "implied_g": 0.08042,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 205033289200.0,
+        "ev": 205740760000.0,
         "fcf_adj": 3710000000.0,
-        "wacc": 0.097636,
+        "wacc": 0.099903,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -183,13 +183,8 @@
     "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
   },
   "bloc_G_smart_money": {
-    "n_insider_filings_6m": 1,
-    "recent": [
-      {
-        "form": "4",
-        "date": "2026-06-03"
-      }
-    ],
+    "n_insider_filings_6m": 0,
+    "recent": [],
     "note": "détail buy/sell = Phase 6 (parsing Form 4 XML)"
   },
   "bloc_H_sensitivity": {
@@ -212,11 +207,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.097636,
-      "ke": 0.097636,
+      "wacc": 0.099903,
+      "ke": 0.099903,
       "kd": "N/D",
       "tax_rate": 0.293494,
-      "E": 213540289200.0,
+      "E": 214247760000.0,
       "D": 341000000.0,
       "rf": 0.04936,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
@@ -224,12 +219,12 @@
       "rf_proxy": false,
       "rf_proxy_reason": "N/D",
       "rf_inflation": "N/D",
-      "erp": 0.0379,
+      "erp": 0.0397,
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
-      "erp_date": "2026-11-01",
+      "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.273785,
-      "beta_raw": 1.408635,
+      "beta": 1.27312,
+      "beta_raw": 1.407642,
       "mode": "Kd N/D → all-equity (prudent : WACC surestimé)",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 140 weeks"
     },
@@ -833,14 +828,14 @@
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 773.6967,
-    "price_in_reporting_currency": 773.6967,
+    "price_listing": 776.26,
+    "price_in_reporting_currency": 776.26,
     "price_date": "2026-11-30",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "GEV",
     "fiscal_year_end": "2025-12-31",
-    "months_since_fiscal_year_end": 11,
+    "months_since_fiscal_year_end": 12,
     "stale_financials": false,
     "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
   },
