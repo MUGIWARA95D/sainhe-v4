@@ -1,39 +1,39 @@
 {
   "ticker": "GEBN.SW",
   "cik": 0,
-  "as_of": "2026-12-01",
+  "as_of": "2026-12-02",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 577.8,
+    "prix": 582.0,
     "EPV": {
-      "epv_ev": 14792897260.949316,
-      "epv_equity": 14080897260.949316,
-      "epv_per_share": 424.865647,
+      "epv_ev": 14835084756.39014,
+      "epv_equity": 14123084756.39014,
+      "epv_per_share": 428.313255,
       "inputs": {
         "ebit_adj": 767200000.0,
         "tax": 0.186224,
-        "wacc": 0.042205,
+        "wacc": 0.042085,
         "net_debt": 712000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 362.376504,
-      "high": 418.631863,
+      "low": 365.317039,
+      "high": 422.028886,
       "fcf_p25": 598750000.0,
       "fcf_p75": 691700000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 563.463306,
-      "central": 424.865647,
-      "plus_100bps": 339.365805
+      "minus_100bps": 568.538077,
+      "central": 428.313255,
+      "plus_100bps": 341.93342
     },
     "RE_valuation": {
-      "re_value_equity": 14964618363.70652,
-      "re_value_per_share": 451.530335,
+      "re_value_equity": 15015455249.839508,
+      "re_value_per_share": 455.37633,
       "inputs": {
         "B0": 1517100000.0,
-        "RE": 531230691.047185,
-        "ke": 0.043879,
+        "RE": 531430549.794029,
+        "ke": 0.043748,
         "g": 0.0051,
         "g_sgr": 0.012875,
         "g_cap": 0.0051
@@ -50,12 +50,12 @@
       "dispersion": 0.292441
     },
     "reverse_dcf": {
-      "implied_g": 0.006626,
+      "implied_g": 0.006581,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 19861447600.0,
+        "ev": 19902709696.0,
         "fcf_adj": 702000000.0,
-        "wacc": 0.042205,
+        "wacc": 0.042085,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -198,39 +198,39 @@
     ],
     "matrix": [
       [
-        426.56,
-        436.16,
-        446.35,
-        457.19,
-        468.74
+        430.03,
+        439.74,
+        450.06,
+        461.03,
+        472.73
       ],
       [
-        429.31,
-        438.98,
-        449.24,
-        460.16,
-        471.79
+        432.8,
+        442.59,
+        452.98,
+        464.03,
+        475.81
       ],
       [
-        442.81,
-        452.82,
-        463.44,
-        474.74,
-        486.79
+        446.41,
+        456.54,
+        467.29,
+        478.74,
+        490.93
       ],
       [
-        456.16,
-        466.5,
-        477.48,
-        489.16,
-        501.61
+        459.87,
+        470.33,
+        481.45,
+        493.28,
+        505.88
       ],
       [
-        466.86,
-        477.47,
-        488.74,
-        500.73,
-        513.5
+        470.66,
+        481.4,
+        492.8,
+        504.94,
+        517.87
       ]
     ]
   },
@@ -250,11 +250,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.042205,
-      "ke": 0.043879,
+      "wacc": 0.042085,
+      "ke": 0.043748,
       "kd": 0.021498,
       "tax_rate": 0.186224,
-      "E": 19149447600.0,
+      "E": 19190709696.0,
       "D": 1297800000.0,
       "rf": 0.0051,
       "rf_source": "FRED IRLTLT01CHM156N (OECD long-term yield, 2026-10-01)",
@@ -266,8 +266,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.976809,
-      "beta_raw": 0.965386,
+      "beta": 0.973491,
+      "beta_raw": 0.960434,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -368,18 +368,6 @@
         "2023": 617000000.0,
         "2024": 597100000.0,
         "2025": 597800000.0
-      },
-      "eps_diluted": {
-        "2022": 20.41,
-        "2023": 18.35,
-        "2024": 18.0,
-        "2025": 18.04
-      },
-      "shares_diluted": {
-        "2022": 34607000.0,
-        "2023": 33629000.0,
-        "2024": 33179000.0,
-        "2025": 33142000.0
       },
       "cash": {
         "2022": 205700000.0,
@@ -603,26 +591,6 @@
         "unit": "CHF",
         "edgar_filing_url": "https://finance.yahoo.com/quote/GEBN.SW/financials"
       },
-      "eps_diluted": {
-        "value": 18.04,
-        "fiscal_year": 2025,
-        "end_date": "2025-12-31",
-        "accession": "YAHOO|GEBN.SW",
-        "filing_form": "Yahoo",
-        "xbrl_tag": "yahoo:Diluted EPS",
-        "unit": "CHF/shares",
-        "edgar_filing_url": "https://finance.yahoo.com/quote/GEBN.SW/financials"
-      },
-      "shares_diluted": {
-        "value": 33142000.0,
-        "fiscal_year": 2025,
-        "end_date": "2025-12-31",
-        "accession": "YAHOO|GEBN.SW",
-        "filing_form": "Yahoo",
-        "xbrl_tag": "yahoo:Diluted Average Shares",
-        "unit": "shares",
-        "edgar_filing_url": "https://finance.yahoo.com/quote/GEBN.SW/financials"
-      },
       "cash": {
         "value": 585800000.0,
         "fiscal_year": 2025,
@@ -830,9 +798,9 @@
     "source": "Yahoo Finance statements (secondary) — Switzerland: no ESEF, no SEC filing",
     "listing_currency": "CHF",
     "reporting_currency": "CHF",
-    "price_listing": 577.8,
-    "price_in_reporting_currency": 577.8,
-    "price_date": "2026-12-01",
+    "price_listing": 582.0,
+    "price_in_reporting_currency": 582.0,
+    "price_date": "2026-12-02",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "GEBN.SW",

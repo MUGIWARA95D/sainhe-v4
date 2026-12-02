@@ -1,39 +1,39 @@
 {
   "ticker": "NESN.SW",
   "cik": 0,
-  "as_of": "2026-12-01",
+  "as_of": "2026-12-02",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 85.83,
+    "prix": 87.56,
     "EPV": {
-      "epv_ev": 371368524120.8133,
-      "epv_equity": 377298524120.8133,
-      "epv_per_share": 146.466818,
+      "epv_ev": 372116435543.29755,
+      "epv_equity": 378046435543.29755,
+      "epv_per_share": 146.972823,
       "inputs": {
         "ebit_adj": 13981000000.0,
         "tax": 0.245559,
-        "wacc": 0.028403,
+        "wacc": 0.028346,
         "net_debt": -5930000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 97.282616,
-      "high": 145.579979,
+      "low": 97.618702,
+      "high": 146.08292,
       "fcf_p25": 7212500000.0,
       "fcf_p75": 10793250000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 224.80602,
-      "central": 146.466818,
-      "plus_100bps": 108.926481
+      "minus_100bps": 225.829769,
+      "central": 146.972823,
+      "plus_100bps": 109.245522
     },
     "RE_valuation": {
-      "re_value_equity": 373842055043.5492,
-      "re_value_per_share": 145.125021,
+      "re_value_equity": 374757689226.4949,
+      "re_value_per_share": 145.69426,
       "inputs": {
         "B0": 32810000000.0,
-        "RE": 8101109436.653064,
-        "ke": 0.028403,
+        "RE": 8102982429.969833,
+        "ke": 0.028346,
         "g": 0.0051,
         "g_sgr": 0.027865,
         "g_cap": 0.0051
@@ -50,12 +50,12 @@
       "dispersion": 0.313853
     },
     "reverse_dcf": {
-      "implied_g": -0.021005,
+      "implied_g": -0.020174,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 215168080000.0,
+        "ev": 219293583200.0,
         "fcf_adj": 10859000000.0,
-        "wacc": 0.028403,
+        "wacc": 0.028346,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -198,39 +198,39 @@
     ],
     "matrix": [
       [
-        139.27,
-        144.58,
-        150.42,
-        156.87,
-        164.02
+        139.75,
+        145.1,
+        150.98,
+        157.47,
+        164.67
       ],
       [
-        144.16,
-        149.69,
-        155.75,
-        162.45,
-        169.88
+        144.67,
+        150.22,
+        156.33,
+        163.07,
+        170.55
       ],
       [
-        155.37,
-        161.36,
-        167.95,
-        175.21,
-        183.28
+        155.91,
+        161.94,
+        168.56,
+        175.88,
+        184.0
       ],
       [
-        162.72,
-        169.02,
-        175.95,
-        183.59,
-        192.07
+        163.29,
+        169.63,
+        176.6,
+        184.29,
+        192.82
       ],
       [
-        174.61,
-        181.41,
-        188.89,
-        197.13,
-        206.28
+        175.22,
+        182.06,
+        189.58,
+        197.88,
+        207.09
       ]
     ]
   },
@@ -250,11 +250,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.028403,
-      "ke": 0.028403,
+      "wacc": 0.028346,
+      "ke": 0.028346,
       "kd": "N/D",
       "tax_rate": 0.245559,
-      "E": 221098080000.0,
+      "E": 225223583200.0,
       "D": 0,
       "rf": 0.0051,
       "rf_source": "FRED IRLTLT01CHM156N (OECD long-term yield, 2026-10-01)",
@@ -266,8 +266,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.586968,
-      "beta_raw": 0.383535,
+      "beta": 0.58553,
+      "beta_raw": 0.381388,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -374,18 +374,6 @@
         "2023": 11209000000.0,
         "2024": 10884000000.0,
         "2025": 9033000000.0
-      },
-      "eps_diluted": {
-        "2022": 3.42,
-        "2023": 4.23,
-        "2024": 4.19,
-        "2025": 3.51
-      },
-      "shares_diluted": {
-        "2022": 2709000000.0,
-        "2023": 2648000000.0,
-        "2024": 2599000000.0,
-        "2025": 2576000000.0
       },
       "cash": {
         "2022": 5511000000.0,
@@ -630,26 +618,6 @@
         "unit": "CHF",
         "edgar_filing_url": "https://finance.yahoo.com/quote/NESN.SW/financials"
       },
-      "eps_diluted": {
-        "value": 3.51,
-        "fiscal_year": 2025,
-        "end_date": "2025-12-31",
-        "accession": "YAHOO|NESN.SW",
-        "filing_form": "Yahoo",
-        "xbrl_tag": "yahoo:Diluted EPS",
-        "unit": "CHF/shares",
-        "edgar_filing_url": "https://finance.yahoo.com/quote/NESN.SW/financials"
-      },
-      "shares_diluted": {
-        "value": 2576000000.0,
-        "fiscal_year": 2025,
-        "end_date": "2025-12-31",
-        "accession": "YAHOO|NESN.SW",
-        "filing_form": "Yahoo",
-        "xbrl_tag": "yahoo:Diluted Average Shares",
-        "unit": "shares",
-        "edgar_filing_url": "https://finance.yahoo.com/quote/NESN.SW/financials"
-      },
       "cash": {
         "value": 4279000000.0,
         "fiscal_year": 2025,
@@ -877,9 +845,9 @@
     "source": "Yahoo Finance statements (secondary) — Switzerland: no ESEF, no SEC filing",
     "listing_currency": "CHF",
     "reporting_currency": "CHF",
-    "price_listing": 85.83,
-    "price_in_reporting_currency": 85.83,
-    "price_date": "2026-12-01",
+    "price_listing": 87.56,
+    "price_in_reporting_currency": 87.56,
+    "price_date": "2026-12-02",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "NESN.SW",

@@ -1,39 +1,39 @@
 {
   "ticker": "ROP.SW",
   "cik": 0,
-  "as_of": "2026-12-01",
+  "as_of": "2026-12-02",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 399.1,
+    "prix": 411.1,
     "EPV": {
-      "epv_ev": 497890514156.3082,
-      "epv_equity": 481730514156.3082,
-      "epv_per_share": 599.913467,
+      "epv_ev": 498374196435.0236,
+      "epv_equity": 482214196435.0236,
+      "epv_per_share": 606.087867,
       "inputs": {
         "ebit_adj": 18476000000.0,
         "tax": 0.187003,
-        "wacc": 0.030169,
+        "wacc": 0.03014,
         "net_debt": 16160000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 540.982871,
-      "high": 677.738686,
+      "low": 546.550748,
+      "high": 684.714074,
       "fcf_p25": 11016000000.0,
       "fcf_p75": 13800750000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 907.332439,
-      "central": 599.913467,
-      "plus_100bps": 445.556711
+      "minus_100bps": 917.112247,
+      "central": 606.087867,
+      "plus_100bps": 450.033775
     },
     "RE_valuation": {
-      "re_value_equity": 506738338465.2988,
-      "re_value_per_share": 631.056461,
+      "re_value_equity": 507217077825.2274,
+      "re_value_per_share": 637.513617,
       "inputs": {
         "B0": 33802000000.0,
-        "RE": 11874974200.932632,
-        "ke": 0.029733,
+        "RE": 11875761920.968437,
+        "ke": 0.029709,
         "g": 0.0051,
         "g_sgr": 0.048016,
         "g_cap": 0.0051
@@ -50,12 +50,12 @@
       "dispersion": 0.624727
     },
     "reverse_dcf": {
-      "implied_g": -0.005905,
+      "implied_g": -0.005263,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 336637300000.0,
+        "ev": 343238410570.7,
         "fcf_adj": 12216000000.0,
-        "wacc": 0.030169,
+        "wacc": 0.03014,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -198,39 +198,39 @@
     ],
     "matrix": [
       [
-        374.8,
-        388.06,
-        402.56,
-        418.49,
-        436.07
+        378.58,
+        391.98,
+        406.64,
+        422.75,
+        440.53
       ],
       [
-        444.52,
-        460.56,
-        478.1,
-        497.36,
-        518.63
+        449.0,
+        465.21,
+        482.95,
+        502.43,
+        523.93
       ],
       [
-        588.62,
-        610.4,
-        634.22,
-        660.39,
-        689.26
+        594.55,
+        616.57,
+        640.66,
+        667.11,
+        696.32
       ],
       [
-        611.21,
-        633.89,
-        658.7,
-        685.94,
-        716.01
+        617.37,
+        640.3,
+        665.38,
+        692.93,
+        723.34
       ],
       [
-        647.07,
-        671.17,
-        697.54,
-        726.51,
-        758.47
+        653.58,
+        677.96,
+        704.62,
+        733.91,
+        766.23
       ]
     ]
   },
@@ -250,11 +250,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.030169,
-      "ke": 0.029733,
+      "wacc": 0.03014,
+      "ke": 0.029709,
       "kd": 0.042546,
       "tax_rate": 0.187003,
-      "E": 320477300000.0,
+      "E": 327078410570.7,
       "D": 31636000000.0,
       "rf": 0.0051,
       "rf_source": "FRED IRLTLT01CHM156N (OECD long-term yield, 2026-10-01)",
@@ -266,8 +266,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.620472,
-      "beta_raw": 0.43354,
+      "beta": 0.619885,
+      "beta_raw": 0.432664,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -374,18 +374,6 @@
         "2023": 11498000000.0,
         "2024": 8277000000.0,
         "2025": 12880000000.0
-      },
-      "eps_diluted": {
-        "2022": 15.37,
-        "2023": 14.31,
-        "2024": 10.31,
-        "2025": 16.04
-      },
-      "shares_diluted": {
-        "2022": 808000000.0,
-        "2023": 804000000.0,
-        "2024": 802000000.0,
-        "2025": 803000000.0
       },
       "cash": {
         "2022": 4991000000.0,
@@ -641,26 +629,6 @@
         "unit": "CHF",
         "edgar_filing_url": "https://finance.yahoo.com/quote/ROP.SW/financials"
       },
-      "eps_diluted": {
-        "value": 16.04,
-        "fiscal_year": 2025,
-        "end_date": "2025-12-31",
-        "accession": "YAHOO|ROP.SW",
-        "filing_form": "Yahoo",
-        "xbrl_tag": "yahoo:Diluted EPS",
-        "unit": "CHF/shares",
-        "edgar_filing_url": "https://finance.yahoo.com/quote/ROP.SW/financials"
-      },
-      "shares_diluted": {
-        "value": 803000000.0,
-        "fiscal_year": 2025,
-        "end_date": "2025-12-31",
-        "accession": "YAHOO|ROP.SW",
-        "filing_form": "Yahoo",
-        "xbrl_tag": "yahoo:Diluted Average Shares",
-        "unit": "shares",
-        "edgar_filing_url": "https://finance.yahoo.com/quote/ROP.SW/financials"
-      },
       "cash": {
         "value": 5582000000.0,
         "fiscal_year": 2025,
@@ -908,9 +876,9 @@
     "source": "Yahoo Finance statements (secondary) — Switzerland: no ESEF, no SEC filing",
     "listing_currency": "CHF",
     "reporting_currency": "CHF",
-    "price_listing": 399.1,
-    "price_in_reporting_currency": 399.1,
-    "price_date": "2026-12-01",
+    "price_listing": 411.1,
+    "price_in_reporting_currency": 411.1,
+    "price_date": "2026-12-02",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "ROP.SW",

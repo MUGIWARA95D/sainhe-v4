@@ -1,39 +1,39 @@
 {
   "ticker": "CAT",
   "cik": 18230,
-  "as_of": "2026-12-01",
+  "as_of": "2026-12-02",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 572.28,
+    "prix": 595.8,
     "EPV": {
-      "epv_ev": 93528683790.04779,
-      "epv_equity": 67298683790.04779,
-      "epv_per_share": 142.491391,
+      "epv_ev": 93423662034.4877,
+      "epv_equity": 67193662034.4877,
+      "epv_per_share": 142.269028,
       "inputs": {
         "ebit_adj": 11599000000.0,
         "tax": 0.239841,
-        "wacc": 0.094271,
+        "wacc": 0.094377,
         "net_debt": 26230000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 82.502164,
-      "high": 147.001168,
+      "low": 82.373416,
+      "high": 146.771768,
       "fcf_p25": 5163500000.0,
       "fcf_p75": 9200250000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 165.990216,
-      "central": 142.491391,
-      "plus_100bps": 123.499804
+      "minus_100bps": 165.711987,
+      "central": 142.269028,
+      "plus_100bps": 123.318027
     },
     "RE_valuation": {
-      "re_value_equity": 149818048398.4959,
-      "re_value_per_share": 317.209503,
+      "re_value_equity": 149498533800.58,
+      "re_value_per_share": 316.532996,
       "inputs": {
         "B0": 21318000000.0,
-        "RE": 7212871603.597319,
-        "ke": 0.094271,
+        "RE": 7210612431.794392,
+        "ke": 0.094377,
         "g": 0.046521,
         "g_sgr": 0.046521,
         "g_cap": 0.04936
@@ -50,12 +50,12 @@
       "dispersion": 0.559918
     },
     "reverse_dcf": {
-      "implied_g": 0.062321,
+      "implied_g": 0.063546,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 296517844000.0,
+        "ev": 307626340000.0,
         "fcf_adj": 8918000000.0,
-        "wacc": 0.094271,
+        "wacc": 0.094377,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -206,7 +206,7 @@
     "retained_earnings_test": {
       "ratio": 5.85024,
       "retained_5y": 30469000000.0,
-      "delta_mcap": 178250959997.5586,
+      "delta_mcap": 178250951626.5869,
       "passes": true,
       "window": [
         2020,
@@ -320,39 +320,39 @@
     ],
     "matrix": [
       [
-        41.59,
-        41.22,
-        40.72,
-        40.0,
-        38.88
+        41.55,
+        41.17,
+        40.66,
+        39.93,
+        38.8
       ],
       [
-        112.72,
-        119.82,
-        129.44,
-        143.2,
-        164.53
+        112.6,
+        119.67,
+        129.25,
+        142.95,
+        164.16
       ],
       [
-        170.73,
-        183.92,
-        201.79,
-        227.37,
-        267.0
+        170.54,
+        183.69,
+        201.49,
+        226.96,
+        266.4
       ],
       [
-        187.75,
-        202.74,
-        223.03,
-        252.07,
-        297.07
+        187.54,
+        202.48,
+        222.7,
+        251.62,
+        296.4
       ],
       [
-        244.49,
-        265.43,
-        293.8,
-        334.39,
-        397.29
+        244.21,
+        265.09,
+        293.36,
+        333.79,
+        396.39
       ]
     ]
   },
@@ -372,11 +372,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.094271,
-      "ke": 0.094271,
+      "wacc": 0.094377,
+      "ke": 0.094377,
       "kd": "N/D",
       "tax_rate": 0.239841,
-      "E": 270287844000.0,
+      "E": 281396340000.0,
       "D": 36210000000.0,
       "rf": 0.04936,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
@@ -388,8 +388,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.131272,
-      "beta_raw": 1.195928,
+      "beta": 1.133941,
+      "beta_raw": 1.199913,
       "mode": "Kd N/D → all-equity (prudent : WACC surestimé)",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -1275,9 +1275,9 @@
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 572.28,
-    "price_in_reporting_currency": 572.28,
-    "price_date": "2026-11-30",
+    "price_listing": 595.8,
+    "price_in_reporting_currency": 595.8,
+    "price_date": "2026-12-02",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "CAT",
