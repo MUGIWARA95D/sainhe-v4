@@ -4,39 +4,39 @@
   "as_of": "2026-12-09",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 1258.0,
+    "prix": 1257.0,
     "EPV": {
-      "epv_ev": 55936949889.27321,
-      "epv_equity": 68141949889.27321,
-      "epv_per_share": 648.734258,
+      "epv_ev": 56152327709.544556,
+      "epv_equity": 68357327709.544556,
+      "epv_per_share": 650.784727,
       "inputs": {
         "ebit_adj": 6569000000.0,
         "tax": 0.334022,
-        "wacc": 0.07821,
+        "wacc": 0.07791,
         "net_debt": -12205000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 241.880433,
-      "high": 624.730613,
+      "low": 242.64495,
+      "high": 626.705214,
       "fcf_p25": 1521600000.0,
       "fcf_p75": 3930000000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 726.808058,
-      "central": 648.734258,
-      "plus_100bps": 588.362333
+      "minus_100bps": 729.505347,
+      "central": 650.784727,
+      "plus_100bps": 589.973543
     },
     "RE_valuation": {
-      "re_value_equity": 57844533715.51517,
-      "re_value_per_share": 550.699396,
+      "re_value_equity": 58067256434.771774,
+      "re_value_per_share": 552.819791,
       "inputs": {
         "B0": 18840000000.0,
-        "RE": 3050530433.814546,
-        "ke": 0.07821,
+        "RE": 3056182072.42591,
+        "ke": 0.07791,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.0325
+        "g_cap": 0.0322
       }
     },
     "consensus": {
@@ -50,12 +50,12 @@
       "dispersion": 0.492183
     },
     "reverse_dcf": {
-      "implied_g": 0.042728,
+      "implied_g": 0.042408,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 119933193638.26329,
+        "ev": 119828155328.53494,
         "fcf_adj": 4081000000.0,
-        "wacc": 0.07821,
+        "wacc": 0.07791,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -63,23 +63,36 @@
       }
     },
     "SGR": {
-      "sgr": "N/D",
-      "rr": "N/D",
-      "note": "inputs manquants"
+      "sgr": -0.001055,
+      "rr": -0.0016,
+      "roic": 0.659353,
+      "status": "n/m",
+      "nm_reason": "negative_net_reinvestment",
+      "invested_capital_share_of_assets": 0.272798
     },
     "flag_growth_unfinanceable": "N/D"
   },
   "bloc_B_flags": [
     {
+      "id": "sgr_not_meaningful",
+      "severity": "info",
+      "message": "SGR non significatif (negative_net_reinvestment) : taux de réinvestissement -0%",
+      "details": {
+        "reason": "negative_net_reinvestment",
+        "rr": -0.0016,
+        "sgr": -0.001055
+      }
+    },
+    {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.25%) against the common USD rate (5.00%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.22%) against the common USD rate (5.00%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.0325,
+        "rf": 0.0322,
         "rf_currency": "EUR",
         "rf_common": 0.05004,
         "common_currency": "USD",
-        "gap": -0.01754,
+        "gap": -0.01784,
         "threshold": 0.01
       }
     }
@@ -152,7 +165,12 @@
       "2024": 0.2657,
       "2025": 0.2401
     },
-    "owner_earnings_10y": {},
+    "owner_earnings_10y": {
+      "2022": 3399000000.0,
+      "2023": 3452000000.0,
+      "2024": 4153000000.0,
+      "2025": 4316000000.0
+    },
     "revenue_10y": {
       "2019": 6883400000.0,
       "2020": 6389000000.0,
@@ -164,7 +182,7 @@
     }
   },
   "bloc_E_health": {
-    "net_debt_ebitda": "N/D",
+    "net_debt_ebitda": -1.628419,
     "interest_coverage": "N/D",
     "lt_debt_payback": {
       "years": 0.007515,
@@ -183,9 +201,9 @@
     "ocf_ni": 1.187887,
     "accruals_pct_rev": -0.053118,
     "retained_earnings_test": {
-      "ratio": 12.058255,
+      "ratio": 12.058254,
       "retained_5y": 11021000000.0,
-      "delta_mcap": 132894024265.92607,
+      "delta_mcap": 132894017866.70644,
       "passes": true,
       "window": [
         2020,
@@ -210,46 +228,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0081,
-      0.0163,
-      0.0244,
-      0.0325
+      0.008,
+      0.0161,
+      0.0241,
+      0.0322
     ],
     "matrix": [
       [
-        435.74,
-        457.74,
-        485.5,
-        521.64,
-        570.63
+        437.42,
+        459.45,
+        487.21,
+        523.29,
+        572.08
       ],
       [
-        440.53,
-        462.94,
-        491.22,
-        528.03,
-        577.94
+        442.23,
+        464.67,
+        492.95,
+        529.7,
+        579.4
       ],
       [
-        539.33,
-        570.21,
-        609.19,
-        659.93,
-        728.71
+        541.41,
+        572.31,
+        611.27,
+        661.88,
+        730.33
       ],
       [
-        565.21,
-        598.3,
-        640.08,
-        694.47,
-        768.19
+        567.38,
+        600.5,
+        642.25,
+        696.5,
+        769.86
       ],
       [
-        596.93,
-        632.75,
-        677.96,
-        736.83,
-        816.61
+        599.23,
+        635.07,
+        680.24,
+        738.94,
+        818.32
       ]
     ]
   },
@@ -269,13 +287,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.07821,
-      "ke": 0.07821,
+      "wacc": 0.07791,
+      "ke": 0.07791,
       "kd": "N/D",
       "tax_rate": 0.334022,
-      "E": 132138193638.26329,
+      "E": 132033155328.53494,
       "D": 34000000.0,
-      "rf": 0.0325,
+      "rf": 0.0322,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "EUR",
       "rf_proxy": false,
@@ -285,7 +303,7 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.151376,
+      "beta": 1.151377,
       "beta_raw": 1.225935,
       "mode": "Kd N/D → all-equity (prudent : WACC surestimé)",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
@@ -580,6 +598,12 @@
         "2023": 5244000000.0,
         "2024": 5750000000.0,
         "2025": 5476000000.0
+      },
+      "dep_amort": {
+        "2022": 730000000.0,
+        "2023": 772000000.0,
+        "2024": 844000000.0,
+        "2025": 926000000.0
       }
     },
     "source_map_per_tag": {
@@ -862,6 +886,16 @@
         "xbrl_tag": "derived:assets-equity_total",
         "unit": "EUR",
         "edgar_filing_url": "https://filings.xbrl.org/969500Y4IJGHJE2MTJ13/2026-12-31/ESEF/FR/0/hermes-2025-12-31-1/reports/ixbrlviewer.html"
+      },
+      "dep_amort": {
+        "value": 926000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:22:17.512541|/969500Y4IJGHJE2MTJ13/2026-12-31/ESEF/FR/0/hermes-2025-12-31-1/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "hermes:DepreciationOfFixedAssetsRightOfUseAssetsAndImpairmentLosses",
+        "unit": "EUR",
+        "edgar_filing_url": "https://filings.xbrl.org/969500Y4IJGHJE2MTJ13/2026-12-31/ESEF/FR/0/hermes-2025-12-31-1/reports/ixbrlviewer.html"
       }
     },
     "edgar_filings_index": "https://filings.xbrl.org/api/entities/969500Y4IJGHJE2MTJ13/filings"
@@ -870,8 +904,8 @@
     "source": "ESEF (filings.xbrl.org)",
     "listing_currency": "EUR",
     "reporting_currency": "EUR",
-    "price_listing": 1258.0,
-    "price_in_reporting_currency": 1258.0,
+    "price_listing": 1257.0,
+    "price_in_reporting_currency": 1257.0,
     "price_date": "2026-12-09",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,

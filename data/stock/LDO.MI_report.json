@@ -4,39 +4,39 @@
   "as_of": "2026-12-09",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 55.76,
+    "prix": 55.84,
     "EPV": {
-      "epv_ev": 23899685853.97176,
-      "epv_equity": 23256685853.97176,
-      "epv_per_share": 40.310115,
+      "epv_ev": 24008316486.549885,
+      "epv_equity": 23365316486.549885,
+      "epv_per_share": 40.498401,
       "inputs": {
         "ebit_adj": 1710000000.0,
         "tax": 0.191025,
-        "wacc": 0.057881,
+        "wacc": 0.05762,
         "net_debt": 643000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 21.610395,
-      "high": 39.10191,
+      "low": 21.711336,
+      "high": 39.284552,
       "fcf_p25": 393500000.0,
       "fcf_p75": 712000000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 48.961616,
-      "central": 40.310115,
-      "plus_100bps": 34.207618
+      "minus_100bps": 49.237023,
+      "central": 40.498401,
+      "plus_100bps": 34.344424
     },
     "RE_valuation": {
-      "re_value_equity": 28149728136.588764,
-      "re_value_per_share": 48.791078,
+      "re_value_equity": 28254896896.736847,
+      "re_value_per_share": 48.973364,
       "inputs": {
         "B0": 9560000000.0,
-        "RE": 626977200.609525,
-        "ke": 0.06245,
-        "g": 0.0325,
+        "RE": 629845119.337862,
+        "ke": 0.06215,
+        "g": 0.0322,
         "g_sgr": 0.115456,
-        "g_cap": 0.0325
+        "g_cap": 0.0322
       }
     },
     "consensus": {
@@ -50,12 +50,12 @@
       "dispersion": 0.329575
     },
     "reverse_dcf": {
-      "implied_g": 0.034736,
+      "implied_g": 0.034511,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 32813407086.48,
+        "ev": 32859562620.320004,
         "fcf_adj": 734000000.0,
-        "wacc": 0.057881,
+        "wacc": 0.05762,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -76,13 +76,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.25%) against the common USD rate (5.00%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.22%) against the common USD rate (5.00%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.0325,
+        "rf": 0.0322,
         "rf_currency": "EUR",
         "rf_common": 0.05004,
         "common_currency": "USD",
-        "gap": -0.01754,
+        "gap": -0.01784,
         "threshold": 0.01
       }
     }
@@ -191,46 +191,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0081,
-      0.0163,
-      0.0244,
-      0.0325
+      0.008,
+      0.0161,
+      0.0241,
+      0.0322
     ],
     "matrix": [
       [
-        29.24,
-        30.73,
-        32.74,
-        35.61,
-        40.03
+        29.38,
+        30.88,
+        32.9,
+        35.78,
+        40.21
       ],
       [
-        29.95,
-        31.52,
-        33.64,
-        36.67,
-        41.34
+        30.09,
+        31.67,
+        33.81,
+        36.84,
+        41.51
       ],
       [
-        31.66,
-        33.43,
-        35.83,
-        39.24,
-        44.52
+        31.82,
+        33.6,
+        36.0,
+        39.43,
+        44.69
       ],
       [
-        35.18,
-        37.36,
-        40.32,
-        44.53,
-        51.03
+        35.35,
+        37.55,
+        40.51,
+        44.73,
+        51.21
       ],
       [
-        41.61,
-        44.55,
-        48.52,
-        54.19,
-        62.93
+        41.81,
+        44.76,
+        48.74,
+        54.41,
+        63.13
       ]
     ]
   },
@@ -250,13 +250,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.057881,
-      "ke": 0.06245,
+      "wacc": 0.05762,
+      "ke": 0.06215,
       "kd": 0.024736,
       "tax_rate": 0.191025,
-      "E": 32170407086.48,
+      "E": 32216562620.320004,
       "D": 3881000000.0,
-      "rf": 0.0325,
+      "rf": 0.0322,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "EUR",
       "rf_proxy": false,
@@ -827,8 +827,8 @@
     "source": "Yahoo Finance statements (secondary) — ESEF 2024 incomplete (ebit, ocf, capex, pretax_income not tagged)",
     "listing_currency": "EUR",
     "reporting_currency": "EUR",
-    "price_listing": 55.76,
-    "price_in_reporting_currency": 55.76,
+    "price_listing": 55.84,
+    "price_in_reporting_currency": 55.84,
     "price_date": "2026-12-09",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,

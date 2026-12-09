@@ -6,37 +6,37 @@
   "bloc_A_verdict": {
     "prix": 34.09,
     "EPV": {
-      "epv_ev": 85672874172.52301,
-      "epv_equity": 84994664705.30301,
-      "epv_per_share": 23.511236,
+      "epv_ev": 85870108404.66011,
+      "epv_equity": 85191898937.44011,
+      "epv_per_share": 23.565795,
       "inputs": {
         "ebit_adj": 3793866616.36,
         "tax": 0.155272,
-        "wacc": 0.037407,
+        "wacc": 0.037321,
         "net_debt": 678209467.22
       }
     },
     "EPV_confidence_range": {
-      "low": 67.131335,
-      "high": -384.812097,
+      "low": 67.287116,
+      "high": -385.705072,
       "fcf_p25": -544825692.155,
       "fcf_p75": 3123064930.75
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 32.15816,
-      "central": 23.511236,
-      "plus_100bps": 18.512245
+      "minus_100bps": 32.259881,
+      "central": 23.565795,
+      "plus_100bps": 18.546198
     },
     "RE_valuation": {
-      "re_value_equity": 81442038022.80603,
-      "re_value_per_share": 22.528508,
+      "re_value_equity": 81556087100.01567,
+      "re_value_per_share": 22.560056,
       "inputs": {
         "B0": 24660969712.52,
-        "RE": 1326439298.678401,
-        "ke": 0.037502,
-        "g": 0.01546,
+        "RE": 1328658449.182011,
+        "ke": 0.037412,
+        "g": 0.01537,
         "g_sgr": 0.102769,
-        "g_cap": 0.01546
+        "g_cap": 0.01537
       }
     },
     "consensus": {
@@ -50,12 +50,12 @@
       "dispersion": 0.660483
     },
     "reverse_dcf": {
-      "implied_g": 0.032726,
+      "implied_g": 0.032641,
       "flag_unrealistic": false,
       "inputs": {
         "ev": 123915804021.00002,
         "fcf_adj": 561662295.295,
-        "wacc": 0.037407,
+        "wacc": 0.037321,
         "fcf_basis": "median_5y",
         "fcf_years": [
           2022,
@@ -93,13 +93,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the CNY risk-free rate (1.55%) against the common USD rate (5.00%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the CNY risk-free rate (1.54%) against the common USD rate (5.00%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.01546,
+        "rf": 0.01537,
         "rf_currency": "CNY",
         "rf_common": 0.05004,
         "common_currency": "USD",
-        "gap": -0.03458,
+        "gap": -0.03467,
         "threshold": 0.01
       }
     }
@@ -208,46 +208,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0039,
+      0.0038,
       0.0077,
-      0.0116,
-      0.0155
+      0.0115,
+      0.0154
     ],
     "matrix": [
       [
-        17.25,
-        18.28,
-        19.59,
-        21.28,
-        23.56
+        17.29,
+        18.33,
+        19.63,
+        21.32,
+        23.59
       ],
       [
-        19.38,
-        20.63,
-        22.19,
-        24.23,
-        26.98
+        19.43,
+        20.67,
+        22.24,
+        24.27,
+        27.01
       ],
       [
-        26.76,
-        28.74,
-        31.23,
-        34.46,
-        38.83
+        26.83,
+        28.8,
+        31.29,
+        34.52,
+        38.87
       ],
       [
-        47.14,
-        51.14,
-        56.18,
-        62.72,
-        71.55
+        47.26,
+        51.25,
+        56.28,
+        62.8,
+        71.6
       ],
       [
-        81.66,
-        89.09,
-        98.44,
-        110.58,
-        126.97
+        81.86,
+        89.28,
+        98.61,
+        110.71,
+        127.04
       ]
     ]
   },
@@ -267,13 +267,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.037407,
-      "ke": 0.037502,
+      "wacc": 0.037321,
+      "ke": 0.037412,
       "kd": 0.041916,
       "tax_rate": 0.155272,
       "E": 123237594553.78001,
       "D": 5831939592.8,
-      "rf": 0.01546,
+      "rf": 0.01537,
       "rf_source": "sainhe macro.json cgb_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "CNY",
       "rf_proxy": false,
@@ -284,7 +284,7 @@
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 0.555211,
-      "beta_raw": 0.336136,
+      "beta_raw": 0.336137,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 249 weeks"
     },
