@@ -113,9 +113,22 @@ ok('long reference series published (≥ 25 years of S&P 500 days)', spyLong.len
 const tl = C.tailFor(spyLong, 0.012, 0.95);
 ok('S&P 500 tail: fitted, heavier than exponential (shape > 0)', tl && tl.xi > 0 && tl.xi < 0.5, tl && tl.xi.toFixed(3));
 ok('S&P 500 tail: ~5% of days beyond the threshold', tl && near(tl.n / tl.N, 0.05, 0.002), tl && (tl.n / tl.N).toFixed(4));
-const bRaw = C.bootstrap(real, {days: 1260, paths: 600, seed: 9}), bTail = C.bootstrap(real, {days: 1260, paths: 600, seed: 9, tail: C.tailFor(spyLong, Math.sqrt(C.avg(real.map(v => v * v))), 0.95)});
-ok('tail graft: bad case no better than the raw bootstrap', bTail.final.p5 <= bRaw.final.p5 * 1.02, bTail.final.p5.toFixed(3) + ' vs ' + bRaw.final.p5.toFixed(3));
-ok('tail graft: worst fall at least as deep', bTail.worstMdd <= bRaw.worstMdd + 1e-9, bTail.worstMdd.toFixed(3) + ' vs ' + bRaw.worstMdd.toFixed(3));
+const tReal = C.tailFor(spyLong, Math.sqrt(C.avg(real.map(v => v * v))), 0.95);
+const bRaw = C.bootstrap(real, {days: 1260, paths: 600, seed: 9}), bTail = C.bootstrap(real, {days: 1260, paths: 600, seed: 9, tail: tReal});
+/* Tail graft. A loss beyond the threshold is REPLACED by a draw from the fitted tail, which can be milder
+ * than the day it replaces: on the live sample the graft is not guaranteed to deepen the worst path (an
+ * extreme of 600 paths). Until 9 Dec 2026 this file asserted it on the day's prices; it failed as soon as
+ * new prices moved that extreme and blocked the daily Stock Analysis run for six days. What the method
+ * does promise is tested here on controlled, deterministic inputs; the live sample only checks invariants. */
+const rS = C.rng(11), gaussT = () => { let u = 0; for(let i = 0; i < 12; i++) u += rS(); return u - 6; };   // ≈ N(0, 1)
+const thin = Array.from({length: 1260}, () => 0.0003 + 0.01 * gaussT());                                  // thin-tailed sample
+const rH = C.rng(13), heavyRef = Array.from({length: 8000}, () => (rH() < 0.5 ? -1 : 1) * 0.004 * (Math.pow(1 - rH(), -1 / 3) - 1));   // Pareto α = 3
+const tHeavy = C.tailFor(heavyRef, Math.sqrt(C.avg(thin.map(v => v * v))), 0.95);
+const sRaw = C.bootstrap(thin, {days: 1260, paths: 600, seed: 9}), sTail = C.bootstrap(thin, {days: 1260, paths: 600, seed: 9, tail: tHeavy});
+ok('tail graft, thin sample + heavy reference: bad case worse than raw', tHeavy && sTail.final.p5 < sRaw.final.p5, sTail.final.p5.toFixed(3) + ' vs ' + sRaw.final.p5.toFixed(3));
+ok('tail graft, thin sample + heavy reference: median drawdown deeper', tHeavy && sTail.medianMdd < sRaw.medianMdd, sTail.medianMdd.toFixed(3) + ' vs ' + sRaw.medianMdd.toFixed(3));
+const bNoHit = C.bootstrap(real, {days: 1260, paths: 600, seed: 9, tail: Object.assign({}, tReal, {thr: 10})});   // threshold never crossed
+ok('tail graft: days inside the threshold untouched (same paths as raw)', bNoHit.final.p50 === bRaw.final.p50 && bNoHit.worstMdd === bRaw.worstMdd);
 ok('tail graft: no day below −100%', bTail.final.p5 > 0 && bTail.worstMdd > -1);
 ok('bootstrap: raw counts match the probabilities', bRaw.nLoss === Math.round(bRaw.probLoss * 600) && bRaw.nDD30 === Math.round(bRaw.probDD30 * 600));
 const S1 = {price: 100, shares: 10, nd: 50};

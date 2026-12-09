@@ -37,7 +37,9 @@ data/stock/            JSON versionnés (git = historique des analyses) ; publi�
 .github/workflows/stock-analysis.yml  (sur main) prix chaque jour ouvré 22:45 UTC (cache EDGAR/ESEF relu, TTL 120 j) ;
                                      dépôts rafraîchis 5 mars, 15 mai/août/nov 05:30 UTC (TTL 1 j) ou dispatch « filings » ;
                                      tests → backend → qualité → commit dev → redéploiement → issue si anomalies
-.github/workflows/keepalive.yml       garde-fou quotidien (sur main) : réactive les workflows, alerte si données > 48 h
+                                     ET issue « exécution en échec » si une étape échoue (fermée au run suivant réussi)
+.github/workflows/keepalive.yml       garde-fou quotidien (sur main) : réactive les workflows, alerte si Dashboard > 48 h
+                                     OU Stock Analysis (valuation_map.as_of) > 4 jours
 ```
 
 `render_html.py` copie `data/stock` dans `output/data/stock` si `STOCK_ANALYSIS_LIVE=true` et **supprime**
@@ -201,6 +203,20 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   (`market_inputs.fisher_rf`). Schéma `valuation_map` 2.0 : `price`, `epv_vs_price_pct` (alias `prix`/`ecart_pct` pendant 2.x),
   bloc `units`, `changelog` ; `score` composite SUPPRIMÉ (règle : mesurer, jamais noter). Watchlist : Buy/Watch/Avoid →
   UPTREND/MIXED/DOWNTREND (états mesurés, jamais des actions). Pas de prime de risque pays (dit dans Method & limits).
+- **Fiabilité (9 déc. 2026)** : un test du Labo (`tail graft: worst fall at least as deep`) affirmait sur les prix
+  du jour une propriété que la méthode ne garantit pas (la queue greffée REMPLACE un jour extrême, parfois par
+  un tirage plus doux) ; il a échoué dès que les prix ont bougé et bloqué Stock Analysis du 3 au 9 déc., sans
+  alerte (l'étape d'alerte sortait en 0 quand la qualité n'avait pas tourné ; le garde-fou ne lisait que le
+  Dashboard). Règle : un test n'affirme sur les données du jour que des INVARIANTS ; les propriétés
+  statistiques se testent sur entrées synthétiques déterministes. Désormais : (1) toute exécution en échec
+  ouvre une issue (job `alert` de sainhe.yml, étape d'alerte de stock-analysis.yml) ; (2) une boîte qui lève
+  une exception arrête le rendu (`BOX_ERRORS=warn` pour publier quand même) au lieu de partir en ligne en
+  encart d'erreur ; (3) `gdrive_sync.py upload` refuse une base dont `PRAGMA integrity_check` échoue, et
+  `snapshot` (après le déploiement du job pipeline) conserve pour toujours une version Drive par semaine.
+  Écartés après vérification du code (critiques d'un diagramme gitdiagram, généré par IA) : « aucun test »
+  (faux : 130 + 61 + 223 + 43), nommage des boîtes (05/06 existent ; l'ordre vient de `BOX_REGISTRY`, pas du
+  nom), orchestrateur absent (les workflows), couche d'accès aux données (le vrai risque — une boîte cassée
+  publiée en silence — est couvert par (2)), noyau pur pour un backtest non planifié.
 - NVIDIA : capex des exercices ≤ 2021 sous `nvda:PurchasesOfPropertyAndEquipmentAndIntangibleAssets`
   (lu dans 8 rapports annuels, pages d'index EDGAR archivées comprises).
 - `ANT` (Anthropic, IPO 2026-11-19) : historique de prix très court → exclu de Portfolio Sim (< 400 jours) ;

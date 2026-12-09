@@ -66,7 +66,7 @@ def load_boxes(con: sqlite3.Connection, currency: str) -> list[dict]:
         except Exception as e:
             log.error("Box %s ERREUR : %s", box_id, e)
             boxes_out.append({
-                "meta"   : {"id": box_id, "titre": box_id, "icone": "⚠️"},
+                "meta"   : {"id": box_id, "titre": box_id, "icone": "⚠️", "failed": True},
                 "data"   : {"error": str(e)},
                 "largeur": box_cfg["largeur"],
             })
@@ -388,6 +388,14 @@ def render(currency: str = DEFAULT_CURRENCY):
 
     con       = db.connect()
     boxes     = load_boxes(con, currency)
+    # Une boîte qui lève une exception est un bug (requête, colonne, code), pas une donnée absente :
+    # les données manquantes sortent en N/D sans exception. Avant le 9 déc. 2026 la boîte partait en
+    # ligne sous forme d'encart d'erreur et le build passait ; désormais rien n'est publié, sainhe.com
+    # garde la version précédente et le job « alert » de sainhe.yml ouvre une issue.
+    broken = [b["meta"]["id"] for b in boxes if b.get("meta", {}).get("failed")]
+    if broken and os.environ.get("BOX_ERRORS", "fail") != "warn":
+        raise SystemExit(f"Boîte(s) en erreur : {', '.join(broken)} — rendu arrêté, rien n'est publié "
+                         "(BOX_ERRORS=warn pour publier quand même)")
     fx_rates  = _get_fx_rates(con)
     ts_map    = _box_timestamps(con)
     ts_render = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
