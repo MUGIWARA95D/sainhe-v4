@@ -1,61 +1,61 @@
 {
   "ticker": "ECL",
   "cik": 31462,
-  "as_of": "2026-12-02",
+  "as_of": "2026-12-09",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 310.89,
+    "prix": 309.57,
     "EPV": {
-      "epv_ev": 26734133368.61813,
-      "epv_equity": 19144033368.61813,
-      "epv_per_share": 67.124942,
+      "epv_ev": 26558017879.37904,
+      "epv_equity": 18967917879.37904,
+      "epv_per_share": 66.507426,
       "inputs": {
         "ebit_adj": 2737600000.0,
         "tax": 0.178421,
-        "wacc": 0.08413,
+        "wacc": 0.084688,
         "net_debt": 7590100000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 42.660811,
-      "high": 61.713784,
+      "low": 42.268353,
+      "high": 61.146048,
       "fcf_p25": 1123450000.0,
       "fcf_p75": 1625200000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 79.769982,
-      "central": 67.124942,
-      "plus_100bps": 57.166608
+      "minus_100bps": 78.975333,
+      "central": 66.507426,
+      "plus_100bps": 56.672982
     },
     "RE_valuation": {
-      "re_value_equity": 24891483957.382645,
-      "re_value_per_share": 87.277293,
+      "re_value_equity": 24691726593.571312,
+      "re_value_per_share": 86.576881,
       "inputs": {
         "B0": 9770800000.0,
-        "RE": 1204942092.160983,
-        "ke": 0.089108,
+        "RE": 1198775075.455379,
+        "ke": 0.089739,
         "g": 0.012707,
         "g_sgr": 0.012707,
-        "g_cap": 0.04936
+        "g_cap": 0.05004
       }
     },
     "consensus": {
       "available": true,
-      "target_mean": 342.9524,
+      "target_mean": 343.57144,
       "target_median": 345.0,
       "target_high": 385.0,
       "target_low": 310.0,
       "n_analysts": 21,
       "warning_few_analysts": false,
-      "dispersion": 0.218689
+      "dispersion": 0.218295
     },
     "reverse_dcf": {
-      "implied_g": 0.06458,
+      "implied_g": 0.065052,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 96255928000.0,
+        "ev": 95879464000.0,
         "fcf_adj": 1767700000.0,
-        "wacc": 0.08413,
+        "wacc": 0.084688,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -213,9 +213,9 @@
     "ocf_ni": 1.422528,
     "accruals_pct_rev": -0.054536,
     "retained_earnings_test": {
-      "ratio": 3.337819,
+      "ratio": 3.337816,
       "retained_5y": 4577500000.0,
-      "delta_mcap": 15278868354.797363,
+      "delta_mcap": 15278850791.931152,
       "passes": true,
       "window": [
         2020,
@@ -227,7 +227,7 @@
     "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
   },
   "bloc_G_smart_money": {
-    "n_insider_filings_6m": 38,
+    "n_insider_filings_6m": 36,
     "recent": [
       {
         "form": "4",
@@ -322,46 +322,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0123,
-      0.0247,
-      0.037,
-      0.0494
+      0.0125,
+      0.025,
+      0.0375,
+      0.05
     ],
     "matrix": [
       [
-        58.12,
-        60.85,
-        64.62,
-        70.18,
-        79.18
+        57.71,
+        60.41,
+        64.14,
+        69.67,
+        78.68
       ],
       [
-        63.67,
-        67.03,
-        71.67,
-        78.52,
-        89.62
+        63.22,
+        66.54,
+        71.16,
+        77.98,
+        89.1
       ],
       [
-        69.69,
-        73.73,
-        79.33,
-        87.58,
-        100.95
+        69.2,
+        73.21,
+        78.77,
+        87.0,
+        100.42
       ],
       [
-        77.27,
-        82.19,
-        88.98,
-        99.0,
-        115.24
+        76.73,
+        81.61,
+        88.37,
+        98.38,
+        114.69
       ],
       [
-        92.91,
-        99.62,
-        108.88,
-        122.54,
-        144.68
+        92.26,
+        98.92,
+        108.16,
+        121.83,
+        144.1
       ]
     ]
   },
@@ -381,13 +381,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.08413,
-      "ke": 0.089108,
+      "wacc": 0.084688,
+      "ke": 0.089739,
       "kd": 0.037177,
       "tax_rate": 0.178421,
-      "E": 88665828000.0,
+      "E": 88289364000.0,
       "D": 8236300000.0,
-      "rf": 0.04936,
+      "rf": 0.05004,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
       "rf_proxy": false,
@@ -397,8 +397,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.001213,
-      "beta_raw": 1.00181,
+      "beta": 0.999983,
+      "beta_raw": 0.999974,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -1354,9 +1354,9 @@
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 310.89,
-    "price_in_reporting_currency": 310.89,
-    "price_date": "2026-12-02",
+    "price_listing": 309.57,
+    "price_in_reporting_currency": 309.57,
+    "price_date": "2026-12-08",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "ECL",
