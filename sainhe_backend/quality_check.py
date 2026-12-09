@@ -37,9 +37,13 @@ KEY_FIELDS = {
     "WACC": ("drill_down", "wacc_detail", "wacc"),
     "dette nette/EBITDA": ("bloc_E_health", "net_debt_ebitda"),
 }
-# tag interne SAINHE → lignes yfinance candidates (income_stmt / balance_sheet)
+# tag interne SAINHE → lignes yfinance candidates (income_stmt / balance_sheet), dans l'ordre ; un tuple
+# (a, b) = somme de deux lignes. Même concept seulement : Yahoo a retiré « Total Revenue » début déc. 2026 et
+# « Operating Revenue » n'est pas toujours le total (Ferrari 2025 : 6 825 M€ contre 7 146 au 20-F, alors que
+# Gross Profit + Cost Of Revenue = 7 146) → l'ancien repli sur « Operating Revenue » créait de faux écarts.
+# Aucune ligne du même concept → champ non recoupé (jamais comparé à un concept voisin).
 CROSS = {
-    "revenue": ("income_stmt", ["Total Revenue", "Operating Revenue"]),
+    "revenue": ("income_stmt", ["Total Revenue", ("Gross Profit", "Cost Of Revenue")]),
     "net_income": ("income_stmt", ["Net Income Common Stockholders", "Net Income"]),
     "total_assets": ("balance_sheet", ["Total Assets"]),
     "cash": ("balance_sheet", ["Cash And Cash Equivalents",
@@ -59,6 +63,24 @@ def _yf_statements(ticker: str, sess):
     import yfinance as yf
     t = yf.Ticker(ticker, session=sess)
     return {"income_stmt": t.income_stmt, "balance_sheet": t.balance_sheet}
+
+
+def _second_value(df, rows, col) -> tuple[str | None, float | None]:
+    """(libellé, valeur) de la première ligne candidate présente et chiffrée ; un tuple = somme."""
+    def val(r):
+        if r not in df.index:
+            return None
+        try:
+            v = float(df.loc[r, col])
+        except (TypeError, ValueError):
+            return None
+        return None if v != v else v                          # NaN → absent
+    for r in rows:
+        parts = r if isinstance(r, tuple) else (r,)
+        vals = [val(x) for x in parts]
+        if all(v is not None for v in vals):
+            return " + ".join(parts), sum(vals)
+    return None, None
 
 
 def cross_check(report: dict, ticker: str, sess) -> tuple[list[dict], list[str], list[dict]]:
@@ -83,15 +105,10 @@ def cross_check(report: dict, ticker: str, sess) -> tuple[list[dict], list[str],
             continue
         cols = [c for c in df.columns
                 if abs((datetime.date.fromisoformat(str(c)[:10]) - end).days) <= 40]
-        row = next((r for r in rows if r in df.index), None)
-        if not cols or row is None:
+        if not cols:
             continue
-        other = df.loc[row, cols[0]]
-        try:
-            other = float(other)
-        except (TypeError, ValueError):
-            continue
-        if other != other or other == 0:                       # NaN ou zéro
+        row, other = _second_value(df, rows, cols[0])
+        if row is None or other == 0:
             continue
         checked.append(tag)
         gap = abs(src["value"] - other) / abs(other)

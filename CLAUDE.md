@@ -90,7 +90,7 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
 - **Spécification (source de vérité)** : `G:\Mon Drive\PROJET SAINHE\sainhe reprise\SAINHE_stock_analysis_plan.txt`
   — en cas de conflit avec ce fichier ou un prompt, le plan gagne.
 - **Backend dans `sainhe_backend/`**. Tests hermétiques (sans réseau, `SAINHE_RF_LIVE=0`) depuis `sainhe_backend/` :
-  `py tests/test_pipeline.py` (119) et `py tests/test_full.py` (61, Portfolio Sim). `$env:PYTHONUTF8='1'` sous Windows.
+  `py tests/test_pipeline.py` (133) et `py tests/test_full.py` (61, Portfolio Sim). `$env:PYTHONUTF8='1'` sous Windows.
   Lancer : `py pipeline.py --coverage`, `py portfolio_runner.py`, `py quality_check.py` (dans cet ordre).
   Dépendances : `sainhe_backend/requirements.txt` (scipy inclus). Email SEC : `EDGAR_CONTACT_EMAIL` (`.env` / secret).
 - **Couverture (22 nov.) : 28 sociétés** (Coats retiré le 22 nov.). Primaire : 14 US (10-K) + ASML/TSM/RACE (20-F) + Hermès (ESEF).
@@ -216,7 +216,18 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   Écartés après vérification du code (critiques d'un diagramme gitdiagram, généré par IA) : « aucun test »
   (faux : 130 + 61 + 223 + 43), nommage des boîtes (05/06 existent ; l'ordre vient de `BOX_REGISTRY`, pas du
   nom), orchestrateur absent (les workflows), couche d'accès aux données (le vrai risque — une boîte cassée
-  publiée en silence — est couvert par (2)), noyau pur pour un backtest non planifié.
+  publiée en silence — est couvert par (2)), noyau pur pour un backtest non planifié. Alertes testées sur
+  de vrais échecs GitHub (branche jetable) : ouverture, commentaire sans doublon, fermeture au run réussi.
+- **Yahoo a retiré ses lignes « Total Revenue » et « EBITDA » (début déc. 2026)** : (a) recoupement qualité du CA
+  = « Total Revenue » sinon Gross Profit + Cost Of Revenue, JAMAIS « Operating Revenue » (Ferrari : 6 825 M€ contre
+  7 146 au 20-F, faux écart) ; (b) les 10 sociétés « Yahoo » prennent « Operating Revenue » (= total pour elles au
+  9 déc.), l'identité marge brute = CA − coût des ventes de `coherence.py` détecterait l'écart ; (c) D&A Hermès lu
+  dans le rapport ESEF (élément propre, `config.ESEF_CUSTOM_CONCEPTS`, exercices 2022+, définition changée en 2023)
+  au lieu de Yahoo, dont le contrôle « EBITDA − EBIT » était circulaire ; un champ refusé chez Yahoo est journalisé.
+- **Dépôt nettoyé (9 déc. 2026)** : retirés `watch.py` (aperçu local périmé, port 8000 ; `serve.py` le remplace) et la
+  dépendance `watchdog`, `pyproject.toml` + `sainhe.egg-info/` (métadonnées de paquet obsolètes, jamais utilisées :
+  la CI installe `requirements.txt` avec `PYTHONPATH=.`), `sainhe_backend/tests/TESTCO_report_sample.json` (artefact
+  de juin, les tests écrivent dans `tests/out/`). Arborescence à jour : README § Repository layout.
 - NVIDIA : capex des exercices ≤ 2021 sous `nvda:PurchasesOfPropertyAndEquipmentAndIntangibleAssets`
   (lu dans 8 rapports annuels, pages d'index EDGAR archivées comprises).
 - `ANT` (Anthropic, IPO 2026-11-19) : historique de prix très court → exclu de Portfolio Sim (< 400 jours) ;

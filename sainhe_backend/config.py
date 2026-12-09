@@ -153,6 +153,14 @@ YAHOO_STATEMENTS_TICKERS = {
 # Éléments XBRL PROPRES à une société (hors us-gaap) : l'API companyfacts de la SEC ne les
 # expose jamais ; on les lit dans l'instance XBRL des derniers rapports annuels (edgar/instance.py).
 # Deere : dette LT publiée sous de:LongTermDebtAndFinanceLeasesNoncurrent depuis l'exercice 2022.
+# Même principe pour l'ESEF : éléments propres à la société, lus dans les rapports eux-mêmes (rapport le plus
+# récent prioritaire, un élément ifrs-full publié prime). Hermès ne balise pas D&A en ifrs-full : jusqu'au
+# 9 déc. 2026 le chiffre venait de Yahoo (« contrôlé » contre EBITDA − EBIT, contrôle circulaire : l'EBITDA de
+# Yahoo EST l'EBIT plus ce D&A) et a disparu le jour où Yahoo a retiré sa ligne EBITDA. Le rapport publie
+# hermes:DepreciationOfFixedAssetsRightOfUseAssetsAndImpairmentLosses (exercices 2022-2025, mêmes valeurs
+# que Yahoo). Avant le rapport 2023, deux éléments séparés SANS les dépréciations (2022 : 607 M€ contre 730) :
+# définition différente, non raccordée → exercices ≤ 2021 en N/D plutôt qu'une série à deux définitions.
+ESEF_CUSTOM_CONCEPTS = {"RMS.PA": {"dep_amort": ["hermes:DepreciationOfFixedAssetsRightOfUseAssetsAndImpairmentLosses"]}}
 CUSTOM_XBRL_TAGS = {"DE": {"lt_debt": ["LongTermDebtAndFinanceLeasesNoncurrent"]},
                     # NVIDIA, exercice 2026 : placements CT passés sur un élément propre (51,95 Md USD ;
                     # contrôle : même ligne que MarketableSecuritiesCurrent 2025, 34,62 Md USD)

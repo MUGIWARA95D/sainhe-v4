@@ -299,6 +299,22 @@ check_true("Impairment dans les ajustements transitoires",
 check_true("NI ajusté > NI brut (addback impairment)",
            badj["ni_adj"] > badj["ni_brut"])
 
+print("\nESEF : éléments propres à la société (Hermès D&A, 9 déc. 2026)")
+from esef.esef_client import custom_facts_from_doc
+_C = "hermes:DepreciationOfFixedAssetsRightOfUseAssetsAndImpairmentLosses"
+_P = "2025-01-01T00:00:00/2026-01-01T00:00:00"
+_doc = {"facts": {
+    "a": {"value": "926000000.0", "dimensions": {"concept": _C, "entity": "x", "unit": "iso4217:EUR", "period": _P}},
+    "b": {"value": "450000000", "dimensions": {"concept": _C, "entity": "x", "unit": "iso4217:EUR",            # semestre
+                                               "period": "2025-01-01T00:00:00/2025-07-01T00:00:00"}},
+    "c": {"value": "99", "dimensions": {"concept": _C, "entity": "x", "unit": "iso4217:EUR", "period": _P,
+                                        "ifrs-full:SegmentsAxis": "y"}},                                         # dimension
+    "d": {"value": "1", "dimensions": {"concept": "hermes:Other", "entity": "x", "unit": "iso4217:EUR", "period": _P}}}}
+_cf = custom_facts_from_doc(_doc, {_C}, "ESEF|t")
+check_true("ESEF propre : exercice entier gardé, fin au 31 déc.", _cf.get(_C, {}).get("2025-12-31", [None])[0] == 926e6)
+check_true("ESEF propre : semestre, fait à dimension et autre élément ignorés", list(_cf) == [_C] and len(_cf[_C]) == 1)
+check_true("ESEF propre : unité et dépôt tracés", _cf[_C]["2025-12-31"][1:] == ["EUR", "ESEF|t"])
+
 print("\nRapport complet end-to-end")
 rep = report_builder.build_report(
     cd, price=15.0, yf_info={"targetMeanPrice": 16.0, "targetMedianPrice": 15.5,

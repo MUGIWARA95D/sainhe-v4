@@ -164,6 +164,27 @@ def _add_custom_tags(client: EdgarClient, ticker: str, cik: int, cd, subs: dict,
              ", ".join(spec), {k: sorted(cd.series.get(k, {}))[-4:] for k in spec})
 
 
+def _add_esef_custom(esef, ticker: str, lei: str, cd) -> None:
+    """Complète les séries avec les éléments ESEF propres à la société (config.ESEF_CUSTOM_CONCEPTS),
+    lus dans les rapports eux-mêmes. Une valeur ifrs-full publiée prime toujours."""
+    spec = getattr(config, "ESEF_CUSTOM_CONCEPTS", {}).get(ticker)
+    if not spec:
+        return
+    try:
+        found = esef.custom_facts(lei, [t for tags in spec.values() for t in tags])
+    except Exception as e:
+        log.warning("%s : éléments ESEF propres illisibles (%s)", ticker, e)
+        return
+    for internal, tags in spec.items():
+        series = cd.series.setdefault(internal, {})
+        for tag in tags:
+            for end, (val, unit, accn) in found.get(tag, {}).items():
+                y = int(end[:4])
+                if y not in series:
+                    series[y] = DataPoint(value=val, fy=y, end=end, accn=accn, form="ESEF", tag=tag, unit=unit or "EUR")
+    log.info("%s : éléments ESEF propres → %s", ticker, {k: sorted(cd.series.get(k, {})) for k in spec})
+
+
 def secondary_reason(cd) -> str | None:
     """Raison de passer une société ESEF sur la source secondaire, ou None."""
     fy = (cd.years("revenue") or [None])[-1]
@@ -360,6 +381,7 @@ def _load_company(client: EdgarClient, esef, ticker: str):
     if ticker in config.ESEF_ENTITIES:
         lei = config.ESEF_ENTITIES[ticker]
         cd = parse_companyfacts(ticker, lei, esef.companyfacts(lei, ticker), forms=("ESEF",))
+        _add_esef_custom(esef, ticker, lei, cd)
         if not cd.series.get("revenue"):
             raise ValueError(f"aucun chiffre d'affaires ESEF exploitable pour {ticker} (LEI {lei})")
         reason = secondary_reason(cd)
@@ -401,6 +423,9 @@ def _fill_secondary_fields(cd, ticker: str) -> None:
             cd.series[f] = got
             cd.secondary_fields = {**(getattr(cd, "secondary_fields", None) or {}), f: {"years": sorted(got)}}
             log.info("%s : %s repris de Yahoo (contrôlé), exercices %s", ticker, f, sorted(got))
+        else:   # jamais en silence : sans ce champ, SGR et dette nette / EBITDA passent en N/D
+            log.warning("%s : %s absent du dépôt et refusé chez Yahoo (lignes manquantes ou contrôle "
+                        "EBITDA − EBIT non passé) → N/D", ticker, f)
 
 
 def run_ticker(client: EdgarClient, ticker: str, esef=None) -> dict:

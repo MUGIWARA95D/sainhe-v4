@@ -162,37 +162,58 @@ Daily price series are not redistributed.
 
 | Workflow (on `main`) | Cadence (UTC) | Does |
 |---|---|---|
-| `sainhe.yml` | news and macro every 2 h · FX 10:37, 21:37 · full pipeline on weekdays, prices fetched **inside the US market pause** (20:00-21:00 New York; three launch slots, the first waits for the pause) · every push to `dev` | Fetch, compute, render, deploy |
+| `sainhe.yml` | news and macro every 2 h · FX 10:37, 21:37 · full pipeline on weekdays, prices fetched **inside the US market pause** (20:00-21:00 New York; three launch slots, the first waits for the pause) · every push to `dev` | Fetch, compute, render, deploy; weekly dated snapshot of the DB |
 | `stock-analysis.yml` | 22:45 on weekdays · after each filing season | Tests, filings, valuation, lab, quality check, redeploy; opens an issue on anomalies |
 | `verify-live.yml` | Monday 07:30 | Published values against their sources |
-| `keepalive.yml` | daily 06:17 | Keeps schedules alive, alerts on stale data |
+| `keepalive.yml` | daily 06:17 | Keeps schedules alive; alerts when the dashboard is over 48 h old or Stock Analysis over 4 days |
 
 Pushing to `preview` deploys only to preview.sainhe.pages.dev for review; pushing to `dev` goes live.
+Every failed run opens a GitHub issue (or comments on the open one) and the next clean run closes it; a failed
+render publishes nothing, so the site keeps its previous version.
 
 ## Repository layout
 
 ```
-config.py              tickers, thresholds, sources (dashboard)
-schema.py              contract of the JSON layer: units and thresholds
-render_html.py         Jinja2 render + JSON layer
-ai_layer.py            text versions, Markdown mirrors, fact sheets, llms.txt, sitemap
-facts.py               facts registry (/data/facts/) and its consistency gate
-glossary.py            terms and the formulas the code uses
-functions/ edge/       read-only REST API (/api) and MCP server (/mcp), Cloudflare Pages Functions
-server.json            MCP registry entry
-boxes/                 one module per dashboard box: render(con) -> {meta, data}
-scripts/               fetchers, indicators, DB init, Google Drive sync, verify_live.py
-sainhe_backend/        Stock Analysis and portfolio engine
-  edgar/ esef/         filing clients and XBRL parsing (US-GAAP and IFRS)
-  compute/             metrics, WACC and valuation, scores, market inputs
-  portfolio/           returns, risk, HRP, Monte Carlo, stress
-  secondary/           Yahoo statements (secondary source)
-  pipeline.py          companies -> data/stock/*_report.json
-  portfolio_runner.py  allocation lab, crises -> data/stock/lab_data.json
-  quality_check.py     cross-source checks -> data/stock/quality_report.json
-templates/             HTML, CSS and JavaScript (Stock Analysis in partials/stock/)
-tests_front/           browser arithmetic tested under Node
-data/stock/            versioned outputs: git history is the history of the analyses
+config.py                 tickers, thresholds, sources (dashboard); every threshold lives here
+db.py                     SQLite connection
+render_html.py            Jinja2 render + JSON layer; stops on a failing box or a facts conflict
+schema.py                 contract of the JSON layer: units and thresholds
+facts.py                  facts registry (/data/facts/) and its consistency gate
+ai_layer.py               text versions, Markdown mirrors, fact sheets, llms.txt, sitemap
+glossary.py               terms and the formulas the code uses
+moex.py                   Gazprom prices from the Moscow Exchange
+news_filter.py            drops TV, radio and podcast blurbs from the news
+serve.py                  local static server for output/ (http://localhost:7723)
+server.json               MCP registry entry
+boxes/                    one module per dashboard box: render(con) -> {meta, data}
+  _base.py                shared helpers (FX rate, formatting); display order comes from BOX_REGISTRY, not file names
+  box_01_macro … box_06_portfolio
+scripts/
+  db_init.py              schema (idempotent)
+  fetch_prices.py fetch_fx.py fetch_macro_liquidity.py fetch_news.py fetch_fundamentals.py
+  calc.py                 indicators: moving averages, MFI, OBV, momentum
+  gdrive_sync.py          DB download / upload (refuses a corrupt DB) / weekly dated snapshot
+  verify_live.py          the live site against its sources (weekly)
+  verify_data.py          manual: audit the prices table for partial intraday rows
+  gdrive_backup_code.py   manual: git bundle + source zip to a Drive folder
+sainhe_backend/           Stock Analysis and portfolio engine
+  edgar/ esef/            filing clients and XBRL parsing (US-GAAP, IFRS, company extensions)
+  compute/                metrics, WACC and valuation, scores, market inputs
+  portfolio/              returns, risk, HRP, Monte Carlo, stress
+  secondary/              Yahoo statements (secondary source)
+  pipeline.py             companies -> data/stock/*_report.json + valuation_map.json
+  portfolio_runner.py     allocation lab, crises -> data/stock/lab_data.json, portfolio_report_*.json
+  quality_check.py        cross-source checks -> data/stock/quality_report.json
+  coherence.py            accounting identities per company
+  tests/                  engine tests, no network (fixtures/testco.py)
+functions/ edge/          read-only REST API (/api) and MCP server (/mcp), Cloudflare Pages Functions
+templates/                pages (dashboard, stock-analysis, learn, contact) and partials/
+  partials/boxes/         one template per dashboard box
+  partials/stock/         Stock Analysis: _sa_calc (pure arithmetic, tested), _sa_js, _sa_sections, _sa_style
+tests_front/              browser arithmetic (test_calc.js) and API/MCP contract (test_edge.mjs), Node
+assets/                   banner
+data/stock/               versioned outputs: git history is the history of the analyses
+.github/workflows/        sainhe.yml, stock-analysis.yml (+ keepalive.yml, verify-live.yml on main only)
 ```
 
 ## Listing the MCP server in the MCP registry

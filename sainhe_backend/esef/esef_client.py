@@ -156,6 +156,42 @@ class EsefClient:
         return {"entityName": name, "lei": lei, "facts": {"ifrs-full": {
             c: {"units": u} for c, u in merged.items()}}}
 
+    def custom_facts(self, lei: str, concepts: list[str]) -> dict[str, dict[str, tuple]]:
+        """{concept: {fin: (valeur, unité, accn)}} sur tous les rapports annuels ; le rapport le plus récent
+        prime (comparatifs retraités). Rapports publiés = immuables : extraction gardée sans expiration."""
+        wanted, out = set(concepts), {}
+        for a in self.filings(lei):                    # triés par date de dépôt croissante
+            key = f"esef_custom:{a['json_url']}:{'|'.join(sorted(wanted))}"
+            facts = self._cached(key, max_age_days=None)
+            if facts is None:
+                doc = self._fetch(API + a["json_url"], api=False)
+                facts = custom_facts_from_doc(doc, wanted, f"ESEF|{a.get('date_added', '')}|{a.get('viewer_url', '')}")
+                self._store(key, facts)
+            for concept, by_end in facts.items():
+                out.setdefault(concept, {}).update({end: tuple(v) for end, v in by_end.items()})
+        return out
+
+
+def custom_facts_from_doc(doc: dict, concepts: set[str], accn: str) -> dict[str, dict[str, list]]:
+    """Faits d'éléments propres à la société (hors ifrs-full), sans dimension, sur un exercice entier :
+    {concept: {fin: [valeur, unité, accn]}}."""
+    out: dict[str, dict[str, list]] = {}
+    for fact in doc.get("facts", {}).values():
+        dims = fact.get("dimensions", {})
+        concept, period = dims.get("concept", ""), dims.get("period", "")
+        if concept not in concepts or set(dims) - _KEEP_DIMS or "/" not in period:
+            continue
+        start_s, end_s = period.split("/")
+        days = (dt.date.fromisoformat(end_s[:10]) - dt.date.fromisoformat(start_s[:10])).days
+        if not 350 <= days <= 380:          # exercice entier seulement (pas de semestre)
+            continue
+        try:
+            val = float(fact.get("value"))
+        except (TypeError, ValueError):
+            continue
+        out.setdefault(concept, {})[_end_date(end_s)] = [val, _unit(dims.get("unit")), accn]
+    return out
+
 
 def filing_url(accn: str) -> str:
     """accn ESEF → URL du visualiseur iXBRL sur filings.xbrl.org (lien source par chiffre)."""
