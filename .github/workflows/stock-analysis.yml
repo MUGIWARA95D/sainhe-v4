@@ -151,6 +151,27 @@ jobs:
       - name: Redéployer le site (preview incluse)
         run: gh api "repos/$REPO/dispatches" -f event_type=news
 
+      # Une exécution qui s'arrête (test, pipeline, commit) laisse sainhe.com sur les données de la veille.
+      # Avant le 9 déc. 2026 rien ne le signalait : un test faux a bloqué les prix six jours sans alerte.
+      - name: Alerte d'échec de l'exécution (issue ouverte / commentée / fermée)
+        if: always()
+        env:
+          FAIL_TITLE: "[auto] Stock Analysis — exécution en échec"
+        run: |
+          set -euo pipefail
+          run_url="${{ github.server_url }}/$REPO/actions/runs/${{ github.run_id }}"
+          open=$(gh issue list -R "$REPO" --state open --search "\"$FAIL_TITLE\" in:title" --json number -q '.[0].number // empty')
+          if [ "${{ job.status }}" != "success" ]; then
+            body="L'exécution Stock Analysis s'est arrêtée : les prix et valorisations publiés sur sainhe.com ne sont plus mis à jour
+          (date des données : champ \`as_of\` de https://sainhe.com/data/stock/valuation_map.json).
+
+          Étape en échec et journal : $run_url"
+            if [ -z "$open" ]; then gh issue create -R "$REPO" --title "$FAIL_TITLE" --body "$body"
+            else gh issue comment "$open" -R "$REPO" --body "Toujours en échec : $run_url"; fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" -R "$REPO" --comment "Exécution complète ($run_url). Fermeture automatique."
+          fi
+
       - name: Alerte qualité (issue ouverte / fermée)
         if: always()
         run: |

@@ -498,3 +498,47 @@ jobs:
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
           wranglerVersion: "3.99.0"
           command: pages deploy output --project-name=sainhe --branch=main
+
+      # Après le déploiement : un échec ici n'empêche jamais la mise en ligne, mais fait échouer le job
+      # (→ issue du job « alert »). Une version de la base conservée pour toujours par semaine.
+      - name: Weekly dated snapshot of the DB on Drive
+        run: python scripts/gdrive_sync.py snapshot
+        env:
+          GDRIVE_SA_KEY: ${{ secrets.GDRIVE_SA_KEY }}
+          GDRIVE_FILE_ID: ${{ secrets.GDRIVE_FILE_ID }}
+
+  # ════════════════════════════════════════════════════════════
+  #  ALERTE — un job en échec ouvre (ou commente) une issue ; un run sans échec la ferme.
+  #  Un rendu qui échoue (boîte en erreur, porte de cohérence des faits) ne déploie rien :
+  #  sainhe.com garde la version précédente, et cette issue le dit (9 déc. 2026).
+  #  « cancelled » (run remplacé par un plus récent) n'est pas une panne.
+  # ════════════════════════════════════════════════════════════
+  alert:
+    name: Alert on failure
+    needs: [deploy, news, fx, market_pause, pipeline]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      FAIL_TITLE: "[auto] Data Pipeline — exécution en échec"
+      FAILED: ${{ contains(needs.*.result, 'failure') }}
+      ANY_OK: ${{ contains(needs.*.result, 'success') }}
+    steps:
+      - name: Ouvrir, commenter ou fermer l'alerte
+        run: |
+          set -euo pipefail
+          run_url="${{ github.server_url }}/$REPO/actions/runs/${{ github.run_id }}"
+          open=$(gh issue list -R "$REPO" --state open --search "\"$FAIL_TITLE\" in:title" --json number -q '.[0].number // empty')
+          if [ "$FAILED" = "true" ]; then
+            body="Un job du Data Pipeline a échoué : ce qu'il devait publier n'est pas en ligne (sainhe.com garde la version précédente).
+
+          Journal : $run_url"
+            if [ -z "$open" ]; then gh issue create -R "$REPO" --title "$FAIL_TITLE" --body "$body"
+            else gh issue comment "$open" -R "$REPO" --body "Toujours en échec : $run_url"; fi
+          elif [ "$ANY_OK" = "true" ] && [ -n "$open" ]; then
+            gh issue close "$open" -R "$REPO" --comment "Run sans échec ($run_url). Fermeture automatique."
+          fi

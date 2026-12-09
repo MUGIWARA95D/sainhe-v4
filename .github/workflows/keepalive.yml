@@ -36,6 +36,8 @@ jobs:
       REPO: ${{ github.repository }}
       SITE: https://sainhe.pages.dev
       MAX_AGE_HOURS: "48"
+      # Stock Analysis tourne chaque jour ouvré : 4 jours couvrent un week-end et un jour férié.
+      MAX_STOCK_AGE_DAYS: "4"
       ISSUE_TITLE: "[auto] Données SAINHE périmées"
 
     steps:
@@ -60,7 +62,18 @@ jobs:
           echo "generated=$generated  age=${age_h}h  max=${MAX_AGE_HOURS}h"
           echo "generated=$generated" >> "$GITHUB_OUTPUT"
           echo "age_h=$age_h" >> "$GITHUB_OUTPUT"
-          if [ "$age_h" -gt "$MAX_AGE_HOURS" ]; then
+          # Stock Analysis a son propre pipeline : sa date de données est vérifiée à part
+          # (avant le 9 déc. 2026, seul le Dashboard l'était : prix figés six jours sans alerte).
+          stock_asof=$(curl -fsSL --retry 3 "$SITE/data/stock/valuation_map.json" | jq -r '.as_of // empty' || true)
+          if [ -n "$stock_asof" ]; then
+            stock_age_d=$(( (now_ts - $(date -u -d "$stock_asof" +%s)) / 86400 ))
+          else
+            stock_age_d=999
+          fi
+          echo "stock as_of=${stock_asof:-absent}  age=${stock_age_d} d  max=${MAX_STOCK_AGE_DAYS} d"
+          echo "stock_asof=${stock_asof:-absent}" >> "$GITHUB_OUTPUT"
+          echo "stock_age_d=$stock_age_d" >> "$GITHUB_OUTPUT"
+          if [ "$age_h" -gt "$MAX_AGE_HOURS" ] || [ "$stock_age_d" -gt "$MAX_STOCK_AGE_DAYS" ]; then
             echo "stale=true" >> "$GITHUB_OUTPUT"
           else
             echo "stale=false" >> "$GITHUB_OUTPUT"
@@ -80,10 +93,11 @@ jobs:
         run: |
           set -euo pipefail
           open=$(gh issue list -R "$REPO" --state open --search "\"$ISSUE_TITLE\" in:title" --json number -q 'length')
-          body="Les données de $SITE ont **${{ steps.fresh.outputs.age_h }} h** (générées ${{ steps.fresh.outputs.generated }}, seuil ${MAX_AGE_HOURS} h).
+          body="Dashboard : **${{ steps.fresh.outputs.age_h }} h** (généré ${{ steps.fresh.outputs.generated }}, seuil ${MAX_AGE_HOURS} h).
+          Stock Analysis : données du **${{ steps.fresh.outputs.stock_asof }}**, ${{ steps.fresh.outputs.stock_age_d }} jour(s) (seuil ${MAX_STOCK_AGE_DAYS} j).
 
           À vérifier :
-          - onglet Actions : le workflow **SAINHE — Data Pipeline** échoue-t-il ?
+          - onglet Actions : **SAINHE — Data Pipeline** ou **SAINHE — Stock Analysis** échoue-t-il ?
           - secrets expirés : CF_API_TOKEN, GDRIVE_SA_KEY, FRED_API_KEY
           - relance manuelle du pipeline complet :
             \`gh api repos/$REPO/dispatches -f event_type=pipeline\`"
@@ -92,5 +106,5 @@ jobs:
           else
             echo "Alerte déjà ouverte, pas de doublon."
           fi
-          echo "::error::Données périmées : ${{ steps.fresh.outputs.age_h }} h (> ${MAX_AGE_HOURS} h)"
+          echo "::error::Données périmées : dashboard ${{ steps.fresh.outputs.age_h }} h, Stock Analysis ${{ steps.fresh.outputs.stock_age_d }} j"
           exit 1
