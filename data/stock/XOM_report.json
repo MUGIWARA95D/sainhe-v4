@@ -1,39 +1,39 @@
 {
   "ticker": "XOM",
   "cik": 2115436,
-  "as_of": "2026-12-09",
+  "as_of": "2026-12-10",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 162.74,
+    "prix": 163.31,
     "EPV": {
-      "epv_ev": 444234973232.2494,
-      "epv_equity": 411378973232.2494,
-      "epv_per_share": 95.556758,
+      "epv_ev": 444174130269.1208,
+      "epv_equity": 411318130269.1208,
+      "epv_per_share": 95.542625,
       "inputs": {
         "ebit_adj": 41871000000.0,
         "tax": 0.278763,
-        "wacc": 0.06798,
+        "wacc": 0.067989,
         "net_debt": 32856000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 23.38332,
-      "high": 138.004282,
+      "low": 23.379861,
+      "high": 137.983871,
       "fcf_p25": 5778000000.0,
       "fcf_p75": 34100750000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 113.354176,
-      "central": 95.556758,
-      "plus_100bps": 82.323975
+      "minus_100bps": 113.334748,
+      "central": 95.542625,
+      "plus_100bps": 82.313234
     },
     "RE_valuation": {
-      "re_value_equity": 418500449425.39166,
-      "re_value_per_share": 97.210963,
+      "re_value_equity": 418522994416.39935,
+      "re_value_per_share": 97.2162,
       "inputs": {
         "B0": 259386000000.0,
-        "RE": 10219233987.381714,
-        "ke": 0.071803,
+        "RE": 10220121647.898548,
+        "ke": 0.0718,
         "g": 0.009673,
         "g_sgr": 0.009673,
         "g_cap": 0.05004
@@ -50,12 +50,12 @@
       "dispersion": 0.276423
     },
     "reverse_dcf": {
-      "implied_g": 0.034671,
+      "implied_g": 0.034788,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 733463844776.1194,
+        "ev": 735917737313.4327,
         "fcf_adj": 23612000000.0,
-        "wacc": 0.06798,
+        "wacc": 0.067989,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -195,7 +195,7 @@
     "retained_earnings_test": {
       "ratio": 3.696853,
       "retained_5y": 98575000000.0,
-      "delta_mcap": 364417239770.9502,
+      "delta_mcap": 364417240005.85095,
       "passes": true,
       "window": [
         2020,
@@ -228,39 +228,39 @@
     ],
     "matrix": [
       [
-        -106.11,
-        -132.71,
-        -173.53,
-        -244.16,
-        -395.98
+        -106.12,
+        -132.72,
+        -173.55,
+        -244.18,
+        -396.04
       ],
       [
         32.52,
         28.08,
-        21.27,
+        21.28,
         9.5,
         -15.81
       ],
       [
         86.39,
         90.57,
-        96.98,
-        108.08,
-        131.93
+        96.99,
+        108.09,
+        131.95
       ],
       [
         106.31,
-        113.67,
-        124.97,
-        144.52,
-        186.55
+        113.68,
+        124.98,
+        144.54,
+        186.58
       ],
       [
-        147.85,
-        161.86,
-        183.36,
-        220.54,
-        300.49
+        147.86,
+        161.87,
+        183.37,
+        220.56,
+        300.53
       ]
     ]
   },
@@ -280,11 +280,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.06798,
-      "ke": 0.071803,
+      "wacc": 0.067989,
+      "ke": 0.0718,
       "kd": 0.01385,
       "tax_rate": 0.278763,
-      "E": 700607844776.1194,
+      "E": 703061737313.4327,
       "D": 46196000000.0,
       "rf": 0.05004,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
@@ -296,8 +296,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.548193,
-      "beta_raw": 0.325662,
+      "beta": 0.548107,
+      "beta_raw": 0.325533,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -1138,9 +1138,9 @@
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 162.74,
-    "price_in_reporting_currency": 162.74,
-    "price_date": "2026-12-08",
+    "price_listing": 163.31,
+    "price_in_reporting_currency": 163.31,
+    "price_date": "2026-12-09",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "XOM",
