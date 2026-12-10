@@ -6,37 +6,37 @@
   "bloc_A_verdict": {
     "prix": 5628.0,
     "EPV": {
-      "epv_ev": 2043598827507.4048,
-      "epv_equity": 2797469827507.405,
-      "epv_per_share": 2997.84967,
+      "epv_ev": 2051565458170.7134,
+      "epv_equity": 2805436458170.7134,
+      "epv_per_share": 3006.386942,
       "inputs": {
         "ebit_adj": 183763000000.0,
         "tax": 0.255349,
-        "wacc": 0.06696,
+        "wacc": 0.0667,
         "net_debt": -753871000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 897.850854,
-      "high": 2948.105189,
+      "low": 900.407752,
+      "high": 2956.500799,
       "fcf_p25": 68799250000.0,
       "fcf_p75": 225903250000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 3382.32651,
-      "central": 2997.84967,
-      "plus_100bps": 2713.288862
+      "minus_100bps": 3394.132636,
+      "central": 3006.386942,
+      "plus_100bps": 2719.748378
     },
     "RE_valuation": {
-      "re_value_equity": 2487201703913.1646,
-      "re_value_per_share": 2665.357365,
+      "re_value_equity": 2496897646724.2085,
+      "re_value_per_share": 2675.747818,
       "inputs": {
         "B0": 1864871000000.0,
-        "RE": 41671257404.95581,
-        "ke": 0.06696,
+        "RE": 42156158849.15611,
+        "ke": 0.0667,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.0272
+        "g_cap": 0.02694
       }
     },
     "consensus": {
@@ -50,12 +50,12 @@
       "dispersion": 0.623046
     },
     "reverse_dcf": {
-      "implied_g": 0.015117,
+      "implied_g": 0.014869,
       "flag_unrealistic": false,
       "inputs": {
         "ev": 4497946777052.0,
         "fcf_adj": 229715000000.0,
-        "wacc": 0.06696,
+        "wacc": 0.0667,
         "fcf_basis": "last_year",
         "fcf_years": [
           2026
@@ -86,13 +86,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the JPY risk-free rate (2.72%) against the common USD rate (5.00%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the JPY risk-free rate (2.69%) against the common USD rate (5.00%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.0272,
+        "rf": 0.02694,
         "rf_currency": "JPY",
         "rf_common": 0.05004,
         "common_currency": "USD",
-        "gap": -0.022840000000000003,
+        "gap": -0.023100000000000002,
         "threshold": 0.01
       }
     }
@@ -201,46 +201,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0068,
-      0.0136,
-      0.0204,
-      0.0272
+      0.0067,
+      0.0135,
+      0.0202,
+      0.0269
     ],
     "matrix": [
       [
-        1687.12,
-        1659.97,
-        1625.9,
-        1581.87,
-        1522.78
+        1693.7,
+        1667.26,
+        1634.14,
+        1591.41,
+        1534.21
       ],
       [
-        1826.27,
-        1811.26,
-        1792.41,
-        1768.06,
-        1735.39
+        1833.39,
+        1819.07,
+        1801.13,
+        1777.99,
+        1747.01
       ],
       [
-        2147.28,
-        2160.26,
-        2176.55,
-        2197.59,
-        2225.84
+        2155.65,
+        2169.28,
+        2186.37,
+        2208.41,
+        2237.91
       ],
       [
-        2260.31,
-        2283.15,
-        2311.81,
-        2348.84,
-        2398.54
+        2269.12,
+        2292.6,
+        2322.02,
+        2359.97,
+        2410.77
       ],
       [
-        2400.97,
-        2436.07,
-        2480.13,
-        2537.05,
-        2613.45
+        2410.33,
+        2446.06,
+        2490.83,
+        2548.57,
+        2625.88
       ]
     ]
   },
@@ -260,13 +260,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.06696,
-      "ke": 0.06696,
+      "wacc": 0.0667,
+      "ke": 0.0667,
       "kd": "N/D",
       "tax_rate": 0.255349,
       "E": 5251817777052.0,
       "D": 0,
-      "rf": 0.0272,
+      "rf": 0.02694,
       "rf_source": "sainhe macro.json jgb_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "JPY",
       "rf_proxy": false,
