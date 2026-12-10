@@ -63,8 +63,14 @@ async function api(path) {
   ok((await rpc("tools/call", { name: "drop_tables" })).body.error.code === -32602, "unknown tool → -32602");
   const pe = await handleMcp(new Request("https://sainhe.com/mcp", { method: "POST", body: "{not json" }), store, NOW);
   ok(pe.status === 400 && (await pe.json()).error.code === -32700, "malformed JSON → -32700");
-  const g = await handleMcp(new Request("https://sainhe.com/mcp"), store, NOW);
-  ok(g.status === 405, "GET /mcp → 405 (stateless, no SSE)");
+  const g = await handleMcp(new Request("https://sainhe.com/mcp", { headers: { Accept: "text/event-stream" } }), store, NOW);
+  ok(g.status === 405, "GET /mcp asking for a stream → 405 (stateless, no SSE, as the MCP spec requires)");
+  const gp = await handleMcp(new Request("https://sainhe.com/mcp", { headers: { Accept: "text/html,*/*" } }), store, NOW);
+  const gpt = await gp.text();
+  ok(gp.status === 200 && /text\/html/.test(gp.headers.get("Content-Type")) && gpt.includes('rel="canonical" href="https://sainhe.com/mcp"')
+     && (gpt.match(/<li><code>/g) || []).length === 8, "GET /mcp from a browser or crawler → 200 page with the 8 tools (no 4xx for search engines)");
+  const gb = await handleMcp(new Request("https://sainhe.com/mcp"), store, NOW);
+  ok(gb.status === 200, "GET /mcp without Accept (crawler default) → 200");
   const o = await handleMcp(new Request("https://sainhe.com/mcp", { method: "OPTIONS" }), store, NOW);
   ok(o.status === 204 && o.headers.get("Access-Control-Allow-Origin") === "*", "CORS preflight");
   const b = await rpc(null, [{ jsonrpc: "2.0", id: 1, method: "ping" }, { jsonrpc: "2.0", method: "notifications/x" },

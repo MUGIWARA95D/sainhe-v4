@@ -320,8 +320,37 @@ async function mcpOne(msg, store, now) {
   }
 }
 
+/* GET /mcp from a browser or a search engine. The endpoint used to answer every GET with 405, as the MCP
+   spec allows for a server without an SSE stream; Google reads a 405 as « blocked by another 4xx error »
+   (Search Console, 10 Dec 2026). An MCP client asks for a stream (Accept: text/event-stream) and still gets the
+   405 the spec requires; anyone else gets this page: what the endpoint is, its tools, how to connect. */
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+export function mcpPage() {
+  const tools = TOOLS.map((t) => `<li><code>${esc(t.name)}</code> — ${esc(t.description)}</li>`).join("");
+  const cfg = esc(JSON.stringify({ mcpServers: { sainhe: { type: "http", url: SITE + "/mcp" } } }, null, 2));
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAINHE MCP server — read-only investment-analysis facts</title>
+<meta name="description" content="Connect an AI agent to SAINHE: a read-only MCP server (Streamable HTTP) with ${TOOLS.length} tools over the facts published on sainhe.com.">
+<link rel="canonical" href="${SITE}/mcp">
+<style>body{margin:0;background:#F5F0E6;color:#3B3428;font:16px/1.6 Georgia,serif}main{max-width:760px;margin:0 auto;padding:48px 20px}
+h1{font-weight:400;color:#1C1710;font-size:34px;margin:0 0 6px}h2{font-weight:400;color:#1C1710;margin:32px 0 8px}
+code,pre{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}pre{background:#FDFAF4;border:1px solid #DDD5C4;border-radius:8px;padding:14px;overflow:auto}
+a{color:#9E7A2E}li{margin:4px 0}small{color:#8A7E6E}</style></head><body><main>
+<h1>SAINHE MCP server</h1><p><small>Endpoint <code>${SITE}/mcp</code> · Streamable HTTP · stateless JSON-RPC (POST) · read-only · no key</small></p>
+<p>${esc(INSTRUCTIONS)}</p>
+<h2>Connect</h2><pre>${cfg}</pre>
+<h2>${TOOLS.length} tools</h2><ul>${tools}</ul>
+<h2>Also</h2><p><a href="${SITE}/llms.txt">llms.txt</a> (overview for AI agents) · <a href="${SITE}/api">REST API</a> ·
+<a href="${SITE}/data/facts/manifest.json">facts registry</a> · <a href="${SITE}/">sainhe.com</a></p>
+<p><small>Informational only, not investment advice.</small></p></main></body></html>`;
+}
+
 export async function handleMcp(request, store, now = Date.now()) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  if ((request.method === "GET" || request.method === "HEAD") && !/text\/event-stream/i.test(request.headers.get("Accept") || "")) {
+    return new Response(request.method === "HEAD" ? null : mcpPage(), { status: 200, headers: {
+      "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=3600", ...CORS } });
+  }
   if (request.method === "GET" || request.method === "DELETE") {
     return json({ error: "This MCP endpoint is stateless: POST JSON-RPC messages (no SSE stream, no session).",
       server: SERVER, docs: SITE + "/llms.txt" }, 405, { Allow: "POST, OPTIONS" });

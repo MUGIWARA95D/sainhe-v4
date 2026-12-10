@@ -45,14 +45,44 @@ def _yf_session():
     return _YF_SESSION or None
 
 
+def session_close(info: dict | None, bar_days: list, tz=None) -> dict | None:
+    """Séance en cours (marketState REGULAR) : le cours Yahoo est un cours EN DIRECT, daté du jour comme une
+    clôture. La valorisation prend alors la clôture de la dernière séance TERMINÉE, avec sa date.
+    Pourquoi : GitHub lance l'exécution planifiée de 22:45 UTC avec 4 à 12 h de retard, souvent pendant les
+    séances européennes ; le 10 déc. 2026 la porte de cohérence a bloqué le site (RHM.DE 780,5 en direct
+    le 9 déc. contre 789,6 de clôture le même jour dans la watchlist). Hors séance (avant l'ouverture, après
+    la clôture, week-end) le cours Yahoo EST la dernière clôture : rien n'est changé.
+    bar_days : dates (heure de la place) des barres journalières ; retourne {price, info} ou None."""
+    if str((info or {}).get("marketState", "")).upper() != "REGULAR":
+        return None
+    prev, rmt = info.get("regularMarketPreviousClose"), info.get("regularMarketTime")
+    if not isinstance(prev, (int, float)) or not isinstance(rmt, (int, float)) or prev <= 0:
+        return None
+    today = datetime.datetime.fromtimestamp(rmt, tz or datetime.timezone.utc).date()
+    earlier = [d for d in bar_days if d < today]
+    if not earlier:
+        return None
+    d = earlier[-1]
+    noon = int(datetime.datetime(d.year, d.month, d.day, 12, tzinfo=datetime.timezone.utc).timestamp())
+    live = info.get("currentPrice") or info.get("regularMarketPrice")
+    return {"price": float(prev),
+            "info": {"currentPrice": float(prev), "regularMarketPrice": float(prev), "regularMarketTime": noon,
+                     "_intraday_price": live, "_price_basis": f"close of {d.isoformat()} (market in session at run time)"}}
+
+
 def _yf_data(ticker: str):
-    """Prix courant + info + prix historiques annuels (pour le $1 test) + splits. Optionnel."""
+    """Prix de la dernière séance terminée + info + prix historiques annuels (pour le $1 test) + splits."""
     try:
         import yfinance as yf
         t = yf.Ticker(ticker, session=_yf_session())
         info = t.info or {}
         price = info.get("currentPrice") or info.get("regularMarketPrice")
         hist = t.history(period="10y")["Close"]
+        sc = session_close(info, [d.date() for d in hist.index], getattr(hist.index, "tz", None))
+        if sc:
+            log.info("%s : séance en cours → %s (cours en direct %s non utilisé)", ticker, sc["info"]["_price_basis"],
+                     sc["info"]["_intraday_price"])
+            info, price = {**info, **sc["info"]}, sc["price"]
         price_history = {}
         if len(hist):
             yearly = hist.groupby(hist.index.year).last()

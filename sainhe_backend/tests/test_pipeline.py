@@ -299,6 +299,23 @@ check_true("Impairment dans les ajustements transitoires",
 check_true("NI ajusté > NI brut (addback impairment)",
            badj["ni_adj"] > badj["ni_brut"])
 
+print("\nPrix de valorisation : dernière séance terminée (10 déc. 2026)")
+import datetime as _dt
+import pipeline as _pl
+_days = [_dt.date(2026, 12, 7), _dt.date(2026, 12, 8), _dt.date(2026, 12, 9), _dt.date(2026, 12, 10)]
+_ts = lambda y, m, d, h: _dt.datetime(y, m, d, h, tzinfo=_dt.timezone.utc).timestamp()
+_live = {"marketState": "REGULAR", "regularMarketPrice": 780.5, "currentPrice": 780.5,
+         "regularMarketPreviousClose": 789.6, "regularMarketTime": _ts(2026, 12, 10, 13)}
+_sc = _pl.session_close(_live, _days)
+check_true("séance en cours → clôture de la veille, datée de la veille",
+           _sc and _sc["price"] == 789.6 and _dt.datetime.fromtimestamp(_sc["info"]["regularMarketTime"],
+                                                                    _dt.timezone.utc).date() == _dt.date(2026, 12, 9))
+check_true("le cours en direct reste tracé, jamais utilisé", _sc and _sc["info"]["_intraday_price"] == 780.5)
+for _st in ("CLOSED", "PRE", "POST", "POSTPOST", "PREPRE", ""):
+    check_true(f"hors séance ({_st or 'inconnu'}) → cours Yahoo inchangé",
+               _pl.session_close(dict(_live, marketState=_st), _days) is None)
+check_true("pas de séance antérieure connue → inchangé", _pl.session_close(_live, [_dt.date(2026, 12, 10)]) is None)
+
 print("\nESEF : éléments propres à la société (Hermès D&A, 9 déc. 2026)")
 from esef.esef_client import custom_facts_from_doc
 _C = "hermes:DepreciationOfFixedAssetsRightOfUseAssetsAndImpairmentLosses"

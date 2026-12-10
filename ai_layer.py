@@ -330,7 +330,7 @@ def company_sheet(c: dict) -> str:
 
 def glossary_markdown(terms: list[dict]) -> str:
     out = [f"# {SITE_NAME} — Glossary\n", "> What each number on the site means and the formula the code uses. "
-           f"Machine-readable: {SITE_URL}/data/facts/glossary.json · API: {SITE_URL}/api/glossary/{{term}}\n"]
+           f"Machine-readable: {SITE_URL}/data/facts/glossary.json · API: {SITE_URL}/api/glossary (one term: {SITE_URL}/api/glossary/wacc)\n"]
     for g in terms:
         out.append(f"## {g['name']}\n")
         out.append(g["definition"])
