@@ -1,42 +1,42 @@
 {
   "ticker": "TSLA",
   "cik": 1318605,
-  "as_of": "2026-12-10",
+  "as_of": "2026-12-11",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 349.02,
+    "prix": 347.87,
     "EPV": {
-      "epv_ev": 30787156503.434853,
-      "epv_equity": 66470156503.43485,
-      "epv_per_share": 18.840747,
+      "epv_ev": 30889098812.27423,
+      "epv_equity": 66572098812.27423,
+      "epv_per_share": 18.869643,
       "inputs": {
         "ebit_adj": 4745000000.0,
         "tax": 0.26961,
-        "wacc": 0.11257,
+        "wacc": 0.112198,
         "net_debt": -35683000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": -5.542421,
-      "high": 16.755501,
+      "low": -5.550921,
+      "high": 16.781198,
       "fcf_p25": -998714000.0,
       "fcf_p75": 3019250000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 19.691536,
-      "central": 18.840747,
-      "plus_100bps": 18.128784
+      "minus_100bps": 19.726352,
+      "central": 18.869643,
+      "plus_100bps": 18.15315
     },
     "RE_valuation": {
-      "re_value_equity": 12247347990.929161,
-      "re_value_per_share": 3.471471,
+      "re_value_equity": 12824639875.450554,
+      "re_value_per_share": 3.635102,
       "inputs": {
         "B0": 82137000000.0,
-        "RE": -5213265133.400461,
-        "ke": 0.113129,
-        "g": 0.05004,
+        "RE": -5182694127.186842,
+        "ke": 0.112757,
+        "g": 0.04937,
         "g_sgr": 0.067443,
-        "g_cap": 0.05004
+        "g_cap": 0.04937
       }
     },
     "consensus": {
@@ -50,12 +50,12 @@
       "dispersion": 1.151684
     },
     "reverse_dcf": {
-      "implied_g": 0.10942,
+      "implied_g": 0.109038,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 1195659560000.0,
+        "ev": 1191602360000.0,
         "fcf_adj": 3395000000.0,
-        "wacc": 0.11257,
+        "wacc": 0.112198,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -256,46 +256,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0125,
-      0.025,
-      0.0375,
-      0.05
+      0.0123,
+      0.0247,
+      0.037,
+      0.0494
     ],
     "matrix": [
       [
-        6.99,
-        5.68,
-        3.98,
-        1.73,
-        -1.42
+        7.02,
+        5.71,
+        4.04,
+        1.83,
+        -1.24
       ],
       [
-        9.27,
-        8.14,
-        6.68,
-        4.74,
-        2.03
+        9.3,
+        8.18,
+        6.75,
+        4.84,
+        2.2
       ],
       [
-        16.56,
-        16.01,
-        15.31,
-        14.38,
-        13.08
+        16.61,
+        16.08,
+        15.39,
+        14.49,
+        13.22
       ],
       [
-        25.0,
-        25.14,
-        25.32,
-        25.56,
-        25.89
+        25.08,
+        25.23,
+        25.41,
+        25.66,
+        26.0
       ],
       [
-        39.82,
-        41.16,
-        42.88,
-        45.17,
-        48.36
+        39.95,
+        41.29,
+        43.0,
+        45.27,
+        48.42
       ]
     ]
   },
@@ -315,13 +315,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.11257,
-      "ke": 0.113129,
+      "wacc": 0.112198,
+      "ke": 0.112757,
       "kd": 0.041457,
       "tax_rate": 0.26961,
-      "E": 1231342560000.0,
+      "E": 1227285360000.0,
       "D": 8376000000.0,
-      "rf": 0.05004,
+      "rf": 0.04937,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
       "rf_proxy": false,
@@ -331,10 +331,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.589156,
-      "beta_raw": 1.879337,
+      "beta": 1.596657,
+      "beta_raw": 1.890533,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -1318,9 +1318,9 @@
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 349.02,
-    "price_in_reporting_currency": 349.02,
-    "price_date": "2026-12-09",
+    "price_listing": 347.87,
+    "price_in_reporting_currency": 347.87,
+    "price_date": "2026-12-10",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "TSLA",
