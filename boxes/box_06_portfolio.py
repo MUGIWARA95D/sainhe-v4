@@ -114,22 +114,23 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
     items = _fetch_watchlist(con)
 
     # Tri
-    items_sorted = sorted(
-        items,
-        key=lambda x: (x[TRI_DEFAUT] is None, x[TRI_DEFAUT] or 0),
-        reverse=TRI_DESCENDANT,
-    )
-
     # stale price: the source stopped publishing (ts_update is the time of the CALCULATION, not of the price)
     from datetime import date
     from config import STALE_PRICE_DAYS
-    dates = [i["price_date"] for i in items_sorted if i.get("price_date")]
+    dates = [i["price_date"] for i in items if i.get("price_date")]
     newest = max(dates) if dates else None
 
     def _stale(d):
         if not d or not newest:
             return False
         return (date.fromisoformat(newest[:10]) - date.fromisoformat(d[:10])).days > STALE_PRICE_DAYS
+
+    # Tri : rendement décroissant ; un prix figé (Gazprom depuis le 20 nov.) ou sans rendement (Anthropic, cotée
+    # depuis 3 semaines) passe en fin de liste — il occupait la tête avec un chiffre qui ne bouge plus (audit 12 déc.).
+    ranked = sorted([x for x in items if x[TRI_DEFAUT] is not None and not _stale(x.get("price_date"))],
+                    key=lambda x: x[TRI_DEFAUT], reverse=TRI_DESCENDANT)
+    rest = sorted([x for x in items if x not in ranked], key=lambda x: (x[TRI_DEFAUT] is None, x["ticker"]))
+    items_sorted = ranked + rest
 
     tickers_out = []
     for item in items_sorted:

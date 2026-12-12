@@ -340,8 +340,8 @@
     else if(cell.mfi_signal === "neutral")    wrap.appendChild(s("M", "→", "nu",   "MFI 30-70 — neutral"));
     else                                       wrap.appendChild(s("M", "→", "nu",   "MFI n/a"));
     // OBV: accumulation → ↑ green; distribution → ↓ red; neutral → → grey
-    if(cell.obv_signal === "accumulation")    wrap.appendChild(s("O", "↑", "up", "OBV: ACCUMULATION — smart money in"));
-    else if(cell.obv_signal === "distribution") wrap.appendChild(s("O", "↓", "dn", "OBV: DISTRIBUTION — smart money out"));
+    if(cell.obv_signal === "accumulation")    wrap.appendChild(s("O", "↑", "up", "OBV: ACCUMULATION — volume rising on up days"));
+    else if(cell.obv_signal === "distribution") wrap.appendChild(s("O", "↓", "dn", "OBV: DISTRIBUTION — volume rising on down days"));
     else if(cell.obv_signal === "neutral")    wrap.appendChild(s("O", "→", "nu", "OBV: NEUTRAL"));
     else                                       wrap.appendChild(s("O", "→", "nu", "OBV n/a"));
     return wrap;
@@ -478,8 +478,9 @@
   //   MFI 50d  oversold/overb. .. Quong-Soudack 1989 (extremes only)
   //   OBV 90d  accum/distrib .... Granville 1963
   //   alpha at active TF ........ relative performance vs MONDE benchmark
-  // The combination is the trader's triangulation; the message states what
-  // to do when those three agree or diverge.
+  // The combination is a triangulation; the message DESCRIBES what the three
+  // readings say together. It never tells anyone what to do (site rule: measure, never advise;
+  // rewritten 12 Dec 2026, these lines used to give instructions).
   function buildBias(c){
     const above   = c.dma_signal === "above";
     const below   = c.dma_signal === "below";
@@ -495,27 +496,27 @@
     const weakAlpha   = a != null && a <= -0.20;    // −20% laggard
 
     // 3-signal CONFLUENCE — the strongest setups
-    if(above && accum && overb)  return "All three agree on trend + flow but MFI flags overbought. Strong, stretched. Hold; don't chase, wait for a pullback to add.";
-    if(below && distrib && overs) return "All three agree on downtrend + outflow + capitulation. Knife-catching risk — wait for stabilization above DMA200 before re-entry.";
+    if(above && accum && overb)  return "All three point up — price above its 200-day average, volume rising on up days — and MFI is above 70 (overbought): a strong trend that has stretched.";
+    if(below && distrib && overs) return "All three point down — price below its 200-day average, volume rising on down days — and MFI is below 30 (oversold): heavy selling, possibly exhausted.";
 
-    // 3-signal DIVERGENCE — the smart-money tells
-    if(above && distrib)         return "Long-term uptrend but smart money rotating OUT (OBV distribution). Classic divergence — tighten stops, watch for follow-through.";
-    if(below && accum)           return "Long-term downtrend but smart money quietly accumulating (OBV up). Early reversal signal — small starter position only.";
+    // 3-signal DIVERGENCE
+    if(above && distrib)         return "Divergence: price above its 200-day average, but volume is rising on down days (OBV distribution). Trend and flow disagree.";
+    if(below && accum)           return "Divergence: price below its 200-day average, but volume is rising on up days (OBV accumulation). Trend and flow disagree.";
 
     // Strong alpha + trend confirmation
-    if(above && strongAlpha)     return "Long-term uptrend + outperformance vs MONDE benchmark. Hold; trim only on parabolic legs, otherwise let it run.";
-    if(below && weakAlpha)       return "Long-term downtrend + underperformance vs MONDE benchmark. Default stance: avoid until both repair.";
+    if(above && strongAlpha)     return "Above its 200-day average and ahead of the MONDE benchmark by 20% or more over the period.";
+    if(below && weakAlpha)       return "Below its 200-day average and behind the MONDE benchmark by 20% or more over the period.";
 
     // MFI extremes within a trend
-    if(above && overb)           return "Healthy trend, short-term overbought (MFI >70). Don't chase — wait for the natural pullback.";
-    if(above && overs)           return "Uptrend with short-term oversold (MFI <30). Tactical opportunity — add into the dip.";
-    if(below && overs)           return "Downtrend with short-term capitulation (MFI <30). Contrarian only, small size, confirmation needed.";
+    if(above && overb)           return "Above its 200-day average; MFI above 70 (short-term overbought).";
+    if(above && overs)           return "Above its 200-day average; MFI below 30 (short-term oversold) — a dip inside a long-term uptrend.";
+    if(below && overs)           return "Below its 200-day average; MFI below 30 (short-term oversold).";
 
     // Trend-only fallbacks
-    if(above)                    return "Long-term uptrend intact. Mixed short-term signals — patience.";
-    if(below)                    return "Long-term downtrend. Default stance: avoid until trend repairs above DMA200.";
+    if(above)                    return "Above its 200-day average; short-term readings mixed.";
+    if(below)                    return "Below its 200-day average; short-term readings mixed.";
 
-    return "No clear edge. Stay aligned with longer-term trend or wait.";
+    return "No reading stands out: the three signals are neutral or mixed.";
   }
 
   // Historical regime → top performer sectors (Damodaran 1990-2024 dataset, US)

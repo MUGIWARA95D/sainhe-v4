@@ -18,6 +18,7 @@ import pandas as pd
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from config import RVOL_MAX_PLAUSIBLE
 from config import (
     DB_PATH,
     SECTOR_TICKERS,
@@ -195,6 +196,9 @@ def calc_rvol(df: pd.DataFrame) -> tuple:
         return None, None
 
     rvol = vol.iloc[-1] / avg_vol
+    if rvol > RVOL_MAX_PLAUSIBLE:   # volume d'unité incohérente chez la source : N/D, jamais un faux signal
+        log.warning("RVOL %.1f > %.0f : donnée de volume suspecte → N/D", rvol, RVOL_MAX_PLAUSIBLE)
+        return None, None
     sign = np.sign(close.iloc[-1] - close.iloc[-2])
     rvol_dir = _f(sign * rvol * 100)
     return _f(rvol), rvol_dir

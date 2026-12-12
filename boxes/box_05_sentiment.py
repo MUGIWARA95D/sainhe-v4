@@ -210,7 +210,7 @@ def _fetch_grid(con: sqlite3.Connection) -> dict:
             else:
                 mfi_sig = "neutral"
 
-            # OBV signal (smart money flow)
+            # OBV signal (volume flow: rising on up days = accumulation)
             obv_d = snap.get("obv_dir")
             if obv_d == 1:
                 obv_sig = "accumulation"

@@ -281,7 +281,7 @@
       '10y':   'Sovereign benchmark rate — baseline cost of money.',
       'curve': '10Y−2Y spread: >+1% steep, 0 flat, <0 inversion.',
       'yc':    'NY Fed 10Y−3M model: recession predictor.',
-      'pe':    'Trailing P/E via ETF proxy (VGK/EWJ/EEM).',
+      'pe':    'Trailing P/E via ETF proxy (VGK/EWJ/VWO/MCHI); a value outside 5–80 is shown as — (source error).',
       'm2':    'Money supply YoY. Negative = monetary contraction.',
       'hy':    'ICE BofA OAS. <350bp tight · >500bp stress.',
       'fx':    'Regional FX as macro signal. Click for details.',
@@ -359,7 +359,7 @@
     wrap.appendChild(mkRegionCard("EM", [
       { label:"10Y Yield", val: null,                  cls:"",                  src:null,                                                          learn:"10y" },
       { label:"Curve",     val: null,                  cls:"",                  src:null,                                                          learn:"curve" },
-      { label:"P/E",       val: fmtPE(L.pe_em),        cls:peSig(L.pe_em),      src:"EEM ETF",                                                    learn:"pe" },
+      { label:"P/E",       val: fmtPE(L.pe_em),        cls:peSig(L.pe_em),      src:"VWO ETF",                                                    learn:"pe" },
       { label:"M2 YoY",    val: null,                  cls:"",                  src:null,                                                          learn:"m2" },
       { label:"HY Spread", val: fmtOAS(L.hy_oas_em),  cls:hySig(L.hy_oas_em),  src:"ICE BofA EM"+(L.hy_oas_em_date?" · "+asOf(L.hy_oas_em_date):""), learn:"hy" },
       { label:"AUD/USD",   val: fmtAud(L.aud_usd),     cls:audSig(L.aud_usd),   src:"Frankfurter · China proxy",                                learn:"fx" },
@@ -674,9 +674,10 @@
 
   // ── DXY ──────────────────────────────────────────────────────────────────
   const dxy=M.dxy||{};const dxyV=dxy.valeur;
-  const dxyChg=dxy.chg_pct||0;
+  // read on one month, not one day: a dollar up 3% in a month is a headwind even on a flat day (audit, 12 Dec 2026)
+  const dxyChg=dxy.ret_1m!=null?dxy.ret_1m:(dxy.chg_pct||0);
   const dxyC=dxyChg>0?"var(--red)":"var(--green)";
-  const dxyS=dxyChg>0?(I18N.dxy_bearish||"Bearish for risk assets"):(I18N.dxy_supportive||"Supportive for risk assets");
+  const dxyS=dxyChg>0?(I18N.dxy_bearish||"Rising over 1 month — headwind for risk assets"):(I18N.dxy_supportive||"Falling over 1 month — tailwind for risk assets");
   const dxySC=dxyChg>0?"law-r":"law-g";
   const dxyCh=dxy.chg_pct!=null?((dxy.chg_pct>=0?"+":"")+(dxy.chg_pct*100).toFixed(2)+"%"):"—";
   const retM=dxy.ret_1m!=null?(dxy.ret_1m>=0?"+":"")+(dxy.ret_1m*100).toFixed(2)+"%":"—";

@@ -97,7 +97,7 @@ MACRO_LABELS = {
     "bund_10y": "German Bund 10Y (Bundesbank)", "bund_2y": "German Bund 2Y (Bundesbank)", "jgb_10y": "Japan JGB 10Y",
     "jgb_2y": "Japan JGB 2Y", "cgb_10y": "China government bond 10Y", "uk_10y": "UK Gilt 10Y",
     "us_tips_10y": "US 10Y real yield (TIPS)", "us_breakeven_10y": "US 10Y inflation breakeven", "pe_eu": "Europe P/E (VGK)",
-    "pe_jp": "Japan P/E (EWJ)", "pe_em": "Emerging markets P/E (EEM)", "pe_cn": "China P/E (MCHI)",
+    "pe_jp": "Japan P/E (EWJ)", "pe_em": "Emerging markets P/E (VWO)", "pe_cn": "China P/E (MCHI)",
     "copper_gold_ratio": "Copper / gold ratio", "jpy_usd": "USD/JPY", "cnh_usd": "USD/CNH", "gold_stocks": "Gold / S&P 500 ratio",
     "global_cb_trend": "Central-bank balance sheets (Fed + ECB)", "fed_balance_sheet_wow": "Fed balance sheet, week on week",
     "ecb_balance_sheet_wow": "ECB balance sheet, week on week",

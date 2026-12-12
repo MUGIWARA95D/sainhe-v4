@@ -165,6 +165,11 @@ WATCHLIST = {
 # Un cours plus vieux que STALE_PRICE_DAYS jours calendaires par rapport au plus récent de la watchlist est
 # affiché « as of <date> » et sans variation du jour (Gazprom figé depuis le 20 nov. 2026 : certificat MOEX).
 STALE_PRICE_DAYS = 4
+# Vraisemblance (12 déc. 2026) : une valeur hors bornes est une erreur de source, pas un signal → N/D.
+# Shanghai affichait RVOL 196,99 (volume Yahoo d'unité incohérente) et un faux « Accumulation » ;
+# l'ETF EEM un P/E de 4,2 (Yahoo ; même erreur sur IEMG — VWO donne 13,2).
+RVOL_MAX_PLAUSIBLE = 10.0          # volume du jour > 10× la moyenne 20 j : donnée suspecte, pas une lecture
+PE_PLAUSIBLE_RANGE = (5.0, 80.0)   # P/E d'un indice ou d'un ETF large hors de cette plage : N/D
 # Source de prix autre que Yahoo, par ticker : "moex" = Bourse de Moscou (moex.py)
 PRICE_SOURCES = {"GAZP": "moex"}
 

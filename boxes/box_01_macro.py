@@ -328,6 +328,17 @@ def _gold_ratio_text(ratio):
             f"Equities strongly outperforming gold; risk-on dominant regime.")
 
 
+def _pe_ok(v):
+    """P/E hors de config.PE_PLAUSIBLE_RANGE → None (N/D) : une valeur stockée avant la borne ne s'affiche plus."""
+    from config import PE_PLAUSIBLE_RANGE
+    lo, hi = PE_PLAUSIBLE_RANGE
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return f if lo <= f <= hi else None
+
+
 def _dxy_text(val):
     if val is None:
         return ""
@@ -513,7 +524,8 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
                 "copper_price": liq.get("copper_price"), "copper_gold_ratio": liq.get("copper_gold_ratio"), "copper_text": copper_text,
                 "jpy_usd": liq.get("jpy_usd"), "jpy_text": jpy_text,
                 "cape_us": liq.get("cape_us"), "cape_date": liq.get("cape_date"), "cape_text": cape_text,
-                "pe_eu": liq.get("pe_eu"), "pe_jp": liq.get("pe_jp"), "pe_em": liq.get("pe_em"), "pe_cn": liq.get("pe_cn"),
+                "pe_eu": _pe_ok(liq.get("pe_eu")), "pe_jp": _pe_ok(liq.get("pe_jp")),
+                "pe_em": _pe_ok(liq.get("pe_em")), "pe_cn": _pe_ok(liq.get("pe_cn")),
                 "gold_stocks": liq.get("gold_stocks"), "gold_text": gold_text,
                 "cnh_usd": liq.get("cnh_usd"), "cnh_text": cnh_text,
                 "eur_usd": eur_usd, "eur_text": eur_text,

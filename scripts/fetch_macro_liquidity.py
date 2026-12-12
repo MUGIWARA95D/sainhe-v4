@@ -24,7 +24,7 @@ import yfinance as yf
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from config import DB_PATH
+from config import DB_PATH, PE_PLAUSIBLE_RANGE
 
 
 # ── Load .env (no python-dotenv needed) ───────────────────────────────────────
@@ -432,12 +432,17 @@ def _yf_info(ticker: str) -> dict:
 
 def _pe_proxies() -> dict:
     """P/E ratios from ETF proxies via yfinance .info."""
-    proxies = {"pe_eu": "VGK", "pe_jp": "EWJ", "pe_em": "EEM", "pe_cn": "MCHI"}
+    # Émergents : VWO, pas EEM — Yahoo publie pour EEM (et IEMG) un P/E de 4,2 (12 déc. 2026), VWO 13,2.
+    proxies = {"pe_eu": "VGK", "pe_jp": "EWJ", "pe_em": "VWO", "pe_cn": "MCHI"}
     result  = {}
+    lo, hi = PE_PLAUSIBLE_RANGE
     for col, ticker in proxies.items():
         info = _yf_info(ticker)
         pe   = info.get("trailingPE") or info.get("forwardPE")
         result[col] = round(float(pe), 1) if pe else None
+        if result[col] is not None and not lo <= result[col] <= hi:
+            print(f"[yf] {ticker} P/E = {result[col]} hors de [{lo:g}, {hi:g}] → N/D")
+            result[col] = None
         if result[col]:
             print(f"[yf] {ticker} P/E = {result[col]}")
     return result

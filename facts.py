@@ -102,7 +102,7 @@ MACRO = {
     "cape_us": ("multiple", "multpl.com, Shiller CAPE (monthly)", "cape"),
     "pe_eu": ("multiple", "Yahoo Finance, VGK trailing P/E (Europe proxy)", None),
     "pe_jp": ("multiple", "Yahoo Finance, EWJ trailing P/E (Japan proxy)", None),
-    "pe_em": ("multiple", "Yahoo Finance, EEM trailing P/E (emerging markets proxy)", None),
+    "pe_em": ("multiple", "Yahoo Finance, VWO trailing P/E (emerging markets proxy)", None),
     "pe_cn": ("multiple", "Yahoo Finance, MCHI trailing P/E (China proxy)", None),
     "copper_gold_ratio": ("ratio", "computed: copper (HG=F, USD/lb) × 100 / gold (GC=F, USD/oz), Yahoo Finance", None),
     "jpy_usd": ("per_usd", "Yahoo Finance JPY=X (yen per dollar)", None),

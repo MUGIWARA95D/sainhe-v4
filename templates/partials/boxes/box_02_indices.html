@@ -5,7 +5,7 @@
     <span class="card-t">Global Indices</span>
     <div style="display:flex;align-items:center;gap:10px">
       <span class="box-ts"><span>Updated</span> {{ ts_indices }}</span>
-      <span class="badge badge-gold">{{ box_indices.total }} <span>Indices · Smart Money Bias</span></span>
+      <span class="badge badge-gold">{{ box_indices.total }} <span>Indices · Price-volume bias</span></span>
     </div>
   </div>
   <div style="overflow-x:auto"><table><thead><tr>
@@ -42,14 +42,14 @@
       "th-price": I18N.col_price      ||"Price",
       "th-day":   I18N.col_day_pct    ||"% Day",
       "th-rvol":  I18N.col_rvol       ||"RVOL",
-      "th-sm":    I18N.col_smart_money||"Smart Money"
+      "th-sm":    I18N.col_smart_money||"Price × Volume"
     };
     var colTips = {
       "th-7d":   "Price trend over the last 7 trading sessions.",
       "th-price":"Closing price in your selected display currency.",
       "th-day":  "Price change vs the previous session close.",
       "th-rvol": "Relative Volume — today's volume vs 20-day average. Highlighted in gold above 1.20.",
-      "th-sm":   "Smart Money Bias — ACC when price rises with high volume (institutional buying), DIST when price drops with high volume (institutional selling)."
+      "th-sm":   "Price × volume — ACC when the price rises on above-average volume, DIST when it falls on above-average volume. A reading of price and volume only: it does not identify who is buying or selling."
     };
     var colRows = {
       "th-7d":"7d", "th-price":"price", "th-day":"price", "th-rvol":"rvol", "th-sm":"sm"

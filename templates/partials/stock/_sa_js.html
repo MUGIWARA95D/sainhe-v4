@@ -1074,6 +1074,7 @@ function renderHead(row, rep){
     '<span class="badge ' + fr.cls + '" tabindex="0" data-tt="' + esc(fr.tip) + '">' + esc(fr.text) + '</span>' + listing + peg +
     '<span class="badge sa-badge-info" tabindex="0" data-tt="' + esc('Figures from the accounts are in ' + cur + ' and are never converted in a calculation. The WACC uses the ' + cur + ' risk-free rate. Absolute levels also show a ' + displayCurrency() + ' equivalent underneath (header selector).') + '">accounts in ' + esc(cur) + '</span>' +
     '<button class="sa-btn" data-onmap="' + esc(row.ticker) + '">Show on the map ↑</button>' +
+    '<button class="sa-btn" data-sharefile="' + esc(row.ticker) + '" title="Copy a link that opens this company file">Copy link</button>' +
     (/^https:\/\//.test(idx || '') ? '<a class="sa-btn" href="' + esc(idx) + '" target="_blank" rel="noopener">All filings ↗</a>' : '') + '</div></div>' +
     curLine(cur) + '<p class="sa-lede" style="margin-top:12px">' + lede + '</p>' +
     '<div class="sa-tiles sa-keys">' +
@@ -1154,6 +1155,14 @@ onDoc('click', e => {
   const b = e.target.closest && e.target.closest('[data-onmap]'); if(!b) return;
   const t = b.dataset.onmap; st.hover = t; const sec = $('#sa-sec-map'); if(sec) sec.scrollIntoView({behavior: 'smooth', block: 'start'});
   renderMap(); hlRow(true);
+});
+onDoc('click', e => {   // shareable link to the open company file (it already worked as #file=T, nothing showed it)
+  const b = e.target.closest && e.target.closest('[data-sharefile]'); if(!b) return;
+  const url = location.origin + location.pathname + '#file=' + encodeURIComponent(b.dataset.sharefile);
+  const done = t => { b.textContent = t; setTimeout(() => { b.textContent = 'Copy link'; }, 1800); };
+  try{ history.replaceState(null, '', '#file=' + encodeURIComponent(b.dataset.sharefile)); }catch(err){}
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done('Link copied'), () => done('Link in address bar'));
+  else done('Link in address bar');
 });
 onDoc('sainhe:currency', () => {
   if(curRep && selected){ renderHead(ROW[selected], curRep); renderFacts(ROW[selected], curRep, (curRep.meta || {}).reporting_currency || 'USD'); updateSim(); }
