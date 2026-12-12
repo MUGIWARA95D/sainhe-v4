@@ -1,42 +1,42 @@
 {
   "ticker": "600111.SS",
   "cik": 0,
-  "as_of": "2026-12-11",
+  "as_of": "2026-12-12",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
     "prix": 33.79,
     "EPV": {
-      "epv_ev": 87357047073.49545,
-      "epv_equity": 86678837606.27545,
-      "epv_per_share": 23.977112,
+      "epv_ev": 87108950338.59297,
+      "epv_equity": 86430740871.37297,
+      "epv_per_share": 23.908483,
       "inputs": {
         "ebit_adj": 3793866616.36,
         "tax": 0.155272,
-        "wacc": 0.036686,
+        "wacc": 0.036791,
         "net_debt": 678209467.22
       }
     },
     "EPV_confidence_range": {
-      "low": 68.461545,
-      "high": -392.437165,
+      "low": 68.265591,
+      "high": -391.313911,
       "fcf_p25": -544825692.155,
       "fcf_p75": 3123064930.75
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 33.032292,
-      "central": 23.977112,
-      "plus_100bps": 18.80111
+      "minus_100bps": 32.902731,
+      "central": 23.908483,
+      "plus_100bps": 18.758707
     },
     "RE_valuation": {
-      "re_value_equity": 83714510458.13077,
-      "re_value_per_share": 23.157119,
+      "re_value_equity": 83124982030.9133,
+      "re_value_per_share": 22.994044,
       "inputs": {
         "B0": 24660969712.52,
-        "RE": 1345052721.02143,
-        "ke": 0.036747,
-        "g": 0.01524,
+        "RE": 1342352966.213496,
+        "ke": 0.036857,
+        "g": 0.01517,
         "g_sgr": 0.102769,
-        "g_cap": 0.01524
+        "g_cap": 0.01517
       }
     },
     "consensus": {
@@ -50,12 +50,12 @@
       "dispersion": 0.660483
     },
     "reverse_dcf": {
-      "implied_g": 0.031967,
+      "implied_g": 0.032071,
       "flag_unrealistic": false,
       "inputs": {
         "ev": 122831284268.4,
         "fcf_adj": 561662295.295,
-        "wacc": 0.036686,
+        "wacc": 0.036791,
         "fcf_basis": "median_5y",
         "fcf_years": [
           2022,
@@ -95,11 +95,11 @@
       "severity": "medium",
       "message": "Discount rate built on the CNY risk-free rate (1.52%) against the common USD rate (4.94%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.01524,
+        "rf": 0.01517,
         "rf_currency": "CNY",
         "rf_common": 0.04937,
         "common_currency": "USD",
-        "gap": -0.034129999999999994,
+        "gap": -0.034199999999999994,
         "threshold": 0.01
       }
     }
@@ -215,39 +215,39 @@
     ],
     "matrix": [
       [
-        17.6,
-        18.68,
-        20.05,
-        21.82,
-        24.22
+        17.55,
+        18.62,
+        19.96,
+        21.7,
+        24.05
       ],
       [
-        19.78,
-        21.08,
-        22.71,
-        24.84,
-        27.72
+        19.72,
+        21.0,
+        22.61,
+        24.7,
+        27.53
       ],
       [
-        27.31,
-        29.36,
-        31.95,
-        35.32,
-        39.88
+        27.23,
+        29.26,
+        31.81,
+        35.11,
+        39.58
       ],
       [
-        48.11,
-        52.25,
-        57.46,
-        64.25,
-        73.44
+        47.97,
+        52.05,
+        57.19,
+        63.87,
+        72.87
       ],
       [
-        83.34,
-        91.0,
-        100.67,
-        113.25,
-        130.28
+        83.09,
+        90.66,
+        100.19,
+        112.56,
+        129.26
       ]
     ]
   },
@@ -267,13 +267,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.036686,
-      "ke": 0.036747,
+      "wacc": 0.036791,
+      "ke": 0.036857,
       "kd": 0.041916,
       "tax_rate": 0.155272,
       "E": 122153074801.18,
       "D": 5831939592.8,
-      "rf": 0.01524,
+      "rf": 0.01517,
       "rf_source": "sainhe macro.json cgb_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "CNY",
       "rf_proxy": false,
@@ -283,8 +283,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.541741,
-      "beta_raw": 0.316031,
+      "beta": 0.546262,
+      "beta_raw": 0.322778,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 248 weeks"
     },
