@@ -11,14 +11,14 @@
   /* ── 1. Readability: nothing under 10.5 px, labels 11 px, data 12 px ─────────── */
   .hero-eyebrow,.box-ts,.box-ts span,.badge,.ts-age,.section-num,.pipeline span,.pl-arr,
   .cur-pill,.idx-cur-badge,#pt-cur-badge,.sec-hdr-name,.sec-hdr-perf,.sec-hdr-spark,
-  .sm-c-tf-lbl,.pt-anom-hdr,.pt-anom-hdr span,.sa-flag b,.lrn-toc-num,.lrn-toc-label
+  .pt-anom-hdr,.pt-anom-hdr span,.sa-flag b,.lrn-toc-num,.lrn-toc-label
     {font-size:10.5px!important}
-  .sm-sig .lt,.sm-sig .ar,.sm-c-vs,.smb,.sig,.news-time,.pt-alert-time,.pt-pulse-lbl,
+  .smb,.sig,.news-time,.pt-alert-time,.pt-pulse-lbl,
   .sa-m-l,.sa-m-5y,.sa-kicker,.sa-sort,.sa-tile-l,.sa-big-l,.sa-axl,.sa-sr,
   #sa-crisis-tbl th,#sa-crisis-tbl .l,.lrn-panel-row-lbl,#foot,#foot a,#foot span,
   #box-indices th,#box-portfolio th,.sa-tbl th,.sa-ff-axis span
     {font-size:11px!important}
-  .sm-c-name,.news-anchor,.ptab,.sa-tk,.sa-co,.sa-td-co .sa-co,.sa-bar-v,.sa-m-c,.sa-ff-key span,
+  .news-anchor,.ptab,.sa-tk,.sa-co,.sa-td-co .sa-co,.sa-bar-v,.sa-m-c,.sa-ff-key span,
   .sa-ff-v,.sa-ff-lbl span,.sa-pin,.sa-tile-s,.sa-h3 em,
   #idx-tb td,#idx-tb span,#ptb td,#ptb span:not(.cur-pill):not(.sig)
     {font-size:12px!important}
@@ -83,6 +83,29 @@
   #sa-pick{align-items:center}
   #sa-pick .sa-chip,#sa-pick .sa-sep{flex:0 0 auto}
   #sa-pick .sa-universe{flex:0 0 250px;margin:0;font-size:11.5px!important;line-height:1.35;white-space:normal}
+
+  /* Rotation: 4 x 4 squares of about 78 px. Names on two lines without letter-spacing; the
+     timeframe label is dropped from each square (the selected timeframe button below says it) */
+  #sm-grid .sm-c-name{font-size:10px!important;letter-spacing:0!important;overflow-wrap:anywhere;hyphens:auto}
+  #sm-grid .sm-cell:not(.zoomed) .sm-c-tf-lbl{display:none}
+  #sm-grid .sm-cell:not(.zoomed) .sm-c-alpha-big{font-size:15px!important}
+
+  /* News and Valuation: no box-in-a-box scrolling on a phone (the sector list showed 3 rows
+     in a 173 px window, the news 2 items in 278 px); the page scrolls, the box grows */
+  #box-news,#box-sectors{height:auto!important}
+  #news-scroll,#sec-scroll{flex:none;overflow:visible;max-height:none}
+
+  /* Indices: today's move was off screen (name 130 px + 7-day chart + price); narrower name
+     and chart so "% day" shows without scrolling */
+  #box-indices table th:first-child{min-width:0!important;width:96px}
+  #box-indices table td:first-child{max-width:104px;white-space:normal}
+  #box-indices .idx-spark{width:44px!important;height:18px!important}
+
+  /* Macro: a card alone on its row kept full width; keep the two-column rhythm */
+  #liq-strip .liq-card{flex-grow:0}
+
+  /* Stock Analysis: the note about the discount-rate choice belongs to the folded settings */
+  #sa-map-filters.m-folded ~ #sa-rv-note{display:none}
 
   /* ── 7. Learn: mind map also as an outline ───────────────────────────────── */
   body #mm-list{display:block}

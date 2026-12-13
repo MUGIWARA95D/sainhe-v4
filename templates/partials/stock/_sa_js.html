@@ -198,7 +198,9 @@ const s1Plugin = {
       rfLbl.push({xp, txt: (cur || px.join(' · ')) + (cur && px.length ? '*' : '') + ' ' + (st.xmode === 'excess' ? '' : pct(l.rf, narrow ? 1 : 2)), sub: ''});
     });
     ctx.setLineDash([]); ctx.font = '600 ' + (narrow ? 9 : 9.5) + 'px ' + FONT; ctx.textBaseline = 'alphabetic';
-    const rows_ = [[], [], [], []];   // up to four rows when labels would touch (iPad width: five rates within 4.5 points)
+    // up to four rows when labels would touch (iPad width: five rates within 4.5 points); six on a phone,
+    // where seven rates share about 300 px (the chart reserves the room: layout.padding.top)
+    const rows_ = Array.from({length: narrow ? 6 : 4}, () => []);
     rfLbl.forEach(L => {
       const full = L.txt.trim() + (L.sub ? '  ' + L.sub : ''), w = ctx.measureText(full).width;
       const x0 = Math.max(a.left, Math.min(L.xp - w / 2, a.right - w));
@@ -297,7 +299,7 @@ function renderMap(rebuild){
       type: 'scatter', data: {datasets: ds},
       options: {
         responsive: true, maintainAspectRatio: false, animation: false,
-        layout: {padding: {top: 56, right: 8}},   // room for four rows of risk-free labels above the plot
+        layout: {padding: {top: (cv.parentElement && cv.parentElement.clientWidth < 560) ? 84 : 56, right: 8}},   // room for four (phone: six) rows of risk-free labels above the plot
         interaction: {mode: 'nearest', intersect: true},
         events: ['mousemove', 'mouseout', 'click', 'touchstart'],
         scales: {

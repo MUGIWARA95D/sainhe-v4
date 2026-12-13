@@ -87,5 +87,22 @@
   }).observe(nav, {childList: true, subtree: true, attributes: true, attributeFilter: ['class']});
 
   build();
+
+  /* Page dots: on phones the pill floated over the content all the time; it now hides while the reader
+     scrolls down and comes back on the way up, near the top or at the end of the page. The dots are
+     rendered after the header (swipe engine at the end of <body>): wait for the DOM. */
+  function dotsInit(){
+    var dots = document.getElementById('page-dots');
+    if (!dots || !window.matchMedia || !window.matchMedia('(max-width:900px)').matches) return;
+    var lastY = window.scrollY;
+    dots.style.transition = 'transform .25s, opacity .25s';
+    var show = function(on){ dots.style.opacity = on ? '' : '0'; dots.style.transform = on ? '' : 'translateX(-50%) translateY(16px)'; dots.style.pointerEvents = on ? '' : 'none'; };
+    window.addEventListener('scroll', function(){
+      var y = window.scrollY, end = y + window.innerHeight >= document.documentElement.scrollHeight - 80;
+      if (Math.abs(y - lastY) < 4 && !end) return;
+      show(y < lastY || end || y < 200); lastY = y;
+    }, {passive: true});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dotsInit); else dotsInit();
 })();
 </script>
