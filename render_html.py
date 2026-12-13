@@ -377,9 +377,16 @@ def render(currency: str = DEFAULT_CURRENCY):
         "  Content-Type: text/plain; charset=utf-8\n"
         "  Cache-Control: no-cache, must-revalidate\n\n"
         "/data/*\n"
-        "  Access-Control-Allow-Origin: *\n"
+        "  Access-Control-Allow-Origin: *\n\n"
+        "/manifest.webmanifest\n"
+        "  Content-Type: application/manifest+json; charset=utf-8\n"
     )
     (OUTPUT_DIR / "_headers").write_text(headers_content, encoding="utf-8")
+    # Site icons + web app manifest (static/, 13 Dec 2026): favicon, home-screen icon on phones.
+    static_dir = Path(__file__).resolve().parent / "static"
+    for src in (static_dir.glob("*") if static_dir.exists() else []):
+        if src.is_file():
+            shutil.copyfile(src, OUTPUT_DIR / src.name)
     # Edge functions (functions/api, functions/mcp) run only on these paths: every other request stays
     # a static file and never counts against the Functions quota.
     (OUTPUT_DIR / "_routes.json").write_text(json.dumps(

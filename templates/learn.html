@@ -230,7 +230,7 @@
             <!-- Footer strip -->
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.9rem;padding-top:.8rem;border-top:1px solid rgba(196,149,90,.1);flex-wrap:wrap;gap:.5rem">
               <span style="color:rgba(245,232,208,.32);font-size:.72rem;font-style:italic">$10,000 invested once at 8% per year</span>
-              <span style="color:#C4955A;font-size:.76rem;font-weight:600;font-family:monospace">$100,627 after 30 years &amp;rarr; ×10</span>
+              <span style="color:#C4955A;font-size:.76rem;font-weight:600;font-family:monospace">$100,627 after 30 years &rarr; ×10</span>
             </div>
           </div>
 
@@ -369,6 +369,37 @@ const MMGRAPH = {"nodes":[{"id":"elem-7OQi9Ge1","label":"Liquidity","type":"Conc
 var svgEl = document.getElementById('mm-svg');
 var wrap  = document.getElementById('mm-wrap');
 var tipEl = document.getElementById('mm-tip');
+
+/* Phones (13 Dec 2026): the same 165 nodes also as an outline under the graph — at phone width the
+   fitted graph draws its labels at about 6 px. Category > concept > its formulas and notions, each
+   with its description. Shown by CSS at 700 px and below only (partials/_mobile.html). */
+(function buildOutline(){
+  var old = document.getElementById('mm-list'); if(old) old.remove();
+  var N = MMGRAPH.nodes, byCat = {};
+  N.forEach(function(n){ (byCat[n.category] = byCat[n.category] || []).push(n); });
+  var root = N.filter(function(n){ return n.type === 'Root'; })[0];
+  var cats = N.filter(function(n){ return n.type === 'Category'; });
+  var box = document.createElement('div'); box.id = 'mm-list';
+  function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; }
+  var h = el('p', 'mm-list-intro', 'The same map as a list: ' + cats.length + ' fields, '
+    + N.filter(function(n){ return n.type === 'Concept'; }).length + ' concepts, each with its formulas and notions. Tap to open.');
+  box.appendChild(h);
+  cats.forEach(function(c){
+    var d = el('details', 'mm-cat'), sm = el('summary', null, c.label);
+    d.appendChild(sm); d.appendChild(el('p', 'mm-desc', c.desc || ''));
+    (byCat[c.label] || []).filter(function(n){ return n.type === 'Concept'; }).forEach(function(k){
+      var dk = el('details', 'mm-con'); dk.appendChild(el('summary', null, k.label));
+      dk.appendChild(el('p', 'mm-desc', k.desc || ''));
+      var kids = (byCat[k.label] || []).filter(function(n){ return n.type === 'Formula' || n.type === 'Notion'; });
+      if(kids.length){ var ul = el('ul', 'mm-kids');
+        kids.forEach(function(x){ var li = el('li'); li.appendChild(el('b', null, x.label + ' ')); li.appendChild(el('span', 'mm-type', x.type)); li.appendChild(el('span', 'mm-desc', x.desc || '')); ul.appendChild(li); });
+        dk.appendChild(ul); }
+      d.appendChild(dk);
+    });
+    box.appendChild(d);
+  });
+  wrap.parentNode.insertBefore(box, wrap.nextSibling);
+})();
 
 /* "compact" = touch device OR narrow viewport — both crowd the graph and need bigger tap targets */
 var MM_COARSE = !!(window.matchMedia && (window.matchMedia('(pointer:coarse)').matches || window.matchMedia('(max-width:700px)').matches));

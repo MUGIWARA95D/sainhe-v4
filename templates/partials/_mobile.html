@@ -1,0 +1,128 @@
+{# ═══ PHONE LAYER (13 Dec 2026) ══════════════════════════════════════════════════
+   Loaded last in <head>, so it wins over the page and box styles. Everything is inside
+   a phone media query or (pointer:coarse): the desktop layout does not change.
+   Rules: on a phone we fold, we never remove (no data, source, date or caveat disappears);
+   text ≥ 11 px (data ≥ 12 px); every control ≥ 44 px of touch area (the drawing may stay
+   smaller: the hit area grows with padding or an invisible ::before).
+   Font sizes use !important because many of them are set inline by the box scripts.
+   Audit before/after: tests_front/mobile_audit.js (baseline in PLAN_MOBILE, 12 Dec 2026). #}
+<style>{% raw %}
+@media(max-width:700px){
+  /* ── 1. Readability: nothing under 10.5 px, labels 11 px, data 12 px ─────────── */
+  .hero-eyebrow,.box-ts,.box-ts span,.badge,.ts-age,.section-num,.pipeline span,.pl-arr,
+  .cur-pill,.idx-cur-badge,#pt-cur-badge,.sec-hdr-name,.sec-hdr-perf,.sec-hdr-spark,
+  .sm-c-tf-lbl,.pt-anom-hdr,.pt-anom-hdr span,.sa-flag b,.lrn-toc-num,.lrn-toc-label
+    {font-size:10.5px!important}
+  .sm-sig .lt,.sm-sig .ar,.sm-c-vs,.smb,.sig,.news-time,.pt-alert-time,.pt-pulse-lbl,
+  .sa-m-l,.sa-m-5y,.sa-kicker,.sa-sort,.sa-tile-l,.sa-big-l,.sa-axl,.sa-sr,
+  #sa-crisis-tbl th,#sa-crisis-tbl .l,.lrn-panel-row-lbl,#foot,#foot a,#foot span,
+  #box-indices th,#box-portfolio th,.sa-tbl th,.sa-ff-axis span
+    {font-size:11px!important}
+  .sm-c-name,.news-anchor,.ptab,.sa-tk,.sa-co,.sa-td-co .sa-co,.sa-bar-v,.sa-m-c,.sa-ff-key span,
+  .sa-ff-v,.sa-ff-lbl span,.sa-pin,.sa-tile-s,.sa-h3 em,
+  #idx-tb td,#idx-tb span,#ptb td,#ptb span:not(.cur-pill):not(.sig)
+    {font-size:12px!important}
+  #ptb .sig{font-size:11px!important}
+  #ptb td strong,#idx-tb td strong{font-size:13px!important}
+  .hdr-dd-btn{font-size:12px!important}
+
+  /* ── 2. Header controls: real touch sizes ───────────────────────────────────── */
+  /* the section bar (partials/_msecbar.html) replaces the header's lone "Menu" link on phones */
+  #hdr .hdr-nav{display:none}
+  .hdr-dd-btn{min-height:32px;padding:0 10px!important}
+  .help-pill{width:34px;height:34px}
+  .ci-pill{padding:5px}
+  .thm-pill{height:30px;width:56px}
+  #foot a{display:inline-block;padding:10px 4px}
+
+  /* ── 3. Hero: compact everywhere; on pages other than the Dashboard it is only the
+          page switcher (the slogan already greeted the reader on the home page) ─── */
+  .hero-shell .hero{padding:20px 14px 14px;margin:4px 0 14px}
+  .hero-shell .hero-eyebrow{margin-bottom:12px;padding:4px 10px}
+  .hero-shell .hero-title{font-size:30px;margin-bottom:10px}
+  .hero-shell .hero-lede{font-size:13.5px;line-height:1.55;margin-bottom:14px}
+  .hero-shell .hero-chips{flex-wrap:nowrap;gap:6px}
+  .hero-shell .hero-chip{flex:1 1 0;min-width:0;min-height:44px;padding:6px 4px;font-size:12px;line-height:1.2}
+  html:not([data-page-index="0"]) .hero-shell .hero-eyebrow,
+  html:not([data-page-index="0"]) .hero-shell .hero-title,
+  html:not([data-page-index="0"]) .hero-shell .hero-lede,
+  html:not([data-page-index="0"]) .hero-shell .hero-grid{display:none}
+  html:not([data-page-index="0"]) .hero-shell .hero{padding:6px;margin:0 0 12px;border-radius:12px;box-shadow:none}
+
+  /* ── 4. Macro: indicator cards two per row (was one per row: 1 650 px) ─────── */
+  #liq-strip{padding:10px 10px 6px}
+  #liq-strip .liq-cards{gap:8px}
+  #liq-strip .liq-card{flex:1 1 calc(50% - 4px);min-width:0;padding:10px 10px 8px;gap:3px}
+  #liq-strip .liq-card-label{font-size:11px;letter-spacing:.2px}
+  #liq-strip .liq-card-val{font-size:16px}
+  #liq-strip .liq-card-sub{font-size:11.5px;line-height:1.4}
+  #liq-strip .liq-card-inf{font-size:11px;line-height:1.4}
+  #liq-strip .liq-section{margin-bottom:12px}
+
+  /* ── 5. Tables: the row's name stays on screen while the columns scroll ────── */
+  #box-indices table td:first-child,#box-indices table th:first-child{
+    position:sticky;left:0;z-index:1;background:var(--card);box-shadow:6px 0 6px -6px rgba(0,0,0,.18)}
+  #pt-table .pt-cat{display:none}
+  #pt-table td:nth-child(2),#pt-table th:nth-child(2){
+    position:sticky;left:0;z-index:1;background:var(--card);box-shadow:6px 0 6px -6px rgba(0,0,0,.18);
+    min-width:118px;max-width:150px;white-space:normal}
+  #pt-table #ptb span.pt-cat-m{display:block;font-size:11px!important;color:var(--muted);margin-top:1px}
+
+  /* Watchlist alerts: folded behind their count (they opened as 5 rows above the table) */
+  #pt-anomalies .pt-anom-hdr{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px}
+  #pt-anomalies .pt-anom-hdr::after{content:"Show ▾";margin-left:auto;color:var(--gold);text-transform:none;letter-spacing:0}
+  #pt-anomalies.open .pt-anom-hdr::after{content:"Hide ▴"}
+  #pt-anomalies:not(.open) .pt-alert{display:none}
+
+  /* ── 6. Stock Analysis: chart before settings, one-line company picker ─────── */
+  .sa-mfilt{display:flex!important}
+  #sa-map-filters.m-folded{display:none}
+  #sa-pick{flex-wrap:nowrap!important;overflow-x:auto;overscroll-behavior-x:contain;
+    scrollbar-width:none;padding-bottom:6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  #sa-pick::-webkit-scrollbar{display:none}
+  #sa-pick{align-items:center}
+  #sa-pick .sa-chip,#sa-pick .sa-sep{flex:0 0 auto}
+  #sa-pick .sa-universe{flex:0 0 250px;margin:0;font-size:11.5px!important;line-height:1.35;white-space:normal}
+
+  /* ── 7. Learn: mind map also as an outline ───────────────────────────────── */
+  body #mm-list{display:block}
+}
+.sa-mfilt{display:none}
+#mm-list{display:none;margin-top:14px;font-size:14px;line-height:1.55}
+#mm-list .mm-list-intro{font-size:13px;color:var(--muted);margin:0 0 8px}
+#mm-list details{border-top:1px solid var(--border-lt)}
+#mm-list summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--h);list-style:none}
+#mm-list summary::-webkit-details-marker{display:none}
+#mm-list summary::after{content:"▾";margin-left:auto;color:var(--gold);transition:transform .2s}
+#mm-list details[open]>summary::after{transform:rotate(180deg)}
+#mm-list .mm-cat>summary{font-family:var(--serif);font-size:17px}
+#mm-list .mm-con{margin-left:12px}
+#mm-list .mm-con>summary{font-size:14.5px;font-weight:600}
+#mm-list .mm-desc{display:block;margin:0 0 10px;color:var(--p);font-size:13.5px}
+#mm-list .mm-kids{margin:0 0 12px;padding-left:16px}
+#mm-list .mm-kids li{margin-bottom:8px}
+#mm-list .mm-type{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-right:6px}
+.sec-choc #mm-list summary,.sec-choc #mm-list .mm-desc{color:inherit}
+.pt-cat-m{display:none}
+
+/* ── Touch: every small control gets a 44 px hit area, drawing unchanged ─────── */
+@media(pointer:coarse){
+  .ci{position:relative}
+  .ci::before{content:"";position:absolute;inset:-12px;border-radius:50%}
+  .ci-pill .ci-glyph,.help-pill,.thm-pill,.hdr-dd-btn{position:relative}
+  .help-pill::before,.thm-pill::before,.hdr-dd-btn::before{content:"";position:absolute;inset:-8px -4px}
+  .pg-dot{position:relative}
+  .pg-dot::before{content:"";position:absolute;inset:-12px -6px}
+}
+
+/* ── iPhone gesture bar / notch ──────────────────────────────────────────────── */
+@supports(padding:env(safe-area-inset-bottom)){
+  #page-dots{bottom:calc(20px + env(safe-area-inset-bottom))}
+  #hdr{margin-top:env(safe-area-inset-top)}
+}
+
+/* Reveal-on-scroll animations are short on phones: no blurred cards while scrolling */
+@media(max-width:700px){
+  .anim-init{filter:none!important;transition-duration:.25s!important}
+}
+{% endraw %}</style>

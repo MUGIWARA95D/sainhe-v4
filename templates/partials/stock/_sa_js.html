@@ -819,6 +819,8 @@ function openFile(t, scroll, quiet){
   if(!ROW[t]) return;
   selected = t;
   $$('#sa-pick .sa-chip').forEach(b => { const on = b.dataset.pick === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  { const pk = $('#sa-pick'), on = $('#sa-pick .sa-chip.on');   // phones: the picker is one scrolling row, keep the choice in view
+    if(pk && on && pk.scrollWidth > pk.clientWidth) pk.scrollTo({left: Math.max(0, on.offsetLeft - (pk.clientWidth - on.offsetWidth) / 2), behavior: 'smooth'}); }
   syncSelected();
   if(!quiet){ try{ history.replaceState(null, '', '#file=' + encodeURIComponent(t)); }catch(e){} }
   if(scroll){ const s = $('#sa-sec-file'); if(s) s.scrollIntoView({behavior: 'smooth', block: 'start'}); }
@@ -1967,6 +1969,9 @@ if(hf && hf[2] && first === decodeURIComponent(hf[1])){ let raw = hf[2]; try{ ra
 if(first) openFile(first, false, !hf || !!hf[2]);   // a shared view keeps its link in the address bar
 if(hf){ const s = $('#sa-sec-file'); if(s) setTimeout(() => s.scrollIntoView({block: 'start'}), 50); }
 
+/* lab_data.json is the heaviest file (about 350 KB compressed): on a phone it loads when the Lab comes
+   within about 1.5 screens, or at once for a shared #lab= link. Desktop unchanged (13 Dec 2026). */
+function bootLab(){
 getJSON('lab_data.json').then(d => {
   LAB = d; LAB.M = decode(d.main); LAB.C = {};
   LAB.TAIL = d.long_ref && d.long_ref.r ? d.long_ref.r.filter(v => v != null).map(v => v / 1e5) : null;
@@ -1981,5 +1986,9 @@ getJSON('lab_data.json').then(d => {
   const m = '<div class="sa-loading">Lab data unavailable (' + esc(err.message) + ').</div>';
   $('#sa-lab').innerHTML = m; const t = $('#sa-crisis-tbl tbody'); if(t) t.innerHTML = '<tr><td colspan="8" class="l">' + m + '</td></tr>';
 });
+}
+{ const labSec = $('#sa-sec-lab'), phone = window.matchMedia && window.matchMedia('(max-width:900px)').matches;
+  if(!phone || !labSec || !window.IntersectionObserver || /^#lab=/.test(location.hash)) bootLab();
+  else { const io = new IntersectionObserver(es => { if(es.some(e => e.isIntersecting)){ io.disconnect(); bootLab(); } }, {rootMargin: '1200px 0px 1200px 0px'}); io.observe(labSec); } }
 })();
 </script>

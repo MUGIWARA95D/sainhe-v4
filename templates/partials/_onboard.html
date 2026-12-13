@@ -74,16 +74,21 @@
 .onb-tip-btns{display:flex;gap:7px}
 
 @media(max-width:560px){
-  #onb-tip{bottom:68px}
-  #onb-bar{bottom:68px}
-  .onb-bar-row{flex-direction:column;align-items:stretch}
-  .onb-bar-actions{justify-content:flex-end}
+  #onb-tip{bottom:calc(68px + env(safe-area-inset-bottom))}
+  /* phone: one compact row (was 199 px tall, a quarter of the screen) */
+  #onb-bar{bottom:calc(68px + env(safe-area-inset-bottom));padding:10px 10px 10px 14px;gap:6px}
+  .onb-bar-row{gap:8px}
+  .onb-bar-txt{font-size:13px;line-height:1.35}
+  .onb-long{display:none}
+  .onb-btn{padding:0 14px;min-height:40px}
+  .onb-x{min-width:40px;min-height:40px;font-size:20px}
+  .onb-trans{font-size:12px;padding-top:6px}
 }
 </style>
 
 <div id="onb-bar" role="dialog" aria-label="Welcome to SAINHE">
   <div class="onb-bar-row">
-    <div class="onb-bar-txt"><b>New to SAINHE?</b> Take a 30-second tour of the dashboard.</div>
+    <div class="onb-bar-txt"><b>New to SAINHE?</b> <span class="onb-long">Take a </span>30-second tour<span class="onb-long"> of the dashboard</span>.</div>
     <div class="onb-bar-actions">
       <button class="onb-btn primary" id="onb-start">Quick tour</button>
       <button class="onb-x" id="onb-dismiss" aria-label="Dismiss">&times;</button>
@@ -91,7 +96,7 @@
   </div>
   <div class="onb-trans" id="onb-trans" style="display:none">
     <span>🌐</span>
-    <span><b>This site is in English.</b> Use your browser's <b>Translate</b> (the icon in the address bar, or right-click &rsaquo; Translate) to read it in your language.</span>
+    <span><b>This site is in English.</b> Use your browser's <b>Translate</b><span class="onb-long"> (the icon in the address bar, or right-click &rsaquo; Translate)</span> to read it in your language.</span>
   </div>
 </div>
 
@@ -159,6 +164,10 @@
     bar.classList.add("show");
   }
   function hideBar(){ bar.classList.remove("show"); }
+  // once the reader scrolls on into the page, the bar has been seen: it stops covering content
+  window.addEventListener("scroll", function onScr(){
+    if(window.scrollY > 600 && bar.classList.contains("show")){ hideBar(); markSeen(); window.removeEventListener("scroll", onScr); }
+  }, {passive:true});
 
   document.getElementById("onb-dismiss").addEventListener("click", function(){ hideBar(); markSeen(); });
   document.getElementById("onb-start").addEventListener("click", function(){ hideBar(); markSeen(); startTour(); });

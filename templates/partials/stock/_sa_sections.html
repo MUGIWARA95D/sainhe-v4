@@ -39,7 +39,10 @@
         <span class="card-t">Expectations map</span>
         <span class="badge badge-gold" id="sa-asof">as of —</span>
       </div>
-      <div class="sa-filters" role="group" aria-label="Map and table filters">
+      <button class="sa-btn sa-mfilt" id="sa-mfilt" type="button" aria-expanded="false" aria-controls="sa-map-filters"
+              style="margin:10px 16px 0;justify-content:space-between;gap:10px;width:calc(100% - 32px);text-align:left">
+        <span><b>Map settings</b> · <span id="sa-mfilt-sum"></span></span><span aria-hidden="true">▾</span></button>
+      <div class="sa-filters m-folded" id="sa-map-filters" role="group" aria-label="Map and table filters">
         <span class="sa-kicker">Accounts</span>
         <button class="sa-chip on" data-src="all" aria-pressed="true">All</button>
         <button class="sa-chip" data-src="10-K" aria-pressed="false">US 10-K</button>
@@ -61,6 +64,17 @@
         <button class="sa-chip on" data-ym="share" aria-pressed="true">Years above WACC</button>
         <button class="sa-chip" data-ym="spread" aria-pressed="false" title="Median of ROIC − WACC over the fiscal years measured, in percentage points">Median ROIC − WACC spread</button>
       </div>
+      <script>
+      (function(){   /* phones: the five groups of map settings fold behind one button (they pushed the chart about 900 px down) */
+        var b = document.getElementById('sa-mfilt'), f = document.getElementById('sa-map-filters'), s = document.getElementById('sa-mfilt-sum');
+        if(!b || !f) return;
+        function sum(){ var hs = document.getElementById('sa-hide-stale');
+          s.textContent = Array.prototype.map.call(f.querySelectorAll('.sa-chip.on'), function(c){ return c.textContent.trim(); }).join(' · ')
+            + (hs && hs.checked ? ' · recent accounts only' : ''); }
+        b.addEventListener('click', function(){ var open = !f.classList.toggle('m-folded'); b.setAttribute('aria-expanded', open); b.lastElementChild.textContent = open ? '▴' : '▾'; });
+        f.addEventListener('click', function(){ setTimeout(sum, 0); }); f.addEventListener('change', sum); sum();
+      })();
+      </script>
       <p class="sa-note" id="sa-rv-note" aria-live="polite"></p>
       <div class="sa-filters sa-wacc-row">
         <label for="sa-dw">Adjust WACC assumption — base case shown in outline</label>

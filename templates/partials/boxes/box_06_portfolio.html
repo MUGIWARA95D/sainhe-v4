@@ -32,7 +32,7 @@
   <div style="overflow-x:auto">
     <table id="pt-table">
       <thead><tr id="pt-head">
-        <th data-sort="secteur" id="th-cat"></th>
+        <th data-sort="secteur" id="th-cat" class="pt-cat"></th>
         <th data-sort="ticker" id="th-ticker"></th>
         <th></th>
         <th data-sort="close" id="th-price"></th>
@@ -175,6 +175,8 @@
       var va=a[sortCol], vb=b[sortCol];
       if(typeof va==="string"||typeof vb==="string")
         return sortDir*(va||"").localeCompare(vb||"");
+      // a frozen price (price_stale) never ranks on a figure that no longer moves: always last on numeric sorts
+      if(!!a.price_stale!==!!b.price_stale) return a.price_stale?1:-1;
       if(va==null&&vb==null) return 0;
       if(va==null) return 1;
       if(vb==null) return -1;
@@ -245,6 +247,9 @@
     alerts.sort(function(a,b){return b.pri-a.pri;});
     var hdr=el.appendChild(document.createElement("div"));
     hdr.className="pt-anom-hdr";
+    hdr.setAttribute("role","button"); hdr.tabIndex=0;   // phones: the rows fold behind this header
+    hdr.addEventListener("click",function(){ el.classList.toggle("open"); });
+    hdr.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); el.classList.toggle("open"); } });
     hdr.appendChild(document.createTextNode((I18N.anomaly_title||"◈ Anomalies")+" "));
     hdr.appendChild(mk("span",null,"["+alerts.length+"]")).style.color="var(--gold)";
     alerts.slice(0,5).forEach(function(a){
@@ -334,7 +339,8 @@
     sorted.forEach(function(p){
       var tr=tb.appendChild(mk("tr"));
       tr.addEventListener("click",function(){toggleExpand(tr,p);});
-      tr.appendChild(mk("td",null,(I18N.sectors&&I18N.sectors[p.secteur])||p.secteur||"—")).style.color="var(--muted)";
+      var catTxt=(I18N.sectors&&I18N.sectors[p.secteur])||p.secteur||"—";
+      tr.appendChild(mk("td","pt-cat",catTxt)).style.color="var(--muted)";
       var nd = p.native_devise || 'USD';
       var td1=tr.appendChild(mk("td"));
       var tkEl=mk("strong",null,p.ticker); tkEl.translate=false;
@@ -342,6 +348,7 @@
       var sub=td1.appendChild(mk("span",null," "+(p.nom||""))); sub.translate=false;
       sub.style.cssText="font-size:10px;color:var(--muted)";
       td1.appendChild(ndBadge(nd));
+      td1.appendChild(mk("span","pt-cat-m",catTxt));   // phones: the category column is folded into this cell
       var td2=tr.appendChild(mk("td"));
       var cv=td2.appendChild(document.createElement("canvas"));
       cv.id="psp_"+p.ticker.replace(/\W/g,"_");

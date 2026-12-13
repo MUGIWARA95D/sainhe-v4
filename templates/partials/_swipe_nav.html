@@ -46,8 +46,15 @@
 
   /* ── Prefetch ───────────────────────────────────────── */
   function prefetchAll() {
+    /* Phones: each prefetch is ~45-145 KB of HTML on mobile data. Skip on data saver or a slow
+       link; otherwise fetch only the pages one swipe away (13 Dec 2026). */
+    var c = navigator.connection || {};
+    if (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || '')) return;
+    var phone = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
     PAGES.forEach(function(_, i) {
-      if (i !== currentPage && !cache[i]) fetchPage(i);
+      if (i === currentPage || cache[i]) return;
+      if (phone && Math.abs(i - currentPage) !== 1) return;
+      fetchPage(i);
     });
   }
 
@@ -203,6 +210,7 @@
 
         currentPage = targetIndex;
         updateDots(currentPage);
+        setTimeout(prefetchAll, 1500);   /* neighbours of the new page */
         updateHeroChips(currentPage);
 
         reRunScripts(main);
