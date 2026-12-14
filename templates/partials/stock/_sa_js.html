@@ -1640,6 +1640,9 @@ function bars(el, items, fmt){
 function renderLabStats(){
   if(!LAB || GEN !== window._saGen || !$('#sa-metrics')) return;   // page left meanwhile
   const B = LAB.M, R = lab.cur, P = pal(), pos = positions();
+  if(!(allocSum() > 0)){   // 14 Dec 2026 audit: 0% everywhere showed "return 0.0%, volatility 0.0%, beta 0.00" — no such portfolio
+    $('#sa-metrics').innerHTML = '<div class="sa-loading">Nothing allocated yet: move a slider or pick a starting mix. No figure is shown for an empty portfolio.</div>';
+    return; }
   const port = portfolio(B, pos, R), loc = portfolio(B, pos, R, true);
   const eqPos = pos.map(q => Object.assign({}, q, {w: 1 / pos.length})), eq = portfolio(B, eqPos, R);
   const bench = benchSeries(B, R);

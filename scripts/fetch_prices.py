@@ -128,6 +128,24 @@ def _backfill_window(con: sqlite3.Connection, ticker: str) -> tuple[int, int] | 
     return period1, period2
 
 
+def _drop_open_session(ticker: str, rows: list[tuple], meta: dict) -> list[tuple]:
+    """
+    Yahoo's daily series ends with the session in progress while that exchange trades: its « close » is a live
+    price. Yahoo says which session is trading (meta.currentTradingPeriod.regular, unix start/end): if now is
+    inside it and the last bar is that session's, drop the bar. Deterministic, whatever the time of the run —
+    the full pipeline no longer runs only in the US market pause (14 Dec 2026).
+    """
+    per = ((meta or {}).get("currentTradingPeriod") or {}).get("regular") or {}
+    start, end = per.get("start"), per.get("end")
+    if not rows or not start or not end:
+        return rows
+    if start <= time.time() < end and rows[-1][1] == datetime.fromtimestamp(start, tz=timezone.utc).strftime("%Y-%m-%d"):
+        log.warning("%s — drop %s: session still trading (until %s UTC)", ticker, rows[-1][1],
+                    datetime.fromtimestamp(end, tz=timezone.utc).strftime("%H:%M"))
+        return rows[:-1]
+    return rows
+
+
 def _filter_partial_intraday(ticker: str, rows: list[tuple]) -> list[tuple]:
     """
     Drop la dernière row si elle ressemble à de l'intraday partiel.
@@ -270,7 +288,8 @@ def fetch_one(ticker: str, period1: int, period2: int) -> tuple[list[tuple] | No
                     quote["volume"][j],
                 ))
 
-            # Garde anti-intraday : drop la dernière row si partial
+            # Garde anti-intraday : la séance en cours d'abord (règle exacte), puis l'heuristique de volume
+            rows = _drop_open_session(ticker, rows, res.get("meta") or {})
             rows = _filter_partial_intraday(ticker, rows)
             return rows, detected_currency
 

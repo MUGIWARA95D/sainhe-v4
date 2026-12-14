@@ -260,6 +260,10 @@ MOMENTUM_WINDOWS     = {      # (jours trading → label)
     "1Y" : 252,
     "2Y" : 504,
 }
+# Same windows in calendar months: returns are measured from the last close on or before that date (14 Dec 2026).
+# Counting rows moved the window whenever a ticker's history had a gap or a duplicate day.
+MOMENTUM_MONTHS      = {"1M": 1, "3M": 3, "6M": 6, "1Y": 12, "2Y": 24}
+MOMENTUM_MAX_GAP_DAYS = 10   # no close within 10 days before the start date → N/D, never a farther one
 SCORE_WEIGHTS        = {      # Pondération score composite
     "1M": 0.20,
     "3M": 0.30,

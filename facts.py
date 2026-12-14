@@ -347,11 +347,20 @@ def market_facts(reg: Registry, data: Path, fx_rows: list[tuple] | None, vmap: d
         for x in items:
             t = x.get("ticker")
             out["indices"].append(reg.add(fact(
-                f"index.{t}", x.get("nom") or t, x.get("close"), "index", as_of=x.get("ts_update") or ind.get("as_of"),
+                f"index.{t}", x.get("nom") or t, x.get("close"), "index", as_of=x.get("price_date") or x.get("ts_update") or ind.get("as_of"),
                 source=f"Yahoo Finance {t}, last close", page=f"{SITE_URL}/",
-                extra={"region": reg_name, "quote_currency": x.get("native_devise"), "returns": {k: x.get(k) for k in ("chg_pct", "ret_1m", "ret_1y")}, "returns_unit": "fraction",
+                extra={"observation_date": x.get("price_date"), "region": reg_name, "quote_currency": x.get("native_devise"), "returns": {k: x.get(k) for k in ("chg_pct", "ret_1m", "ret_1y")}, "returns_unit": "fraction",
                        "above_200d_average": {1: True, 0: False}.get(x.get("above_dma200"))})))
     idx = {f["id"][6:]: f for f in out["indices"]}
+    # Macro indicators read from the same Yahoo closes: the date of that close (14 Dec 2026 audit: they carried
+    # only the time of the build). The curve is as old as the older of its two yields.
+    for mid, tks in (("macro.vix", ["^VIX"]), ("macro.us_10y", ["^TNX"]), ("macro.us_3m", ["^IRX"]), ("macro.dxy", ["DX-Y.NYB"]),
+                     ("macro.yield_curve_10y_3m", ["^TNX", "^IRX"]), ("rate.USD.10y.latest", ["^TNX"])):
+        ds = [idx[t].get("observation_date") for t in tks if t in idx and idx[t].get("observation_date")]
+        if len(ds) == len(tks):
+            for f in out["indicators"] + out["rates"]:
+                if f["id"] == mid and not f.get("observation_date"):
+                    f["observation_date"] = min(ds)
     # Same source and same snapshot table → must agree; a different fetch time → timing.
     if "DX-Y.NYB" in idx:
         reg.check("conflict", "DXY: macro card vs indices table (same snapshot)", mv.get("dxy"), idx["DX-Y.NYB"]["value"],

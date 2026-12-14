@@ -46,7 +46,8 @@ def _fetch_indices(con: sqlite3.Connection) -> list[dict]:
             s.above_dma200,
             s.rvol,
             s.sparkline_json,
-            s.ts_update
+            s.ts_update,
+            (SELECT MAX(p.date) FROM prices p WHERE p.ticker = s.ticker) AS price_date
         FROM snapshot s
         JOIN ticker_info ti ON ti.ticker = s.ticker
         WHERE ti.type = 'index'
@@ -58,7 +59,7 @@ def _fetch_indices(con: sqlite3.Connection) -> list[dict]:
     cols = [
         "ticker", "nom", "region", "devise", "volume_flag",
         "close", "chg_pct", "ret_1m", "ret_1y",
-        "dma_200", "above_dma200", "rvol", "sparkline_json", "ts_update",
+        "dma_200", "above_dma200", "rvol", "sparkline_json", "ts_update", "price_date",
     ]
     return [dict(zip(cols, r)) for r in rows]
 
@@ -112,6 +113,7 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
             "sparkline"    : idx["sparkline_json"],
             "heures_cet"   : INDICES.get(idx["ticker"], {}).get("heures_cet"),
             "ts_update"    : idx["ts_update"],
+            "price_date"   : idx["price_date"],   # date of the close (ts_update = time of the computation)
         })
 
     return {

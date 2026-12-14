@@ -23,7 +23,7 @@ from config import (
     DB_PATH,
     SECTOR_TICKERS,
     BENCHMARK_MONDE,
-    MOMENTUM_WINDOWS,
+    MOMENTUM_WINDOWS, MOMENTUM_MONTHS, MOMENTUM_MAX_GAP_DAYS,
     SCORE_WEIGHTS,
     DMA_SHORT,
     DMA_LONG,
@@ -157,16 +157,27 @@ def calc_dma(df: pd.DataFrame) -> tuple:
 
 
 def calc_momentum(df: pd.DataFrame) -> dict:
-    """Retourne les returns pour chaque fenêtre (1M, 3M, 6M, 1Y, 2Y)."""
-    close = df["close"]
-    n     = len(close)
+    """Returns for each window (1M, 3M, 6M, 1Y, 2Y), by DATE: last close vs the last close on or before the same
+    day N months earlier (14 Dec 2026; counting rows moved the window when a history had gaps or duplicates).
+    No close within MOMENTUM_MAX_GAP_DAYS before that day → None (N/D). Non-dated input: row count, as before."""
+    close = df["close"].dropna()
     result = {}
-    for label, window in MOMENTUM_WINDOWS.items():
-        if n > window:
-            ret = (close.iloc[-1] / close.iloc[-(window + 1)] - 1)
-            result[label] = _f(ret)
-        else:
+    if not isinstance(close.index, pd.DatetimeIndex):
+        n = len(close)
+        for label, window in MOMENTUM_WINDOWS.items():
+            result[label] = _f(close.iloc[-1] / close.iloc[-(window + 1)] - 1) if n > window else None
+        return result
+    close = close[~close.index.duplicated(keep="last")].sort_index()
+    if close.empty:
+        return {label: None for label in MOMENTUM_WINDOWS}
+    last_day = close.index[-1]
+    for label in MOMENTUM_WINDOWS:
+        target = last_day - pd.DateOffset(months=MOMENTUM_MONTHS[label])
+        prior = close[close.index <= target]
+        if prior.empty or (target - prior.index[-1]).days > MOMENTUM_MAX_GAP_DAYS:
             result[label] = None
+        else:
+            result[label] = _f(close.iloc[-1] / prior.iloc[-1] - 1)
     return result
 
 
