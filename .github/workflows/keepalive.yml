@@ -38,6 +38,9 @@ jobs:
       MAX_AGE_HOURS: "48"
       # Stock Analysis tourne chaque jour ouvré : 4 jours couvrent un week-end et un jour férié.
       MAX_STOCK_AGE_DAYS: "4"
+      # Watchlist closes: the page is rebuilt every 2 h (news), so its build time said nothing about the prices —
+      # they froze from 10 to 14 Dec 2026 unnoticed. Newest watchlist close older than 4 days → alert.
+      MAX_PRICE_AGE_DAYS: "4"
       ISSUE_TITLE: "[auto] Données SAINHE périmées"
 
     steps:
@@ -73,7 +76,16 @@ jobs:
           echo "stock as_of=${stock_asof:-absent}  age=${stock_age_d} d  max=${MAX_STOCK_AGE_DAYS} d"
           echo "stock_asof=${stock_asof:-absent}" >> "$GITHUB_OUTPUT"
           echo "stock_age_d=$stock_age_d" >> "$GITHUB_OUTPUT"
-          if [ "$age_h" -gt "$MAX_AGE_HOURS" ] || [ "$stock_age_d" -gt "$MAX_STOCK_AGE_DAYS" ]; then
+          price_asof=$(curl -fsSL --retry 3 "$SITE/data/facts/watchlist.json" | jq -r '[.rows[].close.as_of | select(. != null)] | max // empty' || true)
+          if [ -n "$price_asof" ]; then
+            price_age_d=$(( (now_ts - $(date -u -d "$price_asof" +%s)) / 86400 ))
+          else
+            price_age_d=999
+          fi
+          echo "watchlist newest close=${price_asof:-absent}  age=${price_age_d} d  max=${MAX_PRICE_AGE_DAYS} d"
+          echo "price_asof=${price_asof:-absent}" >> "$GITHUB_OUTPUT"
+          echo "price_age_d=$price_age_d" >> "$GITHUB_OUTPUT"
+          if [ "$age_h" -gt "$MAX_AGE_HOURS" ] || [ "$stock_age_d" -gt "$MAX_STOCK_AGE_DAYS" ] || [ "$price_age_d" -gt "$MAX_PRICE_AGE_DAYS" ]; then
             echo "stale=true" >> "$GITHUB_OUTPUT"
           else
             echo "stale=false" >> "$GITHUB_OUTPUT"
@@ -95,6 +107,7 @@ jobs:
           open=$(gh issue list -R "$REPO" --state open --search "\"$ISSUE_TITLE\" in:title" --json number -q 'length')
           body="Dashboard : **${{ steps.fresh.outputs.age_h }} h** (généré ${{ steps.fresh.outputs.generated }}, seuil ${MAX_AGE_HOURS} h).
           Stock Analysis : données du **${{ steps.fresh.outputs.stock_asof }}**, ${{ steps.fresh.outputs.stock_age_d }} jour(s) (seuil ${MAX_STOCK_AGE_DAYS} j).
+          Watchlist : dernière clôture du **${{ steps.fresh.outputs.price_asof }}**, ${{ steps.fresh.outputs.price_age_d }} jour(s) (seuil ${MAX_PRICE_AGE_DAYS} j).
 
           À vérifier :
           - onglet Actions : **SAINHE — Data Pipeline** ou **SAINHE — Stock Analysis** échoue-t-il ?
@@ -106,5 +119,5 @@ jobs:
           else
             echo "Alerte déjà ouverte, pas de doublon."
           fi
-          echo "::error::Données périmées : dashboard ${{ steps.fresh.outputs.age_h }} h, Stock Analysis ${{ steps.fresh.outputs.stock_age_d }} j"
+          echo "::error::Données périmées : dashboard ${{ steps.fresh.outputs.age_h }} h, Stock Analysis ${{ steps.fresh.outputs.stock_age_d }} j, prix watchlist ${{ steps.fresh.outputs.price_age_d }} j"
           exit 1
