@@ -209,7 +209,7 @@ def stock_tables(data: Path) -> tuple[str, list[Table], dict]:
     excl = ", ".join(e["t"] for e in lab.get("excluded", []))
     t3 = Table("Allocation Lab, Range of outcomes, Crisis replay", ["Module", "What it computes"], [
         ["Allocation Lab", f"Five years of daily returns of {len(lab.get('holdings', []))} holdings, in USD, EUR, CHF or HKD; presets: equal weight, "
-                           f"inverse volatility, risk clusters (HRP), best Sharpe, lowest volatility. Excluded (history too short): {excl or 'none'}."],
+                           f"inverse volatility, risk clusters (HRP), best Sharpe with market beta <= 0.6, lowest volatility. Excluded (history too short): {excl or 'none'}."],
         ["Range of outcomes", "5,000-path stationary block bootstrap (Politis & Romano 1994, mean block 21 days, fixed seed) of the allocation's own "
                               "returns, raw and tail-adjusted (generalised Pareto tail fitted on S&P 500 days since 1993)."],
         ["Crisis replay", "Today's companies through 2000–02, 2008–09, 2020 and 2022 (S&P 500 peak to trough), only those already listed, "

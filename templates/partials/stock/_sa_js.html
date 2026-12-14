@@ -1460,11 +1460,10 @@ const PRESET_TXT = {
   equal: 'The same amount in every company. Use it when you have no view on which is better; it is the honest starting point and hard to beat.',
   invvol: 'More money in the calm companies, less in the jumpy ones. Use it for a smoother ride without picking favourites.',
   hrp: 'Groups companies that move together, then splits risk between the groups. Use it when your list holds several companies doing the same thing and you do not want to bet on that theme by accident.',
-  maxsharpe: 'The mix that gave the most return per unit of wobble in the past. The most fitted to history, and the most likely to disappoint.',
   minvol: 'The mix that moved the least. Use it when sleeping well matters more than the last point of return.',
-  lowbeta: 'Like Best Sharpe, but penalising companies that simply follow the index. Use it when you want returns that do not come from owning the market.',
+  lowbeta: 'The mix that gave the most return per unit of wobble in the past, with its market beta held at 0.6 or less, so the result does not simply come from owning the market. Fitted to history: it flatters the past, which is why the out-of-sample check is shown with it.',
   mine: 'The weights you saved in this browser.'};
-const PRESET_NAME = {equal: 'Equal weight', invvol: 'Inverse volatility', hrp: 'Risk clusters (HRP)', maxsharpe: 'Best Sharpe', minvol: 'Lowest volatility', lowbeta: 'Best Sharpe, low market beta', mine: 'My saved mix'};
+const PRESET_NAME = {equal: 'Equal weight', invvol: 'Inverse volatility', hrp: 'Risk clusters (HRP)', minvol: 'Lowest volatility', lowbeta: 'Best Sharpe, low market beta', mine: 'My saved mix'};
 function renderPresetDesc(){
   const el = $('#sa-preset-desc'); if(!el) return;
   el.innerHTML = PRESET_TXT[lab.preset] ? '<strong>' + esc(PRESET_NAME[lab.preset]) + '</strong> — ' + esc(PRESET_TXT[lab.preset]) : '<strong>Your own weights</strong> — moved by hand from a preset.';
@@ -1497,7 +1496,7 @@ function to100(w){
 const allocSum = () => LAB.holdings.reduce((a, h) => a + (lab.pts[h.t] || 0), 0);
 function presetWeights(name){
   const H = LAB.holdings; let w = {};
-  if(name !== 'maxsharpe' && name !== 'minvol' && name !== 'lowbeta') lab.fit = null;
+  if(name !== 'minvol' && name !== 'lowbeta') lab.fit = null;
   if(name === 'hrp') H.forEach(h => { w[h.t] = Math.max(0, +(LAB.presets.hrp || {})[h.t] || 0); });
   else if(name === 'invvol'){
     const pos = positions();
@@ -1509,7 +1508,7 @@ function presetWeights(name){
     if(s > 0 && s <= 100.05){ H.forEach(h => { lab.pts[h.t] = Math.max(0, +w[h.t] || 0); }); lab.preset = name;
       $$('#sa-lab-card .sa-chip[data-preset]').forEach(b => { const on = b.dataset.preset === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
       renderPresetDesc(); return; } }
-  else if(name === 'maxsharpe' || name === 'minvol' || name === 'lowbeta'){ w = optimisedWeights(name); if(!w) return; }
+  else if(name === 'minvol' || name === 'lowbeta'){ w = optimisedWeights(name); if(!w) return; }
   else H.forEach(h => { w[h.t] = 1; });
   Object.assign(lab.pts, to100(w));   // each slider shows the holding's real share; the presets fill exactly 100%
   lab.preset = name;
@@ -1537,7 +1536,8 @@ function optimisedWeights(name){
   const firstIdx = S.map(sr => { for(let i = 1; i < sr.length; i++) if(isFinite(sr[i])) return i; return sr.length; });
   lab.fit = {i0: rows[0], i1: rows[rows.length - 1], n: rows.length, oos: tOpt.sharpe, oosEq: tEq.sharpe, oosFrom: d(testRows[0]),
     late: ok.filter((x, k) => firstIdx[k] >= rows[0] - 5 && rows[0] > 5).map(x => x.q.t)};
-  const label = {maxsharpe: 'Best Sharpe ratio', minvol: 'Lowest volatility', lowbeta: 'Best Sharpe with market beta ≤ ' + OPT_LOWBETA}[name];
+  // 'Best Sharpe' without the beta cap was removed on 14 Dec 2026: on the default list it gave the very same mix
+  const label = {minvol: 'Lowest volatility', lowbeta: 'Best Sharpe with market beta ≤ ' + OPT_LOWBETA}[name];
   lab.optNote = '<strong>' + esc(label) + '</strong> on the ' + S.length + ' companies you kept, at most ' + pct(Math.max(OPT_CAP, 1 / S.length), 0) +
     ' each, fitted on ' + esc(d(rows[0])) + ' → ' + esc(d(rows[rows.length - 1])) + ' (' + rows.length.toLocaleString('en-US') + ' days, in ' + esc(R) + ')' +
     (isNum(beta) ? ', beta vs ACWI ' + esc(num(beta, 2)) : '') + '. Fitted on the past, it looks better than it will. ' +
@@ -1759,7 +1759,7 @@ $('#sa-lab-save').addEventListener('click', e => {
 $$('#sa-lab-card .sa-chip[data-preset]').forEach(b => b.addEventListener('click', () => {
   if(!LAB) return;
   if(b.dataset.preset === 'mine'){ try{ const s = JSON.parse(localStorage.getItem('sainhe_lab_mix') || '{}'); lab.swap = s.swap || {}; }catch(e){} }
-  if(!/^(maxsharpe|minvol|lowbeta)$/.test(b.dataset.preset)){ lab.optNote = ''; lab.fit = null; }
+  if(!/^(minvol|lowbeta)$/.test(b.dataset.preset)){ lab.optNote = ''; lab.fit = null; }
   presetWeights(b.dataset.preset); syncSliders(); scheduleLab();
 }));
 try{ if(localStorage.getItem('sainhe_lab_mix')) $('#sa-preset-mine').hidden = false; }catch(e){}

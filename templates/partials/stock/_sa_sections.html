@@ -221,9 +221,8 @@
         <button class="sa-chip on" data-preset="equal" aria-pressed="true" data-tt="The same amount in every company. Use it when you have no view on which is better; it is the honest starting point and hard to beat.">Equal weight</button>
         <button class="sa-chip" data-preset="invvol" aria-pressed="false" data-tt="More money in the calm companies, less in the jumpy ones. Use it for a smoother ride without picking favourites.">Inverse volatility</button>
         <button class="sa-chip" data-preset="hrp" aria-pressed="false" data-tt="Groups companies that move together, then splits risk between the groups. Use it when your list holds several companies doing the same thing and you do not want to bet on that theme by accident.">Risk clusters (HRP)</button>
-        <button class="sa-chip" data-preset="maxsharpe" aria-pressed="false" data-tt="The mix that gave the most return per unit of wobble in the past. The most fitted to history, and the most likely to disappoint.">Best Sharpe</button>
         <button class="sa-chip" data-preset="minvol" aria-pressed="false" data-tt="The mix that moved the least. Use it when sleeping well matters more than the last point of return.">Lowest volatility</button>
-        <button class="sa-chip" data-preset="lowbeta" aria-pressed="false" data-tt="Like Best Sharpe, but penalising companies that simply follow the index. Use it when you want returns that do not come from owning the market.">Best Sharpe, low market beta</button>
+        <button class="sa-chip" data-preset="lowbeta" aria-pressed="false" data-tt="The mix that gave the most return per unit of wobble in the past, with its market beta held at 0.6 or less, so the result does not simply come from owning the market. Fitted to history: it flatters the past, which is why the out-of-sample check is shown with it.">Best Sharpe, low market beta</button>
         <button class="sa-chip" data-preset="mine" id="sa-preset-mine" aria-pressed="false" hidden>My saved mix</button>
         <span class="sa-sep" aria-hidden="true"></span>
         <span class="sa-lens-l"><span class="sa-kicker">Measured in</span><span class="sa-lens-sub">overrides the site currency for this panel</span></span>
@@ -340,7 +339,7 @@
               <li><strong>WACC</strong>: risk-free rate of the currency of the accounts (US Treasury, Bund…) + β × equity risk premium (Damodaran's monthly implied ERP, date shown in every audit trail; one mature-market premium for every currency), β measured on five years of weekly returns in USD against the MSCI World and Blume-adjusted. Detailed notes sit under the coverage table.</li>
               <li><strong>Sustainable growth</strong>: ROIC × reinvestment rate, from the accounts only.</li>
               <li><strong>Lab</strong>: daily returns rebalanced to target weights; VaR and CVaR are historical (95 %, one day); Sharpe and Sortino use the 10-year yield of the measuring currency.</li>
-              <li><strong>Best Sharpe / lowest volatility</strong>: long-only, at most 20% per company, fitted on the companies you keep — with an out-of-sample check, because fitted weights always flatter the past.</li>
+              <li><strong>Best Sharpe (market beta ≤ 0.6) / lowest volatility</strong>: long-only, at most 20% per company, fitted on the companies you keep — with an out-of-sample check, because fitted weights always flatter the past.</li>
               <li><strong>Range of outcomes</strong>: 5,000 paths, stationary block bootstrap of the allocation's own last five years, shown raw and tail-adjusted (extreme-value tail fitted on S&amp;P 500 days since 1993). A spread, not a forecast.</li>
               <li><strong>Crisis replay</strong>: S&amp;P 500 peak to trough for 2000–02, 2008–09, 2020 and 2022, with the companies listed at the time only; turbulence after Kritzman &amp; Li (2010).</li>
             </ul>
