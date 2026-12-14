@@ -427,7 +427,7 @@ PAGES = [
         "id"         : "dashboard",
         "template"   : "dashboard.html",
         "output"     : "index.html",
-        "path"       : "/index.html",
+        "path"       : "/",
         "title"      : None,          # render_html fills: SITE_NAME + " — " + SITE_SLOGAN
         "description": (
             "Live macro signals, global indices, sector rotation, sentiment and portfolio "
@@ -446,7 +446,7 @@ PAGES = [
         "id"         : "stock-analysis",
         "template"   : "stock-analysis.html",
         "output"     : "stock-analysis.html",
-        "path"       : "/stock-analysis.html",
+        "path"       : "/stock-analysis",
         "title"      : "Stock Analysis",
         "description": "Deep-dive stock analysis: fundamentals, technicals, and valuation context.",
         "nav"        : [
@@ -462,7 +462,7 @@ PAGES = [
         "id"         : "learn",
         "template"   : "learn.html",
         "output"     : "learn.html",
-        "path"       : "/learn.html",
+        "path"       : "/learn",
         "title"      : "Learn",
         "description": (
             "How to read the dashboard: signal thresholds, column definitions, and "
@@ -480,7 +480,7 @@ PAGES = [
         "id"         : "contact",
         "template"   : "contact.html",
         "output"     : "contact.html",
-        "path"       : "/contact.html",
+        "path"       : "/contact",
         "title"      : "Contact",
         "description": None,          # render_html fills: "Contact SITE_NAME — ..."
         "nav": [

@@ -7,7 +7,7 @@
   "@type": "AboutPage",
   "name": "About SAINHE — Hugo Waldmeyer",
   "description": "Hugo Waldmeyer built SAINHE to bridge the information gap between institutional and retail investors. The project is a personal finance dashboard and educational platform for independent analysis.",
-  "url": "https://sainhe.com/contact.html",
+  "url": "https://sainhe.com/contact",
   "author": {
     "@type": "Person",
     "name": "Hugo Waldmeyer",
@@ -631,7 +631,7 @@ if(_TB) _TB.addEventListener("click",function(){setTheme(_H.dataset.theme==="dar
   tip.addEventListener('mouseleave',scheduleHide);
   function _learnUrl(tab,row){
     var lang=window.SAINHE_LANG||'en';
-    var base=lang!=='en'?'/'+lang+'/learn.html':'/learn.html';
+    var base=lang!=='en'?'/'+lang+'/learn':'/learn';
     return base+'#open-lrn-'+tab+(row?'--'+row:'');
   }
   document.addEventListener('click',function(e){

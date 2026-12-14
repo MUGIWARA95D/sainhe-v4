@@ -10,10 +10,10 @@
 <script>
 (function(){
   var PAGES = [
-    { path: '/index.html' },
-    { path: '/stock-analysis.html' },
-    { path: '/learn.html' },
-    { path: '/contact.html' },
+    { path: '/' },
+    { path: '/stock-analysis' },
+    { path: '/learn' },
+    { path: '/contact' },
   ];
 
   var cache = {};       /* index → { dom: HTMLElement, meta: object } */
@@ -85,7 +85,7 @@
     var targetPath = PAGES[index] && PAGES[index].path;
     document.querySelectorAll('.hero-chip').forEach(function(chip) {
       var href = chip.getAttribute('href');
-      var active = targetPath && (href === targetPath || href.replace('/index.html', '/') === targetPath);
+      var active = targetPath && (href === targetPath || href === targetPath + '/');
       chip.classList.toggle('hero-chip-active', !!active);
     });
   }
@@ -329,7 +329,7 @@
     /* Anchor links (#nav-macro etc.) scroll normally; page links navigate via swipe engine */
     if (href && !href.startsWith('#')) {
       e.preventDefault();
-      var targetIdx = PAGES.findIndex(function(p) { return p.path === href || p.path.replace('/index.html', '/') === href; });
+      var targetIdx = PAGES.findIndex(function(p) { return p.path === href || p.path === href.replace(/\.html$/, '').replace(/^\/index$/, '/'); });
       if (targetIdx >= 0) navigate(targetIdx);
     }
   });

@@ -1535,7 +1535,7 @@ function optimisedWeights(name){
   const eqW = S.map(() => 1 / S.length), tOpt = evaluate(S, testRows, wFit, RF.rf), tEq = evaluate(S, testRows, eqW, RF.rf);
   const d = i => B.dates[i], beta = m.beta ? m.beta.reduce((s, b, i) => s + b * wv[i], 0) : null;
   const firstIdx = S.map(sr => { for(let i = 1; i < sr.length; i++) if(isFinite(sr[i])) return i; return sr.length; });
-  lab.fit = {i0: rows[0], i1: rows[rows.length - 1], n: rows.length,
+  lab.fit = {i0: rows[0], i1: rows[rows.length - 1], n: rows.length, oos: tOpt.sharpe, oosEq: tEq.sharpe, oosFrom: d(testRows[0]),
     late: ok.filter((x, k) => firstIdx[k] >= rows[0] - 5 && rows[0] > 5).map(x => x.q.t)};
   const label = {maxsharpe: 'Best Sharpe ratio', minvol: 'Lowest volatility', lowbeta: 'Best Sharpe with market beta ≤ ' + OPT_LOWBETA}[name];
   lab.optNote = '<strong>' + esc(label) + '</strong> on the ' + S.length + ' companies you kept, at most ' + pct(Math.max(OPT_CAP, 1 / S.length), 0) +
@@ -1648,7 +1648,7 @@ function renderLabStats(){
   const bp = new Float64Array(B.dates.length); for(let i = 1; i < bp.length; i++) bp[i] = bench && isFinite(bench[i]) ? bench[i] : 0;
   const sb = stats(B, bp, bench, RF.rf);
   // look-ahead: optimised weights exist only from the first day of their fit window
-  const F = lab.fit && lab.fit.i0 > 5 ? lab.fit : null;
+  const F = lab.fit && lab.fit.i0 > 5 ? lab.fit : null, OO = lab.fit && isNum(lab.fit.oos) ? lab.fit : null;
   const win = (p, b) => stats({dates: B.dates.slice(F.i0)}, p.slice(F.i0), b ? b.slice(F.i0) : null, RF.rf);
   const H_ = F ? win(port.p, bench) : st, HL = F ? win(loc.p, null) : sl, HE = F ? win(eq.p, bench) : se, HB = F ? win(bp, bench) : sb;
   $('#sa-lab-h').innerHTML = (F ? 'Fit window, measured in ' : 'Five years, measured in ') + '<span id="sa-lab-cur">' + esc(R) + '</span>';
@@ -1667,7 +1667,11 @@ function renderLabStats(){
     tile('1-day loss, 95%', pct(H_.var95, 2), 'average beyond (CVaR) ' + H(pct(H_.cvar95, 2)) + five(st.var95, v => pct(v, 2))) +
     tile('Beta vs ' + bn, isNum(H_.beta) ? num(H_.beta, 2) : 'N/D', 'both measured in ' + esc(R) + five(st.beta, v => isNum(v) ? num(v, 2) : 'N/D')) +
     tile('Currency effect', pts(H_.vol - HL.vol), 'on volatility · ' + H(pts(isNum(H_.cagr) && isNum(HL.cagr) ? H_.cagr - HL.cagr : null)) + ' on return') +
-    tile('Sharpe ratio', isNum(H_.sharpe) ? num(H_.sharpe, 2) : 'N/D', bn + ' ' + H(isNum(HB.sharpe) ? num(HB.sharpe, 2) : 'N/D') + ' · risk-free ' + esc(RF.cur) + ' ' + H(pct(RF.rf)) + five(st.sharpe, v => isNum(v) ? num(v, 2) : 'N/D')) +
+    /* optimised mixes: the headline is in-sample (weights chosen knowing those returns); the tile also says what the same
+       method gave on days it had not seen (14 Dec 2026: "Best Sharpe 2.11" read as skill; out of sample it was 0.02) */
+    tile(OO ? 'Sharpe ratio, in-sample' : 'Sharpe ratio', isNum(H_.sharpe) ? num(H_.sharpe, 2) : 'N/D',
+      (OO ? '<strong>Out of sample ' + H(num(OO.oos, 2)) + '</strong> (equal weight ' + H(isNum(OO.oosEq) ? num(OO.oosEq, 2) : 'N/D') + ', from ' + esc(OO.oosFrom) + ') · ' : '') +
+      bn + ' ' + H(isNum(HB.sharpe) ? num(HB.sharpe, 2) : 'N/D') + ' · risk-free ' + esc(RF.cur) + ' ' + H(pct(RF.rf)) + five(st.sharpe, v => isNum(v) ? num(v, 2) : 'N/D')) +
     tile('Sortino ratio', isNum(H_.sortino) ? num(H_.sortino, 2) : 'N/D', 'like Sharpe, counting only falls' + five(st.sortino, v => isNum(v) ? num(v, 2) : 'N/D'));
   // FX provenance for every conversion this panel makes
   const curs = Array.from(new Set(pos.filter(q => q.w > 0).map(q => q.cur).concat(['USD']))).filter(c => c !== R).sort();

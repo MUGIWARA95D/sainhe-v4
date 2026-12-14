@@ -18,7 +18,7 @@
   <meta name="twitter:title" content="{{ page_title | default(site_name) }}">
   <meta name="twitter:description" content="{{ page_description | default(site_slogan) }}">
 
-  {%- set clean_path = '/' if page_path == '/index.html' else (page_path | default('/') | replace('.html', '')) %}
+  {%- set clean_path = '/' if page_path == '/' else (page_path | default('/') | replace('.html', '')) %}
   <link rel="canonical" href="{{ site_url }}{{ clean_path }}">
   <meta property="og:url" content="{{ site_url }}{{ clean_path }}">
   <!-- JSON-LD: the site and its datasets (absolute URLs, refreshed at every build) -->
@@ -1520,7 +1520,7 @@ a.news-hl:hover{color:var(--gold)}
     tip.addEventListener('mouseleave',scheduleHide);
     function _learnUrl(tab,row){
       var lang=window.SAINHE_LANG||'en';
-      var base=lang!=='en'?'/'+lang+'/learn.html':'/learn.html';
+      var base=lang!=='en'?'/'+lang+'/learn':'/learn';
       return base+'#open-lrn-'+tab+(row?'--'+row:'');
     }
     document.addEventListener('click',function(e){

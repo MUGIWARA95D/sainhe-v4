@@ -160,7 +160,7 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   `bloc_H` dégénérée (axe g écrasé par le plafond de croissance terminale), statut FINMA avant mise en ligne.
   Reportés par l'utilisateur : avis juridique / FINMA / licence Yahoo ; prime de risque pays (CRP) ; audit
   des autres sections ; mise en ligne seulement après revue complète de la page.
-- **Learn ↔ (i)** : chaque (i) pointe vers `/learn.html#lrn-{onglet}` (surligne le sujet) ou
+- **Learn ↔ (i)** : chaque (i) pointe vers `/learn#lrn-{onglet}` (surligne le sujet) ou
   `#open-lrn-{onglet}--{ligne}` (ouvre l'onglet, surligne `#lrn-row-{ligne}`). Onglets Stock Analysis :
   `sa-overview`, `sa-map`, `sa-file`, `sa-lab`, `sa-mc`, `sa-crisis`, `sa-method`, `sa-data`. Le lien
   profond attend la fin de l'intro (qui remet le scroll à 0) et réessaie. Page Stock Analysis : notes et
@@ -174,7 +174,7 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
 - **Relecture avant mise en ligne** : tout push sur `dev` part sur sainhe.com. Pour faire relire l'utilisateur,
   pousser sur la branche `preview` → https://preview.sainhe.pages.dev (job deploy, étapes production sautées),
   puis, après son accord, `git merge preview` dans dev et push. Les (i) « Read more » de Stock Analysis
-  pointent vers `/learn.html#open-lrn-sa-…` (sujet ouvert directement).
+  pointent vers `/learn#open-lrn-sa-…` (sujet ouvert directement).
 - **Audit du 22 nov. 2026** (`G:\Mon Drive\PROJET SAINHE\AUDIT_SAINHE_2026-11-22.md`, hors dépôt) : 0 valeur inventée.
   Corrigé : Bund = Bundesbank (stooq renvoie une page HTML aux robots ; repli BCE AAA puis FRED, journalisés) ;
   prix de valorisation sur la cotation principale (`sainhe_backend/config.HOME_LISTING` : ASML.AS, RACE.MI,
