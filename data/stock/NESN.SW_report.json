@@ -1,39 +1,39 @@
 {
   "ticker": "NESN.SW",
   "cik": 0,
-  "as_of": "2026-12-12",
+  "as_of": "2026-12-15",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 87.31,
+    "prix": 87.37,
     "EPV": {
-      "epv_ev": 371442959231.78925,
-      "epv_equity": 377372959231.78925,
-      "epv_per_share": 146.710996,
+      "epv_ev": 371889179601.8495,
+      "epv_equity": 377819179601.8495,
+      "epv_per_share": 146.884473,
       "inputs": {
         "ebit_adj": 13981000000.0,
         "tax": 0.245559,
-        "wacc": 0.028397,
+        "wacc": 0.028363,
         "net_debt": -5930000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 97.444798,
-      "high": 145.822678,
+      "low": 97.560021,
+      "high": 145.995105,
       "fcf_p25": 7212500000.0,
       "fcf_p75": 10793250000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 225.205324,
-      "central": 146.710996,
-      "plus_100bps": 109.102382
+      "minus_100bps": 225.61892,
+      "central": 146.884473,
+      "plus_100bps": 109.197236
     },
     "RE_valuation": {
-      "re_value_equity": 373933146446.37683,
-      "re_value_per_share": 145.373703,
+      "re_value_equity": 374479384709.7941,
+      "re_value_per_share": 145.586064,
       "inputs": {
         "B0": 32810000000.0,
-        "RE": 8101296182.358633,
-        "ke": 0.028397,
+        "RE": 8102414110.07769,
+        "ke": 0.028363,
         "g": 0.0051,
         "g_sgr": 0.027865,
         "g_cap": 0.0051
@@ -41,21 +41,21 @@
     },
     "consensus": {
       "available": true,
-      "target_mean": 89.48636,
-      "target_median": 90.35,
+      "target_mean": 90.16818,
+      "target_median": 90.85,
       "target_high": 100.0,
       "target_low": 72.0,
       "n_analysts": 22,
       "warning_few_analysts": false,
-      "dispersion": 0.312897
+      "dispersion": 0.310531
     },
     "reverse_dcf": {
-      "implied_g": -0.020261,
+      "implied_g": -0.02026,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 218650528200.0,
+        "ev": 218804861400.0,
         "fcf_adj": 10859000000.0,
-        "wacc": 0.028397,
+        "wacc": 0.028363,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -76,13 +76,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the CHF risk-free rate (0.51%) against the common USD rate (4.94%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the CHF risk-free rate (0.51%) against the common USD rate (4.86%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.0051,
         "rf_currency": "CHF",
-        "rf_common": 0.04937,
+        "rf_common": 0.04859,
         "common_currency": "USD",
-        "gap": -0.04427,
+        "gap": -0.04349,
         "threshold": 0.01
       }
     }
@@ -198,39 +198,39 @@
     ],
     "matrix": [
       [
-        139.5,
-        144.83,
-        150.68,
-        157.14,
-        164.31
+        139.67,
+        145.01,
+        150.88,
+        157.36,
+        164.55
       ],
       [
-        144.41,
-        149.94,
-        156.02,
-        162.73,
-        170.17
+        144.58,
+        150.13,
+        156.22,
+        162.95,
+        170.42
       ],
       [
-        155.63,
-        161.63,
-        168.23,
-        175.51,
-        183.59
+        155.82,
+        161.84,
+        168.45,
+        175.76,
+        183.86
       ],
       [
-        162.99,
-        169.31,
-        176.24,
-        183.9,
-        192.4
+        163.19,
+        169.52,
+        176.48,
+        184.16,
+        192.68
       ],
       [
-        174.9,
-        181.72,
-        189.2,
-        197.47,
-        206.64
+        175.11,
+        181.95,
+        189.45,
+        197.74,
+        206.94
       ]
     ]
   },
@@ -250,11 +250,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.028397,
-      "ke": 0.028397,
+      "wacc": 0.028363,
+      "ke": 0.028363,
       "kd": "N/D",
       "tax_rate": 0.245559,
-      "E": 224580528200.0,
+      "E": 224734861400.0,
       "D": 0,
       "rf": 0.0051,
       "rf_source": "FRED IRLTLT01CHM156N (OECD long-term yield, 2026-10-01)",
@@ -266,10 +266,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.586825,
-      "beta_raw": 0.383321,
+      "beta": 0.585967,
+      "beta_raw": 0.38204,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -845,9 +845,9 @@
     "source": "Yahoo Finance statements (secondary) — Switzerland: no ESEF, no SEC filing",
     "listing_currency": "CHF",
     "reporting_currency": "CHF",
-    "price_listing": 87.31,
-    "price_in_reporting_currency": 87.31,
-    "price_date": "2026-12-11",
+    "price_listing": 87.37,
+    "price_in_reporting_currency": 87.37,
+    "price_date": "2026-12-14",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "NESN.SW",
