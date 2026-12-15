@@ -476,7 +476,10 @@ def render(currency: str = DEFAULT_CURRENCY):
 
     # ── Facts registry (one record per number, consistency gate) → read by ai_layer and the edge API / MCP ──
     import facts
-    fx_rows = con.execute("SELECT pair, rate, MAX(ts) FROM fx_rates GROUP BY pair").fetchall()
+    try:   # source column since 15 Dec 2026 (SQLite returns the max-ts row's other columns)
+        fx_rows = con.execute("SELECT pair, rate, MAX(ts), source FROM fx_rates GROUP BY pair").fetchall()
+    except sqlite3.OperationalError:
+        fx_rows = [r + (None,) for r in con.execute("SELECT pair, rate, MAX(ts) FROM fx_rates GROUP BY pair").fetchall()]
     log.info("Facts : %s", facts.build(OUTPUT_DIR, ts_render, stock_analysis_live and stock_vmap is not None, fx_rows))
 
     # ── AI / crawler layer: static text version of the figures, Markdown mirrors, llms.txt, sitemap ──

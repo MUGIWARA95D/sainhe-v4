@@ -46,8 +46,11 @@ from config import FX_SOURCES
 
 # Currencies to fetch — derived from FX_SOURCES keys ("USD_EUR" → "EUR")
 _FX_TARGETS      = [k.split("_")[1] for k in FX_SOURCES]
-FRANKFURTER_URL  = f"https://api.frankfurter.app/latest?from=USD&to={','.join(_FX_TARGETS)}"
-TIMEOUT          = 10
+# api.frankfurter.app answers 301 → api.frankfurter.dev/v1 (Dec 2026): call the new address directly
+FRANKFURTER_BASE = "https://api.frankfurter.dev/v1"
+FRANKFURTER_URL  = f"{FRANKFURTER_BASE}/latest?from=USD&to={','.join(_FX_TARGETS)}"
+TIMEOUT          = 30      # 10 s timed out on 15 Dec 2026 00:00 UTC: all 11 rates fell back to Yahoo
+SOURCES: dict[str, str] = {}   # pair → source actually used this run (stored in fx_rates.source, published per fact)
 MAX_RETRIES      = 3
 SLEEP_RETRY      = 10.0
 
@@ -80,6 +83,7 @@ def _fetch_frankfurter() -> dict[str, float]:
             target = pair.split("_")[1]   # "USD_EUR" → "EUR"
             if target in rates:
                 result[pair] = float(rates[target])
+                SOURCES[pair] = f"ECB reference rate of {data.get('date', '?')} (Frankfurter)"
                 log.info("  %s = %.6f  [frankfurter]", pair, result[pair])
         return result
     except Exception as e:
@@ -119,8 +123,10 @@ def _fetch_yfinance() -> dict[str, float]:
             for pair, yf_ticker in FX_SOURCES.items():
                 try:
                     series = raw[yf_ticker]["Close"]
-                    rate = series.dropna().iloc[-1]
+                    s = series.dropna()
+                    rate = s.iloc[-1]
                     result[pair] = float(rate)
+                    SOURCES.setdefault("_yf_" + pair, f"Yahoo Finance {yf_ticker} close of {s.index[-1]:%Y-%m-%d}")
                 except Exception as e:
                     log.warning("Impossible d'extraire %s : %s", pair, e)
 
@@ -156,6 +162,7 @@ def fetch_rates() -> dict[str, float]:
     for pair, rate in yf_rates.items():
         if pair not in rates:
             rates[pair] = rate
+            SOURCES[pair] = SOURCES.get("_yf_" + pair, "Yahoo Finance close")
             log.info("  %s = %.6f  [yfinance]", pair, rate)
 
     return rates
@@ -168,12 +175,16 @@ def fetch_rates() -> dict[str, float]:
 def insert_rates(con: sqlite3.Connection, rates: dict[str, float], ts: str):
     """Insère dans fx_rates (horodaté) et fx_daily (1 par jour)."""
     today = ts[:10]   # "YYYY-MM-DD"
+    try:   # the source actually used, per pair (column added 15 Dec 2026; idempotent)
+        con.execute("ALTER TABLE fx_rates ADD COLUMN source TEXT")
+    except sqlite3.OperationalError:
+        pass
 
     for pair, rate in rates.items():
         # fx_rates — historique court (SAINHE_FX côté client)
         con.execute(
-            "INSERT OR IGNORE INTO fx_rates (pair, ts, rate) VALUES (?, ?, ?)",
-            (pair, ts, rate),
+            "INSERT OR IGNORE INTO fx_rates (pair, ts, rate, source) VALUES (?, ?, ?, ?)",
+            (pair, ts, rate, SOURCES.get(pair)),
         )
         # fx_daily — historique long (ajustement returns calc.py).
         # OR REPLACE so the noon refetch can correct a stale morning value
@@ -206,7 +217,7 @@ def backfill_fx_daily(con: sqlite3.Connection, years: int = 2):
     # On teste sur les targets de FX_SOURCES
     targets = [k.split("_")[1] for k in FX_SOURCES]
     url = (
-        f"https://api.frankfurter.app/{start}..{end}"
+        f"{FRANKFURTER_BASE}/{start}..{end}"
         f"?from=USD&to={','.join(targets)}"
     )
     log.info("Backfill fx_daily %s → %s (%d cibles)…", start, end, len(targets))
@@ -298,6 +309,8 @@ def main(backfill: bool = False, backfill_years: int = 2):
     rates = fetch_rates()
     if rates:
         rates.update(FX_PEGS)   # parité officielle prioritaire sur la cotation du jour
+        for pair, peg in FX_PEGS.items():
+            SOURCES[pair] = f"official peg: {peg:g} {pair.split('_')[1]} per US dollar"
 
     if not rates:
         log.error("Aucun taux récupéré.")

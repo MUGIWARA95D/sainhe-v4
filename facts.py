@@ -320,11 +320,14 @@ def market_facts(reg: Registry, data: Path, fx_rows: list[tuple] | None, vmap: d
                           why="two dates, published as rate.%s.10y.latest and rate.%s.10y.at_valuation" % (cur, cur))
 
     # FX: one reference per currency (the Dashboard's table, ECB reference rates first).
-    for pair, rate, ts in sorted(fx_rows or []):
+    for row in sorted(fx_rows or []):
+        pair, rate, ts = row[:3]
+        used = row[3] if len(row) > 3 else None          # the source this rate actually came from (fx_rates.source)
         if not pair.startswith("USD_") or not _num(rate) or rate <= 0:
             continue
         cur = pair.split("_", 1)[1]
         src = (f"official peg: {FX_PEGS[cur]:g} {cur} per US dollar" if cur in FX_PEGS else
+               used if used else
                "ECB reference rate (api.frankfurter.app); Yahoo Finance when the ECB feed fails that day" if cur in ECB_CURRENCIES
                else "Yahoo Finance daily close (the ECB does not publish this currency)")
         out["fx"].append(reg.add(fact(f"fx.{cur}", f"{cur} per US dollar", round(rate, 6), "per_usd", as_of=ts, source=src,
