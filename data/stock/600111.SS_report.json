@@ -1,42 +1,42 @@
 {
   "ticker": "600111.SS",
   "cik": 0,
-  "as_of": "2026-12-15",
+  "as_of": "2026-12-16",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 33.77,
+    "prix": 33.37,
     "EPV": {
-      "epv_ev": 87513551733.56935,
-      "epv_equity": 86835342266.34935,
-      "epv_per_share": 24.020404,
+      "epv_ev": 87492348221.55554,
+      "epv_equity": 86814138754.33554,
+      "epv_per_share": 24.014539,
       "inputs": {
         "ebit_adj": 3793866616.36,
         "tax": 0.155272,
-        "wacc": 0.03662,
+        "wacc": 0.036629,
         "net_debt": 678209467.22
       }
     },
     "EPV_confidence_range": {
-      "low": 68.585157,
-      "high": -393.145737,
+      "low": 68.56841,
+      "high": -393.049739,
       "fcf_p25": -544825692.155,
       "fcf_p75": 3123064930.75
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 33.114164,
-      "central": 24.020404,
-      "plus_100bps": 18.827832
+      "minus_100bps": 33.103066,
+      "central": 24.014539,
+      "plus_100bps": 18.824213
     },
     "RE_valuation": {
-      "re_value_equity": 83400499487.91212,
-      "re_value_per_share": 23.070257,
+      "re_value_equity": 83387556713.47437,
+      "re_value_per_share": 23.066677,
       "inputs": {
         "B0": 24660969712.52,
-        "RE": 1346747063.851322,
-        "ke": 0.036678,
-        "g": 0.01501,
+        "RE": 1346500492.581042,
+        "ke": 0.036688,
+        "g": 0.01502,
         "g_sgr": 0.102769,
-        "g_cap": 0.01501
+        "g_cap": 0.01502
       }
     },
     "consensus": {
@@ -50,12 +50,12 @@
       "dispersion": 0.660483
     },
     "reverse_dcf": {
-      "implied_g": 0.031899,
+      "implied_g": 0.031852,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 122758982951.56001,
+        "ev": 121312956614.76,
         "fcf_adj": 561662295.295,
-        "wacc": 0.03662,
+        "wacc": 0.036629,
         "fcf_basis": "median_5y",
         "fcf_years": [
           2022,
@@ -95,11 +95,11 @@
       "severity": "medium",
       "message": "Discount rate built on the CNY risk-free rate (1.50%) against the common USD rate (4.86%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.01501,
+        "rf": 0.01502,
         "rf_currency": "CNY",
         "rf_common": 0.04859,
         "common_currency": "USD",
-        "gap": -0.03358,
+        "gap": -0.03357,
         "threshold": 0.01
       }
     }
@@ -215,39 +215,39 @@
     ],
     "matrix": [
       [
-        17.64,
+        17.63,
         18.7,
-        20.05,
+        20.04,
         21.78,
         24.12
       ],
       [
         19.81,
-        21.1,
-        22.71,
-        24.8,
-        27.61
+        21.09,
+        22.7,
+        24.79,
+        27.6
       ],
       [
-        27.36,
-        29.39,
-        31.94,
-        35.24,
+        27.35,
+        29.38,
+        31.93,
+        35.23,
         39.68
       ],
       [
-        48.2,
-        52.29,
-        57.42,
-        64.07,
+        48.19,
+        52.27,
+        57.41,
+        64.06,
         73.02
       ],
       [
-        83.5,
-        91.06,
-        100.58,
-        112.9,
-        129.49
+        83.48,
+        91.04,
+        100.56,
+        112.88,
+        129.48
       ]
     ]
   },
@@ -267,13 +267,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.03662,
-      "ke": 0.036678,
+      "wacc": 0.036629,
+      "ke": 0.036688,
       "kd": 0.041916,
       "tax_rate": 0.155272,
-      "E": 122080773484.34001,
+      "E": 120634747147.54,
       "D": 5831939592.8,
-      "rf": 0.01501,
+      "rf": 0.01502,
       "rf_source": "sainhe macro.json cgb_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "CNY",
       "rf_proxy": false,
@@ -863,9 +863,9 @@
     "source": "Yahoo Finance statements (secondary) — China: no public XBRL feed",
     "listing_currency": "CNY",
     "reporting_currency": "CNY",
-    "price_listing": 33.77,
-    "price_in_reporting_currency": 33.77,
-    "price_date": "2026-12-15",
+    "price_listing": 33.37,
+    "price_in_reporting_currency": 33.37,
+    "price_date": "2026-12-16",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "600111.SS",
