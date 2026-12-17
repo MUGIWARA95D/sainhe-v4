@@ -1,42 +1,42 @@
 {
   "ticker": "AAPL",
   "cik": 320193,
-  "as_of": "2026-12-16",
+  "as_of": "2026-12-17",
   "fiscal_year": 2026,
   "bloc_A_verdict": {
-    "prix": 327.68,
+    "prix": 326.57,
     "EPV": {
-      "epv_ev": 1460937723430.3657,
-      "epv_equity": 1436092723430.3657,
-      "epv_per_share": 97.558619,
+      "epv_ev": 1454240819992.9597,
+      "epv_equity": 1429395819992.9597,
+      "epv_per_share": 97.103676,
       "inputs": {
         "ebit_adj": 158063000000.0,
         "tax": 0.169948,
-        "wacc": 0.089806,
+        "wacc": 0.090219,
         "net_debt": 24845000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 45.714719,
-      "high": 78.547108,
+      "low": 45.501539,
+      "high": 78.180821,
       "fcf_p25": 57292750000.0,
       "fcf_p75": 98440500000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 109.994628,
-      "central": 97.558619,
-      "plus_100bps": 87.614654
+      "minus_100bps": 109.418859,
+      "central": 97.103676,
+      "plus_100bps": 87.246141
     },
     "RE_valuation": {
-      "re_value_equity": 1471788718839.2039,
-      "re_value_per_share": 99.983568,
+      "re_value_equity": 1465042074699.4485,
+      "re_value_per_share": 99.525246,
       "inputs": {
         "B0": 112093000000.0,
-        "RE": 122108410899.70764,
-        "ke": 0.089806,
+        "RE": 122062053395.3508,
+        "ke": 0.090219,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.04859
+        "g_cap": 0.04895
       }
     },
     "consensus": {
@@ -50,12 +50,12 @@
       "dispersion": 0.499526
     },
     "reverse_dcf": {
-      "implied_g": 0.062999,
+      "implied_g": 0.063314,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 4848394870080.0,
+        "ev": 4832055330420.0,
         "fcf_adj": 122267000000.0,
-        "wacc": 0.089806,
+        "wacc": 0.090219,
         "fcf_basis": "last_year",
         "fcf_years": [
           2026
@@ -215,9 +215,9 @@
     "ocf_ni": 1.097764,
     "accruals_pct_rev": -0.026986,
     "retained_earnings_test": {
-      "ratio": 4.305592,
+      "ratio": 4.10974,
       "retained_5y": 458477000000.0,
-      "delta_mcap": 1974014853475.9985,
+      "delta_mcap": 1884221154368.622,
       "passes": true,
       "window": [
         2021,
@@ -324,46 +324,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0121,
-      0.0243,
-      0.0364,
-      0.0486
+      0.0122,
+      0.0245,
+      0.0367,
+      0.0489
     ],
     "matrix": [
       [
-        73.3,
-        80.58,
-        90.56,
-        105.09,
-        128.19
+        72.96,
+        80.22,
+        90.18,
+        104.7,
+        127.82
       ],
       [
-        74.82,
-        82.27,
-        92.49,
-        107.36,
-        130.99
+        74.48,
+        81.9,
+        92.1,
+        106.95,
+        130.61
       ],
       [
-        89.28,
-        98.34,
-        110.76,
-        128.82,
-        157.54
+        88.88,
+        97.9,
+        110.29,
+        128.34,
+        157.1
       ],
       [
-        93.1,
-        102.58,
-        115.58,
-        134.49,
-        164.55
+        92.68,
+        102.13,
+        115.09,
+        133.99,
+        164.09
       ],
       [
-        99.09,
-        109.24,
-        123.15,
-        143.38,
-        175.55
+        98.64,
+        108.75,
+        122.63,
+        142.85,
+        175.06
       ]
     ]
   },
@@ -383,13 +383,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.089806,
-      "ke": 0.089806,
+      "wacc": 0.090219,
+      "ke": 0.090219,
       "kd": "N/D",
       "tax_rate": 0.169948,
-      "E": 4823549870080.0,
+      "E": 4807210330420.0,
       "D": 81567000000.0,
-      "rf": 0.04859,
+      "rf": 0.04895,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
       "rf_proxy": false,
@@ -399,8 +399,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.038179,
-      "beta_raw": 1.056983,
+      "beta": 1.039528,
+      "beta_raw": 1.058997,
       "mode": "Kd N/D → all-equity (prudent : WACC surestimé)",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -1403,9 +1403,9 @@
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 327.68,
-    "price_in_reporting_currency": 327.68,
-    "price_date": "2026-12-15",
+    "price_listing": 326.57,
+    "price_in_reporting_currency": 326.57,
+    "price_date": "2026-12-16",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "AAPL",

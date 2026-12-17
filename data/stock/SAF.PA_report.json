@@ -1,39 +1,39 @@
 {
   "ticker": "SAF.PA",
   "cik": 0,
-  "as_of": "2026-12-16",
+  "as_of": "2026-12-17",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 315.0,
+    "prix": 307.3,
     "EPV": {
-      "epv_ev": 48806509463.16074,
-      "epv_equity": 51168509463.16074,
-      "epv_per_share": 122.731504,
+      "epv_ev": 48805914093.76737,
+      "epv_equity": 51167914093.76737,
+      "epv_per_share": 122.730076,
       "inputs": {
         "ebit_adj": 4592000000.0,
         "tax": 0.290486,
-        "wacc": 0.066755,
+        "wacc": 0.066756,
         "net_debt": -2362000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 87.364097,
-      "high": 116.863767,
+      "low": 87.36308,
+      "high": 116.862407,
       "fcf_p25": 2713500000.0,
       "fcf_p75": 3629750000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 143.357995,
-      "central": 122.731504,
-      "plus_100bps": 107.479631
+      "minus_100bps": 143.356019,
+      "central": 122.730076,
+      "plus_100bps": 107.478551
     },
     "RE_valuation": {
-      "re_value_equity": 163886957818.4754,
-      "re_value_per_share": 393.09515,
+      "re_value_equity": 163711169963.70932,
+      "re_value_per_share": 392.67351,
       "inputs": {
         "B0": 14839000000.0,
-        "RE": 6162982962.447871,
-        "ke": 0.068335,
+        "RE": 6162383202.373713,
+        "ke": 0.068375,
         "g": 0.0314,
         "g_sgr": 0.12519,
         "g_cap": 0.0314
@@ -50,12 +50,12 @@
       "dispersion": 0.326024
     },
     "reverse_dcf": {
-      "implied_g": 0.036129,
+      "implied_g": 0.035371,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 128965979300.0,
+        "ev": 125755739806.0,
         "fcf_adj": 3812000000.0,
-        "wacc": 0.066755,
+        "wacc": 0.066756,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -76,13 +76,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.14%) against the common USD rate (4.86%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.14%) against the common USD rate (4.90%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.0314,
         "rf_currency": "EUR",
-        "rf_common": 0.04859,
+        "rf_common": 0.04895,
         "common_currency": "USD",
-        "gap": -0.017190000000000004,
+        "gap": -0.017550000000000003,
         "threshold": 0.01
       }
     }
@@ -195,11 +195,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.066755,
-      "ke": 0.068335,
+      "wacc": 0.066756,
+      "ke": 0.068375,
       "kd": 0.029723,
       "tax_rate": 0.290486,
-      "E": 131327979300.0,
+      "E": 128117739806.0,
       "D": 4542000000.0,
       "rf": 0.0314,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
@@ -211,8 +211,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.930342,
-      "beta_raw": 0.896033,
+      "beta": 0.93136,
+      "beta_raw": 0.897553,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -790,9 +790,9 @@
     "source": "Yahoo Finance statements (secondary) — ESEF report not indexed on filings.xbrl.org",
     "listing_currency": "EUR",
     "reporting_currency": "EUR",
-    "price_listing": 315.0,
-    "price_in_reporting_currency": 315.0,
-    "price_date": "2026-12-15",
+    "price_listing": 307.3,
+    "price_in_reporting_currency": 307.3,
+    "price_date": "2026-12-16",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "SAF.PA",
