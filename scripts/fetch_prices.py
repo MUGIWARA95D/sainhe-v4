@@ -146,6 +146,32 @@ def _drop_open_session(ticker: str, rows: list[tuple], meta: dict) -> list[tuple
     return rows
 
 
+def _fill_finished_close(ticker: str, rows: list[tuple], ts_list: list, quote: dict, meta: dict) -> list[tuple]:
+    """
+    Yahoo often publishes the last daily bar with close = null for hours after the session (17 Dec 2026: the
+    S&P 500 close of the 16th still null at 00:30 UTC). Skipping it left every run in that window a day behind.
+    If that session is over and meta.regularMarketTime falls on that bar's day, meta.regularMarketPrice IS the
+    official close: use it. A session still trading is never filled (same trading-period rule as below).
+    """
+    if not ts_list or quote["close"][-1] is not None:
+        return rows
+    meta = meta or {}
+    rmt, rmp = meta.get("regularMarketTime"), meta.get("regularMarketPrice")
+    if not rmt or not isinstance(rmp, (int, float)) or rmp <= 0:
+        return rows
+    day = datetime.fromtimestamp(ts_list[-1], tz=timezone.utc).strftime("%Y-%m-%d")
+    if datetime.fromtimestamp(rmt, tz=timezone.utc).strftime("%Y-%m-%d") != day or (rows and rows[-1][1] >= day):
+        return rows
+    per = (meta.get("currentTradingPeriod") or {}).get("regular") or {}
+    start, end = per.get("start"), per.get("end")
+    if start and end and datetime.fromtimestamp(start, tz=timezone.utc).strftime("%Y-%m-%d") == day and time.time() < end:
+        return rows                                   # that session is not over: no close yet
+    j = len(ts_list) - 1
+    log.info("%s — close of %s from Yahoo's official last price %.4f (daily bar not yet filled)", ticker, day, rmp)
+    return rows + [(ticker, day, quote["open"][j] or rmp, quote["high"][j] or rmp, quote["low"][j] or rmp,
+                    float(rmp), float(rmp), quote["volume"][j])]
+
+
 def _filter_partial_intraday(ticker: str, rows: list[tuple]) -> list[tuple]:
     """
     Drop la dernière row si elle ressemble à de l'intraday partiel.
@@ -288,9 +314,14 @@ def fetch_one(ticker: str, period1: int, period2: int) -> tuple[list[tuple] | No
                     quote["volume"][j],
                 ))
 
-            # Garde anti-intraday : la séance en cours d'abord (règle exacte), puis l'heuristique de volume
-            rows = _drop_open_session(ticker, rows, res.get("meta") or {})
-            rows = _filter_partial_intraday(ticker, rows)
+            meta = res.get("meta") or {}
+            rows = _fill_finished_close(ticker, rows, ts_list, quote, meta)
+            # Garde anti-intraday : la séance en cours (règle exacte, horaires fournis par Yahoo). L'heuristique
+            # volume/date ne sert plus que sans ces horaires : après la règle exacte elle supprimait des clôtures
+            # terminées (Nikkei clos à 06:30 UTC, jour de faible volume d'un ETF) — 17 déc. 2026.
+            rows = _drop_open_session(ticker, rows, meta)
+            if not ((meta.get("currentTradingPeriod") or {}).get("regular") or {}).get("end"):
+                rows = _filter_partial_intraday(ticker, rows)
             return rows, detected_currency
 
         except Exception as exc:
