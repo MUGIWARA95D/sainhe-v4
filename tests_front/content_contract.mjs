@@ -46,7 +46,7 @@ function chromePath() {
   if (!p) throw new Error("No Chrome found: set CHROME_PATH");
   return p;
 }
-async function openChrome() {
+export async function openChrome() {
   const dir = mkdtempSync(join(tmpdir(), "contract-"));
   const proc = spawn(chromePath(), ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "--no-first-run",
     "--no-default-browser-check", "--disable-extensions", "--window-size=1440,900", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });

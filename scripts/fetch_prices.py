@@ -128,48 +128,70 @@ def _backfill_window(con: sqlite3.Connection, ticker: str) -> tuple[int, int] | 
     return period1, period2
 
 
-def _drop_open_session(ticker: str, rows: list[tuple], meta: dict) -> list[tuple]:
+SETTLE_AFTER = 45 * 60   # seconds after the session before its close counts (closing auction + Yahoo's delay)
+
+
+def _settle_last_bar(ticker: str, ts: list, q: dict, adj: list, meta: dict, now: float) -> tuple[list, dict, list]:
     """
-    Yahoo's daily series ends with the session in progress while that exchange trades: its « close » is a live
-    price. Yahoo says which session is trading (meta.currentTradingPeriod.regular, unix start/end): if now is
-    inside it and the last bar is that session's, drop the bar. Deterministic, whatever the time of the run —
-    the full pipeline no longer runs only in the US market pause (14 Dec 2026).
+    One session = one bar, and a close only once the session is over (19 Dec 2026). Yahoo's daily series ends with:
+      - the session in progress, whose « close » is a live price;
+      - or a bar with close = null for hours after the session, while meta.regularMarketPrice has the official close;
+      - sometimes an extra LIVE bar stamped with the time of the last trade (^AXJO, DX-Y.NYB): the same session then
+        sat on two dates (ASX 18 Dec: +0.33 % published, +0.73 % real).
+    Rule: a live bar joins the bar of its session (or takes the session's opening date). The last session counts
+    when its trading period has ended AND the last price is from the period's end or later (closing auction
+    included) and Yahoo has had 45 minutes to publish it, or two hours have passed. Not finished → dropped. Finished but still null → official last price.
+    Pure function: returns trimmed copies.
     """
+    ts, adj = list(ts), list(adj); q = {k: list(q.get(k) or [None] * len(ts)) for k in ("open", "high", "low", "close", "volume")}
     per = ((meta or {}).get("currentTradingPeriod") or {}).get("regular") or {}
     start, end = per.get("start"), per.get("end")
-    if not rows or not start or not end:
-        return rows
-    if start <= time.time() < end and rows[-1][1] == datetime.fromtimestamp(start, tz=timezone.utc).strftime("%Y-%m-%d"):
-        log.warning("%s — drop %s: session still trading (until %s UTC)", ticker, rows[-1][1],
-                    datetime.fromtimestamp(end, tz=timezone.utc).strftime("%H:%M"))
-        return rows[:-1]
-    return rows
+    rmt, rmp = (meta or {}).get("regularMarketTime"), (meta or {}).get("regularMarketPrice")
+    if not ts or not start or not end:
+        return ts, q, adj
+
+    def drop_last():
+        for a in (ts, adj, *q.values()):
+            a.pop()
+
+    if rmt and abs(ts[-1] - rmt) <= 120 and len(ts) > 1:                     # extra live bar
+        same = ts[-1] - ts[-2] < 86400 and (ts[-2] >= start or q["close"][-2] is None)
+        if same:
+            for k, a in q.items():
+                if a[-1] is not None and (a[-2] is None or k == "close"):
+                    a[-2] = a[-1]
+            adj[-2] = None if adj[-2] is None else adj[-2]
+            drop_last()
+        elif start <= rmt:
+            ts[-1] = start                                         # its only bar: date of the session, not of the trade
+    if ts[-1] >= start - 60:                                       # the last bar is the current trading period's
+        if not (now >= end + SETTLE_AFTER and ((rmt or 0) >= end or now >= end + 7200)):
+            log.info("%s — %s left out: session not settled yet (ends %s UTC)", ticker,
+                     datetime.fromtimestamp(ts[-1], tz=timezone.utc).strftime("%Y-%m-%d"),
+                     datetime.fromtimestamp(end, tz=timezone.utc).strftime("%H:%M"))
+            drop_last()
+            return ts, q, adj
+    if q["close"][-1] is None and isinstance(rmp, (int, float)) and rmp > 0 and rmt and 0 <= rmt - ts[-1] < 129600:
+        log.info("%s — close of %s from Yahoo's official last price %.4f (daily bar not yet filled)", ticker,
+                 datetime.fromtimestamp(ts[-1], tz=timezone.utc).strftime("%Y-%m-%d"), rmp)
+        for k in ("open", "high", "low", "close"):
+            q[k][-1] = float(rmp) if k == "close" else (q[k][-1] or float(rmp))
+    return ts, q, adj
 
 
-def _fill_finished_close(ticker: str, rows: list[tuple], ts_list: list, quote: dict, meta: dict) -> list[tuple]:
-    """
-    Yahoo often publishes the last daily bar with close = null for hours after the session (17 Dec 2026: the
-    S&P 500 close of the 16th still null at 00:30 UTC). Skipping it left every run in that window a day behind.
-    If that session is over and meta.regularMarketTime falls on that bar's day, meta.regularMarketPrice IS the
-    official close: use it. A session still trading is never filled (same trading-period rule as below).
-    """
-    if not ts_list or quote["close"][-1] is not None:
-        return rows
-    meta = meta or {}
-    rmt, rmp = meta.get("regularMarketTime"), meta.get("regularMarketPrice")
-    if not rmt or not isinstance(rmp, (int, float)) or rmp <= 0:
-        return rows
-    day = datetime.fromtimestamp(ts_list[-1], tz=timezone.utc).strftime("%Y-%m-%d")
-    if datetime.fromtimestamp(rmt, tz=timezone.utc).strftime("%Y-%m-%d") != day or (rows and rows[-1][1] >= day):
-        return rows
-    per = (meta.get("currentTradingPeriod") or {}).get("regular") or {}
-    start, end = per.get("start"), per.get("end")
-    if start and end and datetime.fromtimestamp(start, tz=timezone.utc).strftime("%Y-%m-%d") == day and time.time() < end:
-        return rows                                   # that session is not over: no close yet
-    j = len(ts_list) - 1
-    log.info("%s — close of %s from Yahoo's official last price %.4f (daily bar not yet filled)", ticker, day, rmp)
-    return rows + [(ticker, day, quote["open"][j] or rmp, quote["high"][j] or rmp, quote["low"][j] or rmp,
-                    float(rmp), float(rmp), quote["volume"][j])]
+def _delete_orphans(con: sqlite3.Connection, ticker: str, rows: list[tuple]) -> int:
+    """Rows of the last 30 days whose date Yahoo no longer lists: live bars once stored under a wrong date.
+    Never more than 8, and only when Yahoo's own answer looks complete (15 sessions or more in those 30 days)."""
+    if not rows:
+        return 0
+    floor = (datetime.strptime(rows[-1][1], "%Y-%m-%d") - timedelta(days=30)).strftime("%Y-%m-%d")
+    dates = {r[1] for r in rows if r[1] >= floor}
+    old = [d for (d,) in con.execute("SELECT date FROM prices WHERE ticker=? AND date>=?", (ticker, floor)) if d not in dates]
+    if not old or len(old) > 8 or len(dates) < 15:
+        return 0
+    con.executemany("DELETE FROM prices WHERE ticker=? AND date=?", [(ticker, d) for d in old])
+    log.info("%s — %d row(s) removed, dates Yahoo does not list: %s", ticker, len(old), ", ".join(sorted(old)))
+    return len(old)
 
 
 def _filter_partial_intraday(ticker: str, rows: list[tuple]) -> list[tuple]:
@@ -297,6 +319,8 @@ def fetch_one(ticker: str, period1: int, period2: int) -> tuple[list[tuple] | No
             quote             = res["indicators"]["quote"][0]
             adj_list          = res["indicators"].get("adjclose", [{}])[0].get("adjclose", [None] * len(ts_list))
 
+            meta = res.get("meta") or {}
+            ts_list, quote, adj_list = _settle_last_bar(ticker, ts_list, quote, adj_list, meta, time.time())
             rows = []
             for j, ts in enumerate(ts_list):
                 c = quote["close"][j]
@@ -314,12 +338,8 @@ def fetch_one(ticker: str, period1: int, period2: int) -> tuple[list[tuple] | No
                     quote["volume"][j],
                 ))
 
-            meta = res.get("meta") or {}
-            rows = _fill_finished_close(ticker, rows, ts_list, quote, meta)
-            # Garde anti-intraday : la séance en cours (règle exacte, horaires fournis par Yahoo). L'heuristique
-            # volume/date ne sert plus que sans ces horaires : après la règle exacte elle supprimait des clôtures
-            # terminées (Nikkei clos à 06:30 UTC, jour de faible volume d'un ETF) — 17 déc. 2026.
-            rows = _drop_open_session(ticker, rows, meta)
+            # Volume/date heuristic only when Yahoo gives no trading hours: after the exact rule it dropped finished
+            # closes (Nikkei closed at 06:30 UTC, a thin ETF day) — 17 Dec 2026.
             if not ((meta.get("currentTradingPeriod") or {}).get("regular") or {}).get("end"):
                 rows = _filter_partial_intraday(ticker, rows)
             return rows, detected_currency
@@ -511,6 +531,8 @@ def main(mode: str = "update", half: int = -1, tickers_filter: list[str] | None 
         else:
             if mode != "backfill":
                 _rebase_if_needed(con, ticker, rows)   # AVANT insert : compare à l'ancien état
+            if mode == "update" and ticker not in PRICE_SOURCES:
+                _delete_orphans(con, ticker, rows)
             n = insert_prices(con, rows)
             total_inserted += n
             total_ok       += 1

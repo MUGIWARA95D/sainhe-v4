@@ -42,6 +42,7 @@ on:
     branches:
       - dev
       - preview   # → preview.sainhe.pages.dev only, never sainhe.com (to review before going live)
+      - night     # → night.sainhe.pages.dev only: the autonomous night loop (19 Dec 2026)
 
   schedule:
     # News — 4H 10H 14H 18H 22H Paris (CEST UTC+2)
@@ -84,9 +85,11 @@ jobs:
     name: Deploy
     runs-on: ubuntu-latest
     concurrency:
-      group: sainhe-db
+      # GitHub cancels a job waiting in a group when a newer one queues: a night push must never cancel a price
+      # fetch that is waiting for the database. The night build only reads the database: it has its own queue.
+      group: ${{ github.ref == 'refs/heads/night' && 'sainhe-night' || 'sainhe-db' }}
       cancel-in-progress: false
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/preview')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/preview' || github.ref == 'refs/heads/night')
 
     steps:
       - uses: actions/checkout@v5
@@ -103,6 +106,9 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements.txt
+
+      - name: Price rules (last session, live bars, orphans)
+        run: python tests/test_fetch_prices.py
 
       - name: Download DB from Google Drive
         run: python scripts/gdrive_sync.py download
@@ -180,11 +186,12 @@ jobs:
 
       - name: Upload DB to Google Drive
         if: |
+          github.ref != 'refs/heads/night' && (
           contains(github.event.head_commit.message, '[refresh:fx]')     ||
           contains(github.event.head_commit.message, '[refresh:news]')   ||
           contains(github.event.head_commit.message, '[refresh:prices]') ||
           contains(github.event.head_commit.message, '[refresh:macro]')  ||
-          contains(github.event.head_commit.message, '[refresh:all]')
+          contains(github.event.head_commit.message, '[refresh:all]'))
         run: python scripts/gdrive_sync.py upload
         env:
           GDRIVE_SA_KEY: ${{ secrets.GDRIVE_SA_KEY }}
