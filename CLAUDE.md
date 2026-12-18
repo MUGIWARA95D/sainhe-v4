@@ -233,6 +233,13 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
 - `ANT` (Anthropic, IPO 2026-11-19) : historique de prix très court → exclu de Portfolio Sim (< 400 jours) ;
   pas de 10-K avant 2027 → hors couverture Stock Analysis.
 
+- **Contrat de contenu (19 déc. 2026)** : la refonte v4 ne doit perdre aucun contenu. `node tests_front/content_contract.mjs
+  check [url|dossier]` ouvre les 4 pages dans Chrome et compare 3 122 éléments (textes, boutons, infobulles, liens, ancres,
+  phrases des scripts) à `content_baseline.json` ; à lancer avant tout push du front. Retrait voulu : l'ajouter à
+  `content_exceptions.json` (page, kind, item, raison, date de l'accord). `selftest output` abîme le site exprès (8 dégâts).
+  Le Dashboard se contrôle sur la préversion : la base locale est vide. Nouvelle référence : `baseline https://sainhe.com`
+  suivi d'anciens déploiements Cloudflare (même code, autres jours), qui révèlent ce qui n'est que donnée du jour.
+
 ## Tickers
 
 Vérifier leur santé avant toute modification de `config.py` : un ticker sans cotation depuis 7 jours est mort.
