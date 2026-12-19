@@ -41,13 +41,14 @@ function painted() {
 }
 
 async function look(C, base, path, theme) {
-  const { targetId } = await C.send("Target.createTarget", { url: "about:blank" }), { sessionId: S } = await C.send("Target.attachToTarget", { targetId, flatten: true }), s = (m, p) => C.send(m, p, S);
+  const { browserContextId } = await C.send("Target.createBrowserContext");          // its own storage: pages side by side would change each other's theme
+  const { targetId } = await C.send("Target.createTarget", { url: "about:blank", browserContextId }), { sessionId: S } = await C.send("Target.attachToTarget", { targetId, flatten: true }), s = (m, p) => C.send(m, p, S);
   const js = async (e) => { const r = await s("Runtime.evaluate", { expression: `(async()=>{${e}})()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
   await s("Page.enable"); await s("Emulation.setFocusEmulationEnabled", { enabled: true }); await s("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }, { name: "prefers-color-scheme", value: theme }] });
-  await s("Page.addScriptToEvaluateOnNewDocument", { source: `addEventListener("DOMContentLoaded",()=>{document.documentElement.dataset.theme="${theme}"})` });
+  await s("Page.addScriptToEvaluateOnNewDocument", { source: `try{localStorage.setItem("sainhe_theme","${theme}")}catch{}` });
   await s("Page.navigate", { url: base + path }); for (let i = 0; i < 200 && !(await js(`return document.readyState==="complete"&&!!document.querySelector("footer")`).catch(() => false)); i++) await sleep(100);
-  await js(`const z=ms=>new Promise(r=>setTimeout(r,ms));document.documentElement.style.scrollBehavior="auto";document.documentElement.dataset.theme="${theme}";for(let y=0;y<document.documentElement.scrollHeight;y+=700){scrollTo(0,y);await z(50)}for(let i=0;i<150&&document.getElementById("sa-sec-lab")&&!document.querySelector("#sa-rows .sa-row");i++)await z(150);document.querySelectorAll("details").forEach(d=>d.open=true);await z(900)`);
-  const out = await js(`return (${painted})()`); await C.send("Target.closeTarget", { targetId }); return out;
+  await js(`const z=ms=>new Promise(r=>setTimeout(r,ms));document.documentElement.style.scrollBehavior="auto";if(document.documentElement.dataset.theme!=="${theme}")throw new Error("theme not applied");for(let y=0;y<document.documentElement.scrollHeight;y+=700){scrollTo(0,y);await z(50)}for(let i=0;i<150&&document.getElementById("sa-sec-lab")&&!document.querySelector("#sa-rows .sa-row");i++)await z(150);document.querySelectorAll("details").forEach(d=>d.open=true);await z(900)`);
+  const out = await js(`return (${painted})()`); await C.send("Target.disposeBrowserContext", { browserContextId }); return out;
 }
 
 if (process.argv[1]?.endsWith("test_palette.mjs")) {
