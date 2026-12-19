@@ -334,9 +334,9 @@
     if(cell.dma_signal === "above")           wrap.appendChild(s("D", "↑", "up", "DMA200: ABOVE — long-term uptrend"));
     else if(cell.dma_signal === "below")      wrap.appendChild(s("D", "↓", "dn", "DMA200: BELOW — long-term downtrend"));
     else                                       wrap.appendChild(s("D", "→", "nu", "DMA200 n/a"));
-    // MFI: overbought → ● orange (warning); oversold → ↑ green (contrarian buy); neutral → → grey
-    if(cell.mfi_signal === "overbought")      wrap.appendChild(s("M", "●", "warn", "MFI >70 — overbought, don't add"));
-    else if(cell.mfi_signal === "oversold")   wrap.appendChild(s("M", "↑", "up",   "MFI <30 — oversold, contrarian buy"));
+    // MFI: overbought → ● orange (warning); oversold → ↑ blue; neutral → → grey
+    if(cell.mfi_signal === "overbought")      wrap.appendChild(s("M", "●", "warn", "MFI >70 — overbought"));
+    else if(cell.mfi_signal === "oversold")   wrap.appendChild(s("M", "↑", "up",   "MFI <30 — oversold"));
     else if(cell.mfi_signal === "neutral")    wrap.appendChild(s("M", "→", "nu",   "MFI 30-70 — neutral"));
     else                                       wrap.appendChild(s("M", "→", "nu",   "MFI n/a"));
     // OBV: accumulation → ↑ green; distribution → ↓ red; neutral → → grey
