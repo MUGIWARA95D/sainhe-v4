@@ -21,7 +21,7 @@
  *   node tests_front/content_contract.mjs selftest [dir]   damage a build on purpose: each damage must be caught
  *
  * Removing something on purpose: add it to tests_front/content_exceptions.json with the reason and the date of
- * the owner's agreement. No dependency: Node 22+ (WebSocket) and an installed Chrome, Chromium or Edge.
+ * the owner's agreement. A text reworded rather than removed also gives its new version in "now": that one must be there. No dependency: Node 22+ (WebSocket) and an installed Chrome, Chromium or Edge.
  */
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
@@ -185,6 +185,7 @@ export function compare(ref, cand, exceptions = []) {
     const other = Object.keys(ix).find((p) => p !== page && has(ix[p], kind, item));
     (other && kind !== "meta" ? moved : lost).push({ page, kind, item, ...(other ? { now_on: other } : {}) });
   }
+  for (const e of exceptions) if (e.now && ix[e.page] && !has(ix[e.page], e.kind, e.now)) lost.push({ page: e.page, kind: e.kind, item: "(new wording) " + e.now });
   return { lost, moved };
 }
 /* states of the day: shown, or still sayable by the scripts */

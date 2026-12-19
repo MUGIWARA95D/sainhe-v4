@@ -276,7 +276,7 @@
   function cellBg(v, dark){
     if(v == null || !isFinite(v)) return null;
     const t = Math.min(1, Math.abs(v) / ALPHA_CAP);
-    const hue = v >= 0 ? 135 : 10;
+    const hue = v >= 0 ? 201 : 24;
     if(dark) return `hsla(${hue}, 55%, 38%, ${0.16 + 0.22*t})`;
     return `hsl(${hue}, ${Math.round(45 + 25*t)}%, ${Math.round(93 - 11*t)}%)`;
   }
@@ -385,7 +385,7 @@
       const m = el("span");
       const hot = cell.rvol > 1.2;
       m.innerHTML = `RVOL <b style="${hot ? 'color:var(--gold)' : ''}">${cell.rvol.toFixed(2)}×</b>`;
-      m.title = "Relative Volume — today's volume vs 20-day average. Highlighted in gold above 1.20.";
+      m.title = "Relative Volume — today's volume vs 20-day average. Highlighted in blue above 1.20.";
       meta.appendChild(m);
     }
     v.appendChild(meta);

@@ -48,7 +48,7 @@
       "th-7d":   "Price trend over the last 7 trading sessions.",
       "th-price":"Closing price in your selected display currency.",
       "th-day":  "Price change vs the previous session close.",
-      "th-rvol": "Relative Volume — today's volume vs 20-day average. Highlighted in gold above 1.20.",
+      "th-rvol": "Relative Volume — today's volume vs 20-day average. Highlighted in blue above 1.20.",
       "th-sm":   "Price × volume — ACC when the price rises on above-average volume, DIST when it falls on above-average volume. A reading of price and volume only: it does not identify who is buying or selling."
     };
     var colRows = {
@@ -126,7 +126,7 @@
       let raw = [];
       try { if(x.sparkline) raw = JSON.parse(x.sparkline); } catch(e) {}
       if (!raw.length) return;
-      const ch = miniChart(cv, raw, x.chg_pct==null ? "rgb(120,110,90)" : x.chg_pct>=0 ? "rgb(44,122,62)" : "rgb(160,48,32)", false);
+      const ch = miniChart(cv, raw, x.chg_pct==null ? "rgb(120,110,90)" : x.chg_pct>=0 ? "rgb(23,97,140)" : "rgb(106,50,18)", false);
       if(ch) idxSparks["isp_" + uid] = ch;
     });
 

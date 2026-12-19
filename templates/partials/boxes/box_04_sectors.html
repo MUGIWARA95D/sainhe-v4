@@ -185,7 +185,7 @@
       try{ if(r[cSP]) raw = JSON.parse(r[cSP]); }catch(e){}
       if(!raw.length) return;
       const perf = r[cP];
-      const col  = perf == null ? "rgb(138,126,110)" : perf > 0 ? "rgb(44,122,62)" : perf < 0 ? "rgb(160,48,32)" : "rgb(138,126,110)";
+      const col  = perf == null ? "rgb(138,126,110)" : perf > 0 ? "rgb(23,97,140)" : perf < 0 ? "rgb(106,50,18)" : "rgb(138,126,110)";
       const c = miniChart(cv, raw, col, true);
       if(c) sparkCharts["ss"+i] = c;
     });
