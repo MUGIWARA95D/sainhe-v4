@@ -1,42 +1,42 @@
 {
   "ticker": "TSM",
   "cik": 1046179,
-  "as_of": "2026-12-18",
+  "as_of": "2026-12-19",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 2090.0,
+    "prix": 2125.0,
     "EPV": {
-      "epv_ev": 20025417023704.28,
-      "epv_equity": 22616513223704.28,
-      "epv_per_share": 872.231169,
+      "epv_ev": 19975215287335.562,
+      "epv_equity": 22566311487335.562,
+      "epv_per_share": 870.295082,
       "inputs": {
         "ebit_adj": 1936091700000.0,
         "tax": 0.16973,
-        "wacc": 0.080272,
+        "wacc": 0.080474,
         "net_debt": -2591096200000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 212.539552,
-      "high": 533.930277,
+      "low": 212.067779,
+      "high": 532.745115,
       "fcf_p25": 243994825000.0,
       "fcf_p75": 612950500000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 982.133162,
-      "central": 872.231169,
-      "plus_100bps": 786.678268
+      "minus_100bps": 979.607743,
+      "central": 870.295082,
+      "plus_100bps": 785.146943
     },
     "RE_valuation": {
-      "re_value_equity": 31619623447051.445,
-      "re_value_per_share": 1219.4462,
+      "re_value_equity": 31515374943119.5,
+      "re_value_per_share": 1215.42574,
       "inputs": {
         "B0": 5355038700000.0,
-        "RE": 1267357481532.0154,
-        "ke": 0.080344,
-        "g": 0.03819,
+        "RE": 1266280069691.1104,
+        "ke": 0.080545,
+        "g": 0.038269,
         "g_sgr": 0.211493,
-        "g_cap": 0.03819
+        "g_cap": 0.038269
       }
     },
     "consensus": {
@@ -50,12 +50,12 @@
       "dispersion": 0.671981
     },
     "reverse_dcf": {
-      "implied_g": 0.059708,
+      "implied_g": 0.060255,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 51601547148098.37,
+        "ev": 52509079452970.83,
         "fcf_adj": 1001319000000.0,
-        "wacc": 0.080272,
+        "wacc": 0.080474,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -79,7 +79,7 @@
       "message": "Aucun taux 10 ans TWD publié : US 10Y corrigé de l'écart d'inflation (Fisher, FMI)",
       "details": {
         "currency": "TWD",
-        "rf": 0.03819,
+        "rf": 0.038269,
         "reason": "inflation_differential",
         "inflation": {
           "inflation_local": 0.021333,
@@ -95,13 +95,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the TWD risk-free rate (3.82%) against the common USD rate (4.97%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the TWD risk-free rate (3.83%) against the common USD rate (4.98%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.03819,
+        "rf": 0.038269,
         "rf_currency": "TWD",
-        "rf_common": 0.04971,
+        "rf_common": 0.04979,
         "common_currency": "USD",
-        "gap": -0.011519999999999996,
+        "gap": -0.011521000000000003,
         "threshold": 0.01
       }
     }
@@ -229,9 +229,9 @@
     "ocf_ni": 1.34011,
     "accruals_pct_rev": -0.151579,
     "retained_earnings_test": {
-      "ratio": 7.55052,
+      "ratio": 7.550521,
       "retained_5y": 3620429900000.0,
-      "delta_mcap": 27336129660037.25,
+      "delta_mcap": 27336132034057.223,
       "passes": true,
       "window": [
         2020,
@@ -338,46 +338,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0095,
+      0.0096,
       0.0191,
-      0.0286,
-      0.0382
+      0.0287,
+      0.0383
     ],
     "matrix": [
       [
-        582.61,
-        619.84,
-        668.68,
-        735.55,
-        832.72
+        581.15,
+        618.19,
+        666.78,
+        733.29,
+        829.91
       ],
       [
-        622.24,
-        663.39,
-        717.38,
-        791.3,
-        898.71
+        620.68,
+        661.63,
+        715.34,
+        788.87,
+        895.69
       ],
       [
-        672.82,
-        718.99,
-        779.54,
-        862.46,
-        982.93
+        671.14,
+        717.08,
+        777.34,
+        859.83,
+        979.65
       ],
       [
-        684.54,
-        731.86,
-        793.93,
-        878.93,
-        1002.44
+        682.83,
+        729.92,
+        791.69,
+        876.26,
+        999.09
       ],
       [
-        784.77,
-        842.02,
-        917.11,
-        1019.93,
-        1169.33
+        782.81,
+        839.79,
+        914.52,
+        1016.84,
+        1165.47
       ]
     ]
   },
@@ -397,14 +397,14 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.080272,
-      "ke": 0.080344,
+      "wacc": 0.080474,
+      "ke": 0.080545,
       "kd": 0.069984,
       "tax_rate": 0.16973,
-      "E": 54192643348098.37,
+      "E": 55100175652970.83,
       "D": 176760200000.0,
-      "rf": 0.03819,
-      "rf_source": "PROXY : no free TWD 10-year yield → US 10Y 4.97% adjusted for the inflation gap (Fisher): TWD inflation 2.13% vs US 3.27%, mean 2023–2025, IMF WEO (https://www.imf.org/external/datamapper/api/v1/PCPIPCH)",
+      "rf": 0.038269,
+      "rf_source": "PROXY : no free TWD 10-year yield → US 10Y 4.98% adjusted for the inflation gap (Fisher): TWD inflation 2.13% vs US 3.27%, mean 2023–2025, IMF WEO (https://www.imf.org/external/datamapper/api/v1/PCPIPCH)",
       "rf_currency": "TWD",
       "rf_proxy": true,
       "rf_proxy_reason": "inflation_differential",
@@ -421,8 +421,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.061829,
-      "beta_raw": 1.092282,
+      "beta": 1.064904,
+      "beta_raw": 1.096872,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 252 weeks"
     },
@@ -1124,9 +1124,9 @@
     "source": "SEC EDGAR 20-F",
     "listing_currency": "TWD",
     "reporting_currency": "TWD",
-    "price_listing": 2090.0,
-    "price_in_reporting_currency": 2090.0,
-    "price_date": "2026-12-17",
+    "price_listing": 2125.0,
+    "price_in_reporting_currency": 2125.0,
+    "price_date": "2026-12-18",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "2330.TW",
