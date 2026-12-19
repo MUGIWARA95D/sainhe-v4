@@ -185,7 +185,7 @@ export function compare(ref, cand, exceptions = []) {
     const other = Object.keys(ix).find((p) => p !== page && has(ix[p], kind, item));
     (other && kind !== "meta" ? moved : lost).push({ page, kind, item, ...(other ? { now_on: other } : {}) });
   }
-  for (const e of exceptions) if (e.now && ix[e.page] && !has(ix[e.page], e.kind, e.now)) lost.push({ page: e.page, kind: e.kind, item: "(new wording) " + e.now });
+  for (const e of exceptions) if (e.now && ix[e.page] && !has(ix[e.page], e.kind, e.now) && !ix[e.page].say.includes(norm(e.now))) lost.push({ page: e.page, kind: e.kind, item: "(new wording) " + e.now });
   return { lost, moved };
 }
 /* states of the day: shown, or still sayable by the scripts */
