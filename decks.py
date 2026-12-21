@@ -61,6 +61,16 @@ def macro_card(x: dict, label: str, what: str) -> dict:
             "t": [[a.replace("_", " "), round(b * f, 4)] for a, b in (x.get("thresholds") or {}).items()]}
 
 
+def region(t: str) -> str:
+    """Region of the sector fund shown next to a company: its home market, not where it is listed (TSMC, ASML, Ferrari)."""
+    suf = t.rsplit(".", 1)[-1] if "." in t else ""
+    if suf in ("PA", "MI", "SW", "DE") or t in ("ASML", "RACE"):
+        return "EU"
+    if suf in ("T", "SS", "HK") or t == "TSM":
+        return "ASIE"
+    return "MONDE" if suf else "USA"                             # Saudi Arabia, Kazakhstan: no regional fund, the world one
+
+
 def build(out: Path) -> dict:
     data = Path(out) / "data"
     load = lambda p: json.loads((data / p).read_text(encoding="utf-8")) if (data / p).exists() else {}
@@ -70,13 +80,21 @@ def build(out: Path) -> dict:
     sectors = []
     for s in sec.get("sectors", []):
         r = {z: {"e": d["etf"], "v": _num(d["returns"].get("ret_3m")), "y": _num(d["returns"].get("ret_1y")),
-                 "a": d.get("above_200d_average"), "o": d.get("obv_signal")}
+                 "a": d.get("above_200d_average"), "o": d.get("obv_signal"), "m": d.get("mfi_signal")}
              for z, d in s["regions"].items() if d and d.get("etf")}
         if r:
             sectors.append({"n": s["sector"], "r": r})
     names = {r["ticker"]: r["name"] for f in (watch.get("rows", []), load("facts/companies.json").get("companies", []))
              for r in f if r.get("name")}
+    info = {}                                                    # sector of a company, and the watchlist's 200-day average
+    for f in (watch.get("rows", []), load("facts/companies.json").get("companies", [])):
+        for r in f:
+            info.setdefault(r["ticker"], {}).update({k: r[k] for k in ("sector", "above_200d_average") if r.get(k) is not None})
+            if isinstance(r.get("close"), dict):
+                info[r["ticker"]]["day"] = r["close"].get("as_of")
     companies = [{
+        "sec": info.get(r["ticker"], {}).get("sector"), "reg": region(r["ticker"]), "a": info.get(r["ticker"], {}).get("above_200d_average"),
+        "ad": info.get(r["ticker"], {}).get("day"),
         "t": r["ticker"], "n": names.get(r["ticker"], r["ticker"]), "p": _num(r.get("price")), "c": r.get("currency"),
         "ig": _num(r.get("implied_growth")), "sg": _num(r.get("sgr")) if r.get("sgr_status") == "ok" else None,
         "sgn": "not meaningful" if r.get("sgr_status") == "n/m" else "N/D", "ro": str(r.get("roic_years_above_wacc") or "N/D"),
@@ -86,6 +104,6 @@ def build(out: Path) -> dict:
     decks = [[k, t, ["m:" + i for i in ids if i in macro]] for k, t, ids in DECKS]
     decks += [["sector", "Sectors", ["s:" + s["n"] for s in sectors]], ["company", "Companies", ["c:" + c["t"] for c in companies]]]
     out_ = {"decks": [d for d in decks if d[2]], "macro": macro, "sectors": sectors, "companies": companies,
-            "sectors_as_of": (sec.get("as_of") or "")[:10], "companies_as_of": vmap.get("as_of")}
+            "sectors_as_of": (sec.get("as_of") or "")[:10], "sectors_source": sec.get("source"), "companies_as_of": vmap.get("as_of")}
     (data / "decks.json").write_text(json.dumps(out_, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return {d[0]: len(d[2]) for d in out_["decks"]}

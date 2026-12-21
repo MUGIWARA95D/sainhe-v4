@@ -454,6 +454,7 @@ PAGES = [
         "title"      : "Stock Analysis",
         "description": "Deep-dive stock analysis: fundamentals, technicals, and valuation context.",
         "nav"        : [
+            {"href": "#nav-route",     "label": "The route"},
             {"href": "#nav-sa-map",    "label": "Quality × Price"},
             {"href": "#nav-sa-file",   "label": "Company file"},
             {"href": "#nav-sa-lab",    "label": "Lab"},

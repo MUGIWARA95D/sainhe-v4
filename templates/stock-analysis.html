@@ -44,6 +44,7 @@
 
   {% if stock_analysis_live and stock_vmap %}
   {% include "partials/stock/_sa_style.html" %}
+  {% include "partials/stock/_sa_route.html" %}
   {% include "partials/stock/_sa_sections.html" %}
   {# scripts inside <main>: the swipe engine swaps <main> and re-runs only what it contains #}
   {% include "partials/stock/_sa_calc.html" %}{% include "partials/stock/_sa_js.html" %}
@@ -56,7 +57,7 @@
     var obs = new IntersectionObserver(function(entries){
       entries.forEach(function(e){ if(e.isIntersecting && !document.documentElement.dataset.navScroll) setActive(e.target.dataset.navId); });
     }, {rootMargin: "-40% 0px -55% 0px", threshold: 0});
-    ["nav-sa-map","nav-sa-file","nav-sa-lab","nav-sa-mc","nav-sa-crisis","nav-sa-method"].forEach(function(id){
+    ["nav-route","nav-sa-map","nav-sa-file","nav-sa-lab","nav-sa-mc","nav-sa-crisis","nav-sa-method"].forEach(function(id){
       var el = document.getElementById(id); if(!el) return;
       var band = el.closest(".sec-band") || el; band.dataset.navId = id; obs.observe(band);
     });

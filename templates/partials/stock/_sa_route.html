@@ -1,0 +1,111 @@
+{# ═══ THE ROUTE (21 Dec 2026), as in the approved mockup: four stops from the economy down to the accounts, for each company.
+   Data: /data/decks.json, the figures the site already publishes; nothing is computed here. A link: #route=KO&stop=3.
+   Test: tests_front/test_route.mjs #}
+{% include "partials/_cards.html" %}
+{% include "partials/_path.html" %}
+<div id="rt" data-no-swipe>
+  <div class="sec-band sec-creme dk-band" id="nav-route">
+    <div class="dk-top"><div><h2>The route</h2><p>From the economy down to the accounts: four stops, always in the same order.</p></div>
+      <label class="rt-pick">Company <select disabled><option>Loading…</option></select></label></div>
+    <div class="rt-path" id="rp" role="group" aria-label="The four stops of the route"></div>
+    <div id="rs"></div>
+  </div>
+</div>
+<style>{% raw %}
+#rt .rt-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#rt .rt-pick select{height:48px;max-width:100%;border-radius:10px;border:1px solid #A58A6B;background:var(--card);color:var(--ink);padding:0 12px;font:inherit;font-size:16px}
+#rt h3{font:400 clamp(22px,2.5vw,30px)/1.2 var(--serif);color:var(--ink)}#rt h3 span{color:var(--oncr)}#rt h3:focus{outline:none}.rt-q{margin:8px 0 18px;color:var(--oncr);max-width:66ch}
+.rt-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;min-height:296px}.rt-row>*{max-width:340px}
+.rt-fact{height:296px;border-radius:16px;background:var(--card);color:var(--p);box-shadow:var(--sh);padding:18px 18px 16px;display:flex;flex-direction:column;overflow:hidden}
+#rt .rt-fact h4{font:400 16px/1.3 var(--sans);color:var(--soft)}.rt-fact .rt-src{margin-top:auto;font-size:13px;color:var(--soft)}
+#rt .dk-acts{margin-top:22px}.rt-end{margin-top:18px;color:var(--oncr)}.rt-say{min-height:24px;margin-top:10px;color:var(--oncr)}#rt .rt-say a{color:var(--skyt);display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:1100px){#rt .rt-row{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(290px,80%);overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 18px;margin:0 -4px}.rt-row>*{scroll-snap-align:start}}
+@media(prefers-reduced-motion:no-preference){.rt-in>*{animation:rt-in .42s var(--ease) both;animation-delay:calc(var(--n,0)*60ms)}.rt-in>:nth-child(2){--n:1}.rt-in>:nth-child(3){--n:2}.rt-in>:nth-child(4){--n:3}@keyframes rt-in{from{transform:translateY(14px);opacity:0}}}
+@media(prefers-reduced-motion:reduce){#rt *{transition:none!important}}
+{% endraw %}</style>
+<script>{% raw %}
+(function(){
+  "use strict";
+  const root = document.getElementById("rt"), $ = s => root.querySelector(s), sel = $("select"), box = $("#rs"), {esc, pc, REG, START} = SainheCards;
+  /* the site's own words for the four steps (roadmap of the Contact page) */
+  const STOPS = [
+    ["Macro check", "Is the macro environment favorable? VIX regime, ERP, yield curve, global liquidity."],
+    ["Sector health", "Is the sector in a growth or rotation phase? Relative strength, valuation vs peers."],
+    ["Volume validation", "Is there institutional buying confirmation? OBV trend, RVOL, MFI signal."],
+    ["SEC analysis", "What does the actual filing say? Revenue quality, debt structure, guidance vs reality."]];
+  const MACRO = ["m:vix", "m:erp", "m:yield_curve_10y_3m", "m:global_cb_trend"], FIRST = "NVDA";
+  const desk = () => SainheCards.read() || START, cap = v => v && v !== "na" ? v[0].toUpperCase() + v.slice(1) : "N/D";
+  let D, C, co = FIRST, stop = 1, seen = 1;
+
+  /* #route=KO&stop=3 · a wrong company or stop falls back to the first */
+  function fromLink(){
+    const m = /^#route(?:=([^&]*))?(?:&stop=([1-4]))?/.exec(location.hash); if(!m) return false;
+    let t = ""; try{ t = decodeURIComponent(m[1] || ""); }catch(e){}
+    if(C && Object.hasOwn(C.CO, t)) co = t;
+    stop = seen = +m[2] || 1; return true;
+  }
+  const fact = (t, v, w, s) => `<article class="rt-fact"><h4>${esc(t)}</h4><div class="dk-big s">${esc(v)}</div><p class="dk-sub">${esc(w)}</p><p class="rt-src">${esc(s)}</p></article>`;
+  function body(){
+    const c = C.CO[co], s = C.SEC[c.sec], z = s && (s.r[c.reg] ? c.reg : s.r.MONDE ? "MONDE" : Object.keys(s.r)[0]), f = s && s.r[z];
+    const src = f ? `${D.sectors_source || "N/D"}, ${f.e}, ${D.sectors_as_of}` : "", none = '<p class="dk-empty">N/D: no sector fund is attached to this company.</p>', side = v => v == null ? "N/D" : v ? "Above" : "Below";
+    if(stop === 1) return MACRO.filter(C.valid).map(x => C.card(x)).join("") || '<p class="dk-empty">N/D: today’s macro figures are missing.</p>';
+    if(stop === 2) return !f ? none : C.card("s:" + c.sec) +
+      fact("Its region over one year", pc(f.y, 1), `Return of the ${REG[z]} fund that stands for ${c.sec}, in US dollars.`, src) +
+      fact("The fund and its 200-day average", side(f.a), "Where the fund’s last close stands next to the average of its last 200 closes.", src);
+    if(stop === 3) return (!f ? none :
+      fact("On-balance volume", cap(f.o), `Volume of the ${REG[z]} sector fund: days up are added, days down taken away. Accumulation = higher than 90 sessions ago, distribution = lower.`, src) +
+      fact("Money flow index", cap(f.m), "Price and volume of the same fund over 50 sessions, from 0 to 100. Overbought from 70, oversold down to 30, neutral between.", src)) +
+      fact(`${c.n} and its 200-day average`, side(c.a), "Where the share’s last close stands next to the average of its last 200 closes.", c.a == null ? "Not in SAINHE’s watchlist data" : `Yahoo Finance, ${c.t}, ${c.ad || "N/D"}`);
+    const y = /^(\d+)\/(\d+)$/.exec(c.ro);
+    return C.card("c:" + co) +
+      fact("Years above its cost of capital", y ? `${y[1]} of ${y[2]}` : "N/D", "Years of accounts in which the return on invested capital was higher than what that capital costs.", `${c.s}, year ending ${c.fy}`) +
+      fact("Cost of capital today", pc(c.w), "The yearly return that lenders and shareholders together ask for. It is what the company has to beat.", `SAINHE calculation, ${D.companies_as_of}`);
+  }
+  function show(anim){
+    seen = Math.max(seen, stop); path(stop, seen);
+    const c = C.CO[co], i = stop - 1;
+    box.innerHTML = `<h3 tabindex="-1">${esc(STOPS[i][0])} <span>for ${esc(c.n)}</span></h3><p class="rt-q">${esc(STOPS[i][1])}</p><div class="rt-row${anim ? " rt-in" : ""}" tabindex="0" role="group" aria-label="Figures of this stop">${body()}</div>
+      <div class="dk-acts">${i ? `<button type="button" class="dk-btn" data-stop="${i}">Back to ${esc(STOPS[i - 1][0])}</button>` : ""}${i < 3 ? `<button type="button" class="dk-btn dk-main" data-stop="${stop + 1}">Next: ${esc(STOPS[i + 1][0])}</button>` : `<button type="button" class="dk-btn dk-main" data-file>Open the file of ${esc(c.n)}</button><button type="button" class="dk-btn" data-keep>Keep this route on my desk</button>`}</div>
+      ${i === 3 ? '<p class="rt-end">You have read the four stops. SAINHE measures; it does not recommend buying or selling.</p>' : ""}<p class="rt-say" role="status"></p>`;
+  }
+  function go(n){ if(!D) return; stop = n; show(true); keepLink(); }
+  function keepLink(){ try{ history.replaceState(history.state, "", `#route=${encodeURIComponent(co)}&stop=${stop}`); }catch(e){} }
+  const say = h => { $(".rt-say").innerHTML = h; }, refused = "This browser does not let SAINHE keep a desk.";
+  function openFile(){                                          /* the page's own picker opens the file and writes its link */
+    const b = [...document.querySelectorAll("#sa-pick [data-pick]")].find(x => x.dataset.pick === co); if(b) b.click();
+    const f = document.getElementById("sa-sec-file"); if(f) f.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
+  }
+  const path = SainhePath($("#rp"), {stops: STOPS.map(s => [s[0]]), attr: "stop", go});
+
+  root.addEventListener("click", e => {
+    if(!D || e.target.closest(".rt-path")) return;
+    const a = e.target.closest("a"), b = e.target.closest("button"), c = e.target.closest(".dk-card");
+    if(a){ if(/#file=/.test(a.hash)){ e.preventDefault(); openFile(); } return; }
+    if(!b){ if(c && !String(getSelection())) C.flip(c); return; }
+    const d = b.dataset;
+    if(d.stop){ go(+d.stop); $("#rs h3").focus({preventScroll: true}); const t = $("#rp").getBoundingClientRect(); if(t.top < 60) $("#nav-route").scrollIntoView({block: "start"}); }
+    else if("file" in d) openFile();
+    else if("flip" in d) C.flip(c, true);
+    else if("pin" in d){ const id = c.dataset.id, l = desk(), on = !l.includes(id), done = SainheCards.write(on ? [...l, id] : l.filter(x => x !== id));
+      if(done) C.mark(root, id); say(!done ? refused : on ? 'Kept on <a href="/#nav-desk">your desk</a>.' : "Removed from your desk."); }
+    else if("keep" in d){ const s = "s:" + C.CO[co].sec, done = SainheCards.write([...new Set([...desk(), "m:vix", s, "c:" + co])].filter(C.valid));
+      if(done) C.mark(root, "c:" + co); say(done ? 'The mood, the sector and the company are on <a href="/#nav-desk">your desk</a>.' : refused); }
+  });
+  sel.addEventListener("change", () => { co = sel.value; show(true); keepLink(); });
+  const hash = () => { if(!root.isConnected) return removeEventListener("hashchange", hash); if(D && fromLink()){ sel.value = co; show(true); $("#nav-route").scrollIntoView(); } };
+  addEventListener("hashchange", hash);
+
+  /* the space is kept while the figures load, so that a link to a section below lands on it */
+  const linked = fromLink(), blank = '<div class="rt-fact"></div>'; path(stop, stop);
+  box.innerHTML = `<h3>${STOPS[stop - 1][0]}</h3><p class="rt-q">${STOPS[stop - 1][1]}</p><div class="rt-row" aria-busy="true">${blank.repeat(stop === 1 ? 4 : 3)}</div><div style="height:102px"></div>`;
+  if(linked) setTimeout(() => $("#nav-route").scrollIntoView(), 60);
+  SainheCards.load().then(d => {
+    if(!root.isConnected) return;
+    D = d; C = SainheCards(d, id => desk().includes(id));
+    if(!Object.hasOwn(C.CO, co)) co = d.companies[0].t;
+    fromLink();
+    sel.innerHTML = d.companies.map(c => `<option value="${esc(c.t)}">${esc(c.n)}</option>`).join(""); sel.value = co; sel.disabled = false;
+    show();
+  }).catch(() => { if(!root.isConnected) return; D = null; sel.innerHTML = "<option>N/D</option>";
+    box.innerHTML = '<p class="dk-empty">The figures of the route could not be loaded. The map, the files and the Lab below still work.</p>'; });
+})();
+{% endraw %}</script>

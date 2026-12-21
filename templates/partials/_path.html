@@ -1,0 +1,46 @@
+{# ═══ A PATH YOU WALK (21 Dec 2026): numbered stops on a line that fills up. Used by the route (Stock Analysis) and by the
+   roadmap (Get in Touch). Colours follow the band it sits in. Inside <main>, before the script that uses it. #}
+<style>{% raw %}
+.rt-path{--rt-off:rgba(62,32,12,.45);--rt-on:#3F9BCB;position:relative;height:200px;margin:4px 0 22px}
+.rt-path svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.rt-path path{fill:none;stroke-width:5;stroke-linecap:round}
+.rt-path .r0{stroke:var(--rt-off);stroke-dasharray:1 11}.rt-path .r1{stroke:var(--rt-on);transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+.rt-path .rt-st{position:absolute;transform:translate(-50%,-29px);width:158px;display:flex;flex-direction:column;align-items:center;gap:10px;font:inherit;font-size:14.5px;line-height:1.25;text-align:center;color:var(--h);background:none;border:0;padding:0;cursor:pointer}
+.rt-st i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:400 22px var(--serif);background:var(--card);color:var(--h);border:2px solid #A58A6B;transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s}
+.rt-st:hover i{transform:scale(1.08)}.rt-st.done i{background:#8FCBEB;border-color:#8FCBEB;color:#2E1608}.rt-st[aria-current] i{transform:scale(1.18);background:#FFFCF5;border:4px solid var(--rt-on);color:#2E1608}
+.rt-st[aria-current] b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}.rt-st b{font-weight:400}.rt-st small{display:block;font-size:13px;color:#54391F;margin-top:2px}
+.rt-path .rt-st:focus-visible{outline:2px solid var(--rt-on);outline-offset:4px;border-radius:10px}
+[data-theme="dark"] .rt-path{--rt-off:rgba(220,203,176,.4);--rt-on:#8FCBEB}[data-theme="dark"] .rt-st small{color:#E6D8C0}
+@media(max-width:680px){.rt-path{height:214px}.rt-path .rt-st{width:80px;font-size:13px}.rt-st i{width:50px;height:50px}.rt-st small{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.rt-path .r1,.rt-st i{transition:none}}
+{% endraw %}</style>
+<script>{% raw %}
+/* SainhePath(el, {stops: [[name, small]], attr, go}) draws the stops once and returns show(current, furthest reached).
+   A click or ← → goes to a stop: go(n), counted from 1. The arrow keys never leave for another page from here. */
+window.SainhePath = function(el, o){
+  "use strict";
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])), n = o.stops.length;
+  let cur = 1, wide = 0;
+  el.innerHTML = '<svg aria-hidden="true"><path class="r0"/><path class="r1" pathLength="100" stroke-dasharray="100" style="stroke-dashoffset:100"/></svg>' +
+    o.stops.map((s, i) => `<button type="button" class="rt-st" data-${o.attr}="${i + 1}"><i aria-hidden="true">${i + 1}</i><span><b>${esc(s[0])}</b>${s[1] ? `<small>${esc(s[1])}</small>` : ""}</span></button>`).join("");
+  const st = [...el.querySelectorAll(".rt-st")];
+  function place(){
+    const W = el.clientWidth, H = el.clientHeight; if(!W || W === wide) return; wide = W;
+    const m = W < 600 ? 43 : 95, p = st.map((_, i) => [m + i * (W - 2 * m) / (n - 1), i % 2 ? 42 : H - 116]);
+    const d = p.map(([x, y], i) => { if(!i) return `M${x},${y}`; const [a, b] = p[i - 1], c = (x - a) / 2; return `C${a + c},${b} ${x - c},${y} ${x},${y}`; }).join("");
+    el.querySelectorAll("path").forEach(x => x.setAttribute("d", d));
+    st.forEach((b, i) => { b.style.left = p[i][0] + "px"; b.style.top = p[i][1] + "px"; });
+  }
+  el.addEventListener("click", e => { const b = e.target.closest(".rt-st"); if(b) o.go(st.indexOf(b) + 1); });
+  el.addEventListener("keydown", e => {
+    const s = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if(!s) return;
+    e.stopPropagation(); const k = Math.max(1, Math.min(n, cur + s)); o.go(k); st[k - 1].focus({preventScroll: true});
+  });
+  const rs = () => { if(!el.isConnected) removeEventListener("resize", rs); else place(); };
+  addEventListener("resize", rs); place();
+  return (c, reach) => {
+    cur = c; place();
+    st.forEach((b, i) => { b.classList.toggle("done", i < (reach || c)); if(i === c - 1) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+    requestAnimationFrame(() => { el.querySelector(".r1").style.strokeDashoffset = 100 - (c - 1) / (n - 1) * 100; });
+  };
+};
+{% endraw %}</script>

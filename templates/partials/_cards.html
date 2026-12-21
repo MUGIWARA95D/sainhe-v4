@@ -1,0 +1,87 @@
+{# ═══ CARDS (21 Dec 2026): one card = one published measure, its source on the back. Shared by the Dashboard's decks (#dk)
+   and by the route of Stock Analysis (#rt). Data: /data/decks.json (decks.py). Inside <main>, before the script that uses it. #}
+<style>{% raw %}
+:is(#dk,#rt){--ink:var(--h);--soft:#6B543F;--edge:#E9DDC6;--line:#DCCFB6;--sky:#3F9BCB;--skyt:#17618C;--skybg:#DCEFF9;--bar:#7A5638;--on:#FBF3E2;--on2:#DCCBB0;--oncr:#54391F;--ease:cubic-bezier(.2,.8,.2,1);
+  --sh:0 1px 2px rgba(46,22,8,.14),0 14px 30px -14px rgba(46,22,8,.4);font-size:15px;font-variant-numeric:tabular-nums}
+[data-theme="dark"] :is(#dk,#rt){--soft:#C3B094;--edge:#47341F;--line:#55402C;--sky:#8FCBEB;--skyt:#A5D5EE;--skybg:#1E3F52;--bar:#B08F6C;--oncr:#E6D8C0;--sh:0 1px 2px rgba(0,0,0,.4),0 14px 30px -14px rgba(0,0,0,.8)}
+:is(#dk,#rt) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:is(#dk,#rt) button:focus-visible,:is(#dk,#rt) a:focus-visible{outline:2px solid var(--sky);outline-offset:3px;border-radius:6px}
+:is(#dk,#rt) .dk-band{padding-top:40px}
+:is(#dk,#rt) .dk-top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;margin-bottom:26px}.dk-top>div:first-child{flex:1 1 340px}
+:is(#dk,#rt) .dk-top h2{font-size:clamp(26px,3vw,38px);line-height:1.12;color:var(--ink)}:is(#dk,#rt) .dk-top p{margin-top:8px;color:var(--oncr);max-width:62ch}
+:is(#dk,#rt) .sec-choc h2,:is(#dk,#rt) .sec-choc h3{color:var(--on)}:is(#dk,#rt) .sec-choc .dk-top p{color:var(--on2)}
+[data-theme="dark"] .sec-creme .dk-card:not(.pinned) .dk-f,[data-theme="dark"] .sec-creme .rt-fact{box-shadow:0 0 0 1px var(--line),var(--sh)}
+.dk-acts{display:flex;flex-wrap:wrap;gap:8px}
+:is(#dk,#rt) .dk-btn{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid rgba(62,32,12,.45);background:rgba(62,32,12,.1);transition:background .2s}:is(#dk,#rt) .dk-btn:hover{background:rgba(62,32,12,.24)}
+:is(#dk,#rt) .dk-btn.dk-main{background:#3E200C;border-color:#3E200C;color:#FBF3E2}:is(#dk,#rt) .dk-btn.dk-main:hover{background:#5A3318}:is(#dk,#rt) .dk-btn:disabled{opacity:.45;cursor:default}
+[data-theme="dark"] :is(#dk,#rt) .dk-btn,:is(#dk,#rt) .dk-prin .dk-btn{border-color:rgba(251,243,226,.4);background:rgba(251,243,226,.07)}[data-theme="dark"] :is(#dk,#rt) .dk-btn.dk-main{background:#8FCBEB;border-color:#8FCBEB;color:#2E1608}
+.dk-card{position:relative;height:296px;perspective:1400px}.dk-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s var(--ease)}.flip .dk-in{transform:rotateY(180deg)}
+.dk-f,.dk-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;background:var(--card);color:var(--p);box-shadow:var(--sh);padding:18px 18px 12px;display:flex;flex-direction:column;overflow:hidden}.dk-b{transform:rotateY(180deg);border-top:4px solid var(--sky)}.pinned .dk-f{box-shadow:0 0 0 3px var(--sky),var(--sh)}
+:is(#dk,#rt) .dk-f h4{padding-right:42px;font:400 16px/1.3 var(--sans);color:var(--soft)}.dk-big{font:400 clamp(32px,3vw,42px)/1.1 var(--serif);color:var(--ink);margin:6px 0 2px;letter-spacing:-.01em}.dk-big.s{font-size:26px}.dk-sub{font-size:13.5px;color:var(--soft)}
+.dk-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--soft)}:is(#dk,#rt) .dk-foot button,:is(#dk,#rt) .dk-b .dk-acts>*{min-height:44px;display:inline-flex;align-items:center;font-size:13px;color:var(--skyt);text-decoration:underline;text-underline-offset:4px}
+:is(#dk,#rt) .dk-pin{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;z-index:2;font-size:21px;line-height:1;color:var(--skyt)}:is(#dk,#rt) .dk-pin:hover{background:var(--skybg)}
+.dk-b dl{font-size:13.5px;line-height:1.42;overflow-y:auto;flex:1}.dk-b dt{color:var(--soft);font-size:12.5px;margin-top:7px}.dk-b dd{overflow-wrap:anywhere}.dk-w{font:400 16.5px/1.35 var(--serif);color:var(--ink)}
+.dk-sc{position:relative;height:42px;margin:14px 8px 0}.dk-sc::before{content:"";position:absolute;left:0;right:0;top:8px;height:4px;border-radius:4px;background:var(--line)}.dk-sc i{position:absolute;top:4px;width:2px;height:12px;background:var(--soft)}.dk-sc span{position:absolute;top:22px;font-size:12px;color:var(--soft);transform:translateX(-50%);white-space:nowrap}.dk-sc b{position:absolute;top:1px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--sky);border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--sky)}.dk-wh{margin-top:8px}
+.dk-rb{display:grid;grid-template-columns:52px 1fr 62px;gap:6px 8px;align-items:center;margin-top:14px;font-size:13.5px}.dk-rb div{position:relative;height:14px}.dk-rb div::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--soft)}.dk-rb i{position:absolute;top:0;height:14px;border-radius:3px;background:var(--bar)}.dk-rb i.a{background:var(--sky)}.dk-rb b{font-weight:400;text-align:right}
+.dk-gb{display:grid;grid-template-columns:1fr 64px;gap:2px 10px;margin-top:12px;font-size:13.5px}.dk-gb div{grid-column:1/-1;color:var(--soft)}.dk-gb span{align-self:center;height:12px;border-radius:3px;background:var(--sky);min-width:2px}.dk-gb span.o{background:none;border:2px solid var(--ink)}.dk-gb b{font-weight:400;text-align:right;grid-column:2}.dk-gb b.x{grid-column:1/-1;text-align:left}
+.dk-empty{grid-column:1/-1;border:2px dashed rgba(125,102,80,.7);border-radius:16px;padding:34px 20px;text-align:center;color:var(--oncr)}.sec-choc .dk-empty{color:var(--on2)}
+.dk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+{% endraw %}</style>
+<script>{% raw %}
+/* D = decks.json · kept(id) = is this card on the desk? · o.route = offer the route of a company on its card */
+window.SainheCards = function(D, kept, o){
+  "use strict";
+  o = o || {};
+  const {esc, num, pc, neg, REG} = SainheCards, SEC = Object.fromEntries(D.sectors.map(s => [s.n, s])), CO = Object.fromEntries(D.companies.map(c => [c.t, c]));
+  const mx = Math.max(.01, ...D.sectors.flatMap(s => Object.values(s.r).map(q => Math.abs(q.v || 0))));
+  /* own keys only: a link or a stored id such as "m:toString" is not a card */
+  const valid = id => /^[msc]:/.test(id) && Object.hasOwn({m: D.macro, s: SEC, c: CO}[id[0]], id.slice(2));
+
+  /* a card: front = the measure, back = where it comes from */
+  function scale(x){
+    if(!num(x.n) || !x.t.length) return "";
+    const a = [x.n, ...x.t.map(t => t[1])], lo = Math.min(...a), hi = Math.max(...a), g = (hi - lo || 1) * .08, f = v => (v - lo + g) / (hi - lo + 2 * g) * 100, l = x.t.map(t => f(t[1]));
+    return `<div class="dk-sc" aria-hidden="true">${x.t.map((t, i) => `<i style="left:${l[i]}%"></i>${i && l[i] - l[i - 1] < 13 ? "" : `<span style="left:${l[i]}%">${neg(t[1])}</span>`}`).join("")}<b style="left:${f(x.n)}%"></b></div><p class="dk-sub">${x.t.map(t => neg(t[1]) + " " + esc(t[0])).join(" · ")}</p>`;
+  }
+  function front(id){
+    const k = id.slice(2);
+    if(id[0] === "m"){ const x = D.macro[k];
+      return [x.l, `<div class="dk-big${x.v.length > 9 ? " s" : ""}">${esc(x.v)}</div>` + (x.v === "N/D" ? `<p class="dk-sub">${/no free source/.test(x.s) ? "No free source publishes it any more." : "The source did not answer."}</p>` : `${scale(x)}<p class="dk-sub dk-wh">${esc(x.w)}</p>`), x.d]; }
+    if(id[0] === "s"){ const r = SEC[k].r;
+      return [k, `<p class="dk-sub">Three-month return, in US dollars</p><div class="dk-rb">${Object.keys(REG).filter(q => r[q]).map(q => { const v = r[q].v, w = num(v) ? Math.abs(v) / mx * 50 : 0;
+        return `<span>${REG[q]}</span><div><i class="${r[q].a ? "a" : ""}" style="width:${w}%;${v < 0 ? "right" : "left"}:50%"></i></div><b>${pc(v, 1)}</b>`; }).join("")}</div>`, D.sectors_as_of]; }
+    const c = CO[k], w = v => Math.max(0, Math.min(100, v / .25 * 100)), price = num(c.p) ? c.c + " " + c.p.toLocaleString("en-US", c.p < 1e4 ? {minimumFractionDigits: 2, maximumFractionDigits: 2} : {maximumFractionDigits: 0}) : "N/D";
+    return [c.n, `<div class="dk-big s">${esc(price)}</div><div class="dk-gb"><div>Growth a year the price assumes</div>${num(c.ig) ? `<span style="width:${w(c.ig)}%"></span><b>${pc(c.ig)}</b>` : `<b class="x">N/D</b>`}<div>Growth a year the accounts can finance</div>${num(c.sg) ? `<span class="o" style="width:${w(c.sg)}%"></span><b>${pc(c.sg)}</b>` : `<b class="x">${esc(c.sgn)}</b>`}</div><p class="dk-sub" style="margin-top:10px">Return above its cost of capital: ${/^\d+\/\d+$/.test(c.ro) ? c.ro.replace("/", " of ") + " years" : "N/D"}</p>`, D.companies_as_of];
+  }
+  function back(id){
+    const k = id.slice(2), dl = a => `<dl tabindex="0">${a.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("")}</dl>`;
+    if(id[0] === "m"){ const x = D.macro[k]; return `<p class="dk-w">${esc(x.w)}</p>` + dl([["Source", x.s], ["Date", x.d], ...(x.t.length ? [["SAINHE’s reference marks", x.t.map(t => t[0] + " " + neg(t[1])).join(" · ")]] : [])]); }
+    if(id[0] === "s") return `<p class="dk-w">One fund stands for the sector in each region.</p>` + dl(Object.entries(SEC[k].r).map(([q, f]) => [`${REG[q]} · ${f.e}`, `1 year ${pc(f.y, 1)} · ${f.a == null ? "200-day average N/D" : (f.a ? "above" : "below") + " 200-day average"} · volume: ${f.o || "N/D"}`]));
+    const c = CO[k]; return `<p class="dk-w">The growth the price assumes is the one that makes a cash-flow value equal to today’s price.</p>` + dl([["Accounts", `${c.s}, year ending ${c.fy}`], ["Cost of capital", pc(c.w)], ["Value without any growth", num(c.ep) ? `${Math.abs(c.ep * 100).toFixed(0)}% ${c.ep < 0 ? "below" : "above"} the price` : "N/D"]]);
+  }
+  const pinLabel = (t, on) => `${on ? "Remove" : "Keep"} ${t} ${on ? "from" : "on"} my desk`;
+  function card(id, i){
+    const [t, h, d] = front(id), on = kept(id), k = id.slice(2);
+    return `<article class="dk-card${on ? " pinned" : ""}" data-id="${esc(id)}" style="--i:${i || 0}"><div class="dk-in"><div class="dk-f"><h4>${esc(t)}</h4><button type="button" class="dk-pin" data-pin aria-pressed="${on}" aria-label="${esc(pinLabel(t, on))}">${on ? "★" : "☆"}</button>${h}<div class="dk-foot"><span>${esc(d || "N/D")}</span><button type="button" data-flip>Where it comes from</button></div></div>` +
+      `<div class="dk-b" inert><h4 class="dk-sr">${esc(t)}, source</h4>${back(id)}<div class="dk-acts">${id[0] === "c" ? `<a href="/stock-analysis#file=${encodeURIComponent(k)}">Open its file</a>${o.route ? `<a href="/stock-analysis#route=${encodeURIComponent(k)}">Walk its route</a>` : ""}` : ""}<button type="button" data-flip style="margin-left:auto">Turn back</button></div></div></div></article>`;
+  }
+  function mark(root, id){                       /* the star of every copy of this card, after a change */
+    const on = kept(id), t = front(id)[0];
+    root.querySelectorAll(".dk-card").forEach(c => { if(c.dataset.id !== id) return; c.classList.toggle("pinned", on); const b = c.querySelector(".dk-pin"); b.textContent = on ? "★" : "☆"; b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", pinLabel(t, on)); });
+  }
+  function flip(c, f){ const on = c.classList.toggle("flip"); c.querySelector(".dk-f").inert = on; c.querySelector(".dk-b").inert = !on; if(f) c.querySelector((on ? ".dk-b" : ".dk-f") + " [data-flip]").focus({preventScroll: true}); }
+  return {SEC, CO, valid, front, card, mark, flip};
+};
+Object.assign(SainheCards, {
+  START: ["m:vix", "m:erp", "m:hy_oas_us"],
+  REG: {MONDE: "World", USA: "USA", EU: "Europe", ASIE: "Asia"},
+  esc: s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),
+  num: x => typeof x === "number" && isFinite(x),
+  pc: (x, s) => SainheCards.num(x) ? (x < 0 ? "−" : s ? "+" : "") + Math.abs(x * 100).toFixed(1) + "%" : "N/D",
+  neg: x => String(x).replace("-", "−"),
+  /* the reader's desk, in this browser only. read: null when nothing was ever kept · write: false when the browser refuses */
+  read: () => { try{ const v = JSON.parse(localStorage.getItem("sainhe_desk")); return Array.isArray(v) ? v.filter(x => typeof x === "string") : null; }catch(e){ return null; } },
+  write: l => { try{ localStorage.setItem("sainhe_desk", JSON.stringify(l)); return true; }catch(e){ return false; } },
+  load: () => fetch("/data/decks.json", {cache: "no-cache"}).then(r => { if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+});
+{% endraw %}</script>
