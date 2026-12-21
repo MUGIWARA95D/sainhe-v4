@@ -23,7 +23,7 @@
     {% for p in site_pages %}
     <div class="np-cat">
       <h2><a href="{{ p.path }}" data-page="{{ loop.index0 }}">{{ 'Get in Touch' if p.id == 'contact' else p.title or 'Dashboard' }}</a></h2>
-      <ul>{% for l in p.nav %}<li><a href="{{ p.path }}{{ l.href }}">{{ l.label }}</a></li>{% endfor %}</ul>
+      <ul{% if p.id == current_page %} aria-label="Sections of this page"{% endif %}>{% for l in p.nav %}<li><a href="{{ p.path }}{{ l.href }}">{{ l.label }}</a></li>{% endfor %}</ul>
     </div>
     {% endfor %}
   </nav>
@@ -76,6 +76,7 @@
     each('.np-cat', function(c){
       var h = c.querySelector('h2 a'), here = h.dataset.page === page;
       here ? h.setAttribute('aria-current', 'page') : h.removeAttribute('aria-current');
+      here ? c.querySelector('ul').setAttribute('aria-label', 'Sections of this page') : c.querySelector('ul').removeAttribute('aria-label');
       Array.prototype.forEach.call(c.querySelectorAll('li a'), function(a){
         here && on && a.hash === on.hash ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'); });
     });
