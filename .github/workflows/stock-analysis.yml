@@ -105,9 +105,7 @@ jobs:
         run: |
           python tests/test_pipeline.py
           python tests/test_full.py
-
-      - name: Front tests (Stock Analysis, Node)
-        run: node tests_front/test_calc.js
+          python tests/test_crisis_fx.py
 
       - name: Stock Analysis (EDGAR 10-K/20-F + ESEF)
         working-directory: sainhe_backend
@@ -123,6 +121,11 @@ jobs:
       - name: Portfolio Sim (USD, EUR, CHF, HKD)
         working-directory: sainhe_backend
         run: python portfolio_runner.py
+
+      # Après le calcul, avant la publication : teste les données du jour. Placé avant, il testait
+      # celles de la veille : une donnée défectueuse bloquait la récupération qui devait la réparer.
+      - name: Front tests (Stock Analysis, Node)
+        run: node tests_front/test_calc.js
 
       - name: Contrôle qualité
         id: quality
