@@ -49,22 +49,31 @@ M = {
  "small_targets":     ("pages",    3, 0, "Buttons under 24 px on a phone"),
  "overflow":          ("pages",    4, 0, "Pages wider than the screen"),
  "cut_text":          ("pages",    3, 0, "Texts cut without a way to read the rest"),
- "bad_words":         ("pages",    5, 0, "« undefined », « NaN », « null » on screen"),
- "empty_charts":      ("pages",    4, 0, "Charts drawn empty"),
- "js_errors":         ("pages",    4, 0, "Script errors"),
- "bad_requests":      ("pages",    4, 0, "Files the page asks for and does not get"),
  "no_name":           ("pages",    3, 0, "Buttons, links or images a screen reader cannot name"),
  "no_label":          ("pages",    3, 0, "Form fields without a label"),
  "headings":          ("pages",    2, 0, "Titles that skip a level"),
  "double_ids":        ("pages",    2, 0, "Identifiers used twice in a page"),
  "weight_kb":         ("pages",    3, 600, "Heaviest page, KB received"),
  "lcp_ms":            ("pages",    3, 2500, "Slowest main content, milliseconds"),
- "cls":               ("pages",    3, 0.1, "Largest layout shift"),
  "blocking_ms":       ("pages",    3, 200, "Longest time the page does not answer, milliseconds"),
+ "ghost_debt":        ("method",   5, 0, "Companies with no debt in the cost of capital although they pay interest"),
+ "avoidable_proxy":   ("method",   5, 0, "Stand-in rates used although the currency's own rate is published"),
+ "range_outside":     ("method",   4, 0, "Published value ranges that do not hold their own central value"),
+ "growth_at_wacc":    ("method",   3, 0, "Implied growth within one point of the cost of capital, not flagged"),
+ "advice_tone":       ("method",   4, 0, "Words telling the reader what to buy or sell"),
  "dead_links":        ("http",     4, 0, "Links that lead nowhere"),
  "missing_headers":   ("http",     4, 0, "Protections missing from the answers (6 expected)"),
 }
 assert len(M) == 40
+# Measured every time but left out of the eighty and their marks: they never found anything (replaced on 21 Dec 2026).
+# One that goes beyond its limit still becomes a task at once.
+SILENT = {
+ "bad_words":         ("pages",    5, 0, "« undefined », « NaN », « null » on screen"),
+ "empty_charts":      ("pages",    4, 0, "Charts drawn empty"),
+ "js_errors":         ("pages",    4, 0, "Script errors"),
+ "bad_requests":      ("pages",    4, 0, "Files the page asks for and does not get"),
+ "cls":               ("pages",    3, 0.1, "Largest layout shift"),
+}
 res = {}
 
 
@@ -164,7 +173,7 @@ def calc():
 
 
 def engine():
-    T = [("sainhe_backend", "tests/test_pipeline.py"), ("sainhe_backend", "tests/test_crisis_fx.py"), (".", "tests/test_fetch_prices.py"), (".", "tests/test_workflow_queue.py"), (".", "tests/test_audit_values.py"), (".", "tests_front/test_measures.mjs")]
+    T = [("sainhe_backend", "tests/test_pipeline.py"), ("sainhe_backend", "tests/test_crisis_fx.py"), (".", "tests/test_fetch_prices.py"), (".", "tests/test_workflow_queue.py"), (".", "tests/test_audit_values.py"), (".", "tests/test_measures_checks.py"), (".", "tests_front/test_measures.mjs")]
     with ThreadPoolExecutor(3) as ex: put("engine_failures", [f for (d, f), (c, _) in zip(T, ex.map(lambda t: cmd(NODE if t[1].endswith(".mjs") else sys.executable, t[1], cwd=ROOT / t[0]), T)) if c])
 
 
@@ -208,9 +217,23 @@ def http():
 
 import measure_site_b as setb                       # noqa: E402  (needs the helpers above)
 GROUPS = {f.__name__: f for f in (audit, plant, facts, lab, calc, engine, contract, pages, http)} | setb.bind(put, get, cmd, NODE, A, ROOT, res)
-ALL = M | setb.M
+ALL = M | setb.M | SILENT | setb.SILENT
 # what must never wait for its day: a wrong or late figure, a broken calculation, lost content
 DAILY = [k for k, m in M.items() if m[1] == 5]
+
+
+def method():
+    from measure_checks import advice, avoidable_proxy, ghost_debt, growth_at_wacc, range_outside
+    sys.path.insert(0, str(ROOT / "sainhe_backend")); from config import RF_FRED_SERIES_BY_CURRENCY as S    # noqa: E402
+    vm = J("/data/stock/valuation_map.json"); R = {}
+    with ThreadPoolExecutor(6) as ex:
+        for t, r in zip([x["ticker"] for x in vm["rows"]], ex.map(lambda t: J(f"/data/stock/{t}_report.json"), [x["ticker"] for x in vm["rows"]])): R[t] = r
+    put("ghost_debt", [x for t, r in R.items() for x in ghost_debt(t, r)]); put("avoidable_proxy", [x for t, r in R.items() for x in avoidable_proxy(t, r, S)])
+    put("range_outside", [x for t, r in R.items() for x in range_outside(t, r)]); put("growth_at_wacc", [x for t, r in R.items() for x in growth_at_wacc(t, r)])
+    put("advice_tone", [x for p in ("/", "/stock-analysis", "/learn", "/contact") for x in advice(p, get(A.pages + p).text)])
+
+
+GROUPS["method"] = method
 
 
 def rank(k):
@@ -232,15 +255,15 @@ if __name__ == "__main__":
     if A.only:
         go(ALL[A.only][0]); r = res[A.only]; lim = A.max if A.max is not None else ALL[A.only][2]; ok = r["value"] is not None and r["value"] <= lim
         print("\n".join("  " + w for w in r["where"])); print(f"{A.only}: {r['value']} (limit {lim:g}) {'ok' if ok else 'NOT ok'}"); sys.exit(0 if ok else 1)
-    keys = list(M) if A.set == "A" else list(setb.M) + DAILY
+    keys = (list(M) if A.set == "A" else list(setb.M) + DAILY) + list(SILENT if A.set == "A" else setb.SILENT)
     groups = list(dict.fromkeys(ALL[k][0] for k in keys))
     if A.set == "A": go("pages")                    # alone: the speed figures would measure the neighbours
     else: go("reader"); go("api")
     with ThreadPoolExecutor(8) as ex: list(ex.map(go, [g for g in groups if g not in ("reader", "api", "plant") and (A.set == "B" or g != "pages")]))
     if "plant" in groups: go("plant")
-    out = [{"id": k, "what": ALL[k][3], "gravity": ALL[k][1], "limit": ALL[k][2], **res[k], "rank": rank(k)} for k in keys]
+    out = [{"id": k, "what": ALL[k][3], "gravity": ALL[k][1], "limit": ALL[k][2], **res[k], "rank": rank(k), "silent": k in SILENT or k in setb.SILENT} for k in keys]
     out.sort(key=lambda r: -r["rank"])
     for r in out: print(f"{'?' if r['value'] is None else '✗' if r['rank'] else '✓'} {r['rank']:5.1f}  {r['id']:16s} {str(r['value']):>6s}  (limit {r['limit']:g})  {r['what']}")
     good = sum(1 for r in out if r["value"] is not None and not r["rank"])
-    print(f"measures, set {A.set}: {good}/{len(out)} within their limit · {sum(r['value'] is None for r in out)} not taken · {time.time() - t0:.0f} s · worst: {', '.join(r['id'] for r in out[:5] if r['rank'])}")
+    print(f"measures, set {A.set}: {good}/{len(out)} within (silent guards included) their limit · {sum(r['value'] is None for r in out)} not taken · {time.time() - t0:.0f} s · worst: {', '.join(r['id'] for r in out[:5] if r['rank'])}")
     if A.out: Path(A.out).write_text(json.dumps({"date": datetime.now().isoformat(timespec="minutes"), "set": A.set, "commit": cmd("git", "rev-parse", "--short", "HEAD")[1].strip(), "data": A.data, "pages": A.pages, "measures": out}, ensure_ascii=False, indent=1), encoding="utf-8")

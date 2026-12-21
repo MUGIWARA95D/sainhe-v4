@@ -34,11 +34,11 @@ M = {
  "hidden_pages":        ("found",   4, 0, "Pages search engines are told to ignore"),
  "soft_404":            ("found",   4, 0, "Wrong addresses answered as if they existed"),
  "double_addresses":    ("found",   3, 0, "The same page served at two addresses"),
- "api_failures":        ("api",     4, 0, "API addresses that do not answer"),
- "mcp_failures":        ("api",     4, 0, "MCP tools that fail"),
- "api_slow_ms":         ("api",     3, 1000, "Slowest API answer, milliseconds (median of three)"),
- "facts_no_source":     ("api",     4, 0, "Published figures without a source or a date"),
- "llms_dead_links":     ("api",     3, 0, "Dead links in llms.txt"),
+ "guardrails_open":     ("guard",   5, 0, "What does not stop the night loop from reaching production"),
+ "restore_untested":    ("guard",   4, 0, "Database restore never tried by a test"),
+ "upload_unguarded":    ("guard",   4, 0, "Database upload that does not compare rows with the copy it replaces"),
+ "mcp_batch_unlimited": ("guard",   3, 0, "MCP accepts a batch of 25 requests in one call"),
+ "unpinned_code":       ("guard",   3, 0, "Outside code that can change without us: actions not fixed to a commit, scripts without integrity"),
  "silent_news":         ("runs",    3, 0, "News sources that gave nothing in the last build"),
  "failed_runs":         ("runs",    4, 0, "Automatic runs failed or cancelled in seven days"),
  "longest_gap_h":       ("runs",    4, 12, "Longest time without a successful data run in seven days, hours"),
@@ -49,6 +49,13 @@ M = {
  "orphan_templates":    ("code",    2, 0, "Templates no page uses"),
 }
 assert len(M) == 40
+SILENT = {                                         # still measured, out of the marks (21 Dec 2026)
+ "api_failures":        ("api",     4, 0, "API addresses that do not answer"),
+ "mcp_failures":        ("api",     4, 0, "MCP tools that fail"),
+ "api_slow_ms":         ("api",     3, 1000, "Slowest API answer, milliseconds (median of three)"),
+ "facts_no_source":     ("api",     4, 0, "Published figures without a source or a date"),
+ "llms_dead_links":     ("api",     3, 0, "Dead links in llms.txt"),
+}
 
 
 def bind(put, get, cmd, NODE, A, ROOT, res):
@@ -137,4 +144,17 @@ def bind(put, get, cmd, NODE, A, ROOT, res):
         tests = " ".join(t for f, t in txt.items() if "test" in f.lower()); put("untested_scripts", [f for f in txt if re.match(r"scripts/\w+\.py$", f) and not re.search(rf"\b{re.escape(f.split('/')[-1][:-3])}\b", tests)])
         used = " ".join(t for f, t in txt.items() if f.endswith((".html", ".py"))); put("orphan_templates", [f for f in txt if f.startswith("templates/partials/") and f.split("/")[-1] not in used])
 
-    return {f.__name__: f for f in (reader, found, api, runs, code)}
+    def guard():
+        from curl_cffi import requests as cr
+        from measure_checks import guardrails, unpinned
+        W = {p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8") for p in (ROOT / ".github/workflows").glob("*.yml")}
+        prot = {b: cmd("gh", "api", f"repos/MUGIWARA95D/sainhe-v4/branches/{b}/protection")[0] == 0 for b in ("main", "dev")}
+        ch = cmd("git", "diff", "--name-only", "origin/dev...origin/night")[1].split()
+        put("guardrails_open", guardrails(W.get(".github/workflows/sainhe.yml", ""), prot, ch))
+        put("restore_untested", [] if list(ROOT.glob("tests/test_restore*.py")) + list(ROOT.glob("sainhe_backend/tests/test_restore*.py")) else ["no test downloads a kept copy, checks it and builds the site from it"])
+        put("upload_unguarded", [] if re.search(r"COUNT\(", (ROOT / "scripts/gdrive_sync.py").read_text(encoding="utf-8")) else ["scripts/gdrive_sync.py upload checks integrity only: an empty or older base would replace the good one"])
+        r = cr.post(A.data + "/mcp", json=[{"jsonrpc": "2.0", "id": i, "method": "ping"} for i in range(25)], headers={"Accept": "application/json, text/event-stream"}, impersonate="chrome", timeout=30)
+        put("mcp_batch_unlimited", [f"a batch of 25 answered {r.status_code}"] if r.status_code == 200 else [])
+        put("unpinned_code", unpinned(W, {p: get(A.pages + p).text for p in PAGES}))
+
+    return {f.__name__: f for f in (reader, found, api, runs, code, guard)}

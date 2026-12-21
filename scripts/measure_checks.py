@@ -1,0 +1,61 @@
+"""Pure checks behind the « honest method » and « guardrails » measures (added 21 Dec 2026 after an independent audit):
+no network here, so tests/test_measures_checks.py can feed them known faults."""
+import re
+
+num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def ghost_debt(t, r):
+    """No debt in the cost of capital, yet interest is paid: the debt is missing (Nestlé, Ferrari on 21 Dec 2026)."""
+    w = r.get("drill_down", {}).get("wacc_detail", {}); cov = r.get("bloc_E_health", {}).get("interest_coverage")
+    return [f"{t}: debt 0 in the WACC, interest coverage {cov:.1f}"] if w.get("D") == 0 and num(cov) and 0 < cov < 1000 else []
+
+
+def avoidable_proxy(t, r, series):
+    """A stand-in rate used for a currency whose own rate has a known public source."""
+    w = r.get("drill_down", {}).get("wacc_detail", {})
+    return [f"{t}: {w.get('rf_currency')} uses {w.get('rf'):.4f} ({str(w.get('rf_source'))[:60]}), its own series {series[w.get('rf_currency')]} exists"] if w.get("rf_proxy") is True and w.get("rf_currency") in series else []
+
+
+def range_outside(t, r):
+    """A published range that does not hold its own central value, or whose low is above its high."""
+    a = r.get("bloc_A_verdict", {}); c, z = a.get("EPV", {}).get("epv_per_share"), a.get("EPV_confidence_range") or {}
+    lo, hi = z.get("low"), z.get("high")
+    if not (num(c) and num(lo) and num(hi)): return []
+    return [f"{t}: central {c:.2f} for {lo:.2f}–{hi:.2f}"] if lo > hi or not lo - 1e-6 <= c <= hi + 1e-6 else []
+
+
+def growth_at_wacc(t, r):
+    """Perpetual growth implied by the price within one point of the cost of capital, and not flagged."""
+    d = r.get("bloc_A_verdict", {}).get("reverse_dcf", {}); g, w = d.get("implied_g"), (d.get("inputs") or {}).get("wacc")
+    return [f"{t}: implied growth {g:.2%} for a WACC of {w:.2%}"] if num(g) and num(w) and w - g < 0.01 and not d.get("flag_unrealistic") else []
+
+
+ADVICE = re.compile(r"\b(?:buy|sell) (?:fear|greed|low|high|the dip|now)\b|\bthese are your candidates\b|\b(?:strong )?(?:buy|sell) signal\b|\bthat'?s when value appears\b"
+                    r"|\b(?:undervalued|overvalued|bargain|cheap stock|time to (?:buy|sell)|you should (?:buy|sell|own|avoid))\b|[\"'>](?:Attractive|Expensive)[\"'<]", re.I)
+SAFE = re.compile(r"(?:not|never|nor|no|neither) (?:[\w-]+ ){0,5}(?:recommend|advice|advise|signal)|does not recommend buying or selling", re.I)
+
+
+def advice(page, text):
+    """Words that tell the reader what to buy or sell. A sentence that says the site does NOT advise is left out."""
+    out = []
+    for m in ADVICE.finditer(text):
+        s = text[max(0, m.start() - 120):m.end() + 40]
+        if not SAFE.search(s): out.append(f"{page}: « {m.group(0).strip(chr(34) + chr(39) + '<>')} »")
+    return sorted(set(out))
+
+
+def unpinned(workflows, pages):
+    """Outside code that can change under us: GitHub actions not fixed to a commit, scripts without an integrity check."""
+    out = [f"{f}: {u}" for f, t in workflows.items() for u in re.findall(r"uses:\s*([\w./-]+@[\w.-]+)", t) if not re.search(r"@[0-9a-f]{40}$", u)]
+    out += [f"{p}: {s}" for p, h in pages.items() for s, tag in ((re.search(r'src="([^"]+)"', x).group(1), x) for x in re.findall(r"<script\b[^>]*\bsrc=\"https?://[^\"]+\"[^>]*>", h)) if "integrity=" not in tag]
+    return sorted(set(out))
+
+
+def guardrails(workflow, protected, night_changes):
+    """What stops the night loop from reaching production: separate deploy key, protected branches, guard files left alone."""
+    out = []
+    if "refs/heads/night" in workflow and "CF_API_TOKEN_NIGHT" not in workflow: out.append("the night build holds the key that also publishes sainhe.com")
+    out += [f"branch {b} not protected" for b, ok in protected.items() if not ok]
+    out += [f"night changes {f}, a guard file" for f in night_changes if re.match(r"\.github/|scripts/gdrive_sync\.py$|edge/", f)]
+    return out
