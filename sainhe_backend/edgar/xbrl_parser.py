@@ -61,6 +61,7 @@ TAG_MAP: dict[str, list[str]] = {
     # st_debt : COMPOSÉ dans _compose_debt() (une seule valeur par tag ne suffit pas :
     # Apple = CommercialPaper + LongTermDebtCurrent ; KO = CP + OtherShortTerm + courant LT).
     "_debt_current": ["DebtCurrent"],
+    "_borrowings_total": [],              # IFRS only (see IFRS_TAG_MAP)
     "_st_borrowings": ["ShortTermBorrowings"],
     "_commercial_paper": ["CommercialPaper"],
     "_other_st_borrowings": ["OtherShortTermBorrowings"],
@@ -143,6 +144,8 @@ IFRS_TAG_MAP: dict[str, list[str]] = {
     "_ltd_current": ["CurrentPortionOfLongtermBorrowings"],
     "lt_debt": ["NoncurrentPortionOfNoncurrentBorrowings", "NoncurrentPortionOfLongtermBorrowings",
                 "LongtermBorrowings", "NoncurrentBorrowings"],
+    # Ferrari ne publie que le total (ifrs-full Borrowings, 2,884 G€ en 2025) : sans lui, dette 0 malgré 41 M€ d'intérêts.
+    "_borrowings_total": ["Borrowings"],
     "total_liabilities": ["Liabilities"],
     "equity": ["EquityAttributableToOwnersOfParent", "Equity"],
     "_equity_total": ["Equity"],
@@ -376,7 +379,7 @@ def _compose_debt(cd: "CompanyData") -> None:
     """
     s = cd.series
     comp = {k: s.pop(k, {}) for k in ("_debt_current", "_st_borrowings", "_commercial_paper",
-                                       "_other_st_borrowings", "_ltd_current")}
+                                       "_other_st_borrowings", "_ltd_current", "_borrowings_total")}
     years = set().union(*[set(v) for v in comp.values()])
     st: dict[int, DataPoint] = {}
     for y in sorted(years):
@@ -396,6 +399,10 @@ def _compose_debt(cd: "CompanyData") -> None:
                               form=ref.form, tag="+".join(p.tag for p in parts))
     if st:
         s["st_debt"] = st
+    for y, dp in comp["_borrowings_total"].items():      # only the total is published: all of it, as long-term debt
+        if y not in st and y not in s.get("lt_debt", {}):
+            s.setdefault("lt_debt", {})[y] = DataPoint(value=dp.value, fy=y, end=dp.end, accn=dp.accn, form=dp.form,
+                                                       tag="Borrowings (total, current part not published apart)")
     for y, dp in list(s.get("lt_debt", {}).items()):
         cur = comp["_ltd_current"].get(y)
         if dp.tag == "LongTermDebt" and cur is not None and dp.value > cur.value:

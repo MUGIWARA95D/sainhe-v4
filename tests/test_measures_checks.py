@@ -37,5 +37,6 @@ case("a CDN script without integrity", unpinned({}, {"/": '<script src="https://
 case("night with the production key", guardrails("refs/heads/night ... CF_API_TOKEN", {"main": True}, []), True)
 case("night changing the workflows", guardrails("", {"main": True}, [".github/workflows/sainhe.yml"]), True)
 case("unprotected main", guardrails("", {"main": False}, []), True)
+case("no guard on the night worktree", guardrails("refs/heads/night CF_API_TOKEN_NIGHT", {"main": True}, [], False), True)
 case("all guarded: sound", guardrails("refs/heads/night CF_API_TOKEN_NIGHT", {"main": True, "dev": True}, ["templates/learn.html"]), False)
 print(f"measures checks: {'all good' if not bad else str(bad) + ' to fix'}"); sys.exit(1 if bad else 0)

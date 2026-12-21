@@ -8,6 +8,7 @@ Repli documenté : config.DEFAULT_RISK_FREE si le site est injoignable ou la val
 macro.json est lu une seule fois par exécution (cache en mémoire).
 """
 from __future__ import annotations
+import time
 import logging
 import os
 import requests
@@ -49,8 +50,18 @@ def _fred_rate(series: str | None) -> tuple[float, str] | None:
         return _cache[key]
     out = None
     try:
-        r = requests.get(config.FRED_CSV_URL.format(series=series), timeout=15)
-        r.raise_for_status()
+        # FRED refuses quick bursts (403): the 19 Dec 2026 run read the CHF rate in its tests, was refused a minute later
+        # and fell back on the US rate without a word. Ask again after a pause before giving up.
+        for pause in config.FRED_RETRY_PAUSES:
+            time.sleep(pause)
+            try:
+                r = requests.get(config.FRED_CSV_URL.format(series=series), timeout=15)
+                r.raise_for_status()
+                break
+            except Exception as e:
+                last = e
+        else:
+            raise last
         for line in reversed(r.text.strip().splitlines()[1:]):
             d, _, v = line.partition(",")
             try:

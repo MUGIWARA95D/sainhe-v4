@@ -1,6 +1,7 @@
 """Set B: forty more measures, from another angle. Set A asks « is it right, does it work? »; set B asks « does it serve the
 reader, does it hold when something goes wrong, can it be found, can it be maintained? ». Same rules: see measure_site.py."""
 import json, re, subprocess, time
+from pathlib import Path
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -150,7 +151,9 @@ def bind(put, get, cmd, NODE, A, ROOT, res):
         W = {p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8") for p in (ROOT / ".github/workflows").glob("*.yml")}
         prot = {b: cmd("gh", "api", f"repos/MUGIWARA95D/sainhe-v4/branches/{b}/protection")[0] == 0 for b in ("main", "dev")}
         ch = cmd("git", "diff", "--name-only", "origin/dev...origin/night")[1].split()
-        put("guardrails_open", guardrails(W.get(".github/workflows/sainhe.yml", ""), prot, ch))
+        hp = cmd("git", "config", "--worktree", "--get", "core.hooksPath")[1].strip()
+        hook = bool(hp) and (Path(hp) / "pre-push").exists() and "refs/heads/night" in (Path(hp) / "pre-push").read_text(encoding="utf-8")
+        put("guardrails_open", guardrails(W.get(".github/workflows/sainhe.yml", ""), prot, ch, hook))
         put("restore_untested", [] if list(ROOT.glob("tests/test_restore*.py")) + list(ROOT.glob("sainhe_backend/tests/test_restore*.py")) else ["no test downloads a kept copy, checks it and builds the site from it"])
         put("upload_unguarded", [] if re.search(r"COUNT\(", (ROOT / "scripts/gdrive_sync.py").read_text(encoding="utf-8")) else ["scripts/gdrive_sync.py upload checks integrity only: an empty or older base would replace the good one"])
         r = cr.post(A.data + "/mcp", json=[{"jsonrpc": "2.0", "id": i, "method": "ping"} for i in range(25)], headers={"Accept": "application/json, text/event-stream"}, impersonate="chrome", timeout=30)

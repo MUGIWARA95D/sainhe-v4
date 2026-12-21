@@ -50,8 +50,11 @@ YF_MAP: dict[str, tuple[str, list[str], bool]] = {
     "intangibles":        ("balance", ["Other Intangible Assets"], False),
     "ap":                 ("balance", ["Accounts Payable", "Payables"], False),
     "current_liabilities": ("balance", ["Current Liabilities"], False),
-    "lt_debt":            ("balance", ["Long Term Debt"], False),
-    "st_debt":            ("balance", ["Current Debt"], False),
+    # Repli quand Yahoo ne publie que le total « avec leasings » (Nestlé : pas de « Long Term Debt », 46,25 G CHF sous
+    # « Long Term Debt And Capital Lease Obligation »). Sans lui, la dette valait 0 alors que Nestlé paie 1,8 G d'intérêts.
+    # Le tag yahoo:… garde la trace : les leasings sont alors inclus.
+    "lt_debt":            ("balance", ["Long Term Debt", "Long Term Debt And Capital Lease Obligation"], False),
+    "st_debt":            ("balance", ["Current Debt", "Current Debt And Capital Lease Obligation"], False),
     "total_liabilities":  ("balance", ["Total Liabilities Net Minority Interest"], False),
     "equity":             ("balance", ["Stockholders Equity", "Common Stock Equity"], False),
     "minority_interest":  ("balance", ["Minority Interest"], False),

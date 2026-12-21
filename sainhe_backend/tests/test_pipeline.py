@@ -385,5 +385,38 @@ check_true("valuation map : compte ROIC > WACC cohérent avec la série",
 # bloquait le « git pull --rebase » du job hebdomadaire (run 44952654312).
 os.makedirs(os.path.join(os.path.dirname(__file__), "out"), exist_ok=True)
 report_builder.save(rep, os.path.join(os.path.dirname(__file__), "out", "TESTCO_report_sample.json"))
+# ── Lectures réparées le 21 déc. 2026 (audit indépendant) ─────────────────────
+# 1. FRED refuse puis répond : le taux suisse est lu, pas remplacé par le taux américain
+_calls = {"n": 0}
+class _R:
+    text = "observation_date,IRLTLT01CHM156N\n2026-10-01,0.510\n2026-11-01,0.580\n"
+    def raise_for_status(self): pass
+def _flaky(url, timeout=15):
+    _calls["n"] += 1
+    if _calls["n"] < 3: raise RuntimeError("403 Forbidden")
+    return _R()
+import config
+_old_get, _old_pauses = market_inputs.requests.get, config.FRED_RETRY_PAUSES
+market_inputs.requests.get, config.FRED_RETRY_PAUSES = _flaky, (0, 0, 0, 0)
+market_inputs._cache.pop("fred_TESTSERIES", None)
+check("FRED refusé deux fois puis lu : 0,58 %", (market_inputs._fred_rate("TESTSERIES") or (None,))[0], 0.0058, 1e-9)
+market_inputs.requests.get, config.FRED_RETRY_PAUSES = _old_get, _old_pauses
+# 2. Yahoo sans « Long Term Debt » (Nestlé 2025) : le total avec leasings est lu
+_bs = _pd.DataFrame({_pd.Timestamp("2025-12-31"): [46.25e9, 11.61e9]}, index=["Long Term Debt And Capital Lease Obligation", "Current Debt And Capital Lease Obligation"])
+_nes = _ys.company_from_frames("NESN.SW", {"balance": _bs}, "CHF")
+check("Nestlé : dette LT lue sur la ligne avec leasings", _nes.series["lt_debt"][2025].value, 46.25e9, 1)
+check("Nestlé : dette courante lue aussi", _nes.series["st_debt"][2025].value, 11.61e9, 1)
+_bs2 = _pd.DataFrame({_pd.Timestamp("2025-12-31"): [1.79e9, 1.92e9]}, index=["Long Term Debt", "Long Term Debt And Capital Lease Obligation"])
+check("la ligne sans leasings reste préférée quand elle existe", _ys.company_from_frames("X", {"balance": _bs2}, "EUR").series["lt_debt"][2025].value, 1.79e9, 1)
+# 3. IFRS qui ne publie que le total des emprunts (Ferrari 2025)
+from edgar import xbrl_parser as _xp
+_cdf = _CD(ticker="RACE", cik=0); _cdf.series["_borrowings_total"] = {2025: _DP(value=2.884e9, fy=2025, end="2025-12-31", accn="a", form="20-F", tag="Borrowings")}
+_xp._compose_debt(_cdf)
+check("Ferrari : le total des emprunts devient la dette", _cdf.series["lt_debt"][2025].value, 2.884e9, 1)
+_cdg = _CD(ticker="X", cik=0); _cdg.series["lt_debt"] = {2025: _DP(value=5.0, fy=2025, end="2025-12-31", accn="a", form="20-F", tag="NoncurrentBorrowings")}
+_cdg.series["_borrowings_total"] = {2025: _DP(value=9.0, fy=2025, end="2025-12-31", accn="a", form="20-F", tag="Borrowings")}
+_xp._compose_debt(_cdg)
+check("le détail publié reste préféré au total", _cdg.series["lt_debt"][2025].value, 5.0, 1e-9)
+
 print(f"\n{'='*60}\nRÉSULTAT : {PASS} ✓ / {FAIL} ✗")
 sys.exit(1 if FAIL else 0)

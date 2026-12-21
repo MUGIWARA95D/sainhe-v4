@@ -52,10 +52,11 @@ def unpinned(workflows, pages):
     return sorted(set(out))
 
 
-def guardrails(workflow, protected, night_changes):
+def guardrails(workflow, protected, night_changes, hook_ok=True):
     """What stops the night loop from reaching production: separate deploy key, protected branches, guard files left alone."""
     out = []
     if "refs/heads/night" in workflow and "CF_API_TOKEN_NIGHT" not in workflow: out.append("the night build holds the key that also publishes sainhe.com")
+    if not hook_ok: out.append("no pre-push guard in the night worktree (pushes elsewhere, or guard files, would go through)")
     out += [f"branch {b} not protected" for b, ok in protected.items() if not ok]
     out += [f"night changes {f}, a guard file" for f in night_changes if re.match(r"\.github/|scripts/gdrive_sync\.py$|edge/", f)]
     return out

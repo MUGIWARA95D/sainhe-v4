@@ -253,6 +253,7 @@ RF_FRED_SERIES_BY_CURRENCY = {"CHF": "IRLTLT01CHM156N", "KRW": "IRLTLT01KRM156N"
                               "NOK": "IRLTLT01NOM156N", "DKK": "IRLTLT01DKM156N", "AUD": "IRLTLT01AUM156N",
                               "CAD": "IRLTLT01CAM156N"}
 FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
+FRED_RETRY_PAUSES = (0, 10, 30, 60)    # seconds before each try: FRED refuses bursts
 # Devises ancrées au dollar : le US 10Y est un substitut défendable (signalé comme tel)
 RF_USD_PEGS = {"SAR": "riyal pegged to the dollar at 3.75", "HKD": "Hong Kong dollar pegged to the dollar",
                "AED": "dirham pegged to the dollar"}
