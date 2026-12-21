@@ -1,6 +1,7 @@
-"""Forty measures of the site: each one a number, a limit, and where it hurts. A change without a measure is not progress.
+"""Two sets of forty measures: each one a number, a limit, and where it hurts. A change without a measure is not progress.
+A, here: is it right, does it work? B, measure_site_b.py: does it serve, hold, get found, stay simple?
 
-  python scripts/measure_site.py [--data https://sainhe.com] [--pages https://night.sainhe.pages.dev] [--out m.json]
+  python scripts/measure_site.py [--set A|B] [--data https://sainhe.com] [--pages https://night.sainhe.pages.dev] [--out m.json]
   python scripts/measure_site.py --only contrast_dark --max 200      proof of a repair: exit 0 if the measure is at 200 or less
 
 Figures are read on the live site (night is only rebuilt when something is pushed), pages on night (repairs land there).
@@ -17,7 +18,7 @@ from curl_cffi import requests as cr
 ROOT = Path(__file__).resolve().parent.parent
 ap = argparse.ArgumentParser()
 ap.add_argument("--data", default="https://sainhe.com"); ap.add_argument("--pages", default="https://night.sainhe.pages.dev")
-ap.add_argument("--out"); ap.add_argument("--only"); ap.add_argument("--max", type=float)
+ap.add_argument("--set", choices=("A", "B"), default="A"); ap.add_argument("--out"); ap.add_argument("--only"); ap.add_argument("--max", type=float)
 A = ap.parse_args()
 
 #  id                  group     gravity limit  what is counted
@@ -163,8 +164,8 @@ def calc():
 
 
 def engine():
-    T = [("sainhe_backend", "tests/test_pipeline.py"), ("sainhe_backend", "tests/test_crisis_fx.py"), (".", "tests/test_fetch_prices.py"), (".", "tests/test_workflow_queue.py"), (".", "tests/test_audit_values.py")]
-    with ThreadPoolExecutor(3) as ex: put("engine_failures", [f for (d, f), (c, _) in zip(T, ex.map(lambda t: cmd(sys.executable, t[1], cwd=ROOT / t[0]), T)) if c])
+    T = [("sainhe_backend", "tests/test_pipeline.py"), ("sainhe_backend", "tests/test_crisis_fx.py"), (".", "tests/test_fetch_prices.py"), (".", "tests/test_workflow_queue.py"), (".", "tests/test_audit_values.py"), (".", "tests_front/test_measures.mjs")]
+    with ThreadPoolExecutor(3) as ex: put("engine_failures", [f for (d, f), (c, _) in zip(T, ex.map(lambda t: cmd(NODE if t[1].endswith(".mjs") else sys.executable, t[1], cwd=ROOT / t[0]), T)) if c])
 
 
 def contract():
@@ -205,31 +206,41 @@ def http():
                                           ("X-Content-Type-Options", "x-content-type-options" in h), ("Referrer-Policy", "referrer-policy" in h), ("Permissions-Policy", "permissions-policy" in h)) if not ok])
 
 
+import measure_site_b as setb                       # noqa: E402  (needs the helpers above)
+GROUPS = {f.__name__: f for f in (audit, plant, facts, lab, calc, engine, contract, pages, http)} | setb.bind(put, get, cmd, NODE, A, ROOT, res)
+ALL = M | setb.M
+# what must never wait for its day: a wrong or late figure, a broken calculation, lost content
+DAILY = [k for k, m in M.items() if m[1] == 5]
+
+
 def rank(k):
-    _, g, lim, _ = M[k]; r = res.get(k)
+    _, g, lim, _ = ALL[k]; r = res.get(k)
     if not r or r["value"] is None or r["value"] <= lim: return 0
     over = r["value"] - lim if lim == 0 else r["value"] / lim * 10
     return round(g * 10 + min(9, 3 * math.log10(1 + over)), 1)
 
 
 def go(g):
-    try: globals()[g]()
+    try: GROUPS[g]()
     except Exception as e:                          # a measure that could not be taken is said, never counted as good
-        for k, m in M.items():
+        for k, m in ALL.items():
             if m[0] == g and k not in res: res[k] = {"value": None, "where": [f"not measured: {type(e).__name__}: {str(e)[:160]}"]}
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8"); t0 = time.time()
     if A.only:
-        go(M[A.only][0]); r = res[A.only]; lim = A.max if A.max is not None else M[A.only][2]; ok = r["value"] is not None and r["value"] <= lim
+        go(ALL[A.only][0]); r = res[A.only]; lim = A.max if A.max is not None else ALL[A.only][2]; ok = r["value"] is not None and r["value"] <= lim
         print("\n".join("  " + w for w in r["where"])); print(f"{A.only}: {r['value']} (limit {lim:g}) {'ok' if ok else 'NOT ok'}"); sys.exit(0 if ok else 1)
-    go("pages")                                     # alone: the speed figures would measure the neighbours
-    with ThreadPoolExecutor(8) as ex: list(ex.map(go, ["audit", "facts", "lab", "calc", "engine", "contract", "http"]))
-    go("plant")
-    out = [{"id": k, "what": M[k][3], "gravity": M[k][1], "limit": M[k][2], **res[k], "rank": rank(k)} for k in M]
+    keys = list(M) if A.set == "A" else list(setb.M) + DAILY
+    groups = list(dict.fromkeys(ALL[k][0] for k in keys))
+    if A.set == "A": go("pages")                    # alone: the speed figures would measure the neighbours
+    else: go("reader"); go("api")
+    with ThreadPoolExecutor(8) as ex: list(ex.map(go, [g for g in groups if g not in ("reader", "api", "plant") and (A.set == "B" or g != "pages")]))
+    if "plant" in groups: go("plant")
+    out = [{"id": k, "what": ALL[k][3], "gravity": ALL[k][1], "limit": ALL[k][2], **res[k], "rank": rank(k)} for k in keys]
     out.sort(key=lambda r: -r["rank"])
     for r in out: print(f"{'?' if r['value'] is None else '✗' if r['rank'] else '✓'} {r['rank']:5.1f}  {r['id']:16s} {str(r['value']):>6s}  (limit {r['limit']:g})  {r['what']}")
     good = sum(1 for r in out if r["value"] is not None and not r["rank"])
-    print(f"measures: {good}/40 within their limit · {sum(r['value'] is None for r in out)} not taken · {time.time() - t0:.0f} s · worst: {', '.join(r['id'] for r in out[:5] if r['rank'])}")
-    if A.out: Path(A.out).write_text(json.dumps({"date": datetime.now().isoformat(timespec="minutes"), "data": A.data, "pages": A.pages, "measures": out}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"measures, set {A.set}: {good}/{len(out)} within their limit · {sum(r['value'] is None for r in out)} not taken · {time.time() - t0:.0f} s · worst: {', '.join(r['id'] for r in out[:5] if r['rank'])}")
+    if A.out: Path(A.out).write_text(json.dumps({"date": datetime.now().isoformat(timespec="minutes"), "set": A.set, "data": A.data, "pages": A.pages, "measures": out}, ensure_ascii=False, indent=1), encoding="utf-8")

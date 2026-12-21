@@ -1,0 +1,16 @@
+/* A measure that sees nothing is worse than none. This page holds one known fault for each measure: every one must be seen.
+ *   node tests_front/test_measures.mjs */
+import { createServer } from "node:http";
+import { execFile } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const here = (f) => fileURLToPath(new URL(f, import.meta.url)), html = readFileSync(here("bad_page/index.html"));
+const srv = createServer((q, r) => { const ok = q.url === "/" || q.url.startsWith("/?"); r.writeHead(ok ? 200 : 404, { "content-type": "text/html" }); r.end(ok ? html : "absent"); }); await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+const url = `http://127.0.0.1:${srv.address().port}`, run = (f) => new Promise((ok, ko) => execFile(process.execPath, [here(f), url, "/"], { timeout: 120000, maxBuffer: 1e7 }, (e, o) => (e && !o ? ko(e) : ok(JSON.parse(o)))));
+const [a, b] = await Promise.all([run("measure_pages.mjs"), run("measure_reader.mjs")]); srv.close();
+const MUST = { a: ["contrast_light", "contrast_dark", "tiny_text", "small_targets", "overflow", "cut_text", "bad_words", "empty_charts", "js_errors", "bad_requests", "no_name", "no_label", "headings", "double_ids"],
+  b: ["long_sentences", "unexplained_terms", "french_left", "double_words", "charts_no_source", "no_focus_ring", "keyboard_traps", "reflow_320", "tablet_overflow", "landscape_covered", "endless_motion", "words_without_script", "broken_without_data", "cookies", "undeclared_storage", "inline_script_kb"] };
+let bad = 0; for (const [s, r] of [["a", a], ["b", b]]) for (const k of MUST[s]) if (!(r[k]?.value > 0)) { bad++; console.log(`✗ set ${s.toUpperCase()}, ${k}: the known fault is not seen`); }
+if (b.landscape_covered.value < 40) { bad++; console.log("✗ landscape_covered:", b.landscape_covered.value); }
+console.log(`measures: ${MUST.a.length + MUST.b.length - bad}/${MUST.a.length + MUST.b.length} known faults seen`); process.exit(bad ? 1 : 0);

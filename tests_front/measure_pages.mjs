@@ -3,7 +3,7 @@
 import { openChrome } from "./content_contract.mjs";
 
 const URL0 = (process.argv[2] || "https://sainhe.com").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const PAGES = ["/", "/stock-analysis", "/learn", "/contact"], SIZES = { phone: [390, 844], desktop: [1440, 900] };
+const PAGES = process.argv[3]?.split(",") || ["/", "/stock-analysis", "/learn", "/contact"], SIZES = { phone: [390, 844], desktop: [1440, 900] };
 
 function inside(phone) {
   const cs = getComputedStyle, all = [...document.querySelectorAll("body *")].filter((e) => !e.closest("script,style,noscript,template"));
