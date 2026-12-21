@@ -9,39 +9,20 @@
       location.href='/';
     }
   })()" style="cursor:pointer">{{ site_name }}</span>
-  <nav class="hdr-nav">
-    <a href="#top" class="hdr-nav-menu"
-       onclick="event.preventDefault();event.stopPropagation();window.scrollTo({top:0,behavior:'smooth'});history.replaceState(history.state,'',location.pathname);">Menu</a>
+  {# The section links of the page: no longer shown here (the panel lists every page). The swipe engine rebuilds
+     them and each page marks the section in view on them: the panel reads that mark. #}
+  <nav class="hdr-nav" hidden>
+    <a href="#top" class="hdr-nav-menu">Menu</a>
     {% for link in page_nav %}
     <a href="{{ link.href }}">{{ link.label }}</a>
     {% endfor %}
   </nav>
   <div class="spacer"></div>
-  <!-- Currency dropdown -->
-  <div class="hdr-dd" id="dd-cur">
-    <button class="hdr-dd-btn" id="dd-cur-btn">{{ currency }}</button>
-    <div class="hdr-dd-menu">
-      {% for c in currencies %}
-      <div class="hdr-dd-item{% if c == currency %} active{% endif %}"
-           data-cur="{{ c }}"
-           onclick="window._sainheSetCurrency('{{ c }}')">{{ c }}</div>
-      {% endfor %}
-    </div>
-  </div>
-
-  <!-- Onboarding / guided tour replay -->
-  <button class="help-pill" id="onb-help" title="Take the guided tour" aria-label="Take the guided tour">?</button>
-
-  <!-- Column info toggle -->
-  <button class="ci-pill" id="ci-tgl" title="Toggle column hints" aria-label="Toggle column info">
-    <span class="ci-glyph">i</span>
-  </button>
-
-  <!-- Dark mode pill -->
   <button class="thm-pill" id="thm" title="Toggle theme" aria-label="Toggle dark mode">
     <span class="tp-sun">&#9728;</span>
     <span class="tp-moon">&#9790;</span>
   </button>
+  <button id="mb" type="button" aria-controls="nav-panel" aria-expanded="false" aria-label="Menu"><i></i><i></i><i></i></button>
 </header>
 <script>
 /* Pill header: lift-on-scroll (tighter shadow + stronger blur once you start scrolling) */
@@ -53,5 +34,4 @@
   window.addEventListener('scroll', upd, {passive:true});
 })();
 </script>
-
-{% include "partials/_msecbar.html" %}
+{% include "partials/_menu.html" %}

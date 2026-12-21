@@ -37,15 +37,6 @@
   border-top:1px dashed var(--border);padding-top:10px;line-height:1.45}
 .onb-trans b{color:var(--h)}
 
-/* ── header ? pill (matches ci-pill / thm-pill sizing) ── */
-.help-pill{
-  width:30px;height:30px;border-radius:50%;cursor:pointer;
-  border:1.5px solid var(--border);background:none;color:var(--muted);
-  font-family:Georgia,serif;font-weight:700;font-size:14px;line-height:1;
-  display:inline-flex;align-items:center;justify-content:center;transition:all .15s;
-}
-.help-pill:hover{border-color:var(--gold);color:var(--gold)}
-
 /* ── Layer 2: spotlight tour ──────────────────────────── */
 #onb-hole{
   position:fixed;border-radius:8px;pointer-events:none;z-index:9400;
@@ -131,11 +122,11 @@
   //    a step never highlights "nothing" when its primary target is hidden
   //    (e.g. .hdr-nav is display:none on mobile -> fall back to the Menu button).
   var STEPS = [
-    {sels:["#dd-cur"], title:"Display currency", body:"Switch prices between USD, EUR, CHF and HKD here. Everything is stored in USD and converted on the fly."},
+    {sels:["#dd-cur"], menu:true, title:"Display currency", body:"Switch prices between USD, EUR, CHF and HKD here. Everything is stored in USD and converted on the fly."},
     {sels:[".ci",".bib-wrap",".box-info-btn"], title:"The (i) marks", body:"Spot an italic (i) next to a metric? Click it to jump to the Learn page, right at the explanation for that exact signal."},
     {sels:["#page-dots"], title:"Navigate between pages", body:"There are 4 pages: Dashboard, Stock Analysis, Learn and Contact. Once the tour is closed: on mobile, swipe left or right anywhere on the page; on desktop, press the arrow keys or drag horizontally. The blue dot shows where you are - tap any dot to jump directly."},
     {sels:['a.hero-chip[href="/learn"]','a[href="/learn"]'], title:"Start with Learn", body:"New to markets? Learn explains every concept on the site in plain language. Look for the read-more links."},
-    {sels:["#onb-help"], title:"Replay anytime", body:"Click the ? button up here whenever you want to take this tour again."}
+    {sels:["#onb-help"], menu:true, title:"Replay anytime", body:"Click the ? button up here whenever you want to take this tour again."}
   ];
 
   // ── Pick the first selector that resolves to a *visible* element ──────────
@@ -179,7 +170,7 @@
   function startTour(){
     window.scrollTo({top:0, behavior:"instant"});
     // Keep only steps whose target is *visible* in the current viewport/layout.
-    active = STEPS.filter(function(s){ return firstVisible(s.sels) !== null; });
+    active = STEPS.filter(function(s){ return s.menu || firstVisible(s.sels) !== null; });
     if(!active.length) return;
     idx = 0;
     ov.classList.add("on"); ov.setAttribute("aria-hidden","false");
@@ -189,6 +180,7 @@
   }
   function endTour(){
     ov.classList.remove("on"); ov.setAttribute("aria-hidden","true");
+    window._sainheMenu(false);
     document.removeEventListener("keydown", onKey);
   }
   function onKey(e){
@@ -206,6 +198,7 @@
   }
   function showStep(){
     var step = active[idx];
+    window._sainheMenu(!!step.menu);          // two steps show a control of the menu panel
     var el = firstVisible(step.sels);
     // Element became hidden between filter and display (e.g. resize): skip
     if(!el){ next(); return; }
@@ -254,7 +247,7 @@
     clearTimeout(_rzt);
     _rzt = setTimeout(function(){
       var currentTitle = active[idx] && active[idx].title;
-      active = STEPS.filter(function(s){ return firstVisible(s.sels) !== null; });
+      active = STEPS.filter(function(s){ return s.menu || firstVisible(s.sels) !== null; });
       if(!active.length){ endTour(); return; }
       var newIdx = active.findIndex(function(s){ return s.title === currentTitle; });
       idx = newIdx >= 0 ? newIdx : Math.min(idx, active.length - 1);

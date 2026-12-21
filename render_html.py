@@ -435,6 +435,7 @@ def render(currency: str = DEFAULT_CURRENCY):
         "stock_analysis_live": stock_analysis_live,
         "stock_vmap"         : stock_vmap,
         "site_url"           : SITE_URL,
+        "site_pages"         : PAGES,          # menu panel: every page with its sections
         "build_date"         : ts_render[:10],
     }
 

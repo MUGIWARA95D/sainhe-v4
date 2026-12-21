@@ -1,0 +1,113 @@
+{# ═══ MENU PANEL (21 Dec 2026), as in the approved mockup: every page with its sections already open, then the reader's
+   own settings. Outside <main>, it survives page swaps. Test: tests_front/test_menu.mjs #}
+<div id="nav-veil"></div>
+<div id="nav-panel" role="dialog" aria-label="Menu: all pages and sections" data-no-swipe inert>
+  <section class="np-prof" aria-labelledby="np-prof-t">
+    <h2 id="np-prof-t">My profile</h2>
+    <p>Your choices are kept in this browser only. SAINHE has no accounts.</p>
+    <div class="np-set"><span>Currency</span>
+      <div class="np-seg" id="dd-cur" role="group" aria-label="Display currency">
+        {% for c in currencies %}<button type="button" data-cur="{{ c }}" aria-pressed="{{ 'true' if c == currency else 'false' }}">{{ c }}</button>{% endfor %}
+      </div></div>
+    <div class="np-set"><span>Theme</span>
+      <div class="np-seg" id="np-theme" role="group" aria-label="Theme">
+        <button type="button" data-theme-set="light" aria-pressed="true">Light</button><button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+      </div></div>
+    <div class="np-set"><span>Help</span>
+      <div class="np-seg">
+        <button type="button" class="ci-pill" id="ci-tgl" title="Toggle column hints" aria-label="Toggle column info"><span class="ci-glyph">i</span> marks</button>
+        <button type="button" id="onb-help" title="Take the guided tour" aria-label="Take the guided tour"><b aria-hidden="true">?</b> Guided tour</button>
+      </div></div>
+  </section>
+  <nav class="np-grid" aria-label="All pages and sections">
+    {% for p in site_pages %}
+    <div class="np-cat">
+      <h2><a href="{{ p.path }}" data-page="{{ loop.index0 }}">{{ 'Get in Touch' if p.id == 'contact' else p.title or 'Dashboard' }}</a></h2>
+      <ul>{% for l in p.nav %}<li><a href="{{ p.path }}{{ l.href }}">{{ l.label }}</a></li>{% endfor %}</ul>
+    </div>
+    {% endfor %}
+  </nav>
+</div>
+<style>{% raw %}
+.hdr-nav{display:none}
+#hdr{padding-right:6px}
+#hdr .thm-pill{position:relative;height:44px;background:none;border:0;padding:0 7px}
+#hdr .thm-pill::after{content:"";position:absolute;inset:10px 0;border:1px solid var(--border);border-radius:20px;pointer-events:none}
+#hdr .thm-pill:hover::after{border-color:var(--gold)}
+#mb{width:46px;height:44px;flex:none;display:grid;gap:5px;align-content:center;justify-items:center;background:none;border:0;border-radius:50%;cursor:pointer}
+#mb:hover{background:var(--gold-bg)}
+#mb i{display:block;width:22px;height:2px;border-radius:2px;background:var(--h);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.nav-open #mb i:nth-child(1){transform:translateY(7px) rotate(45deg)}.nav-open #mb i:nth-child(2){opacity:0}.nav-open #mb i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+#hdr button:focus-visible,#nav-panel :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#nav-veil{position:fixed;inset:0;z-index:97;background:rgba(30,12,2,.5);opacity:0;pointer-events:none;transition:opacity .3s}
+.nav-open #nav-veil{opacity:1;pointer-events:auto}
+.nav-open #page-dots{visibility:hidden}
+#nav-panel{position:fixed;z-index:98;inset:0 0 0 auto;width:min(600px,100vw);overflow-y:auto;overscroll-behavior:contain;background:#EBDFC6;
+  padding:88px clamp(14px,4vw,36px) 44px;transform:translateX(102%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
+.nav-open #nav-panel{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+[data-theme="dark"] #nav-panel{background:#28201A}
+.np-prof{background:#3E200C;border-radius:14px;padding:18px 20px;margin-bottom:14px}
+[data-theme="dark"] .np-prof{background:#1E1208}
+.np-prof h2{font-size:22px;color:#FBF3E2}.np-prof p{font-size:13px;color:#DCCBB0;margin:4px 0 12px}
+.np-set{display:flex;align-items:center;gap:10px;border-top:1px solid rgba(251,243,226,.18);padding:8px 0}
+.np-set>span{font-size:14px;color:#FBF3E2;margin-right:auto}
+.np-seg{display:flex;gap:4px}
+.np-seg button{min-height:44px;min-width:48px;padding:0 12px;border:1px solid rgba(251,243,226,.35);border-radius:10px;background:none;color:#FBF3E2;font:500 13px var(--sans);cursor:pointer}
+.np-seg button:hover{background:rgba(251,243,226,.12)}
+.np-seg button[aria-pressed="true"]{background:#8FCBEB;border-color:#8FCBEB;color:#2E1608;font-weight:700}
+.np-seg .ci-pill{display:inline-flex;align-items:center;gap:7px}
+.np-seg .ci-pill .ci-glyph,.np-seg .ci-pill:hover .ci-glyph{color:inherit!important;border-color:currentColor!important}
+.np-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.np-cat{background:var(--card);border-radius:14px;padding:12px 16px 10px}
+.np-cat a{display:flex;align-items:center;min-height:44px}
+.np-cat h2 a{font-size:20px;color:var(--h)}.np-cat h2 a[aria-current]{color:var(--gold);font-style:italic}
+.np-cat li{list-style:none}.np-cat li a{font-size:14.5px;color:var(--p);border-radius:8px;padding:0 8px;margin:0 -8px}
+.np-cat a:hover{color:var(--gold)}.np-cat li a:hover{background:var(--hover)}
+.np-cat li a[aria-current]{background:var(--gold-bg);color:var(--h);font-weight:600}
+@media(max-width:480px){.np-grid{gap:10px}.np-cat{padding:10px 12px}.np-cat h2 a{font-size:18px}.np-prof{padding:16px 14px}.np-seg button{min-width:44px;padding:0 9px}}
+@media(prefers-reduced-motion:reduce){#nav-panel,.nav-open #nav-panel,#nav-veil,#mb i{transition:none}}
+{% endraw %}</style>
+<script>
+(function(){
+  var root = document.documentElement, panel = document.getElementById('nav-panel'), btn = document.getElementById('mb'), off = [];
+  function each(sel, f){ Array.prototype.forEach.call(panel.querySelectorAll(sel), f); }
+  function marks(){
+    var page = root.dataset.pageIndex || '0', on = document.querySelector('.hdr-nav a.active');
+    each('.np-cat', function(c){
+      var h = c.querySelector('h2 a'), here = h.dataset.page === page;
+      here ? h.setAttribute('aria-current', 'page') : h.removeAttribute('aria-current');
+      Array.prototype.forEach.call(c.querySelectorAll('li a'), function(a){
+        here && on && a.hash === on.hash ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'); });
+    });
+    each('#dd-cur button', function(b){ b.setAttribute('aria-pressed', b.dataset.cur === window.SAINHE_CUR); });
+    each('#np-theme button', function(b){ b.setAttribute('aria-pressed', b.dataset.themeSet === root.dataset.theme); });
+    panel.querySelector('#ci-tgl').setAttribute('aria-pressed', root.dataset.ci !== 'off');
+  }
+  function menu(open){
+    if(open === root.classList.contains('nav-open')) return;
+    root.classList.toggle('nav-open', open);
+    btn.setAttribute('aria-expanded', open); btn.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    panel.inert = !open;
+    if(open){                                    /* the page behind is out of reach: keyboard, screen reader, clicks */
+      marks(); panel.scrollTop = 0;
+      off = Array.prototype.filter.call(document.body.children, function(e){
+        return !e.inert && !/^(SCRIPT|STYLE)$/.test(e.tagName) && !/^(hdr|nav-panel|nav-veil|onb-ov)$/.test(e.id); });
+      off.forEach(function(e){ e.inert = true; });
+    } else { off.forEach(function(e){ e.inert = false; }); off = []; }
+  }
+  window._sainheMenu = menu;
+  btn.addEventListener('click', function(){ menu(!root.classList.contains('nav-open')); });
+  document.getElementById('nav-veil').addEventListener('click', function(){ menu(false); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && root.classList.contains('nav-open') && !document.querySelector('#onb-ov.on')){ menu(false); btn.focus(); } });
+  panel.addEventListener('click', function(e){
+    var b = e.target.closest('button'), a = e.target.closest('a');
+    if(b && b.dataset.cur){ window._sainheSetCurrency(b.dataset.cur); marks(); }
+    else if(b && b.dataset.themeSet){ if(root.dataset.theme !== b.dataset.themeSet) document.getElementById('thm').click(); marks(); }
+    else if(b && b.id === 'ci-tgl') marks();
+    else if(a && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)){
+      e.preventDefault(); menu(false);
+      window._sainheOpen(+a.closest('.np-cat').querySelector('h2 a').dataset.page, a.hash.slice(1)); }
+  });
+})();
+</script>

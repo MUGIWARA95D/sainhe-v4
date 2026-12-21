@@ -298,7 +298,7 @@
       if(p.ts_update&&(!latestTs||new Date(p.ts_update)>new Date(latestTs))) latestTs=p.ts_update;
     });
     var si=staleInfo(latestTs);
-    var ageColor=si.cls==="ts-fresh"?"#17618C":si.cls==="ts-ok"?"#A06A3C":si.cls==="ts-stale"?"#6A3212":"#3E200C";
+    var ageColor=si.cls==="ts-fresh"?"var(--green)":si.cls==="ts-ok"?"var(--orange)":"var(--red)";
     var c4=el.appendChild(document.createElement("div")); c4.className="pt-pulse-col";
     c4.appendChild(mk("div","pt-pulse-lbl",I18N.pulse_last_fetch||"Last Fetch"));
     var v4=c4.appendChild(mk("div","pt-pulse-val",si.label));

@@ -114,20 +114,7 @@ body{padding-top:84px}
 }
 .logo{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--gold);letter-spacing:4px}
 .logo-sub{font-size:9.5px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
-.hdr-nav{display:flex;gap:4px;position:absolute;left:50%;transform:translateX(-50%)}
 @media(max-width:960px){.logo-sub{display:none}}
-/* Collapse to "Menu only" as soon as nav links start to crowd / shrink.
- * Was 680px — but at that width links were already deformed, so we move
- * the breakpoint up to keep the pill clean. */
-@media(max-width:900px){
-  .hdr-nav{position:static;transform:none}
-  .hdr-nav-menu{border-right:none;margin-right:0;padding-right:8px!important}
-  .hdr-nav a:not(.hdr-nav-menu){display:none}
-}
-.hdr-nav a{font-size:11.5px;padding:4px 10px;border-radius:4px;color:var(--muted);
-  letter-spacing:.3px;transition:all .15s}
-.hdr-nav a:hover{color:var(--h);background:var(--hover)}
-.hdr-nav a.active{color:var(--gold);font-weight:600;border-bottom:2px dotted var(--gold);padding-bottom:2px}
 .spacer{flex:1}
 .box-ts{font-size:9.5px;color:var(--faint);font-variant-numeric:tabular-nums;letter-spacing:.2px}
 
@@ -176,26 +163,6 @@ body{padding-top:84px}
 .thm-pill .tp-sun,.thm-pill .tp-moon{font-size:12px;line-height:1;transition:opacity .25s,color .25s}
 [data-theme="light"] .thm-pill .tp-sun{color:var(--gold)}
 [data-theme="dark"]  .thm-pill .tp-moon{color:var(--gold)}
-
-/* ══ CUSTOM DROPDOWNS ════════════════════════════════ */
-.hdr-dd{position:relative;flex-shrink:0}
-.hdr-dd-btn{font-family:var(--serif);font-size:11px;letter-spacing:.3px;
-  background:var(--card-alt);color:var(--p);border:1px solid var(--border);
-  border-radius:4px;padding:3px 8px;cursor:pointer;
-  display:flex;align-items:center;gap:4px;transition:all .15s;white-space:nowrap}
-.hdr-dd-btn:hover,.hdr-dd.open .hdr-dd-btn{border-color:var(--gold);color:var(--gold)}
-.hdr-dd-btn::after{content:"▾";font-size:9px;opacity:.55;transition:transform .15s;font-family:var(--sans)}
-
-.hdr-dd.open .hdr-dd-btn::after{transform:rotate(180deg)}
-.hdr-dd-menu{position:absolute;top:calc(100% + 4px);right:0;min-width:72px;
-  background:var(--card);border:1px solid var(--border);border-radius:6px;
-  box-shadow:var(--shadow-md);z-index:500;overflow:hidden;
-  display:none;flex-direction:column}
-.hdr-dd.open .hdr-dd-menu{display:flex}
-.hdr-dd-item{font-size:11px;padding:6px 12px;cursor:pointer;color:var(--p);
-  font-family:var(--serif);letter-spacing:.3px;transition:background .1s;white-space:nowrap}
-.hdr-dd-item:hover{background:var(--hover);color:var(--gold)}
-.hdr-dd-item.active{color:var(--gold);border-left:2px solid var(--gold);padding-left:10px}
 
 /* ═══════════════════ TICKER BAR ═══════════════════ */
 #ticker{background:var(--h);height:30px;overflow:hidden;display:flex;align-items:center;position:relative;z-index:1;transform:translateZ(0);-webkit-transform:translateZ(0)}
@@ -347,8 +314,8 @@ a.news-hl:hover{color:var(--gold)}
 .sc-info{position:relative;display:inline-flex;align-items:center;gap:5px}
 .sc-info-btn{display:inline-flex;align-items:center;justify-content:center;
   font-style:italic;font-weight:700;font-family:Georgia,serif;font-size:9px;
-  width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(31,110,156,.45);
-  color:rgba(31,110,156,.65);cursor:pointer;vertical-align:middle;margin-left:2px;
+  width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gold-border);
+  color:var(--gold);cursor:pointer;vertical-align:middle;margin-left:2px;
   opacity:0;transition:color .15s,border-color .15s,background .15s,opacity .15s;
   flex-shrink:0;line-height:1}
 .sc:hover .sc-info-btn{opacity:1}
@@ -417,7 +384,7 @@ a.news-hl:hover{color:var(--gold)}
   --espresso:#120C08;--espresso-2:#1C1410;--coffee:#2C2016;
   --caramel:#7A5232;--tan:#A07A52;--cream:#1C1610;
   --ivoire:#22201A;--parchment:#2A2420;
-  --gold-warm:#8FCBEB;--gold-deep:#2E8EC3;
+  --gold-warm:#8FCBEB;--gold-deep:#8FCBEB;
 }
 
 /* ══════ HERO ══════════════════════════════════════════════════ */
@@ -539,10 +506,7 @@ a.news-hl:hover{color:var(--gold)}
 /* unknwn        */ .ts-unk  .ts-dot{background:var(--faint)} .ts-unk .ts-age{color:var(--faint)}
 
 /* ══════ FLOATING NAV PILL (refined) ══════════════════════════ */
-.hdr-nav a.active{background:var(--gold-bg);border-bottom:none;padding:4px 10px;border-radius:4px}
 
-.hdr-nav-menu{font-weight:600;color:var(--gold)!important;letter-spacing:.5px;border-right:1px solid var(--border-lt);margin-right:4px;padding-right:14px!important}
-.hdr-nav-menu::after{content:" ↑";font-size:9px;opacity:.6}
 .hero-chip-active{background:#3E200C!important;border-color:#3E200C!important;
   color:#FBF3E2!important}
 
@@ -629,12 +593,9 @@ a.news-hl:hover{color:var(--gold)}
   /* Header */
   #hdr{padding:0 12px;gap:8px}
   .logo{font-size:15px;letter-spacing:2px}
-  .hdr-nav{position:static;transform:none}
-  .hdr-nav-menu{border-right:none;margin-right:0;padding-right:8px!important}
-  .hdr-nav a:not(.hdr-nav-menu){display:none}
   /* book intro: shift right so cover has room to swing left */
   #bk-wrap{transform:translateX(77px)}
-  .hdr-dd-btn{font-size:10px;padding:2px 6px}
+
 
   /* Main padding */
   #main{padding:12px 12px 84px}
@@ -711,7 +672,6 @@ a.news-hl:hover{color:var(--gold)}
 
 /* ══  TRÈS PETIT — 380px  (Galaxy S, SE…)  ════════════════ */
 @media(max-width:380px){
-  .hdr-nav{display:none}  /* nav cachée, accès via chips hero */
   .hero-chips{flex-wrap:wrap}
   .hero-chip{flex:0 0 calc(50% - 4px);padding:10px 4px;font-size:10.5px}
   .sec-choc,.sec-creme{padding:0 10px 20px}
@@ -1118,29 +1078,32 @@ a.news-hl:hover{color:var(--gold)}
 @keyframes bip-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 .bip-desc{font-size:12px;line-height:1.65;color:var(--p);margin:0 0 10px}
 @media (pointer:coarse){.lrn-toc-link{min-height:44px}}
+/* on a cream band the pale blue vanished */
+[data-theme="light"] .sec-creme .box-info-btn:not(:hover):not(.bib-on){color:var(--gold);border-color:var(--gold-border)}
 /* (i) marks: 44 px hit area on touch screens, same 22 px drawing */
 @media (pointer:coarse){.box-info-btn{position:relative}.box-info-btn::after{content:"";position:absolute;inset:-11px;border-radius:50%}}
 .bip-link{font-size:11.5px;color:var(--gold);font-weight:600;letter-spacing:.3px;
   text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:opacity .15s}
 .bip-link:hover{opacity:.7}
+/* sparklines are drawn once, in the light theme's colours */
+[data-theme="dark"] canvas.spark{filter:brightness(1.8)}
 /* ── CI toggle pill (single round button) ────────────────── */
 .ci-pill{background:none;border:none;cursor:pointer;padding:0;flex-shrink:0;
   display:inline-flex;align-items:center;justify-content:center}
 .ci-pill .ci-glyph{font-style:italic;font-weight:700;font-family:Georgia,serif;font-size:12px;
   width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;
   justify-content:center;position:relative;line-height:1;transition:all .2s}
-[data-ci="on"]  .ci-pill .ci-glyph{color:rgba(31,110,156,.55);border:1.5px solid rgba(31,110,156,.35);background:none;font-weight:400}
-[data-ci="off"] .ci-pill .ci-glyph{color:var(--p);border:2px solid var(--border);
-  background:var(--card-alt)}
+[data-ci="on"]  .ci-pill .ci-glyph{border:1.5px solid;font-weight:400}
+[data-ci="off"] .ci-pill .ci-glyph{border:1.5px solid;opacity:.75}
 [data-ci="off"] .ci-pill .ci-glyph::after{content:"";position:absolute;
   top:calc(50% - 1px);left:-3px;right:-3px;height:2px;
-  background:var(--muted);transform:rotate(-45deg);border-radius:1px}
+  background:currentColor;transform:rotate(-45deg);border-radius:1px}
 .ci-pill:hover .ci-glyph{border-color:var(--gold)!important;color:var(--gold)!important}
 /* ── Column info button (.ci) ─────────────────────────────── */
 .ci{display:inline-flex;align-items:center;justify-content:center;
   font-style:italic;font-weight:700;font-family:Georgia,serif;font-size:9px;
-  width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(31,110,156,.45);
-  color:rgba(31,110,156,.65);cursor:pointer;vertical-align:middle;margin-left:4px;
+  width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gold-border);
+  color:var(--gold);cursor:pointer;vertical-align:middle;margin-left:4px;
   transition:color .15s,border-color .15s,background .15s;flex-shrink:0;line-height:1}
 .ci:hover{color:var(--gold);border-color:var(--gold);background:var(--gold-bg)}
 [data-ci="off"] .ci{visibility:hidden;pointer-events:none}
@@ -1276,11 +1239,6 @@ a.news-hl:hover{color:var(--gold)}
     if(window.SAINHE_CURRENCIES.indexOf(c) < 0) return;
     window.SAINHE_CUR = c;
     localStorage.setItem('sainhe_currency', c);
-    var btn = document.getElementById('dd-cur-btn');
-    if(btn){ var t = btn.childNodes[0]; if(t && t.nodeType===3) t.nodeValue = c; }
-    document.querySelectorAll('#dd-cur .hdr-dd-item').forEach(function(el){
-      el.classList.toggle('active', el.dataset.cur === c);
-    });
     var lbl = document.getElementById('pt-cur-label');
     if(lbl) lbl.textContent = c;
     /* each page renderer in isolation: after a swipe the Dashboard's renderers may still be
@@ -1292,15 +1250,10 @@ a.news-hl:hover{color:var(--gold)}
     try{ document.dispatchEvent(new CustomEvent('sainhe:currency', {detail: c})); }catch(e){}
   };
 
-  /* On load: restore header button label if a non-USD currency was saved */
+  /* On load: restore the currency label if a non-USD currency was saved */
   document.addEventListener('DOMContentLoaded', function(){
     var saved = localStorage.getItem('sainhe_currency');
     if(saved && saved !== 'USD'){
-      var btn = document.getElementById('dd-cur-btn');
-      if(btn){ var t = btn.childNodes[0]; if(t && t.nodeType===3) t.nodeValue = saved; }
-      document.querySelectorAll('#dd-cur .hdr-dd-item').forEach(function(el){
-        el.classList.toggle('active', el.dataset.cur === saved);
-      });
       var lbl = document.getElementById('pt-cur-label');
       if(lbl) lbl.textContent = saved;
     }
@@ -1311,6 +1264,7 @@ a.news-hl:hover{color:var(--gold)}
   <script>
   function miniChart(cv, data, color, fill){
     if(!cv || !data || !data.length) return null;
+    cv.classList.add("spark");
     const bg = fill ? color.replace("rgb(","rgba(").replace(")",",0.12)") : "transparent";
     return new Chart(cv, {
       type:"line",
@@ -1402,19 +1356,6 @@ a.news-hl:hover{color:var(--gold)}
       }
       go();
     };
-    /* header anchors (#nav-…): handled here instead of by the browser, so they share the guard above.
-       The address keeps the #anchor without adding a history step. */
-    document.addEventListener('click', function(e){
-      if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      var a = e.target.closest && e.target.closest('.hdr-nav a[href^="#"]:not(.hdr-nav-menu)');
-      if(!a) return;
-      var id = a.getAttribute('href').slice(1), el = id && document.getElementById(id);
-      if(!el) return;
-      e.preventDefault();
-      document.querySelectorAll('.hdr-nav a:not(.hdr-nav-menu)').forEach(function(x){ x.classList.toggle('active', x === a); });
-      try{ history.replaceState(history.state, '', location.pathname + location.search + '#' + id); }catch(_){}
-      window._sainheGoTo(el, {id: id});
-    });
   })();
   </script>
 

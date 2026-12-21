@@ -145,6 +145,7 @@
 [data-theme="dark"] .ct-road-item{border-color:var(--border)}
 [data-theme="dark"] .ct-road-hdr{background:var(--card-alt);border-bottom-color:var(--border-lt)}
 [data-theme="dark"] .ct-road-title{color:var(--h)}
+[data-theme="dark"] .ct-road-tag-active,[data-theme="dark"] .ct-road-tag-planned{color:var(--gold);background:var(--gold-bg);border-color:var(--gold-border)}
 [data-theme="dark"] .ct-road-tag-explore{background:var(--card-alt);color:var(--muted);border-color:var(--border)}
 [data-theme="dark"] .ct-road-why{color:var(--p)}
 [data-theme="dark"] .ct-road-pipeline-lbl{color:var(--muted)}
@@ -544,51 +545,6 @@ if(_TB) _TB.addEventListener("click",function(){setTheme(_H.dataset.theme==="dar
     wm.style.top=(12+p*60)+"vh";
     wm.style.transform="rotate("+(p*720)+"deg)";
   },{passive:true});
-})();
-
-/* ── Dropdowns ───────────────────────────────────── */
-(function(){
-  var closeTimers = {};
-  function openDd(dd){
-    clearTimeout(closeTimers[dd.id]);
-    document.querySelectorAll(".hdr-dd.open").forEach(function(o){
-      if(o!==dd){ clearTimeout(closeTimers[o.id]); o.classList.remove("open"); }
-    });
-    dd.classList.add("open");
-  }
-  function closeDd(dd, delay){
-    clearTimeout(closeTimers[dd.id]);
-    closeTimers[dd.id] = setTimeout(function(){ dd.classList.remove("open"); }, delay||0);
-  }
-  document.querySelectorAll(".hdr-dd").forEach(function(dd){
-    var btn = dd.querySelector(".hdr-dd-btn");
-    if(!btn) return;
-    btn.addEventListener("click",function(e){
-      e.stopPropagation();
-      dd.classList.contains("open") ? closeDd(dd,0) : openDd(dd);
-    });
-    dd.addEventListener("mouseenter",function(){ openDd(dd); });
-    dd.addEventListener("mouseleave",function(){ closeDd(dd, 200); });
-    var menu = dd.querySelector(".hdr-dd-menu");
-    if(menu){
-      menu.addEventListener("mouseenter",function(){ clearTimeout(closeTimers[dd.id]); });
-      menu.addEventListener("mouseleave",function(){ closeDd(dd, 200); });
-    }
-  });
-  document.addEventListener("click",function(){
-    document.querySelectorAll(".hdr-dd.open").forEach(function(o){ o.classList.remove("open"); });
-  });
-})();
-
-/* ── CI toggle ───────────────────────────────────── */
-(function(){
-  var btn=document.getElementById('ci-tgl');
-  if(!btn) return;
-  btn.addEventListener('click',function(){
-    var next=document.documentElement.dataset.ci==='on'?'off':'on';
-    document.documentElement.dataset.ci=next;
-    try{localStorage.setItem('sainhe_ci',next);}catch(e){}
-  });
 })();
 
 /* ── CI tooltip (floating, event-delegated) ──────── */

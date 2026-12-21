@@ -24,15 +24,8 @@
     {font-size:12px!important}
   #ptb .sig{font-size:11px!important}
   #ptb td strong,#idx-tb td strong{font-size:13px!important}
-  .hdr-dd-btn{font-size:12px!important}
 
   /* ── 2. Header controls: real touch sizes ───────────────────────────────────── */
-  /* the section bar (partials/_msecbar.html) replaces the header's lone "Menu" link on phones */
-  #hdr .hdr-nav{display:none}
-  .hdr-dd-btn{min-height:32px;padding:0 10px!important}
-  .help-pill{width:34px;height:34px}
-  .ci-pill{padding:5px}
-  .thm-pill{height:30px;width:56px}
   #foot a{display:inline-block;padding:10px 4px}
 
   /* ── 3. Hero: compact everywhere; on pages other than the Dashboard it is only the
@@ -132,8 +125,6 @@
 @media(pointer:coarse){
   .ci{position:relative}
   .ci::before{content:"";position:absolute;inset:-12px;border-radius:50%}
-  .ci-pill .ci-glyph,.help-pill,.thm-pill,.hdr-dd-btn{position:relative}
-  .help-pill::before,.thm-pill::before,.hdr-dd-btn::before{content:"";position:absolute;inset:-8px -4px}
   .pg-dot{position:relative}
   .pg-dot::before{content:"";position:absolute;inset:-12px -6px}
 }

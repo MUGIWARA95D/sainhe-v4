@@ -160,15 +160,26 @@
     });
   }
 
+  /* ── Menu panel: a page (0-3) and, if given, one of its sections ── */
+  function goTo(id) {
+    var el = document.getElementById(id);
+    if (el) window._sainheGoTo(el, { id: id, tries: 3 });
+  }
+  window._sainheOpen = function(index, id) {
+    if (index !== currentPage) { navigate(index, true, id); return; }
+    history.replaceState(history.state, '', location.pathname + location.search + (id ? '#' + id : ''));
+    if (id) goTo(id); else window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   /* ── Navigate ───────────────────────────────────────── */
-  function navigate(targetIndex, pushState) {
+  function navigate(targetIndex, pushState, anchor) {
     if (navigating) return;
     if (targetIndex < 0 || targetIndex >= PAGES.length) return; /* elastic stop */
     if (targetIndex === currentPage) return;
     /* A gesture never changes page under an open layer: the guided tour (its → key and the
        swipe it invites would move both the tour and the page) or a full-screen sheet.
        Back/forward (pushState === false) still navigates. */
-    if (pushState !== false && (document.querySelector('#onb-ov.on') ||
+    if (pushState !== false && (document.querySelector('#onb-ov.on, .nav-open #nav-panel') ||
         document.documentElement.classList.contains('sa-sheet-open'))) return;
     navigating = true;
     pushState = (pushState !== false);
@@ -197,14 +208,15 @@
         updateHeaderNav(meta.nav || []);
         document.documentElement.dataset.pageIndex = targetIndex;
 
+        var url = PAGES[targetIndex].path + (anchor ? '#' + anchor : '');
         if (pushState) {
           /* Keep at most MAX_PUSH entries in the back-stack: stack the first
              few URL changes, then overwrite so memory never grows unbounded. */
           if (pushCount < MAX_PUSH) {
-            history.pushState({ page: targetIndex }, meta.title || '', PAGES[targetIndex].path);
+            history.pushState({ page: targetIndex }, meta.title || '', url);
             pushCount++;
           } else {
-            history.replaceState({ page: targetIndex }, meta.title || '', PAGES[targetIndex].path);
+            history.replaceState({ page: targetIndex }, meta.title || '', url);
           }
         }
 
@@ -214,6 +226,7 @@
         updateHeroChips(currentPage);
 
         reRunScripts(main);
+        if (anchor) goTo(anchor);
         /* Do NOT re-run the scroll-in reveal on swipe: freshly-injected static
            content is already visible, so cards and their (i) marks stay still
            instead of replaying the fade/blur entrance on every page change. */
