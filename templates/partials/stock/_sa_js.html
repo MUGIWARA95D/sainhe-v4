@@ -1935,7 +1935,7 @@ function renderCrisis(){
               {label: benchName(B), data: r.b.path, borderColor: P.s2, backgroundColor: P.s2, borderWidth: 1.6, pointRadius: 0, tension: 0}];
   $('#sa-crisis').setAttribute('aria-label', 'Value of 100 invested from ' + B.start + ' to ' + B.end + ': your allocation (companies listed then) ' + pctS(r.a.total) + ', equal weight ' + pctS(r.e.total) + ', ' + benchName(B) + ' ' + pctS(r.b.total) + '. The table below gives the figures.');
   const cov = $('#sa-crisis-cov');
-  if(cov) cov.innerHTML = 'Replayed with <strong>' + r.nInc + ' of your ' + r.nPos + ' holdings</strong> (' + esc(pct(r.covW, 0)) + ' of your weight) — the companies listed on ' + esc(B.start) + '. ' +
+  if(cov) cov.innerHTML = (r.nofx.length ? '<strong>N/D: the exchange rate to ' + esc(R) + ' is missing for this period</strong> for ' + r.nofx.length + ' of the companies listed then. No figure is shown in its place; USD needs no rate for the dollar companies. ' : '') + 'Replayed with <strong>' + r.nInc + ' of your ' + r.nPos + ' holdings</strong> (' + esc(pct(r.covW, 0)) + ' of your weight) — the companies listed on ' + esc(B.start) + '. ' +
     'Their weights are rescaled to 100%; the others are left out, never proxied. This is not the history of your portfolio, which did not exist then: it is how today\'s choice of companies, among those already listed, went through the crisis.' +
     (benchT(B) === 'SPY' ? ' No world ETF traded then: the market line is the S&amp;P 500.' : '');
   if(crisisChart){ crisisChart.data.labels = B.dates; crisisChart.data.datasets = ds; crisisChart.update('none'); }
