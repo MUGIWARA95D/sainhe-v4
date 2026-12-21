@@ -22,7 +22,7 @@ const onWin = (type, fn, opt) => window.addEventListener(type, e => { if(GEN ===
 { const fresh = document.querySelector('#main #sa-drawer');
   if(fresh){ document.querySelectorAll('body > [data-sa-portal]').forEach(x => x.remove());
     [document.getElementById('sa-drawer-scrim'), fresh].forEach(x => { if(x){ x.setAttribute('data-sa-portal', ''); document.body.appendChild(x); } }); } }
-const {derive, simImplied, simValue, impliedAt, fadeValue, fadeImplied, fxRate, decode, refSeries, portfolio, stats, riskContrib, bootstrap, tailFor, turbulence, quantile, aligned, moments, optimize, evaluate} = window.SACALC;
+const {derive, simImplied, simValue, impliedAt, fadeValue, fadeImplied, fxRate, decode, refSeries, portfolio, benchReturns, presence, stats, riskContrib, bootstrap, tailFor, turbulence, quantile, aligned, moments, optimize, evaluate} = window.SACALC;
 const VM = JSON.parse((document.getElementById('sa-vmap')||{}).textContent || '{}') || {};
 const ROWS = (VM.rows || []).slice();
 const BASE = '/data/stock/';
@@ -1648,7 +1648,7 @@ function renderLabStats(){
   const bench = benchSeries(B, R);
   const RF = rfFor(R);
   const st = stats(B, port.p, bench, RF.rf), sl = stats(B, loc.p, null), se = stats(B, eq.p, bench, RF.rf);
-  const bp = new Float64Array(B.dates.length); for(let i = 1; i < bp.length; i++) bp[i] = bench && isFinite(bench[i]) ? bench[i] : 0;
+  const bp = benchReturns(B, benchT(B), R);
   const sb = stats(B, bp, bench, RF.rf);
   // look-ahead: optimised weights exist only from the first day of their fit window
   const F = lab.fit && lab.fit.i0 > 5 ? lab.fit : null, OO = lab.fit && isNum(lab.fit.oos) ? lab.fit : null;
@@ -1888,15 +1888,14 @@ restyle.push(() => { if(LAB) renderMC(); });
 
 /* ═════════════ 5 · CRISIS REPLAY ═════════════ */
 function crisisRun(B, pos, R){
-  const n = B.dates.length;
-  const avail = pos.map(q => { const r = B.r[q.t]; if(!r) return false; let k = 0; for(let i = 1; i < n; i++) if(isFinite(r[i])) k++; return k >= 0.9 * (n - 1); });
+  const why = pos.map(q => presence(B, q, R)), avail = why.map(x => x === 'ok');
+  const left = x => pos.filter((q, k) => why[k] === x && q.w > 0).map(q => q.t), none = {total: null, mdd: null, path: []};
   const inc = pos.filter((q, k) => avail[k] && q.w > 0), wtot = pos.reduce((s, q) => s + q.w, 0) || 1;
   const covW = inc.reduce((s, q) => s + q.w, 0) / wtot;
   const a = portfolio(B, inc, R), eqList = pos.filter((q, k) => avail[k]);
   const e = portfolio(B, eqList.map(q => Object.assign({}, q, {w: 1})), R);
-  const bench = benchSeries(B, R), bp = new Float64Array(n); for(let i = 1; i < n; i++) bp[i] = bench && isFinite(bench[i]) ? bench[i] : 0;
-  return {a: stats(B, a.p, null), e: stats(B, e.p, null), b: stats(B, bp, null), nInc: inc.length, nPos: pos.filter(q => q.w > 0).length, covW,
-    missing: pos.filter((q, k) => !avail[k] && q.w > 0).map(q => q.t), turb: turbFor(B, inc, R)};
+  return {a: inc.length ? stats(B, a.p, null) : none, e: eqList.length ? stats(B, e.p, null) : none, b: stats(B, benchReturns(B, benchT(B), R), null), nInc: inc.length, nPos: pos.filter(q => q.w > 0).length, covW,
+    missing: left('unlisted'), nofx: left('nofx'), turb: turbFor(B, inc, R)};
 }
 /* turbulence (Kritzman & Li 2010): how unusual each day's moves AND co-moves of the companies
  * replayed were, against their mean and covariance over the Lab's five years. Memoised per set. */
@@ -1924,8 +1923,9 @@ function renderCrisis(){
     return '<tr data-c="' + k + '"' + (k === crisisSel ? ' class="sel"' : '') + ' tabindex="0"><td class="l">' + esc(l) + '</td><td>' + esc(B.start) + ' → ' + esc(B.end) + '</td>' +
       '<td>' + H(pctS(r.a.total)) + '</td><td>' + H(pct(r.a.mdd)) + '</td><td>' + H(pctS(r.e.total)) + '</td><td>' + H(pctS(r.b.total)) +
       (benchT(B) === 'SPY' ? '<span class="sa-co">S&amp;P 500, not world</span>' : '<span class="sa-co">MSCI ACWI</span>') + '</td><td>' + tb_ + '</td>' +
-      '<td class="l" title="' + esc(r.missing.length ? 'Not listed then: ' + r.missing.join(', ') : 'All holdings listed') + '">' + r.nInc + '/' + r.nPos + ' holdings · ' + pct(r.covW, 0) + ' of weight' +
-      (r.missing.length ? ' <span class="sa-co">missing ' + esc(r.missing.slice(0, 4).join(', ')) + (r.missing.length > 4 ? '…' : '') + '</span>' : '') + '</td></tr>'; }).join('');
+      '<td class="l" title="' + esc([r.missing.length ? 'Not listed then: ' + r.missing.join(', ') : 'All holdings listed', r.nofx.length ? 'No exchange rate published for the period: ' + r.nofx.join(', ') : ''].filter(Boolean).join(' · ')) + '">' + r.nInc + '/' + r.nPos + ' holdings · ' + pct(r.covW, 0) + ' of weight' +
+      (r.missing.length ? ' <span class="sa-co">missing ' + esc(r.missing.slice(0, 4).join(', ')) + (r.missing.length > 4 ? '…' : '') + '</span>' : '') +
+      (r.nofx.length ? ' <span class="sa-co">no ' + esc(R) + ' rate for ' + esc(r.nofx.slice(0, 4).join(', ')) + (r.nofx.length > 4 ? '…' : '') + ': N/D</span>' : '') + '</td></tr>'; }).join('');
   const pick = $('#sa-crisis-pick');
   pick.innerHTML = '<span class="sa-kicker">Replay</span>' + CRISES.filter(([k]) => res[k]).map(([k, l]) => '<button class="sa-chip' + (k === crisisSel ? ' on' : '') + '" data-c="' + k + '" aria-pressed="' + (k === crisisSel) + '">' + esc(l) + '</button>').join('') +
     '<span class="sa-sep" aria-hidden="true"></span><span class="sa-note">measured in ' + esc(R) + ' · S&amp;P 500 peak to trough, from one week before the peak</span>';

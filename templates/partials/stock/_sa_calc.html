@@ -85,11 +85,17 @@ function refSeries(B, t, cur, R){                 // returns of t (quoted in cur
 function portfolio(B, pos, R, local){              // daily rebalanced; unlisted days → weights rescaled
   const n = B.dates.length, p = new Float64Array(n), ser = pos.map(q => local ? (B.r[q.t] || null) : refSeries(B, q.t, q.cur, R));
   for(let i = 1; i < n; i++){
-    let s = 0, ws = 0;
-    for(let k = 0; k < pos.length; k++){ const v = ser[k] ? ser[k][i] : NaN; if(pos[k].w > 0 && isFinite(v)){ s += pos[k].w * v; ws += pos[k].w; } }
-    p[i] = ws > 0 ? s / ws : 0;
+    let s = 0, ws = 0, quoted = false;
+    for(let k = 0; k < pos.length; k++){ if(!(pos[k].w > 0)) continue; const v = ser[k] ? ser[k][i] : NaN, r = B.r[pos[k].t];
+      if(isFinite(v)){ s += pos[k].w * v; ws += pos[k].w; } else if(r && isFinite(r[i])) quoted = true; }
+    p[i] = ws > 0 ? s / ws : quoted ? NaN : 0;      // closed exchange → 0; quoted but no FX rate → no result, never 0
   }
   return {p, ser};
+}
+function benchReturns(B, t, R){ return portfolio(B, [{t, cur: 'USD', w: 1}], R).p; }
+function presence(B, q, R){                        // can q be replayed over the window, measured in R?
+  const most = a => { let k = 0; for(let i = 1; a && i < a.length; i++) if(isFinite(a[i])) k++; return !!a && k >= 0.9 * (a.length - 1); };
+  return !most(B.r[q.t]) ? 'unlisted' : most(refSeries(B, q.t, q.cur, R)) ? 'ok' : 'nofx';
 }
 function stats(B, p, b, rf){                       // rf: annual risk-free rate of the measuring currency
   let cum = 1, peak = 1, mdd = 0; const arr = [], path = [100];
@@ -270,7 +276,7 @@ function evaluate(series, rows, w, rf){
   return {ret: m * TRADING_DAYS, vol: sd * Math.sqrt(TRADING_DAYS), sharpe: sd > 0 ? (m * TRADING_DAYS - (rf || 0)) / (sd * Math.sqrt(TRADING_DAYS)) : null};
 }
 
-return {isNum, avg, derive, simEV, simImplied, simValue, impliedAt, fadeValue, fadeImplied, fxRate, decode, refSeries, portfolio, stats, riskContrib,
+return {isNum, avg, derive, simEV, simImplied, simValue, impliedAt, fadeValue, fadeImplied, fxRate, decode, refSeries, portfolio, stats, benchReturns, presence, riskContrib,
         rng, quantile, bootstrap, gpdQ, gpdFit, tailFor, cholInv, turbulence, aligned, moments, projectCapped, optimize, evaluate, TRADING_DAYS};
 })();
 </script>

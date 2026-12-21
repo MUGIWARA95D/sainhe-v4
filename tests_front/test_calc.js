@@ -160,6 +160,13 @@ ok('FX provenance published for every currency', lab.fx_provenance && Object.key
 const gapB = C.decode({dates: ['a', 'b', 'c'], r: {X: [0, 100, 100]}, fx_usd: {EUR: [1.1, null, 1.1]}});
 const gs = C.refSeries(gapB, 'X', 'EUR', 'USD');
 ok('missing FX day → missing return, never a −100% day', !isFinite(gs[1]) && !isFinite(gs[2]));
+// 19 Dec 2026: with no EUR rate the replay said 0.00% for the portfolio AND for the S&P 500
+const xp = [{t: 'X', cur: 'USD', w: 1}], noFx = C.decode({dates: ['a', 'b', 'c'], r: {X: [0, 100, 100]}, fx_usd: {}});
+ok('no FX for the currency → no result, never 0%', !isFinite(C.stats(noFx, C.portfolio(noFx, xp, 'EUR').p, null).total) && !isFinite(C.stats(noFx, C.benchReturns(noFx, 'X', 'EUR'), null).total));
+ok('FX missing on some days → no result either', !isFinite(C.stats(gapB, C.portfolio(gapB, xp, 'EUR').p, null).total) && !isFinite(C.stats(gapB, C.benchReturns(gapB, 'X', 'EUR'), null).total));
+const shut = C.decode({dates: ['a', 'b', 'c'], r: {X: [0, null, 100]}, fx_usd: {EUR: [1, 1, 1]}});
+ok('exchange closed that day → 0% that day, the total stands', near(C.stats(shut, C.portfolio(shut, xp, 'EUR').p, null).total, 0.001, 1e-12));
+ok('presence says why a company is left out', C.presence(noFx, xp[0], 'EUR') === 'nofx' && C.presence(noFx, xp[0], 'USD') === 'ok' && C.presence(noFx, {t: 'Z', cur: 'USD'}, 'USD') === 'unlisted');
 
 console.log('3. Markup ↔ script contract');
 const html = read('templates/partials/stock/_sa_sections.html'), js = read('templates/partials/stock/_sa_js.html');

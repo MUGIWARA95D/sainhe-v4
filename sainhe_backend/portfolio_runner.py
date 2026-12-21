@@ -48,6 +48,9 @@ LAB_CRISES = {
 FRED_FX = {"EUR": ("DEXUSEU", False), "GBP": ("DEXUSUK", False), "CHF": ("DEXSZUS", True),
            "JPY": ("DEXJPUS", True), "CNY": ("DEXCHUS", True), "HKD": ("DEXHKUS", True),
            "KRW": ("DEXKOUS", True), "TWD": ("DEXTAUS", True)}
+# Taux de change des quatre crises, figés (19 déc. 2026 : FRED a refusé, l'épisode 2000 est parti sans ses taux).
+# Fenêtres closes = chiffres définitifs. Relu seulement là où la récupération du jour laisse un trou.
+CRISIS_FX_FILE = Path(__file__).resolve().parent / "portfolio" / "crisis_fx.json"
 MAIN_YEARS = 5                 # métriques courantes (rendements, risque, HRP, Monte Carlo)
 BENCHMARKS = ["SPY", "ACWI"]
 CURRENCIES = ["USD", "EUR", "CHF", "HKD"]
@@ -167,11 +170,38 @@ def export_lab_data(closes: dict, infos: dict, wl: dict, comps: dict, holdings: 
         "long_ref": long_ref,
         "disclaimer": config.DISCLAIMER,
     }
+    fill_crisis_fx(out)
     path = ROOT / "data" / "stock" / "lab_data.json"
     path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log.info("OK lab_data.json (%d séries, %d crises, %.0f Ko)", len(names), len(crises),
              path.stat().st_size / 1024)
     return path
+
+
+def fill_crisis_fx(out: dict) -> dict:
+    """Complète dans `out` (lab_data) les taux de crise absents, depuis CRISIS_FX_FILE ; un taux reçu
+    n'est jamais remplacé. Retourne ce qui manque encore : {crise: {devise: jours}}."""
+    kept = json.loads(CRISIS_FX_FILE.read_text(encoding="utf-8"))
+    left: dict = {}
+    for name, block in out["crises"].items():
+        k = kept["crises"].get(name, {"dates": [], "fx_usd": {}})
+        for cur in sorted(set(block["fx_usd"]) | set(k["fx_usd"])):
+            known = dict(zip(k["dates"], k["fx_usd"].get(cur, [])))
+            now = block["fx_usd"].get(cur) or [None] * len(block["dates"])
+            full = [known.get(d) if v is None else v for d, v in zip(block["dates"], now)]
+            block["fx_usd"][cur] = full
+            if full != now:
+                p = kept["fx_provenance"].get(cur)
+                if p and "fred" not in out["fx_provenance"].get(cur, {}):
+                    out["fx_provenance"][cur] = {**p, "fred_copy_of": kept["as_of"]}
+                log.warning("%s %s : %d jours repris de la copie du %s", name, cur,
+                            sum(a != b for a, b in zip(full, now)), kept["as_of"])
+            n = sum(v is None for v in full)
+            if n:
+                left.setdefault(name, {})[cur] = n
+    if left:
+        log.error("taux de change absents, affichés N/D : %s", left)
+    return left
 
 
 def load_weights(tickers: list[str]) -> tuple[dict, str]:
@@ -455,5 +485,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--currencies", nargs="+", default=CURRENCIES)
     ap.add_argument("--sims", type=int, default=10_000)
+    ap.add_argument("--repair-fx", action="store_true", help="complète lab_data.json depuis la copie figée, sans réseau")
     a = ap.parse_args()
+    if a.repair_fx:
+        f = ROOT / "data" / "stock" / "lab_data.json"
+        d = json.loads(f.read_text(encoding="utf-8"))
+        gaps = fill_crisis_fx(d)
+        f.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        sys.exit(1 if gaps else 0)
     print(json.dumps(main(a.currencies, a.sims), ensure_ascii=False))
