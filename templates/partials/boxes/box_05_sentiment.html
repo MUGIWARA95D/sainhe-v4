@@ -57,6 +57,11 @@
 }
 .sm-cell.alpha-pos{background:var(--cell-bg, var(--green-bg)); border-color:var(--green-border)}
 .sm-cell.alpha-neg{background:var(--cell-bg, var(--red-bg));   border-color:var(--red-border)}
+.sm-cell.alpha-pos,.sm-cell.alpha-neg{--muted:#5F4A38;--green:#175A80;--red:#8A4A1E}
+/* both shades travel with the tile: switching the theme after the page is drawn must repaint it */
+[data-theme="dark"] .sm-cell.alpha-pos{background:var(--cell-dk, var(--green-bg))}
+[data-theme="dark"] .sm-cell.alpha-neg{background:var(--cell-dk, var(--red-bg))}
+[data-theme="dark"] .sm-cell.alpha-pos,[data-theme="dark"] .sm-cell.alpha-neg{--muted:#C9B9A0;--green:#A3D3EE;--red:#F0B084}
 .sm-cell.alpha-nu {background:var(--card-alt);                 border-color:var(--border-lt)}
 .sm-cell:hover:not(.zoomed):not(.null){border-color:var(--gold);box-shadow:var(--shadow)}
 .sm-cell.null{
@@ -562,9 +567,8 @@
 
     const v = cell[metricKeyFor(REGION, TF)];
     c.classList.add(colorClass(v));
-    const isDark = (document.documentElement.dataset.theme === "dark");
-    const bg = cellBg(v, isDark);
-    if(bg) c.style.setProperty("--cell-bg", bg);
+    const bg = cellBg(v, false);
+    if(bg){ c.style.setProperty("--cell-bg", bg); c.style.setProperty("--cell-dk", cellBg(v, true)); }
 
     // RECTO — sector name (top), big alpha at active TF + 'vs N months ago'
     // sub-label (middle), 3 D/M/O sigs (bottom). No score, no label.
