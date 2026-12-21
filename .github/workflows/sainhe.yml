@@ -89,6 +89,7 @@ jobs:
       # fetch that is waiting for the database. The night build only reads the database: it has its own queue.
       group: ${{ github.ref == 'refs/heads/night' && 'sainhe-night' || 'sainhe-db' }}
       cancel-in-progress: false
+      queue: max          # waiting jobs are kept, never cancelled by a newer one (tests/test_workflow_queue.py)
     if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/preview' || github.ref == 'refs/heads/night')
 
     steps:
@@ -218,6 +219,7 @@ jobs:
     concurrency:
       group: sainhe-db
       cancel-in-progress: false
+      queue: max          # waiting jobs are kept, never cancelled by a newer one (tests/test_workflow_queue.py)
     if: |
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'schedule' && contains(github.event.schedule, '23 */2 * * *')) ||
@@ -303,6 +305,7 @@ jobs:
     concurrency:
       group: sainhe-db
       cancel-in-progress: false
+      queue: max          # waiting jobs are kept, never cancelled by a newer one (tests/test_workflow_queue.py)
     if: |
       (github.event_name == 'schedule' && contains(github.event.schedule, '37 10,21 * * *')) ||
       (github.event_name == 'repository_dispatch' && github.event.action == 'fx')
@@ -451,6 +454,7 @@ jobs:
     concurrency:
       group: sainhe-db
       cancel-in-progress: false
+      queue: max          # waiting jobs are kept, never cancelled by a newer one (tests/test_workflow_queue.py)
     if: needs.market_pause.outputs.skip != 'true'
 
     steps:
