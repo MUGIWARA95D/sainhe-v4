@@ -49,10 +49,11 @@
 .dk-key{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:26px;font-size:14px;color:var(--on2)}.dk-key span{display:flex;align-items:center;gap:8px}.dk-key i{width:14px;height:14px;border-radius:3px;background:#8FCBEB}.dk-key i.lo{background:#B08F6C}
 #dk-desk{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}.dk-mv{display:flex;justify-content:center;gap:4px}#dk .dk-mv button{min-width:46px;min-height:44px;color:var(--oncr);border-radius:10px}#dk .dk-mv button:hover{background:rgba(62,32,12,.16)}#dk .dk-mv button:disabled{opacity:.3;cursor:default}
 .dk-empty{grid-column:1/-1;border:2px dashed rgba(125,102,80,.7);border-radius:16px;padding:34px 20px;text-align:center;color:var(--oncr)}.sec-choc .dk-empty{color:var(--on2)}
-#dk-pr{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#3E200C;color:#FBF3E2}[data-theme="dark"] #dk-pr{background:#24140A}.dk-prin{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:20px}.dk-zoom{width:290px}.dk-prin .dk-nav{margin-top:0}.dk-prin .dk-nav span{min-width:90px}
+#dk-pr{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#3E200C;color:#FBF3E2}[data-theme="dark"] #dk-pr{background:#24140A}.dk-prin{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:20px}.dk-zoom{width:290px}.dk-prin .dk-nav{margin-top:0}.dk-prin .dk-nav span{min-width:90px}
 #dk-toast{position:fixed;z-index:120;left:50%;bottom:72px;transform:translate(-50%,40px);background:var(--h);color:var(--bg);padding:13px 20px;border-radius:12px;max-width:min(92vw,520px);opacity:0;visibility:hidden;transition:transform .35s var(--ease),opacity .25s}#dk-toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
 .dk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(min-width:760px) and (min-height:640px){.dk-zoom{zoom:1.65}}
+@media(max-height:520px){.dk-prin{display:grid;grid-template-columns:290px auto;gap:12px 28px;align-content:center;justify-content:center;justify-items:center}.dk-zoom{grid-row:1/3}}
 @media(max-width:1000px){.dk-decks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.dk-decks{grid-template-columns:minmax(0,1fr);gap:36px}.dk-deck:not(.spread) .dk-pile{margin-right:14px}#dk .dk-band{padding-top:28px}#dk-desk{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.deal .dk-card{animation:dk-deal .42s var(--ease)}.deal.back .dk-card{animation-name:dk-deal2}@keyframes dk-deal{from{transform:translate(46px,10px) rotate(5deg);opacity:.2}}@keyframes dk-deal2{from{transform:translate(-46px,10px) rotate(-5deg);opacity:.2}}.spread.deal .dk-card{animation:dk-fan .45s var(--ease) both;animation-delay:calc(var(--i)*22ms)}@keyframes dk-fan{from{transform:translateY(-26px) rotate(-3deg);opacity:0}}}
@@ -66,7 +67,7 @@
   const num = x => typeof x === "number" && isFinite(x), pc = (x, s) => num(x) ? (x < 0 ? "−" : s ? "+" : "") + Math.abs(x * 100).toFixed(1) + "%" : "N/D", neg = x => String(x).replace("-", "−");
   const REG = {MONDE: "World", USA: "USA", EU: "Europe", ASIE: "Asia"}, START = ["m:vix", "m:erp", "m:hy_oas_us"], KEY = "sainhe_desk";
   const kept = () => { try{ const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v.filter(x => typeof x === "string") : null; }catch(e){ return null; } };
-  const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(P.desk)); }catch(e){} $("#dk-shared").hidden = true; };
+  const save = () => { $("#dk-shared").hidden = true; try{ localStorage.setItem(KEY, JSON.stringify(P.desk)); return true; }catch(e){ return false; } };
   const fromLink = () => { const m = /^#desk=(.*)$/.exec(location.hash); return m ? m[1].split(",").map(x => { try{ return decodeURIComponent(x); }catch(e){ return ""; } }).filter(Boolean) : null; };
   const P = {desk: [], at: {}, spread: null, pr: 0}; let D, SEC, CO, mx, tm;
   /* own keys only: a link or a stored id such as "m:toString" is not a card */
@@ -86,7 +87,7 @@
       return [k, `<p class="dk-sub">Three-month return, in US dollars</p><div class="dk-rb">${Object.keys(REG).filter(q => r[q]).map(q => { const v = r[q].v, w = num(v) ? Math.abs(v) / mx * 50 : 0;
         return `<span>${REG[q]}</span><div><i class="${r[q].a ? "a" : ""}" style="width:${w}%;${v < 0 ? "right" : "left"}:50%"></i></div><b>${pc(v, 1)}</b>`; }).join("")}</div>`, D.sectors_as_of]; }
     const c = CO[k], w = v => Math.max(0, Math.min(100, v / .25 * 100)), price = num(c.p) ? c.c + " " + c.p.toLocaleString("en-US", c.p < 1e4 ? {minimumFractionDigits: 2, maximumFractionDigits: 2} : {maximumFractionDigits: 0}) : "N/D";
-    return [c.n, `<div class="dk-big s">${esc(price)}</div><div class="dk-gb"><div>The price assumes, a year</div>${num(c.ig) ? `<span style="width:${w(c.ig)}%"></span><b>${pc(c.ig)}</b>` : `<b class="x">N/D</b>`}<div>The accounts can finance</div>${num(c.sg) ? `<span class="o" style="width:${w(c.sg)}%"></span><b>${pc(c.sg)}</b>` : `<b class="x">${esc(c.sgn)}</b>`}</div><p class="dk-sub" style="margin-top:10px">Above its cost of capital: ${esc(c.ro.replace("/", " of "))}${c.ro.includes("/") ? " years" : ""}</p>`, D.companies_as_of];
+    return [c.n, `<div class="dk-big s">${esc(price)}</div><div class="dk-gb"><div>Growth a year the price assumes</div>${num(c.ig) ? `<span style="width:${w(c.ig)}%"></span><b>${pc(c.ig)}</b>` : `<b class="x">N/D</b>`}<div>Growth a year the accounts can finance</div>${num(c.sg) ? `<span class="o" style="width:${w(c.sg)}%"></span><b>${pc(c.sg)}</b>` : `<b class="x">${esc(c.sgn)}</b>`}</div><p class="dk-sub" style="margin-top:10px">Return above its cost of capital: ${/^\d+\/\d+$/.test(c.ro) ? c.ro.replace("/", " of ") + " years" : "N/D"}</p>`, D.companies_as_of];
   }
   function back(id){
     const k = id.slice(2), dl = a => `<dl tabindex="0">${a.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("")}</dl>`;
@@ -116,10 +117,10 @@
   function say(t){ const e = $("#dk-toast"); e.textContent = t; e.classList.add("on"); clearTimeout(tm); tm = setTimeout(() => e.classList.remove("on"), 2600); }
   function pin(id){
     const on = !P.desk.includes(id), t = front(id)[0], inDesk = document.activeElement.closest("#dk-desk");
-    P.desk = on ? [...P.desk, id] : P.desk.filter(x => x !== id); save(); desk();
+    P.desk = on ? [...P.desk, id] : P.desk.filter(x => x !== id); const stays = save(); desk();
     $$(".dk-card").forEach(c => { if(c.dataset.id !== id) return; c.classList.toggle("pinned", on); const b = c.querySelector(".dk-pin"); b.textContent = on ? "★" : "☆"; b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", pinLabel(t, on)); });
     if(inDesk) ($("#dk-desk .dk-pin") || $("[data-reset]")).focus({preventScroll: true});
-    say(on ? "Kept on your desk." : "Removed from your desk.");
+    say(!stays ? "Your desk changes for this visit only: this browser does not let SAINHE keep it." : on ? "Kept on your desk." : "Removed from your desk.");
   }
   function flip(c, f){ const on = c.classList.toggle("flip"); c.querySelector(".dk-f").inert = on; c.querySelector(".dk-b").inert = !on; if(f) c.querySelector((on ? ".dk-b" : ".dk-f") + " [data-flip]").focus({preventScroll: true}); }
   /* the list is taken when the presentation opens: taking a star off there does not make the card vanish */

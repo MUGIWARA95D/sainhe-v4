@@ -74,7 +74,8 @@ def build(out: Path) -> dict:
              for z, d in s["regions"].items() if d and d.get("etf")}
         if r:
             sectors.append({"n": s["sector"], "r": r})
-    names = {r["ticker"]: r.get("name") or r["ticker"] for r in watch.get("rows", [])}
+    names = {r["ticker"]: r["name"] for f in (watch.get("rows", []), load("facts/companies.json").get("companies", []))
+             for r in f if r.get("name")}
     companies = [{
         "t": r["ticker"], "n": names.get(r["ticker"], r["ticker"]), "p": _num(r.get("price")), "c": r.get("currency"),
         "ig": _num(r.get("implied_growth")), "sg": _num(r.get("sgr")) if r.get("sgr_status") == "ok" else None,
