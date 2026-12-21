@@ -68,10 +68,20 @@ def yahoo(t):
     if t in _yc: return _yc[t]
     j = S.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?range=2y&interval=1d", timeout=40).json()["chart"]["result"][0]
     q = j["indicators"]["quote"][0]; adj = j["indicators"].get("adjclose", [{}])[0].get("adjclose") or q["close"]
-    rows = [(datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d"), c, a) for ts, c, a in zip(j["timestamp"], q["close"], adj) if c is not None]
+    day = lambda ts: datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d")
+    rows = [(day(ts), c, a) for ts, c, a in zip(j.get("timestamp") or [], q.get("close") or [], adj or []) if c is not None]
+    # Yahoo leaves the bar of a finished session empty for hours (Europe, Asia): its official close is regularMarketPrice
+    m = j["meta"]; px, at = m.get("regularMarketPrice"), m.get("regularMarketTime")
+    if rows and px and at and day(at) > rows[-1][0]:
+        rows.append((day(at), px, px))
     per = j["meta"].get("currentTradingPeriod", {}).get("regular", {})
     if rows and per.get("end") and time.time() < per["end"] and rows[-1][0] == datetime.fromtimestamp(per["start"], timezone.utc).strftime("%Y-%m-%d"):
         rows = rows[:-1]                                   # session still trading: not a close yet
+        # the finished session before it may be empty, or hold an average instead of the close: take Yahoo's own "previous close"
+        prev = S.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?range=1d&interval=1d", timeout=40).json()["chart"]["result"][0]["meta"].get("chartPreviousClose")
+        done = [day(ts) for ts in j["timestamp"] if day(ts) < day(per["start"])]
+        if prev and done:
+            rows = [r for r in rows if r[0] < done[-1]] + [(done[-1], prev, prev)]
     _yc[t] = rows; return rows
 _fc = {}
 def fred(s):
@@ -139,7 +149,7 @@ def yret(t, win, v, as_of):
         if best is None: best = (r, dates[e], dates[s_i])
         if near(v, r, 0.006):
             return ("OK" if k == 0 or (as_of and dates[e] == as_of) else "STALE"), f"Yahoo adj close in USD ({c}, ECB) {dates[e]} / {dates[s_i]} - 1 = {r:+.4f}"
-    return "DIFF", f"Yahoo adj close in USD ({c}) {best[1]} / {best[2]} - 1 = {best[0]:+.4f}" if best else "DIFF", "no data"
+    return ("DIFF", f"Yahoo adj close in USD ({c}) {best[1]} / {best[2]} - 1 = {best[0]:+.4f}") if best else ("DIFF", "no data")
 
 MF = {f["id"]: f for g in ("indicators", "rates", "fx", "indices") for f in market[g]}
 FREDMAP = {"macro.fed_balance_sheet": ("WALCL", 1e-6), "macro.reverse_repo": ("RRPONTSYD", 1), "macro.treasury_general_acct": ("WTREGEN", 1e-3),
@@ -156,11 +166,15 @@ def check(x):
     if k in ("watch_close", "sector_close"): return yclose(x["ticker"], v, x["as_of"] if k == "watch_close" else None)
     if k in ("watch_return", "sector_return", "index_return"): return yret(x["ticker"], x["win"], v, x["as_of"] if k == "watch_return" else None)
     if k == "indices": return yclose(i.split(".", 1)[1], v, x.get("obs"))
+    if i == "macro.cnh_usd":                       # Yahoo keeps no daily history of CNH=X: only the quote of the moment
+        q = S.get("https://query1.finance.yahoo.com/v8/finance/chart/CNH=X?range=5d&interval=1d", timeout=30).json()["chart"]["result"][0]["meta"]["regularMarketPrice"]
+        return ("OK" if near(v, q, 0.005, True) else "DIFF"), f"Yahoo CNH=X now = {q} (no history: 0.5 % allowed)"
     if i in YMAP: return yclose(YMAP[i], v, None)
     if i in FREDMAP:
         s, sc = FREDMAP[i]; obs = fred(s)[-4:]
+        shown = 0.051 if i == "macro.reverse_repo" else 0.006      # published in billions with one decimal
         for j, (d, o) in enumerate(reversed(obs)):
-            if near(v, o * sc, max(abs(o * sc) * 0.002, 0.006)): return ("OK" if j == 0 else "STALE"), f"FRED {s} {d} = {o*sc:.4g}"
+            if near(v, o * sc, max(abs(o * sc) * 0.002, shown)): return ("OK" if j == 0 else "STALE"), f"FRED {s} {d} = {o*sc:.4g}"
         return "DIFF", f"FRED {s} last {[(d, round(o*sc, 4)) for d, o in obs]}"
     if i == "macro.fed_balance_sheet_wow":
         o = fred("WALCL")[-2:]; c = (o[1][1] / o[0][1] - 1) * 100
