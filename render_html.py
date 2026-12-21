@@ -483,6 +483,9 @@ def render(currency: str = DEFAULT_CURRENCY):
         fx_rows = [r + (None,) for r in con.execute("SELECT pair, rate, MAX(ts) FROM fx_rates GROUP BY pair").fetchall()]
     log.info("Facts : %s", facts.build(OUTPUT_DIR, ts_render, stock_analysis_live and stock_vmap is not None, fx_rows))
 
+    import decks
+    log.info("Decks : %s", decks.build(OUTPUT_DIR))
+
     # ── AI / crawler layer: static text version of the figures, Markdown mirrors, llms.txt, sitemap ──
     import ai_layer
     info = ai_layer.build(OUTPUT_DIR, ts_render, stock_analysis_live and stock_vmap is not None)
