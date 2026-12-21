@@ -216,7 +216,7 @@ DAILY = [k for k, m in M.items() if m[1] == 5]
 def rank(k):
     _, g, lim, _ = ALL[k]; r = res.get(k)
     if not r or r["value"] is None or r["value"] <= lim: return 0
-    over = r["value"] - lim if lim == 0 else r["value"] / lim * 10
+    over = r["value"] - lim if lim == 0 else (r["value"] / lim - 1) * 10       # same scale as the marks in TACHES/tableau.py
     return round(g * 10 + min(9, 3 * math.log10(1 + over)), 1)
 
 
@@ -243,4 +243,4 @@ if __name__ == "__main__":
     for r in out: print(f"{'?' if r['value'] is None else '✗' if r['rank'] else '✓'} {r['rank']:5.1f}  {r['id']:16s} {str(r['value']):>6s}  (limit {r['limit']:g})  {r['what']}")
     good = sum(1 for r in out if r["value"] is not None and not r["rank"])
     print(f"measures, set {A.set}: {good}/{len(out)} within their limit · {sum(r['value'] is None for r in out)} not taken · {time.time() - t0:.0f} s · worst: {', '.join(r['id'] for r in out[:5] if r['rank'])}")
-    if A.out: Path(A.out).write_text(json.dumps({"date": datetime.now().isoformat(timespec="minutes"), "set": A.set, "data": A.data, "pages": A.pages, "measures": out}, ensure_ascii=False, indent=1), encoding="utf-8")
+    if A.out: Path(A.out).write_text(json.dumps({"date": datetime.now().isoformat(timespec="minutes"), "set": A.set, "commit": cmd("git", "rev-parse", "--short", "HEAD")[1].strip(), "data": A.data, "pages": A.pages, "measures": out}, ensure_ascii=False, indent=1), encoding="utf-8")
