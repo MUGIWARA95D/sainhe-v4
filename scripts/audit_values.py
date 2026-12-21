@@ -17,14 +17,17 @@ import re
 import sys
 from datetime import date, timedelta
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 from curl_cffi import requests as cr
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from yahoo_closes import day, finished
 ap = argparse.ArgumentParser()
 ap.add_argument("--site", default="https://sainhe.com")
 ap.add_argument("--n", type=int, default=100)
 ap.add_argument("--seed", type=int, default=int(date.today().strftime("%Y%m%d")))
 ap.add_argument("--out")
+ap.add_argument("--plant", type=int, default=0, help="self-test: falsify N closes and returns, exit 0 only if every one is caught")
 ARGS = ap.parse_args()
 
 S = cr.Session(impersonate="chrome")
@@ -61,28 +64,37 @@ for r in watch["rows"]:
         pop.append({"kind": "watch_return", "id": f"watchlist.{r['ticker']}.{k}", "ticker": r["ticker"], "win": k, "value": v, "src": c["source"], "as_of": c["as_of"]})
 
 sample = random.Random(ARGS.seed).sample(pop, min(ARGS.n, len(pop)))
+if ARGS.plant:                                             # +2 % on a close, +0.5 point on a return
+    sample = [dict(x) for x in sample if x.get("ticker") not in (None, "GAZP") and x["value"] is not None][:ARGS.plant]
+    for x in sample: x["value"] = x["value"] * 1.02 if x["kind"].endswith("close") else x["value"] + 0.005
 
 # ── sources ──────────────────────────────────────────────────────────────────
-_yc = {}
+_yc, _m5, _other = {}, {}, {}
+def chart(t, q):
+    for pause in (0, 3, 10):
+        time.sleep(pause)
+        r = cr.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?{q}", impersonate="chrome", timeout=40)
+        if r.status_code == 200: return r.json()["chart"]["result"][0]
+    raise RuntimeError(f"Yahoo answers {r.status_code}")
+def minutes(t):
+    """[(moment, price)] every five minutes, five days."""
+    if t not in _m5:
+        j = chart(t, "range=5d&interval=5m")
+        _m5[t] = [(ts, c) for ts, c in zip(j.get("timestamp") or [], j["indicators"]["quote"][0].get("close") or []) if c is not None]
+    return _m5[t]
 def yahoo(t):
-    if t in _yc: return _yc[t]
-    j = S.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?range=2y&interval=1d", timeout=40).json()["chart"]["result"][0]
-    q = j["indicators"]["quote"][0]; adj = j["indicators"].get("adjclose", [{}])[0].get("adjclose") or q["close"]
-    day = lambda ts: datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d")
-    rows = [(day(ts), c, a) for ts, c, a in zip(j.get("timestamp") or [], q.get("close") or [], adj or []) if c is not None]
-    # Yahoo leaves the bar of a finished session empty for hours (Europe, Asia): its official close is regularMarketPrice
-    m = j["meta"]; px, at = m.get("regularMarketPrice"), m.get("regularMarketTime")
-    if rows and px and at and day(at) > rows[-1][0]:
-        rows.append((day(at), px, px))
-    per = j["meta"].get("currentTradingPeriod", {}).get("regular", {})
-    if rows and per.get("end") and time.time() < per["end"] and rows[-1][0] == datetime.fromtimestamp(per["start"], timezone.utc).strftime("%Y-%m-%d"):
-        rows = rows[:-1]                                   # session still trading: not a close yet
-        # the finished session before it may be empty, or hold an average instead of the close: take Yahoo's own "previous close"
-        prev = S.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?range=1d&interval=1d", timeout=40).json()["chart"]["result"][0]["meta"].get("chartPreviousClose")
-        done = [day(ts) for ts in j["timestamp"] if day(ts) < day(per["start"])]
-        if prev and done:
-            rows = [r for r in rows if r[0] < done[-1]] + [(done[-1], prev, prev)]
-    _yc[t] = rows; return rows
+    if t not in _yc:
+        prev = chart(t, "range=1d&interval=1d")["meta"].get("chartPreviousClose")
+        last = lambda d: next((c for ts, c in reversed(minutes(t)) if day(ts) == d), None)
+        _yc[t] = finished(chart(t, "range=2y&interval=1d"), prev, time.time(), last, _other.setdefault(t, {}))
+    return _yc[t]
+def live(v, tol, f, *tickers):
+    """A price read while markets trade has no close to be compared with: it must be one of the prices of the last 48 hours."""
+    m = [dict(minutes(t)) for t in tickers]; since = time.time() - 48 * 3600
+    seen = [(abs(f(*(x[ts] for x in m)) / v - 1), ts, f(*(x[ts] for x in m))) for ts in m[0] if all(ts in x for x in m)]
+    seen = [x for x in seen if x[1] >= max(s[1] for s in seen) - 48 * 3600 or x[1] >= since]
+    gap, ts, c = min(seen)
+    return ("OK" if gap <= tol else "DIFF"), f"Yahoo {' / '.join(tickers)} {datetime.fromtimestamp(ts, timezone.utc):%Y-%m-%d %H:%M} UTC = {c:.5g} (closest of the last 48 h)"
 _fc = {}
 def fred(s):
     if s not in _fc:
@@ -98,17 +110,31 @@ FX = S.get("https://api.frankfurter.dev/v1/latest?from=USD", timeout=30).json()
 def near(a, b, tol, rel=False):
     return abs(a - b) <= (abs(b) * tol if rel else tol)
 
-def yclose(t, v, as_of):
+CLOSES = {x["ticker"]: x["value"] for x in pop if x["kind"] == "sector_close"}
+CHANGE = {x["ticker"]: x["value"] for x in pop if x["kind"] == "sector_return" and x["win"] == "chg_pct"}
+def session_of(t, as_of):
+    """Position of the session a published value belongs to. Never "whichever session fits": seven tries let 13 planted
+    errors out of 120 pass (21 Dec 2026). Sector funds are published without a date: their close says which one it is."""
     rows = yahoo(t)
-    if as_of and len(as_of) == 10:                         # observation date given
-        hit = [c for d, c, _ in rows if d == as_of]
-        if hit and near(v, hit[0], 0.0006, True): return "OK", f"Yahoo close {as_of} = {hit[0]:.4f}"
-    last = rows[-7:]
-    for i, (d, c, _) in enumerate(reversed(last)):
-        if near(v, c, 0.0006, True):
-            return ("OK" if i == 0 else "STALE"), f"Yahoo close {d} = {c:.4f}" + ("" if i == 0 else f" (latest close {last[-1][0]} = {last[-1][1]:.4f})")
-    return "DIFF", f"Yahoo last closes {[(d, round(c, 4)) for d, c, _ in last]}"
+    if as_of and len(as_of) == 10:
+        return next((i for i, r in enumerate(rows) if r[0] == as_of), None)
+    c = CLOSES.get(t)
+    fit = [i for i in range(len(rows) - 1, max(0, len(rows) - 8), -1)
+           if c is not None and (near(c, rows[i][1], 0.0006, True) or near(c, _other[t].get(rows[i][0], rows[i][1]), 0.0006, True))]
+    if len(fit) > 1 and CHANGE.get(t) is not None:                        # same close two days running: the day's change tells them apart
+        fit.sort(key=lambda i: abs(rows[i][1] / rows[i - 1][1] - 1 - CHANGE[t]))
+    return fit[0] if fit else None
 
+def yclose(t, v, as_of):
+    rows = yahoo(t); i = session_of(t, as_of)
+    if i is None and t not in CLOSES and not as_of:                       # rates and VIX read without their date
+        i = next((j for j in range(len(rows) - 1, len(rows) - 4, -1) if near(v, rows[j][1], 0.0006, True)), None)
+    if i is None: return "DIFF", f"no such close in Yahoo's last sessions {[(d, round(c, 4)) for d, c, _ in rows[-5:]]}" + (f", dated {as_of}" if as_of else "")
+    d, c, _ = rows[i]
+    ok = near(v, c, 0.0006, True) or near(v, _other[t].get(d, c), 0.0006, True)
+    return ("DIFF" if not ok else "OK" if i == len(rows) - 1 else "STALE"), f"Yahoo close {d} = {c:.4f}" + ("" if i == len(rows) - 1 else f" (latest close {rows[-1][0]} = {rows[-1][1]:.4f})")
+
+TOL = 0.0015                                       # 0.15 point: ECB fixing against the site's own hour (measured on 601 values, 21 Dec 2026)
 MONTHS = {"chg_pct": 0, "ret_1m": 1, "ret_3m": 3, "ret_6m": 6, "ret_1y": 12}
 _cur = {}
 def ycur(t):
@@ -129,47 +155,42 @@ def fx_on(c, d):
     return rows[-1] if rows else None
 def yret(t, win, v, as_of):
     """Site method (scripts/calc.py since 14 Dec 2026): returns IN USD, by date — last close vs the last close on or
-    before the same day N months earlier; chg_pct = last close vs previous close."""
+    before the same day N months earlier; chg_pct = last close vs previous close, in the listing's own currency."""
     import pandas as pd
-    rows = yahoo(t); c = ycur(t)
-    dates = [d for d, _, _ in rows]
-    best = None
-    for k in range(0, 7):                          # the site's last close may be up to a few sessions older
-        e = len(rows) - 1 - k
-        if as_of and len(as_of) == 10 and dates[e] > as_of: continue
-        if MONTHS[win] == 0: s_i = e - 1
-        else:
-            tgt = (pd.Timestamp(dates[e]) - pd.DateOffset(months=MONTHS[win])).strftime("%Y-%m-%d")
-            cand = [i for i, d in enumerate(dates) if d <= tgt]
-            if not cand: continue
-            s_i = cand[-1]
-        fe, fs = fx_on(c, dates[e]), fx_on(c, dates[s_i])
-        if not fe or not fs: continue
-        r = (rows[e][2] / fe) / (rows[s_i][2] / fs) - 1
-        if best is None: best = (r, dates[e], dates[s_i])
-        if near(v, r, 0.006):
-            return ("OK" if k == 0 or (as_of and dates[e] == as_of) else "STALE"), f"Yahoo adj close in USD ({c}, ECB) {dates[e]} / {dates[s_i]} - 1 = {r:+.4f}"
-    return ("DIFF", f"Yahoo adj close in USD ({c}) {best[1]} / {best[2]} - 1 = {best[0]:+.4f}") if best else ("DIFF", "no data")
+    rows = yahoo(t); c = ycur(t) if MONTHS[win] else "USD"          # the day's change is in the listing's own currency
+    dates = [d for d, _, _ in rows]; e = session_of(t, as_of)
+    if e is None: return "DIFF", "its close matches no session of Yahoo: see the close itself"
+    if MONTHS[win] == 0: s_i = e - 1
+    else:
+        tgt = (pd.Timestamp(dates[e]) - pd.DateOffset(months=MONTHS[win])).strftime("%Y-%m-%d")
+        s_i = max((i for i, d in enumerate(dates) if d <= tgt), default=None)
+        if s_i is None: return "NOSRC", "Yahoo has no price that old"
+    fe, fs = fx_on(c, dates[e]), fx_on(c, dates[s_i])
+    if not fe or not fs: return "NOSRC", f"no ECB rate for {c}"
+    r = (rows[e][2] / fe) / (rows[s_i][2] / fs) - 1
+    two = _other[t].get(dates[e])                                  # Yahoo's second reading of the same close
+    if two and near(v, (r + 1) * two / rows[e][1] - 1, TOL): r = (r + 1) * two / rows[e][1] - 1
+    return ("DIFF" if not near(v, r, TOL) else "OK" if e == len(rows) - 1 else "STALE"), f"Yahoo adj close in {'USD' if MONTHS[win] else 'its currency'} {dates[e]} / {dates[s_i]} - 1 = {r:+.4f}"
 
 MF = {f["id"]: f for g in ("indicators", "rates", "fx", "indices") for f in market[g]}
 FREDMAP = {"macro.fed_balance_sheet": ("WALCL", 1e-6), "macro.reverse_repo": ("RRPONTSYD", 1), "macro.treasury_general_acct": ("WTREGEN", 1e-3),
            "macro.hy_oas_us": ("BAMLH0A0HYM2", 100), "macro.hy_oas_eu": ("BAMLHE00EHYIOAS", 100), "macro.hy_oas_em": ("BAMLEMHBHYCRPIOAS", 100),
            "macro.us_tips_10y": ("DFII10", 1), "macro.us_breakeven_10y": ("T10YIE", 1), "macro.uk_10y": ("IRLTLT01GBM156N", 1),
            "rate.CHF.10y.at_valuation": ("IRLTLT01CHM156N", 1)}
-YMAP = {"macro.vix": "^VIX", "macro.us_10y": "^TNX", "macro.us_3m": "^IRX", "macro.dxy": "DX-Y.NYB", "macro.jpy_usd": "JPY=X",
-        "macro.cnh_usd": "CNH=X", "rate.USD.10y.latest": "^TNX", "rate.USD.10y.at_valuation": "^TNX"}
+YMAP = {"macro.vix": "^VIX", "macro.us_10y": "^TNX", "macro.us_3m": "^IRX", "macro.dxy": "DX-Y.NYB",
+        "rate.USD.10y.latest": "^TNX", "rate.USD.10y.at_valuation": "^TNX"}
 
 def check(x):
     v, i, k = x["value"], x["id"], x["kind"]
     if x.get("ticker") == "GAZP": return "FROZEN", "Moscow Exchange unreachable since 2026-11-20, frozen by the owner's decision"
     if v is None: return "ND", "site shows N/D: " + x["src"]
     if k in ("watch_close", "sector_close"): return yclose(x["ticker"], v, x["as_of"] if k == "watch_close" else None)
-    if k in ("watch_return", "sector_return", "index_return"): return yret(x["ticker"], x["win"], v, x["as_of"] if k == "watch_return" else None)
+    if k in ("watch_return", "sector_return", "index_return"): return yret(x["ticker"], x["win"], v, x["as_of"] if k != "sector_return" else None)
     if k == "indices": return yclose(i.split(".", 1)[1], v, x.get("obs"))
     if i == "macro.cnh_usd":                       # Yahoo keeps no daily history of CNH=X: only the quote of the moment
         q = S.get("https://query1.finance.yahoo.com/v8/finance/chart/CNH=X?range=5d&interval=1d", timeout=30).json()["chart"]["result"][0]["meta"]["regularMarketPrice"]
         return ("OK" if near(v, q, 0.005, True) else "DIFF"), f"Yahoo CNH=X now = {q} (no history: 0.5 % allowed)"
-    if i in YMAP: return yclose(YMAP[i], v, None)
+    if i in YMAP: return yclose(YMAP[i], v, x.get("obs"))
     if i in FREDMAP:
         s, sc = FREDMAP[i]; obs = fred(s)[-4:]
         shown = 0.051 if i == "macro.reverse_repo" else 0.006      # published in billions with one decimal
@@ -186,18 +207,9 @@ def check(x):
         c = MF["macro.us_10y"]["value"] - MF["macro.us_3m"]["value"]; return ("OK" if near(v, c, 0.002) else "DIFF"), f"10Y {MF['macro.us_10y']['value']} - 3M {MF['macro.us_3m']['value']} = {c:.3f}"
     if i == "macro.erp":
         c = 1 / MF["macro.sp500_pe"]["value"] - MF["macro.us_10y"]["value"] / 100; return ("OK" if near(v, c, 0.0002) else "DIFF"), f"1/{MF['macro.sp500_pe']['value']} - {MF['macro.us_10y']['value']}% = {c:.5f}"
-    if i == "macro.copper_gold_ratio":
-        hg, gc = yahoo("HG=F")[-3:], yahoo("GC=F")[-3:]
-        for a, b in zip(reversed(hg), reversed(gc)):
-            c = a[1] * 100 / b[1]
-            if near(v, c, 0.0015): return "OK", f"HG=F {a[1]:.4f} x100 / GC=F {b[1]:.1f} ({a[0]}) = {c:.4f}"
-        return "DIFF", f"HG {hg[-1][1]:.4f} GC {gc[-1][1]:.1f} -> {hg[-1][1]*100/gc[-1][1]:.4f}"
-    if i == "macro.gold_stocks":
-        g, s = yahoo("GLD")[-3:], yahoo("^GSPC")[-3:]
-        for a, b in zip(reversed(g), reversed(s)):
-            c = a[1] * 10 / b[1]
-            if near(v, c, 0.002): return "OK", f"GLD {a[1]:.2f} x10 / ^GSPC {b[1]:.2f} ({a[0]}) = {c:.4f}"
-        return "DIFF", f"GLD {g[-1][1]:.2f} SPX {s[-1][1]:.2f} -> {g[-1][1]*10/s[-1][1]:.4f}"
+    if i == "macro.copper_gold_ratio": return live(v, 0.003, lambda hg, gc: hg * 100 / gc, "HG=F", "GC=F")
+    if i == "macro.gold_stocks": return live(v, 0.002, lambda g, s: g * 10 / s, "GLD", "^GSPC")
+    if i == "macro.jpy_usd": return live(v, 0.0006, lambda x: x, "JPY=X")
     if i.startswith("macro.pe_") or i == "macro.sp500_pe":
         t = {"macro.pe_eu": "VGK", "macro.pe_jp": "EWJ", "macro.pe_em": "VWO", "macro.pe_cn": "MCHI", "macro.sp500_pe": "SPY"}[i]
         import yfinance as yf
@@ -205,6 +217,7 @@ def check(x):
         return ("OK" if pe and near(v, pe, 0.03 * pe) else "DIFF"), f"Yahoo {t} trailingPE now = {pe}"
     if k == "fx":
         c = i.split(".")[1]
+        if c == "RUB": return live(v, 0.002, lambda x: x, "USDRUB=X")          # the ECB stopped quoting it in 2022
         if c == "SAR": return ("OK" if v == 3.75 else "DIFF"), "official peg 3.75"
         for day in ["latest"] + [(date.today() - timedelta(days=k)).isoformat() for k in range(1, 6)]:
             fx = S.get(f"https://api.frankfurter.dev/v1/{day}?from=USD", timeout=30).json()
@@ -219,6 +232,11 @@ def check(x):
             if near(v, o, 0.006): return ("OK" if j == 0 else "STALE"), f"Bundesbank {d} = {o}"
         return "DIFF", f"Bundesbank last {obs}"
     return "NOSRC", "no free machine-readable source reachable from here: " + x["src"]
+
+def warm(t):
+    try: yahoo(t)
+    except Exception: pass                                 # said again, with its reason, by the check itself
+with ThreadPoolExecutor(4) as ex: list(ex.map(warm, sorted({x["ticker"] for x in sample if x.get("ticker") and x["ticker"] != "GAZP"})))
 
 rows = []
 for x in sample:
@@ -248,4 +266,7 @@ print(f"audit of {n} random values out of {len(pop)} on {ARGS.site} (seed {ARGS.
 if ARGS.out:
     json.dump([{"id": x["id"], "value": x["value"], "source": x["src"], "as_of": x["as_of"], "verdict": vd, "check": nt}
                for x, vd, nt, _ in rows], open(ARGS.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+if ARGS.plant:
+    missed = [x["id"] for x, vd, _, _ in rows if vd not in ("DIFF", "STALE")]
+    print(f"self-test: {n - len(missed)}/{n} planted errors caught" + (f" · missed {missed}" if missed else "")); sys.exit(1 if missed else 0)
 sys.exit(1 if bad else 0)
