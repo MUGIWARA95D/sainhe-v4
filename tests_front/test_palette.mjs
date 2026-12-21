@@ -21,7 +21,7 @@ export function stranger(r, g, b) {
   return h < 14 || h >= 330 ? "red/pink" : h < 36 ? "orange" : h <= 62 ? "gold" : h < 190 ? "green" : "purple/navy";
 }
 const parse = (c) => { let m = /^#([0-9a-f]{6})$/i.exec(c); if (m) return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)); m = /rgba?\((\d+)[, ]+(\d+)[, ]+(\d+)(?:[, /]+([\d.]+))?/.exec(c); return m && (m[4] === undefined || +m[4] > 0.02) ? [+m[1], +m[2], +m[3]] : null; };
-const WORDS = /\b(in|deep|dark|pale|the) (green|red|gold|amber|orange)\b(?! (price|spot|flag|light))|\((green|red|orange|gold|amber)\b(?!, copper)|(?<!-)\b(green|red|orange|gold|amber)[ -](dot|cell|border|left border|alpha)\b|\b(turns|highlighted in) (amber|gold|green|red)\b|crimson|\bsage\b/gi;
+const WORDS = /\b(in|deep|dark|pale|the) (green|red|gold|amber|orange)\b(?! (price|spot|flag|light))|\((green|red|orange|gold|amber)\b(?!, copper)|(?<!-)\b(green|red|orange|gold|amber)[ -](dot|cell|border|left border|alpha)\b|\b(turns|highlighted in) (amber|gold|green|red)\b|\b(greens|reds|golds)\b|crimson|\bsage\b/gi;
 
 function painted() {
   const seen = {}, put = (c, e) => { if (c && c !== "none" && !(c in seen)) seen[c] = e.tagName.toLowerCase() + "." + (e.className.baseVal ?? e.className).toString().split(" ")[0]; };
