@@ -189,7 +189,7 @@ def http():
             if full.startswith((A.pages, "https://sainhe.com")):
                 q = full.replace("https://sainhe.com", "").replace(A.pages, "") or "/"
                 frag = frag.removeprefix("open-")                 # #open-x opens the panel x
-                if frag and "=" not in frag and q in html and not re.search(rf'["\'#]{re.escape(frag)}["\'\s]', html[q]): bad.append(f"{p}: {q}#{frag}")
+                if frag and "=" not in frag and q in html and not re.search(rf'["\'#]{re.escape(frag)}["\'\s(=]', html[q]): bad.append(f"{p}: {q}#{frag}")
                 elif q not in html: ext[A.pages + q] = p
             else: ext[full] = p
     def alive(u):
