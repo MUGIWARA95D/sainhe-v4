@@ -69,7 +69,8 @@
   const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(P.desk)); }catch(e){} $("#dk-shared").hidden = true; };
   const fromLink = () => { const m = /^#desk=(.*)$/.exec(location.hash); return m ? m[1].split(",").map(x => { try{ return decodeURIComponent(x); }catch(e){ return ""; } }).filter(Boolean) : null; };
   const P = {desk: [], at: {}, spread: null, pr: 0}; let D, SEC, CO, mx, tm;
-  const valid = id => ({m: D.macro, s: SEC, c: CO}[id[0]] || {})[id.slice(2)] !== undefined;
+  /* own keys only: a link or a stored id such as "m:toString" is not a card */
+  const valid = id => /^[msc]:/.test(id) && Object.hasOwn({m: D.macro, s: SEC, c: CO}[id[0]], id.slice(2));
 
   /* a card: front = the measure, back = where it comes from */
   function scale(x){
