@@ -291,12 +291,6 @@
     if(Math.abs(v) < 0.001) return "var(--p)";
     return v >= 0 ? "var(--green)" : "var(--red)";
   }
-  function sectorShortName(s){
-    // Make a tight label that fits in ~16 chars: keep the first significant word
-    if(!s) return "";
-    return s.length > 18 ? s.replace(" & ", "&").slice(0, 18) : s;
-  }
-
   // ── Hero ──────────────────────────────────────────────────────────
   function renderHero(){
     const b = DATA.breadth || {};
@@ -554,7 +548,7 @@
       c.classList.add("null");
       const recto = el("div", "sm-c-recto");
       const top = el("div", "sm-c-top");
-      top.appendChild(el("div", "sm-c-name", sectorShortName(sector)));
+      top.appendChild(el("div", "sm-c-name", sector));
       recto.appendChild(top);
       recto.appendChild(el("div", "sm-c-mid"));
       const bot = el("div", "sm-c-bot");
@@ -578,7 +572,7 @@
     const recto = el("div", "sm-c-recto");
 
     const top = el("div", "sm-c-top");
-    top.appendChild(el("div", "sm-c-name", sectorShortName(sector)));
+    top.appendChild(el("div", "sm-c-name", sector));
     recto.appendChild(top);
 
     // Big alpha at active TF + TF label + 'vs N months ago' clarifier
