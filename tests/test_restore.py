@@ -56,8 +56,9 @@ class Drive:
         class Revisions:
             def list(self, fileId, pageSize, fields, pageToken=None):
                 i = int(pageToken or 0)                 # two versions a page, so that every page has to be read
-                page = {"revisions": [{k: v for k, v in r.items() if k != "data"} for r in drive.versions[i:i + 2]]}
-                if i + 2 < len(drive.versions): page["nextPageToken"] = str(i + 2)
+                asked = set(re.findall(r"\w+", fields))  # like the real one: only the fields asked for come back
+                page = {"revisions": [{k: v for k, v in r.items() if k != "data" and k in asked} for r in drive.versions[i:i + 2]]}
+                if i + 2 < len(drive.versions) and "nextPageToken" in asked: page["nextPageToken"] = str(i + 2)
                 return Call(page)
 
             def get_media(self, fileId, revisionId):
@@ -165,6 +166,12 @@ def main():
         before = base.read_bytes()
         code, _ = quiet(restore_db.main, ["restore", str(base), "--id", "week1"])
         check("an existing file is never overwritten", bool(code) and base.read_bytes() == before)
+
+        con = sqlite3.connect(tmp / "state0.db"); con.execute("DELETE FROM prices"); con.commit(); con.close()
+        drive.versions.append({"id": "no-prices", "modifiedTime": "2026-12-18T00:00:00Z", "keepForever": True, "data": (tmp / "state0.db").read_bytes()})
+        code, _ = quiet(restore_db.main, ["restore", str(tmp / "empty.db"), "--id", "no-prices"])
+        check("a sound file without a single price is refused", bool(code) and not (tmp / "empty.db").exists(), code)
+        drive.versions.pop()
 
         good = drive.versions[:2]
         drive.versions = drive.versions[3:]
