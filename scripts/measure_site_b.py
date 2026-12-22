@@ -125,8 +125,10 @@ def bind(put, get, cmd, NODE, A, ROOT, res):
         with ThreadPoolExecutor(8) as ex: put("llms_dead_links", [u for u, s in zip(L, ex.map(lambda u: cr.get(u, impersonate="chrome", timeout=30).status_code, L)) if s in (404, 410)])
 
     def runs():
-        ne = get(A.data + "/data/news.json").json(); named = [x.strip() for x in ne["source"].replace("RSS:", "").split(",")]; links = " ".join(n["lien"] for l in ne["data"]["par_region"].values() for n in l).lower()
-        DOM = {"FT": "ft.com"}; put("silent_news", [n for n in named if DOM.get(n, n.lower().replace(" ", "")) not in links])
+        from measure_checks import silent_sources
+        quiet = silent_sources(get(A.data + "/data/news.json").json())
+        if quiet is None: res["silent_news"] = {"value": None, "where": ["not measured: news.json has no record of the last fetch yet"]}
+        else: put("silent_news", quiet)
         c, o = cmd("gh", "run", "list", "-R", "MUGIWARA95D/sainhe-v4", "--limit", "200", "--json", "workflowName,conclusion,createdAt,headBranch,databaseId"); since = datetime.now(timezone.utc) - timedelta(days=7)
         R = [(datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00")), r) for r in json.loads(o)]; R = [(t, r) for t, r in R if t > since]
         put("failed_runs", [f"{t:%d %b %H:%M} {r['workflowName']} {r['conclusion']} ({r['headBranch']}, {r['databaseId']})" for t, r in R if r["conclusion"] in ("failure", "cancelled", "timed_out")])

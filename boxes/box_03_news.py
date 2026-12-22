@@ -70,6 +70,15 @@ def _fetch_news(con: sqlite3.Connection) -> list[dict]:
     ]
 
 
+def _fetch_record(con: sqlite3.Connection) -> list[dict]:
+    """What each feed gave in the last fetch (empty until fetch_news has written it)."""
+    try:
+        rows = con.execute("SELECT source, given, reason FROM news_fetch").fetchall()
+    except sqlite3.OperationalError:
+        return []
+    return [{"source": r[0], "given": r[1], "reason": r[2]} for r in rows]
+
+
 # ════════════════════════════════════════════════════════════
 # ── 3. FORMAT
 # ════════════════════════════════════════════════════════════
@@ -87,6 +96,7 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
           "ASIE":   [ ... ],
         },
         "total": int,
+        "fetch": [ {source, given, reason}, ... ],   # last fetch, per feed
       }
     }
     """
@@ -110,5 +120,6 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
         "data": {
             "par_region": par_region,
             "total"     : len(articles),
+            "fetch"     : _fetch_record(con),
         },
     }

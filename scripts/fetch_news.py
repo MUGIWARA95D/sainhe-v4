@@ -84,14 +84,15 @@ def _md5(text: str) -> str:
     return hashlib.md5(text.encode("utf-8")).hexdigest()
 
 
-def fetch_feed(source_id: int) -> list[dict]:
+def fetch_feed(source_id: int) -> tuple[list[dict], str | None]:
     """
-    Fetch + parse un flux RSS. Retourne une liste d'articles normalisés.
+    Fetch + parse un flux RSS. Retourne (articles normalisés, raison si le flux n'a rien donné).
     """
     src  = RSS_SOURCES[source_id]
     url  = src["url"]
     region = src["region"]
     lang   = src["lang"]
+    error  = None
 
     for attempt in range(1, MAX_RETRIES + 1):
         try:
@@ -100,16 +101,18 @@ def fetch_feed(source_id: int) -> list[dict]:
             feed = feedparser.parse(resp.content)
         except requests.exceptions.RequestException as e:
             log.warning("Source %d — réseau : %s (tentative %d)", source_id, e, attempt)
+            error = str(e)
             if attempt < MAX_RETRIES:
                 time.sleep(SLEEP_SOURCE)
             continue
         except Exception as e:
             log.warning("Source %d — parse : %s (tentative %d)", source_id, e, attempt)
+            error = str(e)
             if attempt < MAX_RETRIES:
                 time.sleep(SLEEP_SOURCE)
             continue
 
-        articles = []
+        articles, blurbs = [], 0
         for entry in feed.entries[:MAX_ARTICLES]:
             titre = (entry.get("title") or "").strip()
             if not titre:
@@ -121,6 +124,7 @@ def fetch_feed(source_id: int) -> list[dict]:
             if len(resume) > 500:
                 resume = resume[:497] + "…"
             if is_programme_blurb(titre, resume):
+                blurbs += 1
                 continue
 
             articles.append({
@@ -136,10 +140,19 @@ def fetch_feed(source_id: int) -> list[dict]:
             })
 
         log.info("Source %d (%s) — %d articles parsés", source_id, region, len(articles))
-        return articles
+        return articles, None if articles else _why_empty(feed, blurbs)
 
     log.error("Source %d — abandon après %d tentatives.", source_id, MAX_RETRIES)
-    return []
+    return [], error
+
+
+def _why_empty(feed, blurbs: int) -> str:
+    """Why an answer that came through gave no headline."""
+    if blurbs:
+        return f"{blurbs} headlines, all rejected by news_filter"
+    if feed.entries:
+        return f"{len(feed.entries)} entries, none with a title"
+    return "the feed holds no entry" if feed.get("version") else "the answer is not a feed (address moved?)"
 
 
 # ============================================================
@@ -180,6 +193,14 @@ def purge_old_news(con: sqlite3.Connection):
         log.info("Purge — %d articles supprimés (> %d jours)", deleted, NEWS_RETENTION_DAYS)
 
 
+def record_fetch(con: sqlite3.Connection, rows: list[tuple]):
+    """What each feed gave in this fetch, published in news.json: the five headlines shown per region cannot tell."""
+    con.execute("CREATE TABLE IF NOT EXISTS news_fetch (source TEXT PRIMARY KEY, given INTEGER, reason TEXT)")
+    con.execute("DELETE FROM news_fetch")
+    con.executemany("INSERT INTO news_fetch VALUES (?, ?, ?)", rows)
+    con.commit()
+
+
 # ============================================================
 #  MAIN
 # ============================================================
@@ -192,12 +213,17 @@ def main():
     con           = db.connect()
     total_fetched = 0
     total_new     = 0
+    given         = []
 
     for i, src_id in enumerate(src_ids):
         if i > 0:
             time.sleep(SLEEP_SOURCE)
 
-        articles = fetch_feed(src_id)
+        articles, reason = fetch_feed(src_id)
+        name = RSS_SOURCES[src_id]["name"]
+        given.append((name, len(articles), reason))
+        if reason:
+            log.warning("%s gave nothing: %s", name, reason)
         total_fetched += len(articles)
 
         n = insert_articles(con, articles)
@@ -205,6 +231,7 @@ def main():
         log.info("Source %d — %d nouveaux sur %d", src_id, n, len(articles))
 
     purge_old_news(con)
+    record_fetch(con, given)
     con.close()
 
     log.info(
