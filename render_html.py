@@ -187,6 +187,8 @@ def _build_macro_dataset(macro_data: dict, ts_render: str) -> dict:
         obj = {"value": _dig(macro_data, m["path"]), "unit": m["unit"]}
         if m.get("date_path") and _dig(macro_data, m["date_path"]):
             obj["obs_date"] = str(_dig(macro_data, m["date_path"]))[:10]   # date of the observation, not of the fetch
+        if m.get("read_path") and _dig(macro_data, m["read_path"]):
+            obj["read_at"] = _dig(macro_data, m["read_path"])   # hour it was read at its source, which can be days before the build
         if m.get("thresholds"):
             obj["thresholds"] = m["thresholds"]
         regime_path = schema.MACRO_REGIME_PATHS.get(m["key"])
@@ -365,7 +367,15 @@ def render(currency: str = DEFAULT_CURRENCY):
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     # ── Write _headers (Cloudflare Pages cache policy) ───────
+    # Protections (22 Dec 2026): https only for a year, no other site may show SAINHE inside its own page, and nothing on
+    # it may ask for the camera, the microphone, the location or a payment. The policy has no rule for scripts yet: the
+    # pages carry theirs inline.
     headers_content = (
+        "/*\n"
+        "  Strict-Transport-Security: max-age=31536000\n"
+        "  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'\n"
+        "  X-Frame-Options: DENY\n"
+        "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()\n\n"
         "/*.html\n"
         "  Cache-Control: no-cache, must-revalidate\n\n"
         "/data/*.json\n"

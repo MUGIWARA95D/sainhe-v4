@@ -288,7 +288,7 @@ def market_facts(reg: Registry, data: Path, fx_rows: list[tuple] | None, vmap: d
             extra["regime"] = m["regime"]
         if m.get("obs_date"):
             extra["observation_date"] = m["obs_date"]
-        out["indicators"].append(reg.add(fact(f"macro.{k}", _macro_label(k), m.get("value"), unit, as_of=m_asof,
+        out["indicators"].append(reg.add(fact(f"macro.{k}", _macro_label(k), m.get("value"), unit, as_of=m.get("read_at") or m_asof,
                                               source=source, term=term, page=f"{SITE_URL}/", extra=extra)))
 
     # Rates: latest (Dashboard) and on the valuation date (Stock Analysis) are two facts with two dates.

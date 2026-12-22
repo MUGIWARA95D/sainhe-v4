@@ -373,6 +373,15 @@ def _fetch_macro(con: sqlite3.Connection) -> dict:
     return dict(zip(cols, row))
 
 
+def _pe_read_at(con: sqlite3.Connection, pe: float | None) -> str | None:
+    """Hour the published S&P 500 P/E was read at Yahoo (app_state). None when the published one is another value."""
+    try:
+        row = con.execute("SELECT value, ts FROM app_state WHERE key='sp500_pe'").fetchone()
+        return row[1] if row and pe and abs(float(row[0]) - pe) < 1e-6 else None
+    except (sqlite3.Error, TypeError, ValueError):
+        return None
+
+
 def _fetch_fx_pair(con: sqlite3.Connection, pair: str) -> float | None:
     try:
         row = con.execute(
@@ -487,7 +496,8 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
                 "valeur": yc_val, "inverted": inverted, "regime": yc_regime,
                 "us10y": macro.get("us10y"), "us3m": macro.get("us3m"), "text": yc_text,
             },
-            "erp"        : {"valeur": erp_val, "regime": erp_regime, "sp500_pe": macro.get("sp500_pe"), "text": erp_text},
+            "erp"        : {"valeur": erp_val, "regime": erp_regime, "sp500_pe": macro.get("sp500_pe"),
+                            "pe_read_at": _pe_read_at(con, macro.get("sp500_pe")), "text": erp_text},
             "dxy"        : {
                 "valeur": dxy.get("close"), "chg_pct": dxy.get("chg_pct"),
                 "ret_1m": dxy.get("ret_1m"), "sparkline": dxy.get("sparkline_json"), "text": dxy_text,

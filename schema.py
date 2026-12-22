@@ -22,7 +22,7 @@ MACRO_METRICS = [
     # US signal cards
     {"key": "vix",                "path": ("vix", "valeur"),          "unit": "index",
      "thresholds": {"complacency": 15, "normal": 20, "panic": 30}},
-    {"key": "erp",                "path": ("erp", "valeur"),          "unit": "ratio",
+    {"key": "erp",                "path": ("erp", "valeur"), "read_path": ("erp", "pe_read_at"), "unit": "ratio",
      "thresholds": {"expensive": 0.01, "attractive": 0.02}},
     {"key": "yield_curve_10y_3m", "path": ("yield_curve", "valeur"),  "unit": "pct_points",
      "thresholds": {"full_inversion": -0.5, "flat": 0.0, "steep": 1.0}},
@@ -30,7 +30,7 @@ MACRO_METRICS = [
     {"key": "us_3m",              "path": ("yield_curve", "us3m"),    "unit": "pct",  "thresholds": None},
     {"key": "dxy",                "path": ("dxy", "valeur"),          "unit": "index",
      "thresholds": {"weak": 95, "average": 98, "strong": 108}},
-    {"key": "sp500_pe",           "path": ("erp", "sp500_pe"),        "unit": "ratio", "thresholds": None},
+    {"key": "sp500_pe",           "path": ("erp", "sp500_pe"), "read_path": ("erp", "pe_read_at"), "unit": "ratio", "thresholds": None},
 
     # Central bank liquidity
     {"key": "fed_balance_sheet",      "path": ("liq", "fed_walcl_t"), "date_path": ("liq", "fed_walcl_date"),       "unit": "trillion_usd", "thresholds": None},
@@ -59,7 +59,7 @@ MACRO_METRICS = [
     {"key": "bund_10y", "path": ("liq", "bund_10y"), "date_path": ("liq", "bund_date"), "unit": "pct", "thresholds": None},
     {"key": "bund_2y",  "path": ("liq", "bund_2y"), "date_path": ("liq", "bund_date"),  "unit": "pct", "thresholds": None},
     {"key": "jgb_10y",  "path": ("liq", "jgb_10y"), "date_path": ("liq", "jgb_10y_date"),  "unit": "pct", "thresholds": None},
-    {"key": "jgb_2y",   "path": ("liq", "jgb_2y"),   "unit": "pct", "thresholds": None},
+    {"key": "jgb_2y",   "path": ("liq", "jgb_2y"), "date_path": ("liq", "jgb_10y_date"), "unit": "pct", "thresholds": None},
     {"key": "cgb_10y",  "path": ("liq", "cgb_10y"), "date_path": ("liq", "cgb_date"),  "unit": "pct", "thresholds": None},
     {"key": "uk_10y",   "path": ("liq", "uk_10y"), "date_path": ("liq", "uk_10y_date"),   "unit": "pct", "thresholds": None},
 
@@ -71,19 +71,19 @@ MACRO_METRICS = [
     # Valuation
     {"key": "cape_us", "path": ("liq", "cape_us"), "date_path": ("liq", "cape_date"), "unit": "ratio",
      "thresholds": {"mean": 17, "elevated": 25, "extreme": 34}},
-    {"key": "pe_eu", "path": ("liq", "pe_eu"), "unit": "ratio", "thresholds": None},
-    {"key": "pe_jp", "path": ("liq", "pe_jp"), "unit": "ratio", "thresholds": None},
-    {"key": "pe_em", "path": ("liq", "pe_em"), "unit": "ratio", "thresholds": None},
-    {"key": "pe_cn", "path": ("liq", "pe_cn"), "unit": "ratio", "thresholds": None},
+    {"key": "pe_eu", "path": ("liq", "pe_eu"), "read_path": ("liq", "ts"), "unit": "ratio", "thresholds": None},
+    {"key": "pe_jp", "path": ("liq", "pe_jp"), "read_path": ("liq", "ts"), "unit": "ratio", "thresholds": None},
+    {"key": "pe_em", "path": ("liq", "pe_em"), "read_path": ("liq", "ts"), "unit": "ratio", "thresholds": None},
+    {"key": "pe_cn", "path": ("liq", "pe_cn"), "read_path": ("liq", "ts"), "unit": "ratio", "thresholds": None},
 
     # Real economy & cross-asset
-    {"key": "copper_gold_ratio", "path": ("liq", "copper_gold_ratio"), "unit": "ratio",
+    {"key": "copper_gold_ratio", "path": ("liq", "copper_gold_ratio"), "read_path": ("liq", "ts"), "unit": "ratio",
      "thresholds": {"stress": 0.18, "risk_off": 0.25, "expansion": 0.35}},
-    {"key": "jpy_usd",     "path": ("liq", "jpy_usd"),     "unit": "fx_per_usd",
+    {"key": "jpy_usd",     "path": ("liq", "jpy_usd"), "read_path": ("liq", "ts"), "unit": "fx_per_usd",
      "thresholds": {"strong": 115, "intervention": 145, "extreme": 155}},
-    {"key": "cnh_usd",     "path": ("liq", "cnh_usd"),     "unit": "fx_per_usd",
+    {"key": "cnh_usd",     "path": ("liq", "cnh_usd"), "read_path": ("liq", "ts"), "unit": "fx_per_usd",
      "thresholds": {"strong": 6.5, "psychological": 7.3}},
-    {"key": "gold_stocks", "path": ("liq", "gold_stocks"), "unit": "ratio", "thresholds": None},
+    {"key": "gold_stocks", "path": ("liq", "gold_stocks"), "read_path": ("liq", "ts"), "unit": "ratio", "thresholds": None},
 ]
 
 # Regime labels already computed by the box (compact, high-value classification)
