@@ -707,7 +707,7 @@ a.news-hl:hover{color:var(--gold)}
 .tp-num{font:400 15px var(--serif);color:var(--cs)}.tp-num:empty{display:none}
 .tp-card h3{font:400 22px/1.2 var(--serif);margin:4px 0 8px}
 .tp-card button{font:inherit;color:var(--h);background:none;border:0;padding:0;text-align:left;cursor:pointer}.tp-card button::after{content:"";position:absolute;inset:0;border-radius:var(--r-l)}
-.tp-card button:focus-visible{outline:none}.tp-card button:focus-visible::after{outline:3px solid #3F9BCB;outline-offset:3px}
+.tp-card button:focus-visible{outline:none}.tp-card button:focus-visible::after{outline:3px solid var(--bs);outline-offset:3px}
 .tp-card p{font-size:14.5px;line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
 .tp-foot{margin-top:auto;padding-top:12px;font-size:13px;color:var(--c2)}
 .lrn-tab-panel{display:none}.lrn-tab-panel.active{display:block}
@@ -732,7 +732,7 @@ a.news-hl:hover{color:var(--gold)}
 .tp-btn:hover{background:color-mix(in srgb,var(--b1) 12%,transparent)}
 .tp-bar{display:none;position:sticky;top:72px;z-index:5;height:46px;width:max-content;margin:0 0 12px auto}.tp-bar .tp-btn{background:var(--card);color:var(--h);border-color:var(--cl);box-shadow:var(--csh)}.tp-bar .tp-btn::before{content:"← "}
 .tp-miss{color:var(--b1);border-left:4px solid #3F9BCB;padding:4px 14px;margin:0 0 18px;font-size:16px}
-:is(.tp-btn,.lrn-toc-link):focus-visible{outline:2px solid #3F9BCB;outline-offset:3px}
+:is(.tp-btn,.lrn-toc-link):focus-visible{outline:2px solid var(--bs);outline-offset:3px}
 /* the topic, row or card a link of another page points at */
 @keyframes lrn-flash{35%,65%{box-shadow:0 0 0 4px #3F9BCB}}
 .lrn-flash{animation:lrn-flash 1.1s ease 2;border-radius:var(--r)}
@@ -746,7 +746,7 @@ a.news-hl:hover{color:var(--gold)}
 @media(max-width:900px){.lrn-toc,.lrn-wide{display:none}.tp-bar{display:block}}
 @media(max-width:680px){
   .ci-curve text[font-size]{font-size:21px}.ci-curve .ci-note{display:none}.ci-curve rect[rx="3"]{fill:none;stroke:none}.gr-grid{grid-template-columns:minmax(0,1fr)}
-  .tp-deck{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(270px,78%);overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 20px;margin:0 -4px}.tp-card{scroll-snap-align:start}
+  .tp-deck{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(270px,78%);overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 20px;margin:0 -4px}.tp-card{scroll-snap-align:start}.tp-card button:focus-visible::after{outline-offset:1px}   /* the scrolling row would cut a wider ring */
   .lrn-panel-row{grid-template-columns:minmax(0,1fr)}.tp-nav .tp-btn{flex:1 1 40%;padding:6px 12px}.tp-nav [data-tp=all]{order:3;flex-basis:100%}
 }
 @media(prefers-reduced-motion:reduce){.tp-card,.tp-card:hover{transition:none;transform:none}.lrn-flash{animation:none;outline:3px solid #3F9BCB;outline-offset:3px}}
