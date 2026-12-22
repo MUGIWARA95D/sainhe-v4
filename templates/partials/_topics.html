@@ -1,6 +1,6 @@
 {# ═══ GUIDES AS DECKS (22 Dec 2026): Learn (Dashboard, Stock Analysis) and Legal. Each .lrn-wrap is one guide: its topics are
    already in the page (.lrn-tab-panel); this builds one card per topic from them, and « Previous / All topics / Next » under
-   each open topic. Nothing is written twice: the words of a card are the topic's own. Style: _head.html, « GUIDES ».
+   each open topic, and « All topics » that stays on top of it where there is no side menu. Nothing is written twice: the words of a card are the topic's own. Style: _head.html, « GUIDES ».
      #lrn-{tab}             → scroll to the guide, point at the card (Legal: open the topic)
      #open-lrn-{tab}[--row] → open the topic, point at the row
      #{any id}              → scroll to it
@@ -26,10 +26,13 @@
   }
   /* the reader opens a topic, or goes back to the deck: the address follows and can be shared */
   function go(w, b, from){
+    const opens = b && !w.querySelector(".lrn-toc-link.active");
+    if(opens) w._deck = [location.hash, b];        // the browser's back button closes the topic instead of leaving the page
     show(w, b);
-    history.replaceState(history.state, "", b ? address(b) : "#" + label(w).id);
+    history[opens ? "pushState" : "replaceState"](history.state, "", b ? address(b) : "#" + label(w).id);
     const t = b ? panel(b).querySelector(".lrn-panel-title") : cardOf(from).querySelector("button");
     t.focus({preventScroll: true});
+    if(b && w._deck) w._deck[1] = b;
     if(!b) cardOf(from).scrollIntoView({block: "nearest", inline: "center"});
     window._sainheGoTo(b ? panel(b) : label(w), {});
   }
@@ -49,6 +52,7 @@
       add("all", "All topics", () => go(w, null, b));
       if(next) add("next", name(next) + " →", () => go(w, next));
       p.append(nav);
+      const bar = el("div", "tp-bar"), up = el("button", "tp-btn", "All topics"); up.type = "button"; up.dataset.tp = "top"; up.addEventListener("click", () => go(w, null, b)); bar.append(up); p.prepend(bar);
     });
     w.querySelector(".lrn-empty").append(deck);
     show(w, null);                                 // nothing open by default
@@ -61,7 +65,11 @@
     /* the intro or the welcome bar may reset the scroll right after load: the shared helper retries (_head.html) */
     const goTo = (e, center) => window._sainheGoTo(e, {center: !!center, tries: 3}), m = /^#(open-)?lrn-([\w-]+?)(?:--([\w-]+))?$/.exec(h);
     if(!m){ const e = document.getElementById(h.slice(1)); if(e) goTo(e); return; }
-    const w = guides.find(x => btns(x).some(b => b.dataset.tab === m[2])), b = w && btns(w).find(x => x.dataset.tab === m[2]); if(!b) return;
+    const w = guides.find(x => btns(x).some(b => b.dataset.tab === m[2])), b = w && btns(w).find(x => x.dataset.tab === m[2]);
+    if(!b){                                        // an old or mistyped link: say so, and offer the topics that exist
+      const g = guides[0], e = g.querySelector(".tp-miss") || el("p", "tp-miss", "This link points to a topic that does not exist. Here are the ones that do."); e.setAttribute("role", "status");
+      show(g, null); g.querySelector(".tp-deck").before(e); return goTo(label(g));
+    }
     if(m[1] || m[3] || legal(b)){
       show(w, b);
       const row = m[3] && document.getElementById("lrn-row-" + m[3]);
@@ -72,6 +80,9 @@
   }
   const later = () => setTimeout(deepLink, 950);   // after the page-load intro (hidden at 0.9 s)
   if(document.readyState === "complete") later(); else window.addEventListener("load", later);
-  addEventListener("hashchange", function f(){ if(!guides[0].isConnected) return removeEventListener("hashchange", f); deepLink(); });
+  addEventListener("hashchange", function f(){ if(!guides[0].isConnected) return removeEventListener("hashchange", f);
+    const w = guides.find(x => x._deck && x._deck[0] === location.hash && x.querySelector(".lrn-toc-link.active"));
+    if(!w) return deepLink();
+    show(w, null); cardOf(w._deck[1]).querySelector("button").focus({preventScroll: true}); window._sainheGoTo(cardOf(w._deck[1]), {center: true}); });
 })();
 {% endraw %}</script>

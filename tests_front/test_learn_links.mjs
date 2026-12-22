@@ -52,6 +52,7 @@ async function run(name, w, h, touch) {
     for (const id of ["ct-about", "ct-story", "ct-reach", "ct-roadmap", "ct-legal"]) { await open("/contact#" + id); ok(await until(seen("#" + id)), `#${id} in view`); }
     await open("/contact#lrn-legal-privacy"); ok(await until(seen("#lrn-legal-privacy")), "#lrn-legal-privacy opens the privacy notice");
 
+    await open("/learn#open-lrn-nothing"); ok(await until(seen(".tp-miss")), "a link to a topic that does not exist says so, above those that do");
     // the decks
     for (const [page, n] of [["/learn", [8, 8]], ["/contact", [5]]]) {
       await open(page); await sleep(1200);
@@ -73,6 +74,13 @@ async function run(name, w, h, touch) {
       const shared = await js(`return location.hash`); await open(page + shared); ok(await until(seen("#" + id2)), `the shared link ${shared} opens it again`);
       await js(`${W}.querySelector(".lrn-tab-panel.active [data-tp=all]").click()`); await sleep(900);
       ok(await js(`return ${W}.querySelector(".tp-deck").checkVisibility()&&!${W}.querySelector(".lrn-tab-panel.active")&&!!document.activeElement.closest(".tp-card")`), "« All topics » brings the deck back, on the card just read");
+      // back to the topics from the middle of a long one, with the page's own button then with the browser's
+      const mid = await js(`${W}.querySelectorAll(".tp-card button")[2].click();await new Promise(r=>setTimeout(r,900));const p=${W}.querySelector(".lrn-tab-panel.active"),r=p.getBoundingClientRect();scrollBy({top:r.top+r.height*.45,behavior:"instant"});await new Promise(r=>setTimeout(r,300));
+        return [...p.querySelectorAll("[data-tp=top],[data-tp=all]"),...${W}.querySelectorAll(".lrn-toc-link")].some(b=>{if(!b.checkVisibility())return false;const x=b.getBoundingClientRect();return x.top>=0&&x.bottom<=innerHeight&&document.elementFromPoint(x.x+x.width/2,x.y+x.height/2)?.closest("button")===b})`);
+      ok(mid, "in the middle of a long topic, a way back to the others is on screen");
+      await js(`history.back()`); await sleep(1500);
+      ok(await js(`return location.pathname===${JSON.stringify(page)}&&${W}.querySelector(".tp-deck").checkVisibility()&&!${W}.querySelector(".lrn-tab-panel.active")&&!!document.activeElement.closest(".tp-card")`), "the browser's back button closes the topic and stays on the page", await js("return location.href"));
+      await js(`history.forward()`); await sleep(1800); ok(await js(`return !!${W}.querySelector(".lrn-tab-panel.active")`), "and forward opens it again"); await js(`history.back()`); await sleep(900);
       // every topic, open
       await js(`a(".lrn-tab-panel").forEach(p=>p.classList.add("active"))`);
       await look(page + " topics", ".lrn-tab-panel");
@@ -89,5 +97,6 @@ async function run(name, w, h, touch) {
 }
 await run("desktop", 1440, 900, false);
 await run("phone", 390, 844, true);
+await run("tablet", 820, 1180, true);
 console.log(`learn links: ${fails ? fails + " to fix" : "all good"}`);
 process.exit(fails ? 1 : 0);
