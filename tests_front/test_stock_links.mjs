@@ -20,7 +20,8 @@ async function run(name, w, h, touch) {
     const js = async (e) => { const r = await s("Runtime.evaluate", { expression: `(async()=>{const q=x=>document.querySelector(x),a=x=>[...document.querySelectorAll(x)];${e}})()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
     const until = async (e, n = 150) => { for (let i = 0; i < n; i++) { if (await js(`return !!(${e})`).catch(() => false)) return true; await sleep(100); } return false; };
     const open = async (hash) => { await s("Page.navigate", { url: "about:blank" }); await s("Page.navigate", { url: `${URL0}/stock-analysis${hash}` }); await until(`q("#sa-pick [data-pick]")`); await sleep(1500); };
-    const inView = (sel) => js(`const e=q(${JSON.stringify(sel)});if(!e)return false;const r=e.getBoundingClientRect();return r.top<innerHeight*.6&&r.bottom>0`);
+    // the page glides to its target for up to 2 s: look until it is there, 4 s at most (22 Dec 2026: a look taken during the glide failed one time in four)
+    const inView = (sel) => js(`for(let i=0;i<40;i++){const r=q(${JSON.stringify(sel)})?.getBoundingClientRect();if(r&&r.top<innerHeight*.6&&r.bottom>0)return true;await new Promise(z=>setTimeout(z,100))}return false`);
     console.log(`── ${name} ${w}×${h}`);
 
     // the links people already share
