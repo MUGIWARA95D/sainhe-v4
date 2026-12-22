@@ -33,11 +33,11 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const NDH = '<span class="sa-nd">N/D</span>';
 const H = t => t === 'N/D' ? NDH : esc(t);               // plain text → safe HTML (N/D greyed)
 const pct = (v, d) => { if(!isNum(v)) return 'N/D'; const s = Math.abs(v * 100).toFixed(d == null ? 1 : d); return (v < 0 && +s !== 0 ? '−' : '') + s + '%'; };
-function signed(v, d, unit){ if(!isNum(v)) return 'N/D'; const s = Math.abs(v * 100).toFixed(d == null ? 1 : d); return (+s === 0 ? '±' : v > 0 ? '+' : '−') + s + unit; }
+function signed(v, d, unit){ if(!isNum(v)) return 'N/D'; const s = Math.abs(v * 100).toFixed(d == null ? 1 : d); return (+s === 0 ? '' : v > 0 ? '+' : '−') + s + unit; }
 const pctS = (v, d) => signed(v, d, '%');
 const pts = (v, d) => signed(v, d, ' pts');
 function niceMax(v){ if(!(v > 0)) return 1; const m = Math.pow(10, Math.floor(Math.log10(v))) / 2; return Math.ceil(v / m) * m; }
-const num = (v, d) => isNum(v) ? v.toLocaleString('en-US', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0}).replace(/^-/, '−') : 'N/D';
+const num = (v, d) => isNum(v) ? v.toLocaleString('en-US', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0}).replace(/^-(?=[0.,]*$)/, '').replace(/^-/, '−') : 'N/D';
 /* moneyOf, bigOf: the amount as it is. money, big: with a currency, the amount in the currency of the menu (fxText, _head.html). */
 function bigOf(v, cur){
   if(!isNum(v)) return 'N/D';
@@ -291,7 +291,7 @@ function renderMap(rebuild){
   if(ys) ys.textContent = st.ymode === 'spread' ? 'median ROIC − WACC spread, in points' : 'years with ROIC above WACC';
   cv.setAttribute('aria-label', 'Scatter plot of ' + (st.xmode === 'excess' ? 'implied growth above the risk-free rate' : 'implied growth') + ' against ' +
     (st.ymode === 'spread' ? 'the median spread of ROIC over WACC' : 'the share of years with ROIC above WACC') + '. The coverage table below lists the same data.');
-  const yTick = v => st.ymode === 'spread' ? (v > 0.0005 ? '+' : v < -0.0005 ? '−' : '') + Math.abs(Math.round(v * 100)) + ' pts' : Math.round(v * 100) + '%';
+  const yTick = v => st.ymode === 'spread' ? (Math.round(v * 100) > 0 ? '+' : Math.round(v * 100) < 0 ? '−' : '') + Math.abs(Math.round(v * 100)) + ' pts' : Math.round(v * 100) + '%';
   if(mapChart && !rebuild){
     mapChart.data.datasets = ds; mapChart.options.plugins.saS1.rf = lines;
     mapChart.options.scales.x.min = xRange[0]; mapChart.options.scales.x.max = xRange[1];
@@ -1454,7 +1454,7 @@ function drawSimCurve(){
     responsive: true, maintainAspectRatio: false, animation: false, parsing: true,
     interaction: {mode: 'nearest', axis: 'x', intersect: false},
     scales: {
-      x: axis(P, {type: 'linear', min: gmin, max: gmax, ticks: {color: P.muted, callback: v => (v * 100).toFixed(0) + '%'}, title: {display: true, text: sim.mode === 'fade' ? 'Growth in year 1' : 'Perpetual growth', color: P.muted}}),
+      x: axis(P, {type: 'linear', min: gmin, max: gmax, ticks: {color: P.muted, callback: v => SAINHE_FMT.pc(v * 100, 0)}, title: {display: true, text: sim.mode === 'fade' ? 'Growth in year 1' : 'Perpetual growth', color: P.muted}}),
       y: axis(P, {min: ymin, max: ymax, ticks: {color: P.muted, maxTicksLimit: 5, callback: v => big(v)}, title: {display: true, text: 'Value per share (' + dc + ')', color: P.muted}})
     },
     plugins: {legend: {display: false}, tooltip: Object.assign(tip(P), {filter: it => it.datasetIndex === 0,

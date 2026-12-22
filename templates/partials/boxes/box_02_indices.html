@@ -76,8 +76,9 @@
         all.push({uid, x});
         const chg = x.chg_pct || 0;
         const rv  = x.rvol;
-        const c   = chg >= 0 ? "p-up" : "p-dn";
-        const s   = chg >= 0 ? "+" : "−";   /* the sign is written, not only coloured */
+        const z   = window.SAINHE_FMT.zero(chg * 100, 2);  /* written 0.00%: no sign, no colour */
+        const c   = z ? "p-flat" : chg >= 0 ? "p-up" : "p-dn";
+        const s   = z ? "" : chg >= 0 ? "+" : "−";   /* the sign is written, not only coloured */
         const rvTxt = rv != null ? rv.toFixed(2) : "—";
         const rvCls = rv != null && rv > 1.2 ? "rvol-hot" : "";
 
@@ -111,7 +112,7 @@
           </td>
           <td><canvas class="idx-spark" id="isp_${esc(uid)}" width="56" height="22"></canvas></td>
           <td style="font-variant-numeric:tabular-nums">${priceTxt}</td>
-          <td class="${c}" style="font-weight:600">${s}${(Math.abs(chg) * 100).toFixed(2)}%</td>
+          <td class="${c}" style="font-weight:600">${s}${window.SAINHE_FMT.pc(Math.abs(chg) * 100, 2)}</td>
           <td style="font-variant-numeric:tabular-nums"><span class="${rvCls}">${esc(rvTxt)}</span></td>
           <td>${sc ? `<span class="smb ${sc}">${sm}</span>` : esc(sm)}</td>
         </tr>`;
@@ -126,7 +127,7 @@
       let raw = [];
       try { if(x.sparkline) raw = JSON.parse(x.sparkline); } catch(e) {}
       if (!raw.length) return;
-      const ch = miniChart(cv, raw, x.chg_pct==null ? "rgb(120,110,90)" : x.chg_pct>=0 ? "rgb(23,97,140)" : "rgb(106,50,18)", false);
+      const ch = miniChart(cv, raw, x.chg_pct==null||window.SAINHE_FMT.zero(x.chg_pct*100,2) ? "rgb(120,110,90)" : x.chg_pct>=0 ? "rgb(23,97,140)" : "rgb(106,50,18)", false);
       if(ch) idxSparks["isp_" + uid] = ch;
     });
 
@@ -143,9 +144,8 @@
       hub += `<span><strong>${I18N.hub_vix||"VIX:"}</strong> ${fmt(vix.close)} — ${reg}</span>`;
     }
     if (dxy && dxy.close != null) {
-      const sp = (dxy.chg_pct||0) >= 0 ? "+" : "";
       const tr = (dxy.chg_pct||0) > 0 ? (I18N.dxy_bearish||"Bearish pressure on equities") : (I18N.dxy_supportive||"Supportive for equities");
-      hub += `<span><strong>${I18N.hub_dxy||"DXY:"}</strong> ${fmt(dxy.close)} (${sp}${((dxy.chg_pct||0) * 100).toFixed(2)}%) — ${tr}</span>`;
+      hub += `<span><strong>${I18N.hub_dxy||"DXY:"}</strong> ${fmt(dxy.close)} (${window.SAINHE_FMT.pc((dxy.chg_pct||0) * 100, 2, true)}) — ${tr}</span>`;
     }
     document.getElementById("shub").innerHTML = hub;
   }

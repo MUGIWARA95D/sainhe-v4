@@ -156,8 +156,9 @@
         row.appendChild(nm); row.appendChild(d1); row.appendChild(d3);
       } else {
         const perf = r[cP];
-        const cls  = perf == null ? "p-flat" : perf > 0 ? "p-up" : perf < 0 ? "p-dn" : "p-flat";
-        const sg   = (perf != null && perf >= 0) ? "+" : "−";
+        const z    = perf != null && window.SAINHE_FMT.zero(perf * 100, 2);
+        const cls  = perf == null || z ? "p-flat" : perf > 0 ? "p-up" : perf < 0 ? "p-dn" : "p-flat";
+        const sg   = z ? "" : (perf != null && perf >= 0) ? "+" : "−";
 
         const nm = document.createElement("span");
         nm.className = "sec-name"; nm.title = secName; nm.textContent = secName;
@@ -168,7 +169,7 @@
         spTd.appendChild(cv);
 
         const pEl = document.createElement("span"); pEl.className = "sec-perf " + cls;
-        pEl.textContent = perf != null ? sg + (Math.abs(perf) * 100).toFixed(2) + "%" : "—";
+        pEl.textContent = perf != null ? sg + window.SAINHE_FMT.pc(Math.abs(perf) * 100, 2) : "—";
 
         row.appendChild(nm); row.appendChild(spTd); row.appendChild(pEl);
       }
@@ -185,7 +186,7 @@
       try{ if(r[cSP]) raw = JSON.parse(r[cSP]); }catch(e){}
       if(!raw.length) return;
       const perf = r[cP];
-      const col  = perf == null ? "rgb(138,126,110)" : perf > 0 ? "rgb(23,97,140)" : perf < 0 ? "rgb(106,50,18)" : "rgb(138,126,110)";
+      const col  = perf == null || window.SAINHE_FMT.zero(perf * 100, 2) ? "rgb(138,126,110)" : perf > 0 ? "rgb(23,97,140)" : perf < 0 ? "rgb(106,50,18)" : "rgb(138,126,110)";
       const c = miniChart(cv, raw, col, true);
       if(c) sparkCharts["ss"+i] = c;
     });
