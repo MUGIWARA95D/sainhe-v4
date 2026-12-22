@@ -197,6 +197,8 @@ def display(value, unit: str, currency: str | None = None) -> str:
     if not _num(value):
         return str(value)
     v = float(value)
+    if round(v * 100 if unit == "fraction" else v, 3 if unit == "percent" else 2) == 0 and unit in ("fraction", "percent", "pct_points"):
+        v = 0.0                             # a figure that rounds to zero has no sign, as on the pages
     sign = "−" if v < 0 else ""
     if unit == "fraction":
         return f"{sign}{abs(v) * 100:.2f}%"
