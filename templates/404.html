@@ -22,8 +22,8 @@
   <section class="nf" aria-labelledby="nf-title">
     <div class="nf-card">
       <div class="nf-code">Error 404</div>
-      <h1 id="nf-title">This page does not exist, <em>or no longer does.</em></h1>
-      <p>The address <code id="nf-path">you followed</code> leads nowhere on {{ site_name }}. Nothing was lost: every figure is still on one of the four pages below.</p>
+      <h1 id="nf-title">This page does not exist, <em>or it moved.</em></h1>
+      <p>The address <code id="nf-path">you followed</code> leads to no page of {{ site_name }}. Maybe it was mistyped, or it changed. The four pages of the site are below.</p>
       <ul>
         {% set blurb = {"dashboard": "Today's markets", "stock-analysis": "The route, company by company", "learn": "Every method explained", "contact": "Roadmap and legal"} %}
         {% for p in site_pages %}

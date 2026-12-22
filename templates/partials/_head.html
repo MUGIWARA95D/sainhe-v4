@@ -22,8 +22,10 @@
   <meta name="twitter:description" content="{{ page_description | default(site_slogan) }}">
 
   {%- set clean_path = '/' if page_path == '/' else (page_path | default('/') | replace('.html', '')) %}
+  {%- if not page_robots %}
   <link rel="canonical" href="{{ site_url }}{{ clean_path }}">
   <meta property="og:url" content="{{ site_url }}{{ clean_path }}">
+  {%- endif %}
   <!-- JSON-LD: the site and its datasets (absolute URLs, refreshed at every build) -->
   <script type="application/ld+json">
   {
