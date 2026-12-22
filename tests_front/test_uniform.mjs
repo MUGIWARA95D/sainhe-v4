@@ -1,10 +1,11 @@
 /* One currency, one arrow, one (i), one tour that lands on its target (22 Dec 2026).
-   node tests_front/test_uniform.mjs [http://localhost:7741] [desktop|tablet|phone]
+   node tests_front/test_uniform.mjs [http://localhost:7741] [desktop|tablet|phone] [1|2|3]
+   The last number runs one third of the work (1 Dashboard, 2 the other pages, 3 desk, tour, keyboard), to run them side by side.
    Every amount of the four pages is in the currency of the menu, for the four choices; every (i) opens its explanation
    and its Learn link exists; every arrow has the same drawing; every step of the tour lights a target on the screen;
    every corner has one of the agreed sizes. */
 import { openChrome } from "./content_contract.mjs";
-const URL0 = (process.argv[2] || "http://localhost:7741").replace(/\/$/, ""), ONLY = process.argv[3];
+const URL0 = (process.argv[2] || "http://localhost:7741").replace(/\/$/, ""), ONLY = process.argv[3], PART = process.argv[4];
 const SIZES = [["desktop", 1440, 900], ["tablet", 820, 1180], ["phone", 390, 844]].filter((x) => !ONLY || x[0] === ONLY);
 const PAGES = ["/", "/stock-analysis#file=ASML", "/learn", "/contact"], CURS = ["USD", "EUR", "CHF", "HKD"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); let bad = 0;
@@ -28,7 +29,7 @@ async function run(C, name, w, h) {
   const key = async (k) => { for (const type of ["keyDown", "keyUp"]) await s("Input.dispatchKeyEvent", { type, key: k, code: k, windowsVirtualKeyCode: { Escape: 27, Enter: 13, Tab: 9 }[k], text: k === "Enter" && type === "keyDown" ? "\r" : undefined }); await sleep(60); };
   const open = async (p, ms = 3000) => { await s("Page.navigate", { url: "about:blank" }); await s("Page.navigate", { url: URL0 + p }); for (let i = 0; i < 80; i++) { await sleep(150); if (await js(`return document.readyState==="complete"&&!!q("#mb")`).catch(() => 0)) break; } await sleep(ms); };
 
-  for (const p of PAGES) {
+  for (const p of PAGES.filter((x) => !PART || (PART === "1") === (x === "/") && PART !== "3")) {
     await open(p, p === "/stock-analysis#file=ASML" ? 4500 : 3000);
     // ── currencies: chosen in the menu, as a reader does
     if (p !== "/contact") for (const c of CURS) {
@@ -61,6 +62,7 @@ async function run(C, name, w, h) {
     const R = await js(`const o={};a("body *").filter(vis).forEach(e=>{if(e.closest("svg"))return;const c=getComputedStyle(e),b=e.getBoundingClientRect();[c.borderTopLeftRadius,c.borderBottomRightRadius].forEach(r=>{if(!r||r==="0px"||r==="50%"||/^(1|3|6|10|16)px$/.test(r))return;(o[r]||=[]).push(e.tagName+"."+e.className)})});for(const k in o)o[k]=[...new Set(o[k])].slice(0,5);return o`);
     ok(`${p}: only the agreed corner sizes`, !Object.keys(R).length, R);
   }
+  if (!PART || PART === "3") {
   // ── the desk arrows move the card, the deck arrows go through the deck
   await open("/"); const D = await js(`const t=()=>a("#dk-desk h4:not(.dk-sr)").map(e=>e.textContent),x=t();q('#dk-desk [data-sh="1"]').click();const y=t();const c=()=>q(".dk-deck [aria-live]").textContent,m=c();q('.dk-deck [data-mv="1"]').click();const k=c();q('.dk-deck [data-mv="-1"]').click();return{x,y,m,k,z:c()}`);
   ok("the arrows of the desk and of a deck do their work", D.y[0] === D.x[1] && D.y[1] === D.x[0] && /^2 of/.test(D.k) && D.z === D.m, D);
@@ -77,6 +79,7 @@ async function run(C, name, w, h) {
   // ── the quality drawer names a currency on every figure; Tab leaves a bubble from its own mark
   await open("/stock-analysis", 3500); const Q = await js(`_sainheSetCurrency("CHF");q("#sa-quality-badge").click();await wait(500);const t=a(".sa-chk tbody td:nth-child(2)").filter(e=>/\\d/.test(e.textContent)&&e.colSpan===1).map(e=>e.textContent);return{n:t.length,bad:t.filter(x=>!/^CHF /.test(x)).slice(0,4)}`); ok("cross-checked figures are in the currency of the menu", Q.n > 40 && !Q.bad.length, Q);
   if (!touch) { await open("/"); await js(`window.__m=a("#main .ci[data-tab]").filter(vis)[3];__m.scrollIntoView({block:"center",behavior:"instant"});__m.focus()`); await key("Enter"); await key("Tab"); ok("Tab after a bubble goes on from its mark", await js(`const e=document.activeElement;return e!==document.body&&!q("#ci-tip.ci-vis")&&!!(__m.compareDocumentPosition(e)&4)&&!e.closest("#ci-tip")`), await js("return document.activeElement.outerHTML.slice(0,120)")); }
+  }
   ok("0 script errors", !errs.length, errs);
   console.log(`── ${name} ${w}×${h}: ${out.filter((l) => l[0] === "✓").length}/${out.length}\n` + out.filter((l) => l[0] === "✗").join("\n"));
 }
