@@ -1,61 +1,61 @@
 {
   "ticker": "RACE",
   "cik": 1648416,
-  "as_of": "2026-12-19",
+  "as_of": "2026-12-22",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 371.75,
+    "prix": 377.0,
     "EPV": {
-      "epv_ev": 23273157609.013172,
-      "epv_equity": 24740868609.013172,
-      "epv_per_share": 138.816172,
+      "epv_ev": 23407670061.552143,
+      "epv_equity": 21991161061.552143,
+      "epv_per_share": 123.388101,
       "inputs": {
         "ebit_adj": 2109716000.0,
         "tax": 0.224904,
-        "wacc": 0.070263,
-        "net_debt": -1467711000.0
+        "wacc": 0.069859,
+        "net_debt": 1416509000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 44.326063,
-      "high": 101.444598,
+      "low": 39.399651,
+      "high": 90.170015,
       "fcf_p25": 595233500.0,
       "fcf_p75": 1362251000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 160.484848,
-      "central": 138.816172,
-      "plus_100bps": 122.54694
+      "minus_100bps": 145.329022,
+      "central": 123.388101,
+      "plus_100bps": 106.942105
     },
     "RE_valuation": {
-      "re_value_equity": 22727857540.36247,
-      "re_value_per_share": 127.521561,
+      "re_value_equity": 22687908788.467834,
+      "re_value_per_share": 127.297416,
       "inputs": {
         "B0": 3906893000.0,
-        "RE": 1322410430.43566,
-        "ke": 0.070263,
+        "RE": 1321927077.172884,
+        "ke": 0.070386,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.0323
+        "g_cap": 0.0325
       }
     },
     "consensus": {
       "available": true,
-      "target_mean": 402.13333,
+      "target_mean": 401.02222,
       "target_median": 405.5,
       "target_high": 435.0,
       "target_low": 330.0,
       "n_analysts": 18,
       "warning_few_analysts": false,
-      "dispersion": 0.261107
+      "dispersion": 0.261831
     },
     "reverse_dcf": {
-      "implied_g": 0.04033,
+      "implied_g": 0.04156,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 64788387018.97321,
+        "ev": 68608301745.53571,
         "fcf_adj": 1864096000.0,
-        "wacc": 0.070263,
+        "wacc": 0.069859,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -63,12 +63,12 @@
       }
     },
     "SGR": {
-      "sgr": -0.019111,
+      "sgr": -0.008757,
       "rr": -0.028507,
-      "roic": 0.670402,
+      "roic": 0.307178,
       "status": "n/m",
       "nm_reason": "negative_net_reinvestment",
-      "invested_capital_share_of_assets": 0.253333
+      "invested_capital_share_of_assets": 0.552888
     },
     "flag_growth_unfinanceable": "N/D"
   },
@@ -80,19 +80,19 @@
       "details": {
         "reason": "negative_net_reinvestment",
         "rr": -0.028507,
-        "sgr": -0.019111
+        "sgr": -0.008757
       }
     },
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.23%) against the common USD rate (4.98%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.25%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.0323,
+        "rf": 0.0325,
         "rf_currency": "EUR",
-        "rf_common": 0.04979,
+        "rf_common": 0.0501,
         "common_currency": "USD",
-        "gap": -0.01749,
+        "gap": -0.017599999999999998,
         "threshold": 0.01
       }
     }
@@ -100,52 +100,52 @@
   "bloc_C_dupont": {
     "available": true,
     "fy": 2025,
-    "RNOA": 0.668252,
-    "FLEV": -0.375672,
-    "NBC": -0.113132,
-    "SPREAD": 0.781384,
-    "leverage_gain": -0.293544,
-    "ROE_dupont": 0.374708,
+    "RNOA": 0.306726,
+    "FLEV": 0.362567,
+    "NBC": 0.117222,
+    "SPREAD": 0.189504,
+    "leverage_gain": 0.068708,
+    "ROE_dupont": 0.375434,
     "ROE_direct": 0.408744,
-    "coherence_gap": -0.034,
-    "net_cash_position": true
+    "coherence_gap": -0.0333,
+    "net_cash_position": false
   },
   "bloc_D_trends": {
     "roic_10y": {
-      "2016": -3.1573,
-      "2017": 4.264,
-      "2018": 1.4588,
-      "2019": 1.2553,
-      "2020": 1.5462,
-      "2021": 0.9976,
-      "2022": 0.813,
-      "2023": 0.6546,
-      "2024": 0.8511,
-      "2025": 0.6704
+      "2016": 0.2444,
+      "2017": 0.2883,
+      "2018": 0.3262,
+      "2019": 0.274,
+      "2020": 0.2077,
+      "2021": 0.2462,
+      "2022": 0.2438,
+      "2023": 0.2874,
+      "2024": 0.2965,
+      "2025": 0.3072
     },
     "invested_capital_share_10y": {
-      "2016": -0.034494,
-      "2017": 0.031627,
-      "2018": 0.114404,
-      "2019": 0.107107,
-      "2020": 0.067515,
-      "2021": 0.125556,
-      "2022": 0.155033,
-      "2023": 0.240819,
-      "2024": 0.18866,
-      "2025": 0.253333
+      "2016": 0.445566,
+      "2017": 0.467787,
+      "2018": 0.511616,
+      "2019": 0.4908,
+      "2020": 0.502635,
+      "2021": 0.508743,
+      "2022": 0.517104,
+      "2023": 0.548494,
+      "2024": 0.541596,
+      "2025": 0.552888
     },
     "rnoa_10y": {
-      "2016": -3.276,
-      "2017": 4.0995,
-      "2018": 1.4455,
-      "2019": 1.2426,
-      "2020": 1.5316,
-      "2021": 0.9913,
-      "2022": 0.8066,
-      "2023": 0.6513,
-      "2024": 0.8467,
-      "2025": 0.6683
+      "2016": 0.2437,
+      "2017": 0.2875,
+      "2018": 0.3255,
+      "2019": 0.2733,
+      "2020": 0.2074,
+      "2021": 0.2458,
+      "2022": 0.2432,
+      "2023": 0.2868,
+      "2024": 0.2959,
+      "2025": 0.3067
     },
     "gross_margin_10y": {
       "2016": 0.4913,
@@ -209,16 +209,16 @@
     }
   },
   "bloc_E_health": {
-    "net_debt_ebitda": -0.529544,
+    "net_debt_ebitda": 0.51107,
     "interest_coverage": 9.848086,
     "lt_debt_payback": {
-      "years": "N/D",
-      "passes": "N/D",
+      "years": 1.806115,
+      "passes": true,
       "label": "source secondaire"
     },
     "current_ratio": "N/D",
     "quick_ratio": "N/D",
-    "de_ratio": "N/D",
+    "de_ratio": 0.738239,
     "ccc": {
       "dso": "N/D",
       "dio": 117.746416,
@@ -230,7 +230,7 @@
     "retained_earnings_test": {
       "ratio": 5.13426,
       "retained_5y": 4423724000.0,
-      "delta_mcap": 22712548215.596344,
+      "delta_mcap": 22712551043.203476,
       "passes": true,
       "window": [
         2020,
@@ -257,45 +257,45 @@
     "g_axis": [
       0.0,
       0.0081,
-      0.0162,
-      0.0242,
-      0.0323
+      0.0163,
+      0.0244,
+      0.0325
     ],
     "matrix": [
       [
-        78.67,
-        84.28,
-        91.58,
-        101.43,
-        115.47
+        78.53,
+        84.16,
+        91.47,
+        101.38,
+        115.52
       ],
       [
-        96.17,
-        103.52,
-        113.06,
-        125.95,
-        144.33
+        96.01,
+        103.37,
+        112.95,
+        125.9,
+        144.42
       ],
       [
-        112.9,
-        121.91,
-        133.6,
-        149.39,
-        171.9
+        112.7,
+        121.73,
+        133.46,
+        149.34,
+        172.03
       ],
       [
-        127.62,
-        138.09,
-        151.67,
-        170.02,
-        196.17
+        127.4,
+        137.89,
+        151.52,
+        169.97,
+        196.33
       ],
       [
-        134.64,
-        145.79,
-        160.27,
-        179.84,
-        207.73
+        134.4,
+        145.58,
+        160.12,
+        179.79,
+        207.9
       ]
     ]
   },
@@ -315,13 +315,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.070263,
-      "ke": 0.070263,
-      "kd": "N/D",
+      "wacc": 0.069859,
+      "ke": 0.070386,
+      "kd": 0.074275,
       "tax_rate": 0.224904,
-      "E": 66256098018.97321,
-      "D": 0,
-      "rf": 0.0323,
+      "E": 67191792745.53571,
+      "D": 2884220000.0,
+      "rf": 0.0325,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "EUR",
       "rf_proxy": false,
@@ -331,8 +331,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.956237,
-      "beta_raw": 0.934683,
+      "beta": 0.954316,
+      "beta_raw": 0.931815,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
@@ -349,21 +349,21 @@
     "reformulation": {
       "OA": 8160641000.0,
       "FA": 1467711000.0,
-      "OO": 5713610000.0,
-      "FO": 0.0,
-      "NOA": 2447031000.0,
-      "NFO": -1467711000.0,
+      "OO": 2829390000.0,
+      "FO": 2884220000.0,
+      "NOA": 5331251000.0,
+      "NFO": 1416509000.0,
       "equity_check": 7849000.0
     },
     "net_debt_detail": {
       "fy": 2025,
-      "lt_debt": 0.0,
+      "lt_debt": 2884220000.0,
       "st_debt": 0.0,
       "finance_leases": 0.0,
       "cash": 1467711000.0,
       "st_investments": "N/D",
       "st_investments_deducted": false,
-      "net_debt": -1467711000.0
+      "net_debt": 1416509000.0
     },
     "tax_detail": {
       "rate": 0.224904,
@@ -658,6 +658,18 @@
         "2024": 439918000.0,
         "2025": 532158000.0
       },
+      "lt_debt": {
+        "2016": 1848041000.0,
+        "2017": 1806181000.0,
+        "2018": 1927167000.0,
+        "2019": 2089737000.0,
+        "2020": 2724745000.0,
+        "2021": 2630011000.0,
+        "2022": 2811779000.0,
+        "2023": 2477186000.0,
+        "2024": 3351888000.0,
+        "2025": 2884220000.0
+      },
       "shares_diluted": {
         "2016": 188986729.85782,
         "2017": 189855673.758865,
@@ -924,6 +936,16 @@
         "unit": "EUR",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1648416/000164841626000024/"
       },
+      "lt_debt": {
+        "value": 2884220000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0001648416-26-000024",
+        "filing_form": "20-F",
+        "xbrl_tag": "Borrowings (total, current part not published apart)",
+        "unit": "",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1648416/000164841626000024/"
+      },
       "shares_diluted": {
         "value": 178227566.964286,
         "fiscal_year": 2025,
@@ -951,9 +973,9 @@
     "source": "SEC EDGAR 20-F",
     "listing_currency": "EUR",
     "reporting_currency": "EUR",
-    "price_listing": 371.75,
-    "price_in_reporting_currency": 371.75,
-    "price_date": "2026-12-18",
+    "price_listing": 377.0,
+    "price_in_reporting_currency": 377.0,
+    "price_date": "2026-12-21",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "RACE.MI",

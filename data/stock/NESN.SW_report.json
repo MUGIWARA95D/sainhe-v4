@@ -1,42 +1,42 @@
 {
   "ticker": "NESN.SW",
   "cik": 0,
-  "as_of": "2026-12-19",
+  "as_of": "2026-12-22",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 85.09,
+    "prix": 84.87,
     "EPV": {
-      "epv_ev": 144409835497.37885,
-      "epv_equity": 150339835497.37885,
-      "epv_per_share": 58.361737,
+      "epv_ev": 378102378834.3651,
+      "epv_equity": 326180378834.3651,
+      "epv_per_share": 126.622818,
       "inputs": {
         "ebit_adj": 13981000000.0,
         "tax": 0.245559,
-        "wacc": 0.073041,
-        "net_debt": -5930000000.0
+        "wacc": 0.027897,
+        "net_debt": 51922000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 38.763609,
-      "high": 58.008364,
+      "low": 84.102318,
+      "high": 125.856131,
       "fcf_p25": 7212500000.0,
       "fcf_p75": 10793250000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 67.254311,
-      "central": 58.361737,
-      "plus_100bps": 51.610893
+      "minus_100bps": 208.636857,
+      "central": 126.622818,
+      "plus_100bps": 87.891611
     },
     "RE_valuation": {
-      "re_value_equity": 165941773120.70996,
-      "re_value_per_share": 64.41839,
+      "re_value_equity": 373817637686.3867,
+      "re_value_per_share": 145.115543,
       "inputs": {
         "B0": 32810000000.0,
-        "RE": 6636523181.365673,
-        "ke": 0.073041,
-        "g": 0.027865,
-        "g_sgr": 0.027865,
-        "g_cap": 0.04979
+        "RE": 8081907506.438562,
+        "ke": 0.028988,
+        "g": 0.0058,
+        "g_sgr": 0.00884,
+        "g_cap": 0.0058
       }
     },
     "consensus": {
@@ -50,12 +50,12 @@
       "dispersion": 0.310531
     },
     "reverse_dcf": {
-      "implied_g": 0.021051,
+      "implied_g": -0.011768,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 213261840000.0,
+        "ev": 270547120000.0,
         "fcf_adj": 10859000000.0,
-        "wacc": 0.073041,
+        "wacc": 0.027897,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -63,59 +63,61 @@
       }
     },
     "SGR": {
-      "sgr": 0.027865,
+      "sgr": 0.00884,
       "rr": 0.07101,
-      "roic": 0.392405,
+      "roic": 0.124485,
       "status": "ok",
       "nm_reason": "N/D",
-      "invested_capital_share_of_assets": 0.211402
+      "invested_capital_share_of_assets": 0.666389
     },
     "flag_growth_unfinanceable": false
   },
   "bloc_B_flags": [
     {
-      "id": "rf_currency_proxy",
+      "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Aucun taux 10 ans CHF publié : US 10Y utilisé en substitut",
+      "message": "Discount rate built on the CHF risk-free rate (0.58%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "currency": "CHF",
-        "rf": 0.04979,
-        "reason": "no_source",
-        "inflation": "N/D"
+        "rf": 0.0058,
+        "rf_currency": "CHF",
+        "rf_common": 0.0501,
+        "common_currency": "USD",
+        "gap": -0.0443,
+        "threshold": 0.01
       }
     }
   ],
   "bloc_C_dupont": {
     "available": true,
     "fy": 2025,
-    "RNOA": 0.388818,
-    "FLEV": -0.180738,
-    "NBC": -0.23193,
-    "SPREAD": 0.620748,
-    "leverage_gain": -0.112192,
-    "ROE_dupont": 0.276625,
+    "RNOA": 0.124122,
+    "FLEV": 1.582505,
+    "NBC": 0.026489,
+    "SPREAD": 0.097633,
+    "leverage_gain": 0.154504,
+    "ROE_dupont": 0.278626,
     "ROE_direct": 0.275312,
-    "coherence_gap": 0.0013,
-    "net_cash_position": true
+    "coherence_gap": 0.0033,
+    "net_cash_position": false
   },
   "bloc_D_trends": {
     "roic_10y": {
-      "2022": 0.3365,
-      "2023": 0.4288,
-      "2024": 0.4129,
-      "2025": 0.3924
+      "2022": 0.1326,
+      "2023": 0.1505,
+      "2024": 0.1274,
+      "2025": 0.1245
     },
     "invested_capital_share_10y": {
-      "2022": 0.261092,
-      "2023": 0.236199,
-      "2024": 0.203541,
-      "2025": 0.211402
+      "2022": 0.662862,
+      "2023": 0.672714,
+      "2024": 0.659941,
+      "2025": 0.666389
     },
     "rnoa_10y": {
-      "2022": 0.329,
-      "2023": 0.4197,
-      "2024": 0.4019,
-      "2025": 0.3888
+      "2022": 0.1314,
+      "2023": 0.1494,
+      "2024": 0.1263,
+      "2025": 0.1241
     },
     "gross_margin_10y": {
       "2022": 0.4541,
@@ -149,16 +151,16 @@
     }
   },
   "bloc_E_health": {
-    "net_debt_ebitda": -0.336664,
+    "net_debt_ebitda": 2.947769,
     "interest_coverage": 7.669227,
     "lt_debt_payback": {
-      "years": "N/D",
-      "passes": "N/D",
+      "years": 5.119672,
+      "passes": false,
       "label": "source secondaire"
     },
     "current_ratio": 0.785595,
     "quick_ratio": 0.470733,
-    "de_ratio": "N/D",
+    "de_ratio": 1.763243,
     "ccc": {
       "dso": 35.527452,
       "dio": 96.043558,
@@ -189,46 +191,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0124,
-      0.0249,
-      0.0373,
-      0.0498
+      0.0014,
+      0.0029,
+      0.0043,
+      0.0058
     ],
     "matrix": [
       [
-        54.16,
-        60.57,
-        70.31,
-        86.83,
-        121.06
+        136.46,
+        142.27,
+        148.72,
+        155.94,
+        164.06
       ],
       [
-        56.06,
-        62.77,
-        72.96,
-        90.24,
-        126.04
+        141.25,
+        147.29,
+        154.0,
+        161.49,
+        169.93
       ],
       [
-        60.42,
-        67.8,
-        79.01,
-        98.04,
-        137.43
+        152.23,
+        158.78,
+        166.06,
+        174.2,
+        183.35
       ],
       [
-        63.28,
-        71.11,
-        82.99,
-        103.15,
-        144.91
+        159.44,
+        166.33,
+        173.98,
+        182.54,
+        192.17
       ],
       [
-        67.9,
-        76.45,
-        89.41,
-        111.42,
-        157.0
+        171.09,
+        178.52,
+        186.79,
+        196.02,
+        206.42
       ]
     ]
   },
@@ -248,24 +250,24 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.073041,
-      "ke": 0.073041,
-      "kd": "N/D",
+      "wacc": 0.027897,
+      "ke": 0.028988,
+      "kd": 0.031511,
       "tax_rate": 0.245559,
-      "E": 219191840000.0,
-      "D": 0,
-      "rf": 0.04979,
-      "rf_source": "PROXY : aucun taux 10 ans CHF publié → US 10Y (sainhe macro.json us_10y)",
+      "E": 218625120000.0,
+      "D": 57852000000.0,
+      "rf": 0.0058,
+      "rf_source": "FRED IRLTLT01CHM156N (OECD long-term yield, 2026-11-01)",
       "rf_currency": "CHF",
-      "rf_proxy": true,
-      "rf_proxy_reason": "no_source",
+      "rf_proxy": false,
+      "rf_proxy_reason": "N/D",
       "rf_inflation": "N/D",
       "erp": 0.0397,
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.585669,
-      "beta_raw": 0.381595,
+      "beta": 0.584078,
+      "beta_raw": 0.37922,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
@@ -282,21 +284,21 @@
     "reformulation": {
       "OA": 121221000000.0,
       "FA": 5930000000.0,
-      "OO": 94093000000.0,
-      "FO": 0.0,
-      "NOA": 27128000000.0,
-      "NFO": -5930000000.0,
+      "OO": 36241000000.0,
+      "FO": 57852000000.0,
+      "NOA": 84980000000.0,
+      "NFO": 51922000000.0,
       "equity_check": 248000000.0
     },
     "net_debt_detail": {
       "fy": 2025,
-      "lt_debt": 0.0,
-      "st_debt": 0.0,
+      "lt_debt": 46246000000.0,
+      "st_debt": 11606000000.0,
       "finance_leases": 0.0,
       "cash": 4279000000.0,
       "st_investments": 1651000000.0,
       "st_investments_deducted": true,
-      "net_debt": -5930000000.0
+      "net_debt": 51922000000.0
     },
     "tax_detail": {
       "rate": 0.245559,
@@ -450,6 +452,18 @@
         "2023": 37084000000.0,
         "2024": 42863000000.0,
         "2025": 40694000000.0
+      },
+      "lt_debt": {
+        "2022": 43420000000.0,
+        "2023": 45825000000.0,
+        "2024": 51697000000.0,
+        "2025": 46246000000.0
+      },
+      "st_debt": {
+        "2022": 10892000000.0,
+        "2023": 9416000000.0,
+        "2024": 11863000000.0,
+        "2025": 11606000000.0
       },
       "total_liabilities": {
         "2022": 92390000000.0,
@@ -758,6 +772,26 @@
         "unit": "CHF",
         "edgar_filing_url": "https://finance.yahoo.com/quote/NESN.SW/financials"
       },
+      "lt_debt": {
+        "value": 46246000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|NESN.SW",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Long Term Debt And Capital Lease Obligation",
+        "unit": "CHF",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/NESN.SW/financials"
+      },
+      "st_debt": {
+        "value": 11606000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|NESN.SW",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Current Debt And Capital Lease Obligation",
+        "unit": "CHF",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/NESN.SW/financials"
+      },
       "total_liabilities": {
         "value": 94093000000.0,
         "fiscal_year": 2025,
@@ -875,9 +909,9 @@
     "source": "Yahoo Finance statements (secondary) — Switzerland: no ESEF, no SEC filing",
     "listing_currency": "CHF",
     "reporting_currency": "CHF",
-    "price_listing": 85.09,
-    "price_in_reporting_currency": 85.09,
-    "price_date": "2026-12-18",
+    "price_listing": 84.87,
+    "price_in_reporting_currency": 84.87,
+    "price_date": "2026-12-21",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "NESN.SW",

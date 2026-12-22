@@ -1,42 +1,42 @@
 {
   "ticker": "600111.SS",
   "cik": 0,
-  "as_of": "2026-12-19",
+  "as_of": "2026-12-22",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 32.87,
+    "prix": 33.35,
     "EPV": {
-      "epv_ev": 87171490600.93526,
-      "epv_equity": 86493281133.71526,
-      "epv_per_share": 23.92397,
+      "epv_ev": 87174462893.6361,
+      "epv_equity": 86496253426.41609,
+      "epv_per_share": 23.924792,
       "inputs": {
         "ebit_adj": 3793866616.36,
         "tax": 0.155272,
-        "wacc": 0.036764,
+        "wacc": 0.036763,
         "net_debt": 678209467.22
       }
     },
     "EPV_confidence_range": {
-      "low": 68.309811,
-      "high": -391.56739,
+      "low": 68.312158,
+      "high": -391.580846,
       "fcf_p25": -544825692.155,
       "fcf_p75": 3123064930.75
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 32.932869,
-      "central": 23.92397,
-      "plus_100bps": 18.767979
+      "minus_100bps": 32.934421,
+      "central": 23.924792,
+      "plus_100bps": 18.768487
     },
     "RE_valuation": {
-      "re_value_equity": 82926749489.5212,
-      "re_value_per_share": 22.937471,
+      "re_value_equity": 83181396527.60175,
+      "re_value_per_share": 23.007906,
       "inputs": {
         "B0": 24660969712.52,
-        "RE": 1342990388.584497,
-        "ke": 0.036831,
-        "g": 0.01505,
+        "RE": 1343046426.953759,
+        "ke": 0.036828,
+        "g": 0.01515,
         "g_sgr": 0.102769,
-        "g_cap": 0.01505
+        "g_cap": 0.01515
       }
     },
     "consensus": {
@@ -50,12 +50,12 @@
       "dispersion": 0.660483
     },
     "reverse_dcf": {
-      "implied_g": 0.031915,
+      "implied_g": 0.031982,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 119514427641.37999,
+        "ev": 121249790730.02,
         "fcf_adj": 561662295.295,
-        "wacc": 0.036764,
+        "wacc": 0.036763,
         "fcf_basis": "median_5y",
         "fcf_years": [
           2022,
@@ -93,13 +93,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the CNY risk-free rate (1.50%) against the common USD rate (4.98%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the CNY risk-free rate (1.52%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.01505,
+        "rf": 0.01515,
         "rf_currency": "CNY",
-        "rf_common": 0.04979,
+        "rf_common": 0.0501,
         "common_currency": "USD",
-        "gap": -0.03474,
+        "gap": -0.034949999999999995,
         "threshold": 0.01
       }
     }
@@ -209,45 +209,45 @@
     "g_axis": [
       0.0,
       0.0038,
-      0.0075,
-      0.0113,
-      0.015
+      0.0076,
+      0.0114,
+      0.0151
     ],
     "matrix": [
       [
         17.56,
-        18.62,
-        19.95,
-        21.67,
-        23.99
+        18.63,
+        19.97,
+        21.71,
+        24.06
       ],
       [
         19.73,
-        21.0,
-        22.6,
-        24.67,
-        27.45
+        21.01,
+        22.63,
+        24.72,
+        27.54
       ],
       [
         27.25,
-        29.26,
-        31.79,
-        35.06,
-        39.46
+        29.27,
+        31.83,
+        35.14,
+        39.6
       ],
       [
         48.0,
-        52.05,
-        57.15,
-        63.75,
-        72.62
+        52.09,
+        57.23,
+        63.9,
+        72.91
       ],
       [
         83.15,
-        90.66,
-        100.11,
-        112.33,
-        128.78
+        90.72,
+        100.25,
+        112.62,
+        129.31
       ]
     ]
   },
@@ -267,13 +267,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.036764,
-      "ke": 0.036831,
+      "wacc": 0.036763,
+      "ke": 0.036828,
       "kd": 0.041916,
       "tax_rate": 0.155272,
-      "E": 118836218174.15999,
+      "E": 120571581262.8,
       "D": 5831939592.8,
-      "rf": 0.01505,
+      "rf": 0.01515,
       "rf_source": "sainhe macro.json cgb_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "CNY",
       "rf_proxy": false,
@@ -283,10 +283,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.548633,
-      "beta_raw": 0.326318,
+      "beta": 0.546057,
+      "beta_raw": 0.322473,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 248 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 249 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -895,9 +895,9 @@
     "source": "Yahoo Finance statements (secondary) — China: no public XBRL feed",
     "listing_currency": "CNY",
     "reporting_currency": "CNY",
-    "price_listing": 32.87,
-    "price_in_reporting_currency": 32.87,
-    "price_date": "2026-12-18",
+    "price_listing": 33.35,
+    "price_in_reporting_currency": 33.35,
+    "price_date": "2026-12-21",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "600111.SS",

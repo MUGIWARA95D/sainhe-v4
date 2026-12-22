@@ -1,42 +1,42 @@
 {
   "ticker": "GEBN.SW",
   "cik": 0,
-  "as_of": "2026-12-19",
+  "as_of": "2026-12-22",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 573.8,
+    "prix": 575.2,
     "EPV": {
-      "epv_ev": 7453475370.779332,
-      "epv_equity": 6741475370.779332,
-      "epv_per_share": 203.411845,
+      "epv_ev": 14682756645.382723,
+      "epv_equity": 13970756645.382723,
+      "epv_per_share": 421.542352,
       "inputs": {
         "ebit_adj": 767200000.0,
         "tax": 0.186224,
-        "wacc": 0.083763,
+        "wacc": 0.042521,
         "net_debt": 712000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 173.494077,
-      "high": 200.427312,
+      "low": 359.541999,
+      "high": 415.357329,
       "fcf_p25": 598750000.0,
       "fcf_p75": 691700000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 233.900527,
-      "central": 203.411845,
-      "plus_100bps": 179.426479
+      "minus_100bps": 557.768889,
+      "central": 421.542352,
+      "plus_100bps": 337.190647
     },
     "RE_valuation": {
-      "re_value_equity": 7410679323.398728,
-      "re_value_per_share": 223.603866,
+      "re_value_equity": 15040665317.27855,
+      "re_value_per_share": 453.824915,
       "inputs": {
         "B0": 1517100000.0,
-        "RE": 463861320.704174,
-        "ke": 0.088286,
-        "g": 0.012875,
+        "RE": 530706206.664042,
+        "ke": 0.044225,
+        "g": 0.0058,
         "g_sgr": 0.012875,
-        "g_cap": 0.04979
+        "g_cap": 0.0058
       }
     },
     "consensus": {
@@ -50,12 +50,12 @@
       "dispersion": 0.29284
     },
     "reverse_dcf": {
-      "implied_g": 0.046526,
+      "implied_g": 0.006782,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 19728879600.0,
+        "ev": 19775278400.0,
         "fcf_adj": 702000000.0,
-        "wacc": 0.083763,
+        "wacc": 0.042521,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -70,18 +70,20 @@
       "nm_reason": "N/D",
       "invested_capital_share_of_assets": 0.577801
     },
-    "flag_growth_unfinanceable": true
+    "flag_growth_unfinanceable": false
   },
   "bloc_B_flags": [
     {
-      "id": "rf_currency_proxy",
+      "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Aucun taux 10 ans CHF publié : US 10Y utilisé en substitut",
+      "message": "Discount rate built on the CHF risk-free rate (0.58%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "currency": "CHF",
-        "rf": 0.04979,
-        "reason": "no_source",
-        "inflation": "N/D"
+        "rf": 0.0058,
+        "rf_currency": "CHF",
+        "rf_common": 0.0501,
+        "common_currency": "USD",
+        "gap": -0.0443,
+        "threshold": 0.01
       }
     }
   ],
@@ -189,46 +191,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0124,
-      0.0249,
-      0.0373,
-      0.0498
+      0.0014,
+      0.0029,
+      0.0043,
+      0.0058
     ],
     "matrix": [
       [
-        212.01,
-        231.46,
-        258.55,
-        298.87,
-        365.28
+        423.23,
+        433.99,
+        445.51,
+        457.86,
+        471.15
       ],
       [
-        213.37,
-        232.99,
-        260.3,
-        300.96,
-        367.91
+        425.96,
+        436.8,
+        448.4,
+        460.84,
+        474.22
       ],
       [
-        220.08,
-        240.48,
-        268.88,
-        311.17,
-        380.8
+        439.35,
+        450.57,
+        462.58,
+        475.46,
+        489.31
       ],
       [
-        226.72,
-        247.89,
-        277.37,
-        321.27,
-        393.55
+        452.59,
+        464.19,
+        476.6,
+        489.92,
+        504.24
       ],
       [
-        232.04,
-        253.83,
-        284.18,
-        329.37,
-        403.78
+        463.21,
+        475.11,
+        487.85,
+        501.51,
+        516.21
       ]
     ]
   },
@@ -248,24 +250,24 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.083763,
-      "ke": 0.088286,
+      "wacc": 0.042521,
+      "ke": 0.044225,
       "kd": 0.021498,
       "tax_rate": 0.186224,
-      "E": 19016879600.0,
+      "E": 19063278400.0,
       "D": 1297800000.0,
-      "rf": 0.04979,
-      "rf_source": "PROXY : aucun taux 10 ans CHF publié → US 10Y (sainhe macro.json us_10y)",
+      "rf": 0.0058,
+      "rf_source": "FRED IRLTLT01CHM156N (OECD long-term yield, 2026-11-01)",
       "rf_currency": "CHF",
-      "rf_proxy": true,
-      "rf_proxy_reason": "no_source",
+      "rf_proxy": false,
+      "rf_proxy_reason": "N/D",
       "rf_inflation": "N/D",
       "erp": 0.0397,
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.969672,
-      "beta_raw": 0.954735,
+      "beta": 0.967885,
+      "beta_raw": 0.952067,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
@@ -828,9 +830,9 @@
     "source": "Yahoo Finance statements (secondary) — Switzerland: no ESEF, no SEC filing",
     "listing_currency": "CHF",
     "reporting_currency": "CHF",
-    "price_listing": 573.8,
-    "price_in_reporting_currency": 573.8,
-    "price_date": "2026-12-18",
+    "price_listing": 575.2,
+    "price_in_reporting_currency": 575.2,
+    "price_date": "2026-12-21",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "GEBN.SW",
