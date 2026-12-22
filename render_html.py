@@ -475,6 +475,18 @@ def render(currency: str = DEFAULT_CURRENCY):
             "page_nav"        : page["nav"],
         })
 
+    # ── 404 (22 Dec 2026): Cloudflare Pages answers any unknown address with this page and the status 404 ──
+    _render_page(env, "404.html", OUTPUT_DIR / "404.html", {
+        **base_ctx,
+        "current_page"    : "404",
+        "page_index"      : 0,
+        "page_path"       : "/404",
+        "page_title"      : f"Page not found — {SITE_NAME}",
+        "page_description": "This address does not exist on SAINHE.",
+        "page_nav"        : [],
+        "page_robots"     : "noindex",
+    })
+
     # ── Facts registry (one record per number, consistency gate) → read by ai_layer and the edge API / MCP ──
     import facts
     try:   # source column since 15 Dec 2026 (SQLite returns the max-ts row's other columns)

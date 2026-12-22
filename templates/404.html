@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" data-theme="light" data-page-index="0">
+{# ═══ 404 (22 Dec 2026): Cloudflare Pages serves this page, with the status 404, for any address the site does not have.
+   Without it, every wrong address answered 200 with the Dashboard. Test: tests_front/test_404.mjs #}
+{% include "partials/_head.html" %}
+<body>
+{% include "partials/_header.html" %}
+<main id="main">
+  <style>
+    .nf{max-width:760px;margin:120px auto 64px;padding:0 20px}
+    .nf-card{background:var(--card,#fff);border-radius:18px;padding:36px 32px;box-shadow:0 2px 14px rgba(60,40,20,.08)}
+    .nf-code{font:600 13px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent,#1f6f9f)}
+    .nf h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(28px,5vw,40px);margin:14px 0 10px;line-height:1.15}
+    .nf h1 em{font-style:italic}
+    .nf p{font-size:16px;line-height:1.6;margin:0 0 18px}
+    .nf ul{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+    .nf li a{display:block;min-height:44px;padding:12px 14px;border-radius:12px;border:1px solid currentColor;text-decoration:none;color:inherit;font-weight:600}
+    .nf li a:hover,.nf li a:focus-visible{background:rgba(127,127,127,.12)}
+    .nf li small{display:block;font-weight:400;opacity:.8;margin-top:2px}
+    @media (max-width:520px){.nf{margin-top:96px}.nf-card{padding:26px 20px}}
+  </style>
+  <section class="sec-band sec-creme nf" aria-labelledby="nf-title">
+    <div class="nf-card">
+      <div class="nf-code">Error 404</div>
+      <h1 id="nf-title">This page does not exist, <em>or no longer does.</em></h1>
+      <p>The address <code id="nf-path">you followed</code> leads nowhere on {{ site_name }}. Nothing was lost: every figure is still on one of the four pages below.</p>
+      <ul>
+        {% set blurb = {"dashboard": "Today's markets", "stock-analysis": "The route, company by company", "learn": "Every method explained", "contact": "Roadmap and legal"} %}
+        {% for p in site_pages %}
+        <li><a href="{{ p.path }}">{{ p.title or "Dashboard" }}<small>{{ blurb[p.id] }}</small></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+  <script>try{var e=document.getElementById("nf-path");e.textContent=location.pathname;}catch(x){}</script>
+</main>
+{% include "partials/_footer.html" %}
+</body>
+</html>
