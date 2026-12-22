@@ -707,7 +707,7 @@ def build(out: Path, ts_render: str, stock_live: bool, fx_rows: list[tuple] | No
 
     gen = iso(ts_render)
     write = lambda name, obj: (dest / name).write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    write("market.json", {"schema": SCHEMA_VERSION, "as_of": market["indicators"][0]["as_of"] if market["indicators"] else gen,
+    write("market.json", {"schema": SCHEMA_VERSION, "as_of": _market_asof(data, market) or gen,
                           "disclaimer": DISCLAIMER, **market})
     write("sectors.json", {"schema": SCHEMA_VERSION, "disclaimer": DISCLAIMER, **sectors})
     write("watchlist.json", {"schema": SCHEMA_VERSION, "disclaimer": DISCLAIMER, **watch})
@@ -719,7 +719,7 @@ def build(out: Path, ts_render: str, stock_live: bool, fx_rows: list[tuple] | No
     write("facts.schema.json", FACT_SCHEMA)
 
     datasets = {
-        "market": {"url": "/data/facts/market.json", "as_of": _first_asof(market), "stale_after_hours": STALE_AFTER_HOURS["market"]},
+        "market": {"url": "/data/facts/market.json", "as_of": _market_asof(data, market), "stale_after_hours": STALE_AFTER_HOURS["market"]},
         "sectors": {"url": "/data/facts/sectors.json", "as_of": sectors.get("as_of"), "stale_after_hours": STALE_AFTER_HOURS["sectors"]},
         "watchlist": {"url": "/data/facts/watchlist.json", "as_of": watch.get("as_of"), "stale_after_hours": STALE_AFTER_HOURS["watchlist"]},
     }
@@ -742,7 +742,11 @@ def build(out: Path, ts_render: str, stock_live: bool, fx_rows: list[tuple] | No
             "timing": len(gate_report["timing"]), "listing": len(gate_report["listing"]), "source": len(gate_report["source"])}
 
 
-def _first_asof(market: dict):
+def _market_asof(data: Path, market: dict):
+    """When the market set was last computed. Each fact carries its own, older date: a close is dated by its session."""
+    computed = iso((_load(data / "macro.json") or {}).get("as_of"))
+    if computed:
+        return computed
     for k in ("indicators", "indices", "fx"):
         if market[k]:
             return market[k][0]["as_of"]
