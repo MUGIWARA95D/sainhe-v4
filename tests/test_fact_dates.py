@@ -24,7 +24,7 @@ def check(name, got, want):
     print("✓" if ok else "✗", name, "" if ok else f"got {got}, want {want}")
 
 
-def published(pe_state=True):
+def published(pe_state=True, closes=None):
     """The market facts, from an empty database with one row of each table, through the site's own code."""
     con = sqlite3.connect(":memory:")
     con.executescript(db_init.DDL)
@@ -36,6 +36,9 @@ def published(pe_state=True):
     ds = _build_macro_dataset(box_01_macro.render(con)["data"], BUILD)
     with tempfile.TemporaryDirectory() as d:
         (Path(d) / "macro.json").write_text(json.dumps(ds), encoding="utf-8")
+        if closes:
+            (Path(d) / "indices.json").write_text(json.dumps({"as_of": BUILD, "data": {"par_region": {"x": [
+                {"ticker": t, "nom": t, "close": v, "price_date": closes} for t, v in (("^VIX", 17), ("^TNX", 5.01), ("^IRX", 4.3), ("DX-Y.NYB", 106.2))]}}}), encoding="utf-8")
         out = facts.market_facts(facts.Registry(), Path(d), [], None)
     return {f["id"][6:]: f for f in out["indicators"]}
 
@@ -48,6 +51,11 @@ for k in ("pe_eu", "pe_jp", "pe_cn", "jpy_usd", "cnh_usd", "copper_gold_ratio", 
 check("2-year JGB: same observation day as the 10-year", f["jgb_2y"].get("observation_date"), "2026-12-18")
 check("a value with its own observation day keeps it", f["us_tips_10y"].get("observation_date"), "2026-12-17")
 check("the values do not move", [f[k]["value"] for k in ("sp500_pe", "pe_eu", "jpy_usd")], [22.19, 15.7, 161.49])
+for k in ("us_tips_10y", "jgb_10y"):
+    check(f"{k}: read by the liquidity fetch, not by the build", f[k]["as_of"], LIQ_READ)
+f = published(closes="2026-12-18")
+for k in ("vix", "us_10y", "us_3m", "dxy", "yield_curve_10y_3m"):
+    check(f"{k}: dated by its last close", (f[k]["as_of"][:10], f[k].get("observation_date")), ("2026-12-18", "2026-12-18"))
 f = published(pe_state=False)
 check("reading time unknown: the build time, never an invented one", f["sp500_pe"]["as_of"], BUILD)
 print(f"dates of the facts: {n - fails}/{n}"); sys.exit(1 if fails else 0)

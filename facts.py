@@ -363,7 +363,7 @@ def market_facts(reg: Registry, data: Path, fx_rows: list[tuple] | None, vmap: d
         if len(ds) == len(tks):
             for f in out["indicators"] + out["rates"]:
                 if f["id"] == mid and not f.get("observation_date"):
-                    f["observation_date"] = min(ds)
+                    f["observation_date"] = f["as_of"] = min(ds)          # like the index itself: a close is dated by its session, not by the build
     # Same source and same snapshot table → must agree; a different fetch time → timing.
     if "DX-Y.NYB" in idx:
         reg.check("conflict", "DXY: macro card vs indices table (same snapshot)", mv.get("dxy"), idx["DX-Y.NYB"]["value"],

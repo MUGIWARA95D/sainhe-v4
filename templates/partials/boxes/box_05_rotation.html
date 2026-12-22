@@ -509,8 +509,8 @@
     if(below && accum)           return "Divergence: price below its 200-day average, but volume is rising on up days (OBV accumulation). Trend and flow disagree.";
 
     // Strong alpha + trend confirmation
-    if(above && strongAlpha)     return "Above its 200-day average and ahead of the MONDE benchmark by 20% or more over the period.";
-    if(below && weakAlpha)       return "Below its 200-day average and behind the MONDE benchmark by 20% or more over the period.";
+    if(above && strongAlpha)     return "Above its 200-day average and ahead of the World benchmark by 20% or more over the period.";
+    if(below && weakAlpha)       return "Below its 200-day average and behind the World benchmark by 20% or more over the period.";
 
     // MFI extremes within a trend
     if(above && overb)           return "Above its 200-day average; MFI above 70 (short-term overbought).";
@@ -593,7 +593,7 @@
       ? "vs yesterday's close"
       : (REGION === "MONDE"
           ? "vs " + tfWindowLabel(TF) + " ago"
-          : "vs MONDE benchmark · " + TF.toUpperCase());
+          : "vs World benchmark · " + TF.toUpperCase());
     const subEl = el("div", "sm-c-vs", subText);
     subEl.style.cssText = "font-size:9.5px;color:var(--muted);font-style:italic;line-height:1.3";
     mid.appendChild(subEl);

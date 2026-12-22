@@ -81,6 +81,11 @@ async function run(name, w, h, touch) {
       await js(`history.back()`); await sleep(1500);
       ok(await js(`return location.pathname===${JSON.stringify(page)}&&${W}.querySelector(".tp-deck").checkVisibility()&&!${W}.querySelector(".lrn-tab-panel.active")&&!!document.activeElement.closest(".tp-card")`), "the browser's back button closes the topic and stays on the page", await js("return location.href"));
       await js(`history.forward()`); await sleep(1800); ok(await js(`return !!${W}.querySelector(".lrn-tab-panel.active")`), "and forward opens it again"); await js(`history.back()`); await sleep(900);
+      // « All topics » twice, then the browser's back button ONCE: it must leave no step that does nothing
+      const was = await js(`return location.hash+"|"+history.length`);
+      for (const i of [1, 2]) { await js(`${W}.querySelectorAll(".tp-card button")[${i}].click()`); await sleep(700); await js(`${W}.querySelector(".lrn-tab-panel.active [data-tp=all]").click()`); await sleep(1000); }
+      ok(await js(`return location.hash`) === was.split("|")[0], "opening and closing two topics leaves the address where it was: no dead step for the back button", was + " → " + await js(`return location.hash+"|"+history.length`));
+      if (page === "/learn") ok(!/\bMONDE\b|\bASIE\b/.test(await js(`return document.querySelector("main").textContent`)), "the regions have the names of the tabs: World, Asia");
       // every topic, open
       await js(`a(".lrn-tab-panel").forEach(p=>p.classList.add("active"))`);
       await look(page + " topics", ".lrn-tab-panel");
@@ -95,8 +100,9 @@ async function run(name, w, h, touch) {
     ok(errs.length === 0, "no script error", errs.join(" | "));
   } finally { Ch.close?.(); }
 }
-await run("desktop", 1440, 900, false);
-await run("phone", 390, 844, true);
-await run("tablet", 820, 1180, true);
+const only = process.env.ONLY;        // ONLY=phone runs one screen: three runs side by side take a third of the time
+if (!only || only === "desktop") await run("desktop", 1440, 900, false);
+if (!only || only === "phone") await run("phone", 390, 844, true);
+if (!only || only === "tablet") await run("tablet", 820, 1180, true);
 console.log(`learn links: ${fails ? fails + " to fix" : "all good"}`);
 process.exit(fails ? 1 : 0);

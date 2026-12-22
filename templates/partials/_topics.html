@@ -27,9 +27,11 @@
   /* the reader opens a topic, or goes back to the deck: the address follows and can be shared */
   function go(w, b, from){
     const opens = b && !w.querySelector(".lrn-toc-link.active");
+    /* closing is the browser's own step back when this page made the step: a later « back » then finds no dead step */
+    if(!b && w._deck && (history.state || {}).tp === label(w).id){ w._deck[1] = from; return history.back(); }
     if(opens) w._deck = [location.hash, b];        // the browser's back button closes the topic instead of leaving the page
     show(w, b);
-    history[opens ? "pushState" : "replaceState"](history.state, "", b ? address(b) : "#" + label(w).id);
+    history[opens ? "pushState" : "replaceState"](opens ? Object.assign({}, history.state, {tp: label(w).id}) : history.state, "", b ? address(b) : "#" + label(w).id);
     const t = b ? panel(b).querySelector(".lrn-panel-title") : cardOf(from).querySelector("button");
     t.focus({preventScroll: true});
     if(b && w._deck) w._deck[1] = b;

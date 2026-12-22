@@ -18,7 +18,7 @@ const measure = (decor) => {
   const page = P(getComputedStyle(document.body).backgroundColor);
   while (w.nextNode()) {
     const t = w.currentNode, e = t.parentElement;
-    if (!/[\p{L}\p{N}]/u.test(t.nodeValue) || e.closest("svg,script,style,noscript,[inert]," + decor.join()) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    if (!/[\p{L}\p{N}]/u.test(t.nodeValue) || (e.closest("svg") && !e.closest("#mm-svg")) || e.closest("script,style,noscript,[inert]," + decor.join()) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     const g = document.createRange(); g.selectNodeContents(t); const r = g.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
     // layers behind the text; a gradient counts for each of its colours, and the worst one is kept
     const layers = []; let o = 1;
@@ -26,7 +26,7 @@ const measure = (decor) => {
       layers.push([P(s.backgroundColor), grad && grad.map(P)]); o *= +s.opacity; }
     let bgs = [page[3] ? page : [255, 255, 255, 1]];
     for (const [flat, grad] of layers.reverse()) { bgs = bgs.map((b) => mix(flat, b)); if (grad) bgs = grad.flatMap((c) => bgs.map((b) => mix(c, b))).slice(0, 8); }
-    const s = getComputedStyle(e), f = P(s.color); f[3] *= o; n++;
+    const s = getComputedStyle(e), f = P(e.closest("svg") ? s.fill : s.color); f[3] *= o; n++;
     const c = Math.min(...bgs.map((b) => ratio(mix(f, b), b))), need = parseFloat(s.fontSize) >= 24 ? 3 : 4.5;
     if (c < need - 0.005) { let k = e, name = ""; for (let i = 0; i < 3 && k && k !== document.body; i++, k = k.parentElement) name = (k.id ? "#" + k.id : k.tagName.toLowerCase() + [...k.classList].slice(0, 2).map((z) => "." + z).join("")) + (name ? " > " + name : "");
       const b = (bad[name] ??= { n: 0, c: 99, t: "" }); b.n++; if (c < b.c) { b.c = +c.toFixed(2); b.t = t.nodeValue.trim().slice(0, 30); } }

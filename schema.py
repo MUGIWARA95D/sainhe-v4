@@ -71,19 +71,19 @@ MACRO_METRICS = [
     # Valuation
     {"key": "cape_us", "path": ("liq", "cape_us"), "date_path": ("liq", "cape_date"), "unit": "ratio",
      "thresholds": {"mean": 17, "elevated": 25, "extreme": 34}},
-    {"key": "pe_eu", "path": ("liq", "pe_eu"), "read_path": ("liq", "ts"), "unit": "ratio", "thresholds": None},
-    {"key": "pe_jp", "path": ("liq", "pe_jp"), "read_path": ("liq", "ts"), "unit": "ratio", "thresholds": None},
-    {"key": "pe_em", "path": ("liq", "pe_em"), "read_path": ("liq", "ts"), "unit": "ratio", "thresholds": None},
-    {"key": "pe_cn", "path": ("liq", "pe_cn"), "read_path": ("liq", "ts"), "unit": "ratio", "thresholds": None},
+    {"key": "pe_eu", "path": ("liq", "pe_eu"), "unit": "ratio", "thresholds": None},
+    {"key": "pe_jp", "path": ("liq", "pe_jp"), "unit": "ratio", "thresholds": None},
+    {"key": "pe_em", "path": ("liq", "pe_em"), "unit": "ratio", "thresholds": None},
+    {"key": "pe_cn", "path": ("liq", "pe_cn"), "unit": "ratio", "thresholds": None},
 
     # Real economy & cross-asset
-    {"key": "copper_gold_ratio", "path": ("liq", "copper_gold_ratio"), "read_path": ("liq", "ts"), "unit": "ratio",
+    {"key": "copper_gold_ratio", "path": ("liq", "copper_gold_ratio"), "unit": "ratio",
      "thresholds": {"stress": 0.18, "risk_off": 0.25, "expansion": 0.35}},
-    {"key": "jpy_usd",     "path": ("liq", "jpy_usd"), "read_path": ("liq", "ts"), "unit": "fx_per_usd",
+    {"key": "jpy_usd",     "path": ("liq", "jpy_usd"), "unit": "fx_per_usd",
      "thresholds": {"strong": 115, "intervention": 145, "extreme": 155}},
-    {"key": "cnh_usd",     "path": ("liq", "cnh_usd"), "read_path": ("liq", "ts"), "unit": "fx_per_usd",
+    {"key": "cnh_usd",     "path": ("liq", "cnh_usd"), "unit": "fx_per_usd",
      "thresholds": {"strong": 6.5, "psychological": 7.3}},
-    {"key": "gold_stocks", "path": ("liq", "gold_stocks"), "read_path": ("liq", "ts"), "unit": "ratio", "thresholds": None},
+    {"key": "gold_stocks", "path": ("liq", "gold_stocks"), "unit": "ratio", "thresholds": None},
 ]
 
 # Regime labels already computed by the box (compact, high-value classification)
@@ -135,6 +135,6 @@ SOURCES = {
     "indices":   "Yahoo Finance (curl_cffi)",
     "news":      "RSS: Bloomberg, CNBC, MarketWatch, SCMP, FT",
     "sectors":   "Yahoo Finance (curl_cffi)",
-    "rotation":  "Rotation — 16 sectors × 4 regions, alpha vs MONDE benchmark + DMA/MFI/OBV independent signals",
+    "rotation":  "Rotation — 16 sectors × 4 regions, alpha vs World benchmark + DMA/MFI/OBV independent signals",
     "portfolio": "Yahoo Finance (curl_cffi)",
 }

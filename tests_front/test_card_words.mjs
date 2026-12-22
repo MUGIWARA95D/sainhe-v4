@@ -36,6 +36,11 @@ for (const [name, w, h] of [["desktop", 1440, 900], ["phone", 390, 844], ["small
   for (const [k, re] of [["WACC", /cost of capital/i], ["ROIC", /return on (the )?(invested )?capital|earned on the capital/i], ["EPV", /if (its )?profits? never gr[eo]w/i], ["Sustainable growth", /accounts can finance|reinvest/i]]) {
     const l = (rows || []).filter((x) => x.includes(k)); ok(l.length && l.some((x) => re.test(x)), `« ${k} » is explained in words on its line`, l.join(" | ").slice(0, 160));
   }
+  const mute = await js(`return [...document.querySelectorAll(".sa-cmp-tbl tbody th")].filter(x=>(x.querySelector(".sa-why")?.textContent||"").length<20).map(x=>x.innerText)`);
+  ok(!mute.length, "every line of « Side by side » is explained", mute.join(" | "));
+  await go("/stock-analysis#compare=" + nm.slice(0, 2).map((r) => r.ticker).join());
+  const nmc = await js(`await until(()=>q(".sa-cmp-tbl .sa-nm"));return [...document.querySelectorAll(".sa-cmp-tbl .sa-nm")].filter(x=>x.checkVisibility()).map(x=>x.parentElement.innerText)`);
+  ok(nmc.length >= 2 && nmc.every((x) => x.length > 25), "« n/m » says why beside it, without a tap", nmc.join(" | "));
   await Ch.send("Target.closeTarget", { targetId });
 }
 await Ch.close(); console.log(`card words: ${fails ? fails + " to fix" : "all good"}`); process.exit(fails ? 1 : 0);
