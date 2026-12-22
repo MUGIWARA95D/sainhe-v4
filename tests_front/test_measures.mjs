@@ -12,5 +12,9 @@ const [a, b] = await Promise.all([run("measure_pages.mjs"), run("measure_reader.
 const MUST = { a: ["contrast_light", "contrast_dark", "tiny_text", "small_targets", "overflow", "cut_text", "bad_words", "empty_charts", "js_errors", "bad_requests", "no_name", "no_label", "headings", "double_ids"],
   b: ["long_sentences", "unexplained_terms", "french_left", "double_words", "charts_no_source", "no_focus_ring", "keyboard_traps", "reflow_320", "tablet_overflow", "landscape_covered", "endless_motion", "words_without_script", "broken_without_data", "cookies", "undeclared_storage", "inline_script_kb"] };
 let bad = 0; for (const [s, r] of [["a", a], ["b", b]]) for (const k of MUST[s]) if (!(r[k]?.value > 0)) { bad++; console.log(`✗ set ${s.toUpperCase()}, ${k}: the known fault is not seen`); }
+// a ring may be drawn on a layer of the button (a whole card): seen there, but only if it comes with the focus
+const blind = b.no_focus_ring.where.join(" | ");
+if (!blind.includes("painted")) { bad++; console.log("✗ no_focus_ring: an outline that is always there is taken for a ring"); }
+if (blind.includes("stretched")) { bad++; console.log("✗ no_focus_ring: a ring drawn on ::after is not seen (false alarm)"); }
 if (b.landscape_covered.value < 40) { bad++; console.log("✗ landscape_covered:", b.landscape_covered.value); }
 console.log(`measures: ${MUST.a.length + MUST.b.length - bad}/${MUST.a.length + MUST.b.length} known faults seen`); process.exit(bad ? 1 : 0);
