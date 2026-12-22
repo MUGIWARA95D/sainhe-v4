@@ -34,22 +34,30 @@ def get_json(url):
 
 
 PAUSES = (0, 10, 30)  # FRED refuses bursts, from GitHub too (21 Dec 2026): ask again after a pause before failing
+PAUSE_BUDGET = [120]  # seconds of pauses for the whole check: the workflow stops it at 15 minutes and then opens no alert
+RETRY = {403, 429, 500, 502, 503, 504}
 
 
 def get_text(url, name):
-    """The text of a source, asked up to three times; a refusal or a timeout that persists is named as such."""
+    """The text of a source. A refusal (403, 429, 5xx) is asked again after a pause, within PAUSE_BUDGET;
+    no answer, or another status, fails at once (a timeout already costs 40 s). A failure is named as such."""
     why = ""
     for wait in PAUSES:
-        time.sleep(wait)
+        if wait:
+            if PAUSE_BUDGET[0] < wait:
+                break
+            PAUSE_BUDGET[0] -= wait
+            time.sleep(wait)
         try:
             r = S.get(url, timeout=40)
         except Exception as e:
-            why = f"no answer ({str(e)[:40]})"
-            continue
+            raise RuntimeError(f"{name} no answer ({str(e)[:40]})") from None
         if r.status_code == 200:
             return r.text
         why = f"refused (HTTP {r.status_code})"
-    raise RuntimeError(f"{name} {why}, {len(PAUSES)} tries")
+        if r.status_code not in RETRY:
+            break
+    raise RuntimeError(f"{name} {why}")
 
 
 def fred_obs(series, n=3):
@@ -63,6 +71,8 @@ def fred_obs(series, n=3):
 
 def ecb_obs(key, n=3):
     txt = get_text(f"https://data-api.ecb.europa.eu/service/data/{key}?lastNObservations={n}&format=csvdata", f"ECB {key}")
+    if "TIME_PERIOD" not in txt.split("\n", 1)[0]:
+        raise RuntimeError(f"ECB {key} answered something that is not its CSV ({txt[:30]!r})")
     return [(r["TIME_PERIOD"], float(r["OBS_VALUE"])) for r in csv.DictReader(io.StringIO(txt))]
 
 

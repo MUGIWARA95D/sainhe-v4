@@ -11,12 +11,12 @@ sys.argv = ["verify_live.py"]
 import verify_live as V
 
 V.PAUSES = (0, 0, 0)
-fails = 0
+fails = runs = 0
 
 
 def check(name, cond, why=""):
-    global fails
-    fails += not cond
+    global fails, runs
+    fails += not cond; runs += 1
     print("✓" if cond else "✗", name, "" if cond else why)
 
 
@@ -45,10 +45,37 @@ V.S = Fake([R(200, HTML)])
 try:
     V.fred_obs("DGS10"); check("FRED answers 200 with a web page: an error", False, "no error")
 except Exception as e:
-    check("FRED answers 200 with a web page: named, not « unpack »", "unpack" not in str(e), str(e))
+    check("FRED answers 200 with a web page: named as not its CSV", "not its CSV" in str(e), str(e))
+V.S = Fake([R(404, "Not Found")])
+try:
+    V.fred_obs("NOPE"); check("404: an error", False)
+except Exception as e:
+    check("404 is not asked again (it will not change)", V.S.calls == 1 and "404" in str(e), f"{e} · {V.S.calls} calls")
+class Slow(Fake):
+    def get(self, url, timeout=None):
+        self.calls += 1; raise TimeoutError("Operation timed out after 40000 milliseconds")
+V.S = Slow([None])
+try:
+    V.ecb_obs("EXR.D.CHF.EUR.SP00.A"); check("timeout: an error", False)
+except Exception as e:
+    check("no answer is not asked again (40 s each)", V.S.calls == 1 and "no answer" in str(e), f"{e} · {V.S.calls} calls")
+V.S = Fake([R(200, HTML)])
+try:
+    V.ecb_obs("EXR.D.USD.EUR.SP00.A"); check("ECB web page: an error", False)
+except Exception as e:
+    check("ECB answers 200 with a web page: named as not its CSV", "not its CSV" in str(e), str(e))
+V.PAUSES, V.PAUSE_BUDGET[0] = (0, 10, 30), 10
+V.S = Fake([R(403, HTML)]); import time as _t; t0 = _t.time(); _t_sleep = V.time.sleep; slept = []; V.time.sleep = slept.append
+try:
+    V.fred_obs("DGS10")
+except Exception:
+    pass
+V.time.sleep = _t_sleep
+check("pauses stop when the check's budget is spent", sum(slept) <= 10 and V.S.calls == 2, f"slept {slept}, {V.S.calls} calls")
+V.PAUSES, V.PAUSE_BUDGET[0] = (0, 0, 0), 120
 V.S = Fake([R(200, "KEY,TIME_PERIOD,OBS_VALUE\nX,2026-12-18,1.0412\n")])
 check("ECB answers: the values are read", V.ecb_obs("EXR.D.USD.EUR.SP00.A") == [("2026-12-18", 1.0412)])
 V.RESULTS.clear()
 V.check("dash", "US 10Y", 4.15, lambda: (_ for _ in ()).throw(RuntimeError("FRED DGS10 refused (HTTP 403) three times")), "FRED DGS10", 0.01)
 check("a refused source is still a failure, with its reason", V.RESULTS[-1][0] == "FAIL" and "refused" in V.RESULTS[-1][6], str(V.RESULTS[-1]))
-print(f"verify_live: {6 - fails}/6"); sys.exit(1 if fails else 0)
+print(f"verify_live: {runs - fails}/{runs}"); sys.exit(1 if fails else 0)
