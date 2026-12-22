@@ -1,0 +1,39 @@
+/* A figure that is missing or has no meaning says why, and every abbreviation of « Side by side » is explained in plain
+ * words (task mots-cartes, 22 Dec 2026).   node tests_front/test_card_words.mjs [url]
+ * The figures themselves do not move: the card is compared with /data/stock/valuation_map.json. */
+import { openChrome } from "./content_contract.mjs";
+
+const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, "");
+let fails = 0; const ok = (c, m, d = "") => { if (!c) fails++; console.log(`${c ? "✓" : "✗"} ${m}${c || !d ? "" : " — " + d}`); };
+const map = await (await fetch(URL0 + "/data/stock/valuation_map.json")).json(), deck = await (await fetch(URL0 + "/data/decks.json")).json();
+const nm = map.rows.filter((r) => r.sgr_status === "n/m"), by = Object.fromEntries(deck.companies.map((c) => [c.t, c]));
+ok(nm.length > 0, `${nm.length} companies have a growth figure without meaning today`);
+ok(nm.every((r) => by[r.ticker].sg === null && (by[r.ticker].sgw || "").length > 20), "each of them says why, in the data of the cards", nm.filter((r) => !by[r.ticker].sgw).map((r) => r.ticker).join());
+ok(new Set(nm.map((r) => r.sgr_nm_reason)).size === new Set(nm.map((r) => by[r.ticker].sgw)).size, "one sentence for each reason of the valuation map, never one for all");
+ok(map.rows.filter((r) => r.sgr_status === "ok").every((r) => by[r.ticker].sg === r.sgr && !by[r.ticker].sgw), "the other figures did not move");
+
+const Ch = await openChrome();
+for (const [name, w, h] of [["desktop", 1440, 900], ["phone", 390, 844]]) {
+  console.log(`── ${name}`);
+  const { targetId } = await Ch.send("Target.createTarget", { url: "about:blank" }), { sessionId } = await Ch.send("Target.attachToTarget", { targetId, flatten: true }), s = (m, p) => Ch.send(m, p, sessionId);
+  await s("Page.enable"); await s("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 600 });
+  const js = async (e) => { const r = await s("Runtime.evaluate", { expression: `(async()=>{const z=ms=>new Promise(r=>setTimeout(r,ms)),q=x=>document.querySelector(x),until=async f=>{for(let i=0;i<100;i++){try{const v=f();if(v)return v}catch(e){}await z(100)}return null};${e}})()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
+  const go = async (u) => { await s("Page.navigate", { url: "about:blank" }); await s("Page.navigate", { url: URL0 + u }); await new Promise((r) => setTimeout(r, 1500)); };
+  await s("Page.addScriptToEvaluateOnNewDocument", { source: `try{localStorage.sainhe_onboarded="1";localStorage.sainhe_desk=${JSON.stringify(JSON.stringify(nm.slice(0, 3).map((r) => "c:" + r.ticker)))}}catch(e){}` });
+  await go("/");
+  for (const r of nm.slice(0, 3)) {
+    const c = await js(`const c=await until(()=>q('.dk-card[data-id="c:${r.ticker}"]'));if(!c)return null;const f=c.querySelector(".dk-f"),ft=f.querySelector(".dk-foot").getBoundingClientRect(),last=[...f.children].filter(x=>!x.matches(".dk-foot,.dk-pin")).at(-1).getBoundingClientRect();return{front:f.innerText,back:c.querySelector(".dk-b").textContent,room:ft.top-last.bottom,wide:f.scrollWidth-f.clientWidth}`);
+    ok(c && /not meaningful/.test(c.front) && c.front.includes(by[r.ticker].sgw), `${r.ticker}: the card says why the figure has no meaning`, c && c.front.slice(0, 200));
+    ok(c && c.room >= 0 && c.wide <= 0, `${r.ticker}: its words fit on the card`, JSON.stringify(c && [c.room, c.wide]));
+  }
+  await go("/stock-analysis");
+  const rows = await js(`await until(()=>q("#sa-tbl .sa-cmp"));for(const c of [...document.querySelectorAll("#sa-tbl .sa-cmp")].slice(0,2)){c.click();await z(200)}const t=await until(()=>q(".sa-cmp-tbl"));return t&&[...t.querySelectorAll("tbody th")].map(x=>x.innerText)`);
+  const seen = await js(`const t=q(".sa-cmp-tbl"),r=t.closest(".sa-tbl-wrap").getBoundingClientRect(),c=t.querySelector("tbody tr").lastElementChild.getBoundingClientRect();return Math.round(Math.min(r.right,innerWidth)-c.left)`);
+  ok(seen >= 80, `the second company is on screen beside the first (${seen} px of it)`);
+  ok(rows && rows.length >= 12, "« Side by side » opens with its lines");
+  for (const [k, re] of [["WACC", /cost of capital/i], ["ROIC", /return on (the )?(invested )?capital|earned on the capital/i], ["EPV", /if (its )?profits? never gr[eo]w/i], ["Sustainable growth", /accounts can finance|reinvest/i]]) {
+    const l = (rows || []).filter((x) => x.includes(k)); ok(l.length && l.some((x) => re.test(x)), `« ${k} » is explained in words on its line`, l.join(" | ").slice(0, 160));
+  }
+  await Ch.send("Target.closeTarget", { targetId });
+}
+await Ch.close(); console.log(`card words: ${fails ? fails + " to fix" : "all good"}`); process.exit(fails ? 1 : 0);

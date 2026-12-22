@@ -39,6 +39,12 @@ WHAT = {
     "jpy_usd": ("Yen per dollar", "How many yen one US dollar buys."),
     "cnh_usd": ("Offshore yuan per dollar", "How many offshore yuan one US dollar buys."),
 }
+# Why a sustainable growth has no meaning, in plain words; the full sentences are in _sa_js.html (NM_TXT)
+SGR_WHY = {
+    "negative_net_reinvestment": "the money tied up in the business shrank instead of growing",
+    "reinvestment_exceeds_nopat": "it put more into the business than its operations earned after tax",
+    "invested_capital_near_zero": "almost no capital is tied up in the business to measure it on",
+}
 DECKS = [
     ("risk", "Market mood", ["vix", "erp", "yield_curve_10y_3m", "dxy", "hy_oas_us", "hy_oas_eu", "hy_oas_em"]),
     ("rates", "Interest rates", ["us_10y", "us_3m", "us_tips_10y", "us_breakeven_10y", "bund_10y", "uk_10y", "jgb_10y", "cgb_10y"]),
@@ -97,7 +103,9 @@ def build(out: Path) -> dict:
         "ad": info.get(r["ticker"], {}).get("day"),
         "t": r["ticker"], "n": names.get(r["ticker"], r["ticker"]), "p": _num(r.get("price")), "c": r.get("currency"),
         "ig": _num(r.get("implied_growth")), "sg": _num(r.get("sgr")) if r.get("sgr_status") == "ok" else None,
-        "sgn": "not meaningful" if r.get("sgr_status") == "n/m" else "N/D", "ro": str(r.get("roic_years_above_wacc") or "N/D"),
+        "sgn": "not meaningful" if r.get("sgr_status") == "n/m" else "N/D",
+        **({"sgw": SGR_WHY[r["sgr_nm_reason"]]} if r.get("sgr_status") == "n/m" and r.get("sgr_nm_reason") in SGR_WHY else {}),
+        "ro": str(r.get("roic_years_above_wacc") or "N/D"),
         "w": _num(r.get("wacc")), "ep": _num(r.get("epv_vs_price_pct")), "s": r.get("source") or "N/D",
         "fy": r.get("fiscal_year_end") or "N/D"} for r in vmap.get("rows", [])]
     companies.sort(key=lambda r: r["n"].lower())

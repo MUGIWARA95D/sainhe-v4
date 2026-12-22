@@ -498,14 +498,14 @@ function renderCompareInto(el){
   if(!cols.length){ el.hidden = true; el.innerHTML = ''; return; }
   const D = cols.map(r => derive(r, st.dW));
   const defs = [
-    ['Implied growth', (r, d) => H(pct(d.g)) + (cols.length > 1 && r !== cols[0] && isNum(d.g) && isNum(D[0].g) ? ' <span class="sa-co">' + esc(pts(d.g - D[0].g)) + ' vs ' + esc(cols[0].ticker) + '</span>' : '')],
-    ['Above risk-free', r => { const d = derive(r, st.dW), x = isNum(d.g) && isNum(r.rf) ? d.g - r.rf : null; return H(isNum(x) ? pts(x) : 'N/D'); }],
-    ['Sustainable growth', (r, d) => sgrCell(r, d)],
-    ['Gap (implied − sustainable)', (r, d) => gapCell(r, d)],
-    ['ROIC > WACC', (r, d) => sparkHTML(d)],
-    ['No-growth value (EPV) vs price', r => H(pctS(r.epv_vs_price_pct, 0)) + (st.rv === 'common' ? ' <span class="sa-co">common rate</span>' : '')],
-    ['No-growth multiple (1 / WACC)', r => H(mult(r.no_growth_multiple))],
-    ['WACC' + (st.dW ? ' (shifted ' + signed(st.dW, 2, ' pt') + ')' : ''), (r, d) => H(pct(d.w))],
+    ['Implied growth', (r, d) => H(pct(d.g)) + (cols.length > 1 && r !== cols[0] && isNum(d.g) && isNum(D[0].g) ? ' <span class="sa-co">' + esc(pts(d.g - D[0].g)) + ' vs ' + esc(cols[0].ticker) + '</span>' : ''), 'growth a year, forever, that today’s price assumes'],
+    ['Above risk-free', r => { const d = derive(r, st.dW), x = isNum(d.g) && isNum(r.rf) ? d.g - r.rf : null; return H(isNum(x) ? pts(x) : 'N/D'); }, 'the same growth, minus the rate of a ten-year government bond'],
+    ['Sustainable growth', (r, d) => sgrCell(r, d), 'growth a year the accounts can finance by reinvesting'],
+    ['Gap (implied − sustainable)', (r, d) => gapCell(r, d), 'what the price assumes, minus what the accounts can finance'],
+    ['ROIC > WACC', (r, d) => sparkHTML(d), 'years when the return on invested capital (ROIC) beat the cost of that capital (WACC)'],
+    ['No-growth value (EPV) vs price', r => H(pctS(r.epv_vs_price_pct, 0)) + (st.rv === 'common' ? ' <span class="sa-co">common rate</span>' : ''), 'earnings power value: what the company is worth if its profits never grow'],
+    ['No-growth multiple (1 / WACC)', r => H(mult(r.no_growth_multiple)), 'what one unit of after-tax operating profit is worth if it never grows'],
+    ['WACC' + (st.dW ? ' (shifted ' + signed(st.dW, 2, ' pt') + ')' : ''), (r, d) => H(pct(d.w)), 'average cost of capital: the yearly return that lenders and shareholders ask for'],
     ['Risk-free', r => isNum(r.rf) ? (st.rv === 'common' ? esc((CR.currency || '') + ' ' + pct(r.rf)) + ' <span class="sa-co">common rate · own ' + esc((r.rf_currency || '') + ' ' + pct(r._own.rf)) + '</span>'
       : esc((r.rf_currency || '') + ' ' + pct(r.rf)) + (r.rf_proxy ? ' <span class="sa-co">proxy</span>' : '')) : NDH],
     ['Price (accounts currency)', r => H(money(r.price, r.currency)) + dualSub(r.price, r.currency, 'money')],
@@ -515,11 +515,11 @@ function renderCompareInto(el){
   el.hidden = false;
   el.innerHTML = '<div class="sa-h3"><span>Side by side</span><em>' + cols.length + ' of 4 · kept while you filter</em>' +
     '<button class="sa-btn" data-sharecmp title="Copy a link that opens this comparison" style="margin-left:auto">Copy link</button></div>' +
-    '<div class="sa-tbl-wrap"><table class="sa-tbl sa-cmp-tbl"><thead><tr><th class="l" scope="col">Metric</th>' +
-    cols.map(r => '<th class="l" scope="col"><span class="sa-tk">' + esc(r.ticker) + '</span><button class="sa-cmp-x" data-uncmp="' + esc(r.ticker) +
+    '<div class="sa-tbl-wrap"><table class="sa-tbl sa-cmp-tbl" role="table" style="--n:' + cols.length + '"><thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Metric</th>' +
+    cols.map(r => '<th class="l" scope="col" role="columnheader"><span class="sa-tk">' + esc(r.ticker) + '</span><button class="sa-cmp-x" data-uncmp="' + esc(r.ticker) +
       '" aria-label="Remove ' + esc(r.name) + ' from the comparison">✕</button><div class="sa-co" style="margin:2px 0 0">' + esc(r.name) + '</div></th>').join('') +
-    '</tr></thead><tbody>' + defs.map(df => '<tr><th class="l" scope="row">' + esc(df[0]) + '</th>' +
-      cols.map((r, i) => '<td class="l">' + df[1](r, D[i]) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
+    '</tr></thead><tbody role="rowgroup">' + defs.map(df => '<tr role="row"><th class="l" scope="row" role="rowheader">' + esc(df[0]) + (df[2] ? '<span class="sa-co sa-why">' + esc(df[2]) + '</span>' : '') + '</th>' +
+      cols.map((r, i) => '<td class="l" role="cell">' + df[1](r, D[i]) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
     '<p class="sa-note" style="margin-top:8px">Side by side, not a ranking: the order is the order you picked. Valuation of ' + esc(VM.as_of || 'N/D') +
     '; the date of each price is in its company file. « vs ' + esc(cols[0].ticker) + ' » measures from the first column only.</p>';
 }
