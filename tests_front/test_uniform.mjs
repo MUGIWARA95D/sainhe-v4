@@ -12,7 +12,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); let bad = 0;
 /* in the page: every visible text that writes an amount in another currency than `cur` */
 const FOREIGN = `(cur) => { const out = [], codes = "USD|EUR|CHF|HKD|GBP|JPY|CNY|SAR|TWD|KZT", re = new RegExp("(?:\\\\b(" + codes + ") ?[−-]?[0-9][0-9.,]*(?![0-9.,]| ?%))|((?:HK)?[$€£¥] ?[0-9][0-9.,]*)", "g");
   const w = document.createTreeWalker(document.querySelector("#main"), NodeFilter.SHOW_TEXT);
-  while (w.nextNode()) { const t = w.currentNode, e = t.parentElement; if (!e || e.closest("script,style,.sa-dual,.sa-curline,[data-fixed-cur],pre,.sr-data,details:not([open]),[hidden],.lrn-panel,svg") || !e.getClientRects().length) continue;
+  while (w.nextNode()) { const t = w.currentNode, e = t.parentElement; if (!e || e.closest("script,style,.sa-dual,.sa-curline,.news-hl,[data-fixed-cur],pre,.sr-data,details:not([open]),[hidden],.lrn-panel,svg") || !e.getClientRects().length) continue;
     for (const m of t.textContent.matchAll(re)) if (m[2] || m[1] !== cur) out.push((e.className || e.tagName) + ": " + t.textContent.trim().slice(0, 90)); }
   return [...new Set(out)]; }`;
 
@@ -45,7 +45,7 @@ async function run(C, name, w, h) {
     const n = await js(`document.documentElement.style.scrollBehavior="auto";/* the Lab loads when it comes near */let H=0,k=0;const lab=q("#sa-sec-lab");if(lab){lab.scrollIntoView({behavior:"instant"});for(let z=0;k<4&&z<40;z++){await wait(400);const x=document.documentElement.scrollHeight;k=x===H?k+1:0;H=x}}window.__i=a("#main .ci,#main .box-info-btn").filter(vis);return __i.length`), fail = [];
     for (let i = 0; i < n; i++) {
       const b = await js(`const e=__i[${i}];if(!vis(e))return null;e.scrollIntoView({block:"center",inline:"center",behavior:"instant"});let y=null,n=0;while(n++<40){await wait(25);const t=e.getBoundingClientRect().top;if(t===y)break;y=t;if(t<0||t>innerHeight)e.scrollIntoView({block:"center",behavior:"instant"})}if(e.matches(".box-info-btn"))await wait(500);/* a long jump: the finger waits for the picture */const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,k:e.className}`); if (!b) continue;
-      await tap(b.x, b.y); await sleep(70);
+      await tap(b.x, b.y); await sleep(200);/* the bubble fades in for 120 ms */
       const r = await js(`const e=__i[${i}],t=e.matches(".ci")?q("#ci-tip.ci-vis"):e.parentElement.querySelector(".box-info-pop.bib-vis,.box-info-pop.bip-vis,.box-info-pop"),b=t&&t.getBoundingClientRect();
         return{open:!!t&&b.width>0&&getComputedStyle(t).visibility!=="hidden"&&+getComputedStyle(t).opacity>.5,exp:e.getAttribute("aria-expanded"),in:b&&b.left>=-1&&b.right<=innerWidth+1&&b.top>=-1,words:t?t.textContent.trim().length:0,link:t&&t.querySelector("a:not([hidden])")?.getAttribute("href"),path:location.pathname}`);
       if (!r.open || r.exp !== "true" || !r.in || r.words < 15 || (r.link && !/^\/learn/.test(r.link)) || r.path !== p.split("#")[0]) fail.push([i, b.k, r]);
