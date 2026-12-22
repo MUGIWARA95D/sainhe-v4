@@ -9,6 +9,7 @@
   padding:1px 5px;border-radius:3px;letter-spacing:.2px;
   margin-left:4px;vertical-align:middle;white-space:nowrap;
 }
+[data-theme="dark"] .cur-pill{color:var(--cur-dk)!important}
 .pt-row-hidden{display:none}
 .pt-toggle-row{cursor:pointer}
 .pt-toggle-td{
@@ -123,24 +124,24 @@
   }
 
   var ND_COLORS = {
-    'USD':['rgba(23,97,140,.15)','#17618C'],
-    'EUR':['rgba(29,89,122,.15)','#1D597A'],
-    'JPY':['rgba(150,86,44,.15)','#96562C'],
-    'CHF':['rgba(98,56,28,.15)',  '#62381C'],
-    'GBp':['rgba(21,65,89,.15)','#154159'],
-    'GBP':['rgba(21,65,89,.15)','#154159'],
-    'CNY':['rgba(147,85,43,.15)', '#93552B'],
-    'SAR':['rgba(29,91,124,.15)', '#1D5B7C'],
-    'RUB':['rgba(80,80,100,.15)','#3C667D'],
-    'KZT':['rgba(41,129,176,.15)','#2981B0'],
+    'USD':['rgba(23,97,140,.15)','#17618C','#A3D3EE'],
+    'EUR':['rgba(29,89,122,.15)','#1D597A','#A3D3EE'],
+    'JPY':['rgba(150,86,44,.15)','#96562C','#E6BE96'],
+    'CHF':['rgba(98,56,28,.15)',  '#62381C','#E6BE96'],
+    'GBp':['rgba(21,65,89,.15)','#154159','#A3D3EE'],
+    'GBP':['rgba(21,65,89,.15)','#154159','#A3D3EE'],
+    'CNY':['rgba(147,85,43,.15)', '#93552B','#E6BE96'],
+    'SAR':['rgba(29,91,124,.15)', '#1D5B7C','#A3D3EE'],
+    'RUB':['rgba(80,80,100,.15)','#3C667D','#A3D3EE'],
+    'KZT':['rgba(41,129,176,.15)','#1F6E9C','#A3D3EE'],
   };
   function ndBadge(nd){
-    var c = ND_COLORS[nd] || ['rgba(100,100,100,.12)','var(--muted)'];
+    var c = ND_COLORS[nd] || ['rgba(100,100,100,.12)','var(--muted)','var(--muted)'];
     var el = document.createElement("span");
     el.className = "cur-pill";
     el.textContent = nd;
     el.style.background = c[0];
-    el.style.color = c[1];
+    el.style.color = c[1]; el.style.setProperty('--cur-dk', c[2]);
     return el;
   }
 

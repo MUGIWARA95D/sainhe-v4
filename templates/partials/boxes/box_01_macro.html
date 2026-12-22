@@ -31,9 +31,9 @@
 .rc-val.sig-g{color:var(--green)}
 .rc-val.sig-r{color:var(--red)}
 .rc-val.sig-y{color:var(--orange)}
-.rc-val.rc-na{color:var(--muted);opacity:.35;font-size:16px;font-weight:400}
+.rc-val.rc-na{color:var(--muted);font-size:16px;font-weight:400}
 .rc-src{
-  font-size:12px;color:var(--muted);opacity:.7;display:block;margin-top:2px;
+  font-size:12px;color:var(--muted);display:block;margin-top:2px;
   overflow-wrap:anywhere;word-break:break-word;white-space:normal  /* src wraps, never overflows */
 }
 
@@ -76,7 +76,7 @@
   background:var(--card-alt);transition:background .2s;
   overflow:hidden;
 }
-.liq-card.na{opacity:.45;border-left-color:transparent}
+.liq-card.na{background:none;border:1px dashed var(--border)}   /* no value today: an empty outline, its words still read */
 .liq-card.sig-g{background:var(--green-bg);border-left-color:var(--green-border)}
 .liq-card.sig-r{background:var(--red-bg);border-left-color:var(--red-border)}
 .liq-card.sig-y{background:var(--orange-bg);border-left-color:var(--orange-border)}
@@ -88,7 +88,7 @@
 .liq-card-val.na{color:var(--muted)}
 .liq-card-sub{font-size:13px;color:var(--muted);line-height:1.5;word-break:break-word}
 .liq-card-inf{font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px;font-style:italic;opacity:.85;word-break:break-word}
-.liq-footer{font-size:12px;color:var(--muted);text-align:right;padding:2px 16px 10px;opacity:.7}
+.liq-footer{font-size:12px;color:var(--muted);text-align:right;padding:2px 16px 10px}
 .liq-divider-label{
   font-size:13px;font-weight:700;text-transform:uppercase;
   letter-spacing:.9px;color:var(--muted);white-space:nowrap

@@ -65,7 +65,7 @@
 .sm-cell.alpha-nu {background:var(--card-alt);                 border-color:var(--border-lt)}
 .sm-cell:hover:not(.zoomed):not(.null){border-color:var(--gold);box-shadow:var(--shadow)}
 .sm-cell.null{
-  cursor:default;opacity:.45;
+  cursor:default;
   background:repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(0,0,0,.06) 6px, rgba(0,0,0,.06) 11px)!important;
 }
 
@@ -595,7 +595,7 @@
           ? "vs " + tfWindowLabel(TF) + " ago"
           : "vs MONDE benchmark · " + TF.toUpperCase());
     const subEl = el("div", "sm-c-vs", subText);
-    subEl.style.cssText = "font-size:9.5px;color:var(--muted);font-style:italic;line-height:1.3;opacity:.85";
+    subEl.style.cssText = "font-size:9.5px;color:var(--muted);font-style:italic;line-height:1.3";
     mid.appendChild(subEl);
     recto.appendChild(mid);
 
