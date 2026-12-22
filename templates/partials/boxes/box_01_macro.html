@@ -214,15 +214,15 @@
   }
 
   // ── Format helpers ─────────────────────────────────────────────────────────
-  function fmtYld(v){ return v!=null ? v.toFixed(2)+"%" : null; }
-  function fmtSpr(v){ return v!=null ? (v>=0?"+":"")+v.toFixed(2)+"%" : null; }
+  function fmtYld(v){ return v!=null ? window.SAINHE_FMT.pc(v,2) : null; }
+  function fmtSpr(v){ return v!=null ? window.SAINHE_FMT.pc(v,2,true) : null; }
   function fmtPE(v) { return v!=null ? "×"+v.toFixed(1) : null; }
-  function fmtM2(v) { return v!=null ? (v>=0?"+":"")+v.toFixed(1)+"%" : null; }
+  function fmtM2(v) { return v!=null ? window.SAINHE_FMT.pc(v,1,true) : null; }
   function fmtOAS(v){ return v!=null ? Math.round(v)+"bp" : null; }
   /* amounts follow the currency of the menu: fxSpan (_head.html) */
   function amtT(v, cur){ return v!=null ? {html: fxSpan(v*1e12, cur||"USD", "b")} : "—"; }
   function amtB(v){ return v!=null ? {html: fxSpan(v*1e9, "USD", "b")} : "—"; }
-  function fmtPct(v,dec){ dec=dec||1; return v!=null?(v>=0?"+":"")+v.toFixed(dec)+"%":"—"; }
+  function fmtPct(v,dec){ dec=dec||1; return v!=null?window.SAINHE_FMT.pc(v,dec,true):"—"; }
   function fmtCuAu(v){ return v!=null ? v.toFixed(4) : null; }
   function fmtJpy(v){ return v!=null ? v.toFixed(2) : null; }
   function fmtEur(v){ return v!=null ? v.toFixed(4) : null; }
@@ -241,14 +241,14 @@
   // P/E — long-run avg ~17 (Shiller); >28 = elevated (1.6× avg); >20 = above avg
   function peSig(v){ return v==null?"":(v>28?"sig-r":v>20?"sig-y":"sig-g"); }
   // M2/M3 YoY — historical avg ~5-6%; contraction = deflation risk
-  function m2Sig(v){ return v==null?"":(v>=3&&v<=10?"sig-g":v<0?"sig-r":"sig-y"); }
+  function m2Sig(v){ return v==null||window.SAINHE_FMT.zero(v,1)?"":(v>=3&&v<=10?"sig-g":v<0?"sig-r":"sig-y"); }
   // HY OAS — ICE BofA; <350bp tight, 350-500bp normal, >500bp stress
   function hySig(v){ return v==null?"":(v>500?"sig-r":v>350?"sig-y":"sig-g"); }
-  function wkSig(v){ return v==null?"":(v>0?"sig-g":"sig-r"); }
+  function wkSig(v){ return v==null||window.SAINHE_FMT.zero(v,2)?"":(v>0?"sig-g":"sig-r"); }
   function trendSig(t){ return t==="EXPANSION"?"sig-g":t==="CONTRACTION"?"sig-r":t==="MIXED"?"sig-y":""; }
   function capeSig(v){ return v==null?"":(v>34?"sig-r":v>24?"sig-y":"sig-g"); }
   // TIPS 10Y real rate: >2.5% restrictive (red), 0.5-2.5% elevated (orange), <0% repression (green)
-  function tipsSig(v){ return v==null?"":(v>2.5?"sig-r":v>0.5?"sig-y":v>=0?"":"sig-g"); }
+  function tipsSig(v){ return v==null||window.SAINHE_FMT.zero(v,2)?"":(v>2.5?"sig-r":v>0.5?"sig-y":v>=0?"":"sig-g"); }
   // Cu/Au ratio: >0.35 expansion (green), 0.25-0.35 neutral, 0.18-0.25 risk-off (orange), <0.18 stress (red)
   function cuAuSig(v){ return v==null?"":(v>0.35?"sig-g":v>0.25?"":v>0.18?"sig-y":"sig-r"); }
   // JPY/USD: >155 extreme carry (red), >145 BOJ risk (orange), <115 strong yen (green)
@@ -535,13 +535,13 @@
     if(L.us_tips_10y!=null || L.us_breakeven_10y!=null){
       mkSection("Real Rates & Inflation — FRED", [
         mkCard("TIPS 10Y Real Yield",
-          L.us_tips_10y!=null?L.us_tips_10y.toFixed(2)+"%":"—",
+          L.us_tips_10y!=null?window.SAINHE_FMT.pc(L.us_tips_10y,2):"—",
           tipsSig(L.us_tips_10y),
           L.us_tips_date?asOf2(L.us_tips_date):null,
           "realrates"),
 
         mkCard("10Y Inflation Breakeven",
-          L.us_breakeven_10y!=null?L.us_breakeven_10y.toFixed(2)+"%":"—",
+          L.us_breakeven_10y!=null?window.SAINHE_FMT.pc(L.us_breakeven_10y,2):"—",
           null,
           L.us_breakeven_date?asOf2(L.us_breakeven_date):null,
           "realrates"),
@@ -637,8 +637,8 @@
   const erpC=erpV==null?"var(--muted)":erpV>=0.02?"var(--green)":erpV>=0.01?"var(--orange)":"var(--red)";
   const erpS=erpV==null?"N/A":erpV>=0.02?(I18N.erp_attractive||"Attractive"):erpV>=0.01?(I18N.erp_neutral||"Neutral"):(I18N.erp_expensive||"Expensive");
   const erpSC=erpV==null?"":erpV>=0.02?"law-g":erpV>=0.01?"law-y":"law-r";
-  const ey=erp.sp500_pe?(100/erp.sp500_pe).toFixed(2)+"%":"—";
-  addCard(I18N.erp_title||"Earnings Yield Gap",erpV!=null?(erpV*100).toFixed(2)+"%":"—",erpC,
+  const ey=erp.sp500_pe?window.SAINHE_FMT.pc(100/erp.sp500_pe,2):"—";
+  addCard(I18N.erp_title||"Earnings Yield Gap",erpV!=null?window.SAINHE_FMT.pc(erpV*100,2):"—",erpC,
     (I18N.erp_earnings_yield||"Earnings Yield")+": "+ey+" · P/E "+(erp.sp500_pe!=null?erp.sp500_pe.toFixed(1):"—")+" · 10Y "+fmt(yc.us10y)+"%",
     null, erpSC,erpS,
     "S&P 500 earnings yield minus the 10-year Treasury (the \u201cFed model\u201d). Not the implied ERP of Stock Analysis.","erp");
@@ -652,7 +652,7 @@
     full_inversion:{label:I18N.yc_full||"Full Inversion",cls:"law-r",color:"var(--red)"},
   };
   const ycCfg=YC[yc.regime]||{label:"N/A",cls:"",color:"var(--muted)"};
-  addCard(I18N.yc_title||"Yield Curve (10Y − 3M)",ycV!=null?(ycV>=0?"+":"")+ycV.toFixed(2)+"%":"—",ycCfg.color,
+  addCard(I18N.yc_title||"Yield Curve (10Y − 3M)",ycV!=null?window.SAINHE_FMT.pc(ycV,2,true):"—",ycCfg.color,
     "US 10Y: "+fmt(yc.us10y)+"% · US 3M: "+fmt(yc.us3m)+"%",null,
     ycCfg.cls,ycCfg.label,"NY Fed model: 10Y minus 3M Treasury.","yc");
 
@@ -669,11 +669,12 @@
   const dxy=M.dxy||{};const dxyV=dxy.valeur;
   // read on one month, not one day: a dollar up 3% in a month is a headwind even on a flat day (audit, 12 Dec 2026)
   const dxyChg=dxy.ret_1m!=null?dxy.ret_1m:(dxy.chg_pct||0);
-  const dxyC=dxyChg>0?"var(--red)":"var(--green)";
+  const dxyZ=window.SAINHE_FMT.zero(dxyChg*100,2);  // written 0.00%: no colour
+  const dxyC=dxyZ?"var(--muted)":dxyChg>0?"var(--red)":"var(--green)";
   const dxyS=dxyChg>0?(I18N.dxy_bearish||"Rising over 1 month — headwind for risk assets"):(I18N.dxy_supportive||"Falling over 1 month — tailwind for risk assets");
-  const dxySC=dxyChg>0?"law-r":"law-g";
-  const dxyCh=dxy.chg_pct!=null?((dxy.chg_pct>=0?"+":"")+(dxy.chg_pct*100).toFixed(2)+"%"):"—";
-  const retM=dxy.ret_1m!=null?(dxy.ret_1m>=0?"+":"")+(dxy.ret_1m*100).toFixed(2)+"%":"—";
+  const dxySC=dxyZ?"":dxyChg>0?"law-r":"law-g";
+  const dxyCh=dxy.chg_pct!=null?window.SAINHE_FMT.pc(dxy.chg_pct*100,2,true):"—";
+  const retM=dxy.ret_1m!=null?window.SAINHE_FMT.pc(dxy.ret_1m*100,2,true):"—";
   addCard(I18N.dxy_title||"DXY — US Dollar Index",dxyV!=null?fmt(dxyV):"—",dxyC,
     (I18N.col_today||"Today")+": "+dxyCh+" · "+(I18N.col_1m||"1 month")+": "+retM,
     null, dxySC,dxyS,
@@ -682,11 +683,12 @@
   // ── TIPS Real Rate ────────────────────────────────────────────────────────
   const tipsV=L.us_tips_10y;
   if(tipsV!=null){
-    const tipsC=tipsV>2.5?"var(--red)":tipsV>0.5?"var(--orange)":tipsV>=0?"var(--muted)":"var(--green)";
+    const tipsZ=window.SAINHE_FMT.zero(tipsV,2);
+    const tipsC=tipsZ?"var(--muted)":tipsV>2.5?"var(--red)":tipsV>0.5?"var(--orange)":tipsV>=0?"var(--muted)":"var(--green)";
     const tipsLabel=tipsV>2.5?"Restrictive":tipsV>0.5?"Elevated":tipsV>=0?"Neutral":"Repression";
-    const tipsSC=tipsV>2.5?"law-r":tipsV>0.5?"law-y":tipsV>=0?"":"law-g";
-    const bkStr=L.us_breakeven_10y!=null?" · Bkeven "+L.us_breakeven_10y.toFixed(2)+"%":"";
-    addCard("TIPS 10Y — Real Rate",tipsV.toFixed(2)+"%",tipsC,
+    const tipsSC=tipsZ?"":tipsV>2.5?"law-r":tipsV>0.5?"law-y":tipsV>=0?"":"law-g";
+    const bkStr=L.us_breakeven_10y!=null?" · Bkeven "+window.SAINHE_FMT.pc(L.us_breakeven_10y,2):"";
+    addCard("TIPS 10Y — Real Rate",window.SAINHE_FMT.pc(tipsV,2),tipsC,
       "10Y real yield (inflation-adjusted)"+bkStr,
       null, tipsSC,tipsLabel,
       "FRED DFII10: nominal 10Y minus inflation breakeven. Positive = rates above inflation.","realrates");

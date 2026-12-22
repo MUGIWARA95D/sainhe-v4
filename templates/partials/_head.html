@@ -1056,8 +1056,11 @@ a.news-hl:hover{color:var(--gold)}
     esc: function(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); },
     /* Locale number, 2 decimals, em-dash for null */
     fmt: function(n){ return n!=null ? n.toLocaleString(window.SAINHE_LOCALE||'en',{minimumFractionDigits:2,maximumFractionDigits:2}) : "—"; },
+    /* A figure that rounds to zero is zero: no sign, neutral colour. x is what is written (1.23 for 1.23%), d its decimals */
+    zero: function(x, d){ return +(+x).toFixed(d) === 0; },
+    pc: function(x, d, plus){ return this.zero(x, d) ? (0).toFixed(d)+"%" : (plus && x>0?"+":"")+x.toFixed(d)+"%"; },
     /* Signed percent: 0.0123 → "+1.23%" */
-    fmtPct: function(n, d){ return n!=null ? (n>=0?"+":"")+(n*100).toFixed(d==null?2:d)+"%" : "—"; },
+    fmtPct: function(n, d){ return n!=null ? this.pc(n*100, d==null?2:d, true) : "—"; },
     /* DOM element factory */
     mk: function(tag,cls,txt){ const el=document.createElement(tag); if(cls)el.className=cls; if(txt!=null)el.textContent=txt; return el; },
     /* Data freshness chip: ts → {cls, label} */
