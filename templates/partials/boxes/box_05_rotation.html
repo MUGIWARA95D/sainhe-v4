@@ -240,6 +240,7 @@
   const grid = document.getElementById("sm-grid");
   if(!grid) return;
 
+  const REGION_NAME = {MONDE: "World", USA: "USA", EU: "Europe", ASIE: "Asia"};   // the words of the tabs
   let REGION = "MONDE";
   let TF = "3m";
   try {
@@ -360,7 +361,7 @@
     const head = el("div", "sm-v-head");
     const title = el("div", "sm-v-title");
     title.appendChild(el("div", "sm-v-name", sector));
-    title.appendChild(el("div", "sm-v-tick", `${cell.ticker || "—"} · ${region}`));
+    title.appendChild(el("div", "sm-v-tick", `${cell.ticker || "—"} · ${REGION_NAME[region] || region}`));
     head.appendChild(title);
     v.appendChild(head);
 
