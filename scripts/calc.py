@@ -582,7 +582,15 @@ def _latest_close(con: sqlite3.Connection, ticker: str) -> float | None:
 
 
 def _sp500_pe(con: sqlite3.Connection) -> float | None:
-    """P/E S&P 500 — lit la dernière valeur connue dans macro_bandeau."""
+    """P/E S&P 500 : celui que fetch_fundamentals.py a lu chez Yahoo (app_state), sinon le dernier publié.
+    Jusqu'au 22 déc. 2026 seul le dernier publié était repris : le P/E restait figé (25,98 contre 22,19 chez Yahoo)."""
+    try:
+        got = con.execute("SELECT value FROM app_state WHERE key='sp500_pe'").fetchone()
+        pe = float(got[0]) if got else None
+        if pe is not None and pe > 0:
+            return pe
+    except (sqlite3.Error, TypeError, ValueError):
+        pass
     row = con.execute(
         "SELECT sp500_pe FROM macro_bandeau ORDER BY ts DESC LIMIT 1"
     ).fetchone()

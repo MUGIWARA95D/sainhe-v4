@@ -37,6 +37,7 @@ import logging
 import argparse
 import os
 from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 from curl_cffi import requests as cffi
@@ -131,6 +132,18 @@ def _backfill_window(con: sqlite3.Connection, ticker: str) -> tuple[int, int] | 
 SETTLE_AFTER = 45 * 60   # seconds after the session before its close counts (closing auction + Yahoo's delay)
 
 
+def _session_day(ts: int, meta: dict) -> str:
+    """Day of a daily bar where the place trades it. Yahoo stamps a session at its opening: ASX opens at 10:00 in
+    Sydney, 23:00 UTC the day before, so a UTC date put Friday 18 Dec 2026 under the 17th (22 Dec 2026).
+    The place's time zone, else Yahoo's offset of the place, else UTC."""
+    meta = meta or {}
+    try:
+        tz = ZoneInfo(meta["exchangeTimezoneName"])
+    except Exception:
+        tz = timezone(timedelta(seconds=int(meta.get("gmtoffset") or 0)))
+    return datetime.fromtimestamp(ts, tz=tz).strftime("%Y-%m-%d")
+
+
 def _settle_last_bar(ticker: str, ts: list, q: dict, adj: list, meta: dict, now: float) -> tuple[list, dict, list]:
     """
     One session = one bar, and a close only once the session is over (19 Dec 2026). Yahoo's daily series ends with:
@@ -167,13 +180,13 @@ def _settle_last_bar(ticker: str, ts: list, q: dict, adj: list, meta: dict, now:
     if ts[-1] >= start - 60:                                       # the last bar is the current trading period's
         if not (now >= end + SETTLE_AFTER and ((rmt or 0) >= end or now >= end + 7200)):
             log.info("%s — %s left out: session not settled yet (ends %s UTC)", ticker,
-                     datetime.fromtimestamp(ts[-1], tz=timezone.utc).strftime("%Y-%m-%d"),
+                     _session_day(ts[-1], meta),
                      datetime.fromtimestamp(end, tz=timezone.utc).strftime("%H:%M"))
             drop_last()
             return ts, q, adj
     if q["close"][-1] is None and isinstance(rmp, (int, float)) and rmp > 0 and rmt and 0 <= rmt - ts[-1] < 129600:
         log.info("%s — close of %s from Yahoo's official last price %.4f (daily bar not yet filled)", ticker,
-                 datetime.fromtimestamp(ts[-1], tz=timezone.utc).strftime("%Y-%m-%d"), rmp)
+                 _session_day(ts[-1], meta), rmp)
         for k in ("open", "high", "low", "close"):
             q[k][-1] = float(rmp) if k == "close" else (q[k][-1] or float(rmp))
     return ts, q, adj
@@ -326,7 +339,7 @@ def fetch_one(ticker: str, period1: int, period2: int) -> tuple[list[tuple] | No
                 c = quote["close"][j]
                 if c is None:
                     continue
-                date = datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
+                date = _session_day(ts, meta)
                 rows.append((
                     ticker,
                     date,

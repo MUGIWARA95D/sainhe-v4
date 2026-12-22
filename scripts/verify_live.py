@@ -33,14 +33,48 @@ def get_json(url):
     return r.json()
 
 
+PAUSES = (0, 10, 30)  # FRED refuses bursts, from GitHub too (21 Dec 2026): ask again after a pause before failing
+PAUSE_BUDGET = [120]  # seconds of pauses and of unanswered calls asked again, for the whole check: the workflow stops it at 15 minutes and then opens no alert
+RETRY = {403, 429, 500, 502, 503, 504}
+
+
+def get_text(url, name):
+    """The text of a source. A refusal (403, 429, 5xx) or no answer is asked again, within PAUSE_BUDGET (pauses
+    and the 40 s of an unanswered call count); another status (404…) fails at once. A failure is named as such."""
+    why, cost = "", 0
+    for i, wait in enumerate(PAUSES):
+        if i:                                 # asking again costs the pause, or the 40 s of a call that hung
+            spend = wait + cost
+            if PAUSE_BUDGET[0] < spend:
+                break
+            PAUSE_BUDGET[0] -= spend
+            time.sleep(wait)
+        try:
+            r = S.get(url, timeout=40)
+        except Exception as e:                # the ECB's first call often hangs, the next answers in 0.1 s (22 Dec 2026)
+            why, cost = f"no answer ({str(e)[:40]})", 40
+            continue
+        if r.status_code == 200:
+            return r.text
+        why, cost = f"refused (HTTP {r.status_code})", 0
+        if r.status_code not in RETRY:
+            break
+    raise RuntimeError(f"{name} {why}")
+
+
 def fred_obs(series, n=3):
-    txt = S.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}", timeout=40).text
-    rows = [(d, float(v)) for d, v in list(csv.reader(io.StringIO(txt)))[1:] if v not in (".", "")]
+    txt = get_text(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}", f"FRED {series}")
+    table = list(csv.reader(io.StringIO(txt)))
+    if not table or len(table[0]) != 2:
+        raise RuntimeError(f"FRED {series} answered something that is not its CSV ({txt[:30]!r})")
+    rows = [(d, float(v)) for d, v in table[1:] if v not in (".", "")]
     return rows[-n:]
 
 
 def ecb_obs(key, n=3):
-    txt = S.get(f"https://data-api.ecb.europa.eu/service/data/{key}?lastNObservations={n}&format=csvdata", timeout=40).text
+    txt = get_text(f"https://data-api.ecb.europa.eu/service/data/{key}?lastNObservations={n}&format=csvdata", f"ECB {key}")
+    if "TIME_PERIOD" not in txt.split("\n", 1)[0]:
+        raise RuntimeError(f"ECB {key} answered something that is not its CSV ({txt[:30]!r})")
     return [(r["TIME_PERIOD"], float(r["OBS_VALUE"])) for r in csv.DictReader(io.StringIO(txt))]
 
 

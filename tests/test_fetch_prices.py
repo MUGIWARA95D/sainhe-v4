@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from scripts.fetch_prices import _delete_orphans, _settle_last_bar
+from scripts.fetch_prices import _delete_orphans, _session_day, _settle_last_bar
 
 T = lambda s: int(datetime.strptime("2026-" + s, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc).timestamp())
 D = lambda t: datetime.fromtimestamp(t, tz=timezone.utc).strftime("%m-%d")
@@ -43,4 +43,14 @@ rows = [("X", d) for d in good]
 n = _delete_orphans(con, "X", rows); left = con.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
 few = _delete_orphans(con, "X", rows[-3:])          # truncated answer: nothing may be deleted
 ok = (n, left, few) == (1, 19, 0); fails += not ok; print("✓" if ok else "✗", "orphan rows: one removed, other tickers and truncated answers untouched", (n, left, few))
-print(f"fetch_prices: {11 - fails}/11"); sys.exit(1 if fails else 0)
+# 22 Dec 2026: a session is dated by the day of the place that trades it (ASX 18 Dec was stored as 17 Dec).
+for name, ts, meta, want in [
+    ("ASX opens 23:00 UTC: the day in Sydney", T("12-17 23:00"), {"exchangeTimezoneName": "Australia/Sydney", "gmtoffset": 39600}, "2026-12-18"),
+    ("New York: the same day", T("12-18 14:30"), {"exchangeTimezoneName": "America/New_York", "gmtoffset": -18000}, "2026-12-18"),
+    ("London currency bar in summer, midnight BST: the day in London", int(datetime(2026, 7, 14, 23, 0, tzinfo=timezone.utc).timestamp()), {"exchangeTimezoneName": "Europe/London", "gmtoffset": 0}, "2026-07-15"),
+    ("no time zone name: Yahoo's offset", T("12-17 23:00"), {"gmtoffset": 39600}, "2026-12-18"),
+    ("nothing known: UTC, as before", T("12-17 23:00"), {}, "2026-12-17"),
+]:
+    got = _session_day(ts, meta); ok = got == want; fails += not ok
+    print("✓" if ok else "✗", name, "" if ok else f"got {got}, want {want}")
+print(f"fetch_prices: {16 - fails}/16"); sys.exit(1 if fails else 0)

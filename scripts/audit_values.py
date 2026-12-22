@@ -69,7 +69,7 @@ if ARGS.plant:                                             # +2 % on a close, +0
     for x in sample: x["value"] = x["value"] * 1.02 if x["kind"].endswith("close") else x["value"] + 0.005
 
 # ── sources ──────────────────────────────────────────────────────────────────
-_yc, _m5, _other = {}, {}, {}
+_yc, _m5, _mz, _other = {}, {}, {}, {}
 def chart(t, q):
     for pause in (0, 3, 10):
         time.sleep(pause)
@@ -81,11 +81,12 @@ def minutes(t):
     if t not in _m5:
         j = chart(t, "range=5d&interval=5m")
         _m5[t] = [(ts, c) for ts, c in zip(j.get("timestamp") or [], j["indicators"]["quote"][0].get("close") or []) if c is not None]
+        _mz[t] = j.get("meta") or {}
     return _m5[t]
 def yahoo(t):
     if t not in _yc:
         prev = chart(t, "range=1d&interval=1d")["meta"].get("chartPreviousClose")
-        last = lambda d: next((c for ts, c in reversed(minutes(t)) if day(ts) == d), None)
+        last = lambda d: next((c for ts, c in reversed(minutes(t)) if day(ts, _mz.get(t)) == d), None)
         _yc[t] = finished(chart(t, "range=2y&interval=1d"), prev, time.time(), last, _other.setdefault(t, {}))
     return _yc[t]
 def live(v, tol, f, *tickers):

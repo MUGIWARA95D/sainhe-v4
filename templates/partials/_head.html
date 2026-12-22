@@ -9,6 +9,9 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <title>{{ page_title | default(site_name) }}</title>
+  {%- if page_robots %}
+  <meta name="robots" content="{{ page_robots }}">
+  {%- endif %}
   <meta name="description" content="{{ page_description | default(site_name ~ ' — ' ~ site_slogan ~ '. Macro signals, global indices, sector valuation, rotation heatmap, portfolio scan.') }}">
   <meta name="google-site-verification" content="jHn8Vc-894fovaSvilqvkCjezCSjE63RNk7IplxLRKw">
   <meta property="og:title" content="{{ page_title | default(site_name) }}">
@@ -19,8 +22,10 @@
   <meta name="twitter:description" content="{{ page_description | default(site_slogan) }}">
 
   {%- set clean_path = '/' if page_path == '/' else (page_path | default('/') | replace('.html', '')) %}
+  {%- if not page_robots %}
   <link rel="canonical" href="{{ site_url }}{{ clean_path }}">
   <meta property="og:url" content="{{ site_url }}{{ clean_path }}">
+  {%- endif %}
   <!-- JSON-LD: the site and its datasets (absolute URLs, refreshed at every build) -->
   <script type="application/ld+json">
   {
