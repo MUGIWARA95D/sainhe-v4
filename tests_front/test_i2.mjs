@@ -47,6 +47,10 @@ async function run(name, w, h, touch) {
     await js(`q('#sa-fcmp [data-uncmp="MSFT"]')?.click()`); await sleep(400);
     ok(JSON.stringify(await cols()) === '["KO"]', "✕ in the company file removes a company", JSON.stringify(await cols()));
     ok((await hash()) === "#compare=KO", "the link follows", await hash());
+    ok(await js(`return document.activeElement && document.activeElement !== document.body`), "keyboard focus is not lost after ✕");
+    await js(`location.hash = "#compare=MSFT,XOM"`); await sleep(800);
+    ok(JSON.stringify(await cols()) === '["MSFT","XOM"]', "a #compare= link followed in the same tab", JSON.stringify(await cols()));
+    ok((await js(`return q("#sa-fcmp").innerText`)).includes("not a ranking"), "the table says it is not a ranking, and where each price's date is");
 
     await open("");
     await js(`q("#sa-pick-cmp")?.click()`); await sleep(150);

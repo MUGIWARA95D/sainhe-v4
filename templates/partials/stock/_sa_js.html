@@ -509,7 +509,7 @@ function renderCompareInto(el){
     ['Risk-free', r => isNum(r.rf) ? (st.rv === 'common' ? esc((CR.currency || '') + ' ' + pct(r.rf)) + ' <span class="sa-co">common rate · own ' + esc((r.rf_currency || '') + ' ' + pct(r._own.rf)) + '</span>'
       : esc((r.rf_currency || '') + ' ' + pct(r.rf)) + (r.rf_proxy ? ' <span class="sa-co">proxy</span>' : '')) : NDH],
     ['Price (accounts currency)', r => H(money(r.price, r.currency)) + dualSub(r.price, r.currency, 'money')],
-    ['Flags', r => (r.flags || []).length ? r.flags.map(f => esc(flagTitle(f.id))).join('<br>') : '—'],
+    ['Flags', r => (r.flags || []).length ? r.flags.map(f => esc(flagTitle(f.id))).join('<br>') : 'None raised'],
     ['Accounts', r => esc(SRC_NAME[r.src_kind]) + '<br>FY end ' + esc(r.fiscal_year_end || 'N/D') + (r.stale_financials ? ' <span class="badge badge-red">old</span>' : '')]
   ];
   el.hidden = false;
@@ -519,7 +519,9 @@ function renderCompareInto(el){
     cols.map(r => '<th class="l" scope="col"><span class="sa-tk">' + esc(r.ticker) + '</span><button class="sa-cmp-x" data-uncmp="' + esc(r.ticker) +
       '" aria-label="Remove ' + esc(r.name) + ' from the comparison">✕</button><div class="sa-co" style="margin:2px 0 0">' + esc(r.name) + '</div></th>').join('') +
     '</tr></thead><tbody>' + defs.map(df => '<tr><th class="l" scope="row">' + esc(df[0]) + '</th>' +
-      cols.map((r, i) => '<td class="l">' + df[1](r, D[i]) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+      cols.map((r, i) => '<td class="l">' + df[1](r, D[i]) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
+    '<p class="sa-note" style="margin-top:8px">Side by side, not a ranking: the order is the order you picked. Valuation of ' + esc(VM.as_of || 'N/D') +
+    '; the date of each price is in its company file. « vs ' + esc(cols[0].ticker) + ' » measures from the first column only.</p>';
 }
 function syncCompareBoxes(){
   const full = st.compare.length >= 4;
@@ -1181,7 +1183,13 @@ onDoc('click', e => {
   renderMap(); hlRow(true);
 });
 onDoc('click', e => {   // ✕ of the side-by-side table in the company file (it only worked in section 01's)
-  const b = e.target.closest && e.target.closest('#sa-fcmp [data-uncmp]'); if(b) toggleCompare(b.dataset.uncmp, false);
+  const b = e.target.closest && e.target.closest('#sa-fcmp [data-uncmp]'); if(!b) return;
+  toggleCompare(b.dataset.uncmp, false);   // keyboard focus stays in the table, or goes back to « Compare »
+  const n = $('#sa-fcmp [data-uncmp]') || $('#sa-pick-cmp'); if(n) n.focus();
+});
+onWin('hashchange', () => {   // a #compare= link typed or followed in a tab already on this page
+  if(!/^#compare=/.test(location.hash)) return;
+  if(compareFromLink()) holdInView($('#sa-fcmp-card'), 3000);
 });
 onDoc('click', e => {   // link to the comparison
   const b = e.target.closest && e.target.closest('[data-sharecmp]'); if(!b) return;
