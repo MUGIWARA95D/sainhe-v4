@@ -13,7 +13,7 @@ ok(new Set(nm.map((r) => r.sgr_nm_reason)).size === new Set(nm.map((r) => by[r.t
 ok(map.rows.filter((r) => r.sgr_status === "ok").every((r) => by[r.ticker].sg === r.sgr && !by[r.ticker].sgw), "the other figures did not move");
 
 const Ch = await openChrome();
-for (const [name, w, h] of [["desktop", 1440, 900], ["phone", 390, 844]]) {
+for (const [name, w, h] of [["desktop", 1440, 900], ["phone", 390, 844], ["small phone", 360, 780]]) {
   console.log(`── ${name}`);
   const { targetId } = await Ch.send("Target.createTarget", { url: "about:blank" }), { sessionId } = await Ch.send("Target.attachToTarget", { targetId, flatten: true }), s = (m, p) => Ch.send(m, p, sessionId);
   await s("Page.enable"); await s("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 600 });
@@ -27,6 +27,8 @@ for (const [name, w, h] of [["desktop", 1440, 900], ["phone", 390, 844]]) {
     ok(c && c.room >= 0 && c.wide <= 0, `${r.ticker}: its words fit on the card`, JSON.stringify(c && [c.room, c.wide]));
   }
   await go("/stock-analysis");
+  const cut = await js(`await until(()=>q(".dk-card"));await z(1500);return [...document.querySelectorAll(".dk-card .dk-f")].filter(f=>f.scrollHeight>f.clientHeight+1).map(f=>f.querySelector("h4").textContent)`);
+  ok(!cut.length, "no company card is cut at the bottom", cut.join(", "));
   const rows = await js(`await until(()=>q("#sa-tbl .sa-cmp"));for(const c of [...document.querySelectorAll("#sa-tbl .sa-cmp")].slice(0,2)){c.click();await z(200)}const t=await until(()=>q(".sa-cmp-tbl"));return t&&[...t.querySelectorAll("tbody th")].map(x=>x.innerText)`);
   const seen = await js(`const t=q(".sa-cmp-tbl"),r=t.closest(".sa-tbl-wrap").getBoundingClientRect(),c=t.querySelector("tbody tr").lastElementChild.getBoundingClientRect();return Math.round(Math.min(r.right,innerWidth)-c.left)`);
   ok(seen >= 80, `the second company is on screen beside the first (${seen} px of it)`);

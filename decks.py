@@ -41,9 +41,9 @@ WHAT = {
 }
 # Why a sustainable growth has no meaning, in plain words; the full sentences are in _sa_js.html (NM_TXT)
 SGR_WHY = {
-    "negative_net_reinvestment": "the money tied up in the business shrank instead of growing",
+    "negative_net_reinvestment": "the capital it uses shrank instead of growing",
     "reinvestment_exceeds_nopat": "it put more into the business than its operations earned after tax",
-    "invested_capital_near_zero": "almost no capital is tied up in the business to measure it on",
+    "invested_capital_near_zero": "it uses almost no capital to measure it on",
 }
 DECKS = [
     ("risk", "Market mood", ["vix", "erp", "yield_curve_10y_3m", "dxy", "hy_oas_us", "hy_oas_eu", "hy_oas_em"]),
