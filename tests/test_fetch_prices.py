@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import scripts.fetch_prices as fp
 from scripts.fetch_prices import _delete_orphans, _session_day, _settle_last_bar
 
 T = lambda s: int(datetime.strptime("2026-" + s, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc).timestamp())
@@ -53,4 +54,53 @@ for name, ts, meta, want in [
 ]:
     got = _session_day(ts, meta); ok = got == want; fails += not ok
     print("✓" if ok else "✗", name, "" if ok else f"got {got}, want {want}")
-print(f"fetch_prices: {16 - fails}/16"); sys.exit(1 if fails else 0)
+# 22 Dec 2026: Yahoo leaves the bar of a finished session empty for days. The date IS listed: the good close already stored
+# must stay (19 closes of 18 Dec were deleted, so a move over two sessions was published as the day's change).
+def check(name, got, want):
+    global fails
+    ok = got == want; fails += not ok; print("✓" if ok else "✗", name, "" if ok else f"got {got}, want {want}")
+
+
+class Answer:
+    status_code = 200
+    def __init__(self, r): self.r = r
+    def json(self): return {"chart": {"result": [self.r]}}
+
+
+def fetch(ticker, bars, meta, now, prev, last5, div=False):
+    """fetch_one on Yahoo's answers: the daily chart, then range=1d (previous close) and range=5d (five-minute prices)."""
+    c = [b[1] for b in bars]; asked = []
+    daily = {"meta": meta, "timestamp": [T(b[0]) for b in bars], "indicators": {"quote": [{k: list(c) for k in ("open", "high", "low", "close", "volume")}], "adjclose": [{"adjclose": list(c)}]}}
+    def get(url, params=None, **_):
+        asked.append(params.get("range"))
+        if params.get("range") == "1d":
+            return Answer({"meta": {**meta, "chartPreviousClose": prev}, **({"events": {"dividends": {"1": {"amount": 1}}}} if div else {})})
+        if params.get("range") == "5d":
+            return Answer({"meta": meta, "timestamp": [T(x[0]) for x in last5], "indicators": {"quote": [{"close": [x[1] for x in last5]}]}})
+        return Answer(daily)
+    old = fp.cffi.get, fp.time.time
+    fp.cffi.get, fp.time.time = get, lambda: T(now)
+    try: out = fp.fetch_one(ticker, 0, 1)
+    finally: fp.cffi.get, fp.time.time = old
+    return [(r[1][5:], r[5]) for r in out[0]][-3:], out, asked
+
+
+HK = {"exchangeTimezoneName": "Asia/Hong_Kong", "gmtoffset": 28800, "currency": "HKD", "regularMarketTime": T("12-22 02:15"), "regularMarketPrice": 64.0,
+      "currentTradingPeriod": {"regular": {"start": T("12-22 01:30"), "end": T("12-22 08:10")}}}
+BARS = [("12-16 01:30", 66.52), ("12-17 01:30", 66.0), ("12-18 01:30", None), ("12-21 01:30", None), ("12-22 01:30", 64.0)]
+L5 = [("12-18 08:05", 66.3), ("12-21 07:50", 65.62), ("12-22 02:10", 64.0)]
+got, out, _ = fetch("3191.HK", BARS, HK, "12-22 02:16", 65.76, L5)
+check("3191.HK, next session open: Monday's empty bar takes Yahoo's previous close", got, [("12-16", 66.52), ("12-17", 66.0), ("12-21", 65.76)])
+check("a dividend taken off today lowers the previous close: left out", fetch("3191.HK", BARS, HK, "12-22 02:16", 65.76, L5, div=True)[0][-1], ("12-17", 66.0))
+check("a previous close far from the last trade is left out", fetch("3191.HK", BARS, HK, "12-22 02:16", 64.9, L5)[0][-1], ("12-17", 66.0))
+check("no five-minute price of that day: left out", fetch("3191.HK", BARS, HK, "12-22 02:16", 65.76, L5[2:])[0][-1], ("12-17", 66.0))
+early = {**HK, "regularMarketTime": T("12-21 08:08"), "regularMarketPrice": 65.76}
+check("open but nothing traded yet: the previous close is Friday's, never Monday's", fetch("3191.HK", BARS[:4] + [("12-22 01:30", None)], early, "12-22 01:31", 66.3, L5)[0][-1], ("12-18", 66.3))
+check("full bars: nothing more is asked of Yahoo", fetch("3191.HK", [(d, c or 65.0) for d, c in BARS], HK, "12-22 02:16", 65.76, L5)[2], [None])
+
+con = sqlite3.connect(":memory:"); con.execute("CREATE TABLE prices (ticker TEXT, date TEXT, close REAL, PRIMARY KEY(ticker, date))")
+con.executemany("INSERT INTO prices VALUES ('X', ?, 1)", [(d,) for d in good + ["2026-12-19"]])
+n = _delete_orphans(con, "X", [r for r in rows if r[1] != "2026-12-17"], set(good))
+check("a session listed with an empty close keeps its stored close, an unlisted date still goes", (n, con.execute("SELECT COUNT(*) FROM prices WHERE date='2026-12-17'").fetchone()[0]), (1, 1))
+check("the empty session is reported as listed, the one in progress is not", sorted(out[2])[-2:] if len(out) > 2 else None, ["2026-12-18", "2026-12-21"])
+print(f"fetch_prices: {24 - fails}/24"); sys.exit(1 if fails else 0)
