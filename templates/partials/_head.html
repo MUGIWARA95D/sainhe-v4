@@ -97,7 +97,7 @@ h1,h2,h3,h4{font-family:var(--serif);color:var(--h);font-weight:400}
 /* ═══════════════════ HEADER ═══════════════════ */
 /* Floating pill — page content scrolls underneath it */
 #hdr{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100;
-  width:calc(100% - 32px);max-width:1180px;height:56px;
+  width:calc(100% - 120px);max-width:1480px;height:56px;   /* as wide as the bands: nothing shows beside it, cut in two */
   padding:0 22px;display:flex;align-items:center;gap:12px;
   background:rgba(255,252,245,.78);
   backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
@@ -112,6 +112,8 @@ h1,h2,h3,h4{font-family:var(--serif);color:var(--h);font-weight:400}
 [data-theme="dark"] #hdr.scrolled{background:rgba(22,18,14,.92)}
 /* compensate fixed header so the page hero isn't covered */
 body{padding-top:84px}
+@media(max-width:1100px){#hdr{width:calc(100% - 80px)}}
+@media(max-width:800px){#hdr{width:calc(100% - 32px)}}
 @media(max-width:700px){
   #hdr{width:calc(100% - 18px);height:52px;padding:0 14px;top:10px}
   #hdr.scrolled{top:8px;height:48px}
@@ -949,7 +951,7 @@ a.news-hl:hover{color:var(--gold)}
 /* ══ PAGE DOTS (fixed pill at bottom of screen) ══════════════ */
 #page-dots{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:100;
   display:flex;gap:2px;align-items:center;padding:6px 14px;
-  background:rgba(255,252,245,.78);
+  background:rgba(255,252,245,.94);
   backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
   border:1px solid rgba(221,213,196,.6);border-radius:var(--r-l);
   box-shadow:0 4px 20px rgba(60,40,15,.06),0 1px 3px rgba(60,40,15,.04);
@@ -958,7 +960,7 @@ a.news-hl:hover{color:var(--gold)}
 .pg-dot{width:20px;height:20px;border-radius:50%;background:transparent;
   border:none;cursor:pointer;padding:0;
   display:flex;align-items:center;justify-content:center;transition:transform .25s}
-.pg-dot::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--border);
+.pg-dot::after{content:'';width:8px;height:8px;border-radius:50%;background:#8C7355;
   display:block;transition:background .3s,transform .25s}
 .pg-dot.active::after{background:var(--gold);transform:scale(1.35)}
 .pg-dot:hover:not(.active)::after{background:var(--gold-border);transform:scale(1.15)}

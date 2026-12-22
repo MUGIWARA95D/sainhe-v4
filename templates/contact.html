@@ -70,6 +70,9 @@
 
 <style>
 /* ── Contact page ─────────────────────────────────────── */
+/* every band is used up to its right edge: two halves, or as many columns as there are texts */
+.ct-duo{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:1000px){.ct-duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 56px;align-items:center}}
 .ct-founder{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;margin-bottom:28px}
 .ct-avatar{width:72px;height:72px;border-radius:50%;flex-shrink:0;background:#8FCBEB;color:#2E1608;
   display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:30px}
@@ -81,16 +84,18 @@
 .ct-link{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 18px;border-radius:var(--r);font-size:15px;text-decoration:none;border:1px solid var(--bl);color:var(--b1);transition:background .2s}
 .ct-link:hover{background:color-mix(in srgb,var(--b1) 12%,transparent)}
 .ct-link-ig{background:#8FCBEB;border-color:#8FCBEB;color:#2E1608}.ct-link-ig:hover{background:#A5D5EE}
-.ct-story{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px 34px}
-.ct-story p{font-size:16.5px;line-height:1.7;color:var(--b2);max-width:72ch}
-.ct-story p strong{color:var(--b1);font-weight:600}
+.ct-story{display:grid;grid-template-columns:minmax(0,1fr);gap:20px 44px}
+@media(min-width:1000px){.ct-story{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ct-story p,.ct-duo p{font-size:16.5px;line-height:1.7;color:var(--b2)}
+.ct-story p strong,.ct-duo p strong{color:var(--b1);font-weight:600}
 .ct-story p em{color:var(--bs);font-style:normal}
-.ct-story p:first-child{font:400 clamp(19px,2vw,23px)/1.5 var(--serif);color:var(--b1);grid-column:1/-1;max-width:66ch}
-.ct-block{padding:20px 24px;border-radius:var(--r-l);background:var(--card);color:var(--p);box-shadow:var(--csh);max-width:820px}
+.ct-story p:first-child,.ct-duo p.ct-lead{font:400 clamp(19px,2vw,26px)/1.45 var(--serif);color:var(--b1);grid-column:1/-1}.ct-duo p.ct-lead{grid-column:auto}
+.ct-block{padding:20px 24px;border-radius:var(--r-l);background:var(--card);color:var(--p);box-shadow:var(--csh)}
 .ct-block-title{font:400 21px/1.25 var(--serif);color:var(--h);margin-bottom:8px}
 .ct-block-body{font-size:16px;line-height:1.62;overflow-wrap:anywhere}
 .ct-block-body a,.ct-block-body strong{color:var(--cs)}.ct-block-body a{text-underline-offset:3px}
-.ct-divider{height:1px;background:var(--bl);margin:28px 0}
+/* five legal cards: three then two, both rows full */
+@media(min-width:1000px){ #ct-legal-wrap .tp-deck{grid-template-columns:repeat(6,minmax(0,1fr))}#ct-legal-wrap .tp-card{grid-column:span 2}#ct-legal-wrap .tp-card:nth-child(n+4){grid-column:span 3}}
 /* Roadmap */
 .ct-road-lead{margin:-6px 0 20px;color:#54391F}
 .ct-roadmap{display:flex;flex-direction:column;gap:24px}
@@ -101,7 +106,8 @@
 .ct-road-tag{font-size:13px;padding:4px 12px;border-radius:var(--r-s);background:#DCEFF9;color:#124B6D}
 .ct-road-tag-planned{background:#EADFC9;color:#4A2C14}
 .ct-road-tag-explore{background:none;color:#54391F;box-shadow:inset 0 0 0 1px #A58A6B}
-.ct-road-why{margin-top:12px;max-width:78ch;font-size:16px;line-height:1.62}
+.ct-road-why{margin-top:12px;font-size:16px;line-height:1.62}
+@media(min-width:1000px){.ct-road-why{columns:2;column-gap:44px}}
 .ct-road-pipeline{margin-top:20px}
 .ct-road-pipeline-lbl{font-size:14px;color:#6B543F;margin-bottom:10px}
 .ct-road-steps{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
@@ -138,6 +144,8 @@ a.ct-road-step:hover{border-color:#3F9BCB;background:rgba(143,203,235,.14)}a.ct-
       <h2>Who's behind SAINHE</h2>
     </div>
 
+    <div class="ct-duo">
+    <div>
     <div class="ct-founder">
       <div class="ct-avatar">H</div>
       <div class="ct-founder-meta">
@@ -158,11 +166,12 @@ a.ct-road-step:hover{border-color:#3F9BCB;background:rgba(143,203,235,.14)}a.ct-
       </a>
     </div>
 
-    <div class="ct-divider"></div>
+    </div>
 
     <div class="ct-block">
       <div class="ct-block-title">The code is open</div>
       <div class="ct-block-body">The full codebase is on GitHub — data pipeline, signal logic, dashboard rendering, everything. If you're curious about how any of it works, or want to understand a specific metric, it's all there to read. <a href="https://github.com/mugiwara95d/sainhe-v4" target="_blank" rel="noopener">github.com/mugiwara95d/sainhe-v4 →</a></div>
+    </div>
     </div>
   </div>
 
@@ -189,14 +198,16 @@ a.ct-road-step:hover{border-color:#3F9BCB;background:rgba(143,203,235,.14)}a.ct-
       <h2>Feedback</h2><em>All of it welcome</em>
     </div>
 
-    <div class="ct-story" style="margin-bottom:28px">
-      <p>Whether something works exactly as you'd expect, something looks off, or something important is missing entirely — I want to hear it. Positive feedback tells me what's worth keeping. Negative feedback helps me fix things I can't see from the inside. Either way, reach out directly on Instagram.</p>
-      <p><strong>If a number looks wrong</strong> — a value that seems stale, a metric that doesn't match what you see elsewhere — send me the ticker or metric name and what you'd expect to see. That kind of feedback is especially useful.</p>
-    </div>
+    <div class="ct-duo">
+      <p class="ct-lead">Whether something works exactly as you'd expect, something looks off, or something important is missing entirely — I want to hear it. Positive feedback tells me what's worth keeping. Negative feedback helps me fix things I can't see from the inside. Either way, reach out directly on Instagram.</p>
+      <div>
+      <p style="margin-bottom:20px"><strong>If a number looks wrong</strong> — a value that seems stale, a metric that doesn't match what you see elsewhere — send me the ticker or metric name and what you'd expect to see. That kind of feedback is especially useful.</p>
 
     <div class="ct-block">
       <div class="ct-block-title">Drop a message</div>
       <div class="ct-block-body">The easiest way to reach me is on Instagram: <a href="https://www.instagram.com/hugo_wdmr" target="_blank" rel="noopener"><strong>@hugo_wdmr</strong></a>. I read everything.</div>
+    </div>
+      </div>
     </div>
   </div>
 

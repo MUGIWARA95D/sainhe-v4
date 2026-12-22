@@ -96,7 +96,7 @@
 .sm-sig.warn {color:var(--orange)}
 .sm-sig.nu   {color:var(--muted)}
 .sm-sig .lt {font-weight:800}
-.sm-sig .ar {font-size:12.5px;line-height:1}
+.sm-sig .sg {font-size:12.5px;line-height:1}
 
 /* ── Zoom (1×1 → 3×3 in place) ──────────────────────────────── */
 #sm-grid.has-zoomed .sm-cell:not(.zoomed){
@@ -178,7 +178,7 @@
   .sm-c-alpha-big{font-size:16px}
   .sm-c-tf-lbl{font-size:8.5px;letter-spacing:.6px}
   .sm-sig{min-width:22px;height:18px;font-size:9.5px;padding:0 4px;gap:0}
-  .sm-sig .ar{font-size:10px}
+  .sm-sig .sg{font-size:10px}
   .sm-c-bot{gap:3px}
   .sm-cell.zoomed{padding:10px 12px}
   .sm-v-name{font-size:14px}
@@ -332,7 +332,7 @@
     function s(letter, arrow, klass, title){
       const sp = el("div", "sm-sig " + klass);
       const lt = el("span", "lt", letter);
-      const ar = el("span", "ar", arrow);
+      const ar = el("span", "sg", arrow);
       sp.appendChild(lt); sp.appendChild(ar);
       sp.title = title; return sp;
     }
