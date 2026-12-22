@@ -194,7 +194,7 @@
   <div class="card-h">
     <span class="card-t">Rotation — Volume Flow &amp; Breadth</span>
     <div style="display:flex;align-items:center;gap:10px">
-      <span class="box-ts"><span>Updated</span> {{ ts_sentiment }}</span>
+      <span class="box-ts"><span>Updated</span> {{ ts_rotation }}</span>
       <span class="badge badge-gold">DMA · MFI · OBV · Breadth · Regime</span>
     </div>
   </div>
@@ -236,7 +236,7 @@
 
 <script>
 (function(){
-  const DATA = {{ box_sentiment | tojson }};
+  const DATA = {{ box_rotation | tojson }};
   const grid = document.getElementById("sm-grid");
   if(!grid) return;
 

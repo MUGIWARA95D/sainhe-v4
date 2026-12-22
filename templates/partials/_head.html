@@ -44,7 +44,7 @@
         {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "{{ site_url }}/data/macro.json", "name": "Macro and liquidity indicators with units, thresholds and regimes"},
         {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "{{ site_url }}/data/indices.json", "name": "Global equity indices"},
         {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "{{ site_url }}/data/sectors.json", "name": "Sector ETFs by region"},
-        {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "{{ site_url }}/data/sentiment.json", "name": "Rotation and breadth"},
+        {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "{{ site_url }}/data/rotation.json", "name": "Rotation and breadth"},
         {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "{{ site_url }}/data/portfolio.json", "name": "Watchlist scan"},
         {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "{{ site_url }}/data/news.json", "name": "Headlines"}{% if stock_analysis_live %},
         {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "{{ site_url }}/data/stock/valuation_map.json", "name": "Valuation map: one row per company"},
@@ -294,7 +294,7 @@ a.news-hl:hover{color:var(--gold)}
 .sec-perf{font-size:13px;font-weight:700;flex-shrink:0;min-width:72px;text-align:right}
 .p-up{color:var(--green)}.p-dn{color:var(--red)}.p-flat{color:var(--muted)}
 
-/* ═══════════════════ BOX_04 — SENTIMENT CARDS ═══════════════════ */
+/* ═══════════════════ BOX_04 — SECTOR CARDS ═══════════════════ */
 .sector-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;padding:12px 14px}
 .sc{background:var(--card-alt);border:1px solid var(--border-lt);border-radius:6px;
   padding:12px;transition:all .15s}

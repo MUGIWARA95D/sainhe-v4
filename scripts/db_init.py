@@ -50,7 +50,6 @@ CREATE TABLE IF NOT EXISTS metrics (
     obv             REAL,
     obv_dir         INTEGER,
     mfi             REAL,
-    sentiment_score REAL,
     rperf_1m        REAL,
     rperf_3m        REAL,
     rperf_6m        REAL,
@@ -136,8 +135,6 @@ CREATE TABLE IF NOT EXISTS snapshot (
     rvol_dir        REAL,
     obv_dir         INTEGER,
     mfi             REAL,
-    sentiment_score REAL,
-    sentiment_label TEXT,
     rperf_1m        REAL,
     rperf_3m        REAL,
     rperf_6m        REAL,
@@ -220,14 +217,6 @@ CREATE TABLE IF NOT EXISTS news (
     ts_fetch    TEXT    NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS sentiment_history (
-    ticker      TEXT    NOT NULL,
-    date        TEXT    NOT NULL,
-    score       REAL,
-    label       TEXT,
-    PRIMARY KEY (ticker, date)
-);
-
 CREATE TABLE IF NOT EXISTS app_state (
     key   TEXT PRIMARY KEY,
     value TEXT,
@@ -246,7 +235,6 @@ INDEXES = [
     "CREATE INDEX IF NOT EXISTS idx_news_region          ON news (region, ts_pub DESC);",
     "CREATE INDEX IF NOT EXISTS idx_fx_daily_pair_date ON fx_daily (pair, date DESC);",
     "CREATE INDEX IF NOT EXISTS idx_macro_liq_date      ON macro_liquidity (date DESC);",
-    "CREATE INDEX IF NOT EXISTS idx_sent_hist_ticker_date ON sentiment_history (ticker, date DESC);",
 ]
 
 _REGION_DEVISE = {"MONDE": "USD", "USA": "USD", "EU": "EUR", "ASIE": "HKD"}
@@ -309,6 +297,7 @@ def init_db():
         PRAGMA temp_store   = MEMORY;
     """)
     cur.executescript(DDL)
+    cur.execute("DROP TABLE IF EXISTS sentiment_history")   # score of a box replaced by Rotation; nothing read it (22 Dec 2026)
     for idx in INDEXES:
         cur.execute(idx)
     seed_rows = _build_seed_rows()

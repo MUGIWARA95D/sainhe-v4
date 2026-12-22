@@ -284,15 +284,6 @@ RVOL_DIR_THRESHOLDS = {
     "mild_sell"   : -120,
 }
 
-# Seuils Sentiment Score
-SENTIMENT_THRESHOLDS = {
-    "euphoric"  :  0.6,
-    "accum"     :  0.1,
-    "neutral"   :  0.0,
-    "caution"   : -0.1,
-    "bearish"   : -0.6,
-}
-
 # Seuils macro
 VIX_THRESHOLDS = {"complacency": 15, "panic": 30}
 ERP_THRESHOLDS = {"attractive": 0.02, "expensive": 0.01}
@@ -352,7 +343,6 @@ METRICS_RETENTION_DAYS          = 750   # ~3 ans de trading — DMA200 needs 200
 RPERF_RETENTION_DAYS            = 750
 MACRO_BANDEAU_RETENTION_DAYS    = 750
 MACRO_LIQUIDITY_RETENTION_DAYS  = 750
-SENTIMENT_HISTORY_RETENTION_DAYS = 365  # 1 an suffit pour l'analyse de rotation
 
 # ============================================================
 #  7. TAUX DE CHANGE — fetch_fx.py (Frankfurter/yfinance)
@@ -417,7 +407,7 @@ BOX_REGISTRY = [
     {"id": "box_02_indices",   "ordre": 2, "largeur": "full",  "actif": True},
     {"id": "box_03_news",      "ordre": 3, "largeur": "full",  "actif": True},
     {"id": "box_04_sectors",   "ordre": 4, "largeur": "full",  "actif": True},
-    {"id": "box_05_sentiment", "ordre": 5, "largeur": "full",  "actif": True},
+    {"id": "box_05_rotation", "ordre": 5, "largeur": "full",  "actif": True},
     {"id": "box_06_portfolio", "ordre": 6, "largeur": "full",  "actif": True},
 ]
 
@@ -434,7 +424,7 @@ PAGES = [
         "path"       : "/",
         "title"      : None,          # render_html fills: SITE_NAME + " — " + SITE_SLOGAN
         "description": (
-            "Live macro signals, global indices, sector rotation, sentiment and portfolio "
+            "Live macro signals, global indices, sector rotation and portfolio "
             "scan. VIX, ERP, yield curve, HY OAS, CAPE and more."
         ),
         "nav": [

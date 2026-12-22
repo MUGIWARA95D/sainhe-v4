@@ -107,7 +107,7 @@ SECTORS_UNITS = {
 }
 # Rotation: cells inside data.grid[region][sector] carry these per-field units.
 # The composite 'score' and 'label' have been retired — see boxes/box_05.
-SENTIMENT_UNITS = {
+ROTATION_UNITS = {
     # Per-cell fields inside data.grid[region][sector]
     "alpha_1m": "fraction", "alpha_3m": "fraction", "alpha_6m": "fraction", "alpha_1y": "fraction",
     "ret_1m": "fraction", "ret_3m": "fraction", "ret_6m": "fraction", "ret_1y": "fraction",
@@ -135,6 +135,6 @@ SOURCES = {
     "indices":   "Yahoo Finance (curl_cffi)",
     "news":      "RSS: Bloomberg, CNBC, MarketWatch, SCMP, FT",
     "sectors":   "Yahoo Finance (curl_cffi)",
-    "sentiment": "Rotation — 16 sectors × 4 regions, alpha vs MONDE benchmark + DMA/MFI/OBV independent signals",
+    "rotation":  "Rotation — 16 sectors × 4 regions, alpha vs MONDE benchmark + DMA/MFI/OBV independent signals",
     "portfolio": "Yahoo Finance (curl_cffi)",
 }

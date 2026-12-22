@@ -80,7 +80,7 @@ def _fetch_etf_snapshots(con: sqlite3.Connection) -> dict[tuple, dict]:
     Le couple (secteur, region) vient de SECTOR_TICKERS (config), PAS de
     ticker_info : ticker est la clé primaire de ticker_info, donc un ETF utilisé
     dans plusieurs cases (IBIT ×4, PPA, UFO, MOO…) n'y a qu'une seule ligne et
-    n'apparaissait que dans la première case. Même logique que box_05_sentiment.
+    n'apparaissait que dans la première case. Même logique que box_05_rotation.
     """
     rows = con.execute(
         """

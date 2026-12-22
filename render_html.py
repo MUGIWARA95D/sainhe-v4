@@ -133,7 +133,7 @@ def _box_timestamps(con: sqlite3.Connection) -> dict:
         "box_02_indices"   : q("SELECT MAX(ts_update) FROM snapshot"),
         "box_03_news"      : q("SELECT MAX(ts_fetch)  FROM news"),
         "box_04_sectors"   : q("SELECT MAX(ts_update) FROM snapshot"),
-        "box_05_sentiment" : q("SELECT MAX(ts_update) FROM snapshot"),
+        "box_05_rotation" : q("SELECT MAX(ts_update) FROM snapshot"),
         "box_06_portfolio" : q("SELECT MAX(ts_update) FROM snapshot"),
     }
 
@@ -231,7 +231,7 @@ def write_data_layer(boxes_by_id: dict, ts_render: str) -> list[dict]:
         "indices":   _envelope("indices",   _data("box_02_indices"),   schema.INDICES_UNITS,   ts_render),
         "news":      _envelope("news",       _data("box_03_news"),      {},                     ts_render),
         "sectors":   _envelope("sectors",    _data("box_04_sectors"),   schema.SECTORS_UNITS,   ts_render),
-        "sentiment": _envelope("sentiment",  _data("box_05_sentiment"), schema.SENTIMENT_UNITS, ts_render),
+        "rotation":  _envelope("rotation",  _data("box_05_rotation"), schema.ROTATION_UNITS, ts_render),
         "portfolio": _envelope("portfolio",  _data("box_06_portfolio"), schema.PORTFOLIO_UNITS, ts_render),
     }
 
@@ -463,13 +463,13 @@ def render(currency: str = DEFAULT_CURRENCY):
         "box_indices"     : _data("box_02_indices"),
         "box_news"        : _data("box_03_news"),
         "box_sectors"     : _data("box_04_sectors"),
-        "box_sentiment"   : _data("box_05_sentiment"),
+        "box_rotation"   : _data("box_05_rotation"),
         "box_portfolio"   : _data("box_06_portfolio"),
         "ts_macro"        : ts_map["box_01_macro"],
         "ts_indices"      : ts_map["box_02_indices"],
         "ts_news"         : ts_map["box_03_news"],
         "ts_sectors"      : ts_map["box_04_sectors"],
-        "ts_sentiment"    : ts_map.get("box_05_sentiment", "—"),
+        "ts_rotation"    : ts_map.get("box_05_rotation", "—"),
         "ts_portfolio"    : ts_map["box_06_portfolio"],
     })
 

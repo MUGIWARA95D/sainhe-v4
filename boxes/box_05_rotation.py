@@ -1,8 +1,7 @@
 """
-box_05_sentiment.py — Sector Map: 16 sectors × 4 regions rotation matrix.
+box_05_rotation.py — Sector Map: 16 sectors × 4 regions rotation matrix.
 
-Replaces the previous single-region Sentiment Analysis box with a richer,
-decision-oriented heatmap. Per cell:
+Per cell:
   - Color = relative alpha vs MONDE benchmark at the selected timeframe
   - 3 micro signals: DMA200, MFI, OBV
   - Click-to-zoom reveals the full detail view (12 points)
@@ -24,7 +23,7 @@ from config import SECTOR_TICKERS
 # META
 # ════════════════════════════════════════════════════════════
 META = {
-    "id"         : "box_05_sentiment",   # ID kept for BOX_REGISTRY stability
+    "id"         : "box_05_rotation",
     "titre"      : "Rotation",
     "description": "Volume-driven sector rotation — DMA · MFI · OBV signals across 16 sectors × 4 regions.",
     "icone"      : "🗺️",

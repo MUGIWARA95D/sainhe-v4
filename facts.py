@@ -404,7 +404,7 @@ def rf_source_en(s: str | None, currency: str | None = None) -> str:
 # ───────────────────────────── sectors and watchlist ─────────────────────────────
 def sector_facts(reg: Registry, data: Path) -> dict:
     sec = _load(data / "sectors.json") or {}
-    sen = (_load(data / "sentiment.json") or {}).get("data") or {}
+    sen = (_load(data / "rotation.json") or {}).get("data") or {}
     grid = sen.get("grid") or {}
     out = []
     for s in (sec.get("data") or {}).get("secteurs", []):

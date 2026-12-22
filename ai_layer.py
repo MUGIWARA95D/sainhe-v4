@@ -145,7 +145,7 @@ def dashboard_tables(data: Path) -> tuple[str, list[Table]]:
     tables.append(Table("Sectors, world (sector ETFs)", ["Sector", "ETF", "Day", "1 month", "3 months", "1 year", "vs 200-day average"], rows,
                         "Regional splits (USA, Europe, Asia) are in /data/sectors.json."))
 
-    sen = (_load(data / "sentiment.json") or {}).get("data", {})
+    sen = (_load(data / "rotation.json") or {}).get("data", {})
     b, rg = sen.get("breadth") or {}, sen.get("regime") or {}
     if b:
         tables.append(Table("Rotation and breadth", ["Measure", "Value"],
@@ -399,7 +399,7 @@ def build(out: Path, ts_render: str, stock_live: bool) -> dict:
                              f"rotation breadth and the watchlist. As of {d_asof} (built {ts_render}). Page: {SITE_URL}/\n\n"
                              f"{DISCLAIMER}\n\n" + "\n".join(t.md() for t in d_tables) +
                              "\nRaw data with units and thresholds: /data/index.json (manifest), /data/macro.json, /data/indices.json, "
-                             "/data/sectors.json, /data/sentiment.json, /data/portfolio.json, /data/news.json.\n")
+                             "/data/sectors.json, /data/rotation.json, /data/portfolio.json, /data/news.json.\n")
     _inject(out / "index.html", "/dashboard.md", _snapshot_html("SAINHE dashboard", d_asof, d_tables, "/dashboard.md"))
 
     s_asof, s_tables, vmap = stock_tables(data) if stock_live else ("", [], {})
@@ -450,7 +450,7 @@ def build(out: Path, ts_render: str, stock_live: bool) -> dict:
     llms += ["", "## Data (JSON, with units and sources)", "",
              "- [Manifest](/data/index.json): every dataset, its source and timestamp",
              "- [Macro](/data/macro.json): each metric with value, unit, thresholds and regime",
-             "- [Indices](/data/indices.json), [Sectors](/data/sectors.json), [Rotation](/data/sentiment.json), "
+             "- [Indices](/data/indices.json), [Sectors](/data/sectors.json), [Rotation](/data/rotation.json), "
              "[Watchlist](/data/portfolio.json), [News](/data/news.json)"]
     if s_tables:
         llms += ["- [Valuation map](/data/stock/valuation_map.json): one row per company (implied growth, ROIC, WACC, EPV, flags)",
