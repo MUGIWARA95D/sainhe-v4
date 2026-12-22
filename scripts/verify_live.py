@@ -33,14 +33,36 @@ def get_json(url):
     return r.json()
 
 
+PAUSES = (0, 10, 30)  # FRED refuses bursts, from GitHub too (21 Dec 2026): ask again after a pause before failing
+
+
+def get_text(url, name):
+    """The text of a source, asked up to three times; a refusal or a timeout that persists is named as such."""
+    why = ""
+    for wait in PAUSES:
+        time.sleep(wait)
+        try:
+            r = S.get(url, timeout=40)
+        except Exception as e:
+            why = f"no answer ({str(e)[:40]})"
+            continue
+        if r.status_code == 200:
+            return r.text
+        why = f"refused (HTTP {r.status_code})"
+    raise RuntimeError(f"{name} {why}, {len(PAUSES)} tries")
+
+
 def fred_obs(series, n=3):
-    txt = S.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}", timeout=40).text
-    rows = [(d, float(v)) for d, v in list(csv.reader(io.StringIO(txt)))[1:] if v not in (".", "")]
+    txt = get_text(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}", f"FRED {series}")
+    table = list(csv.reader(io.StringIO(txt)))
+    if not table or len(table[0]) != 2:
+        raise RuntimeError(f"FRED {series} answered something that is not its CSV ({txt[:30]!r})")
+    rows = [(d, float(v)) for d, v in table[1:] if v not in (".", "")]
     return rows[-n:]
 
 
 def ecb_obs(key, n=3):
-    txt = S.get(f"https://data-api.ecb.europa.eu/service/data/{key}?lastNObservations={n}&format=csvdata", timeout=40).text
+    txt = get_text(f"https://data-api.ecb.europa.eu/service/data/{key}?lastNObservations={n}&format=csvdata", f"ECB {key}")
     return [(r["TIME_PERIOD"], float(r["OBS_VALUE"])) for r in csv.DictReader(io.StringIO(txt))]
 
 
