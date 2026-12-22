@@ -766,8 +766,8 @@ def _market_asof(data: Path, market: dict):
     macro = ((_load(data / "macro.json") or {}).get("data") or {}).values()
     parts = [_reached(f.get("observation_date") for f in market["indices"] if f["value"] is not None),
              _newest(f["as_of"] for f in market["fx"] if f["id"][3:] not in FX_PEGS),
-             _newest(m.get("read_at") for m in macro)]
-    have = [p for p, group in zip(parts, (market["indices"], market["fx"], macro)) if len(group)]       # a group without any date: unknown, so stale
+             _newest(m.get("read_at") for m in macro) or _newest(f.get("observation_date") for f in market["indicators"])]
+    have = [p for p, group in zip(parts, (market["indices"], market["fx"], market["indicators"])) if group]       # a group without any date: unknown, so stale
     return None if not have or None in have else min(have, key=lambda p: p + "T23:59:59Z" if len(p) == 10 else p)
 
 
