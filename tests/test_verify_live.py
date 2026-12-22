@@ -54,11 +54,24 @@ except Exception as e:
 class Slow(Fake):
     def get(self, url, timeout=None):
         self.calls += 1; raise TimeoutError("Operation timed out after 40000 milliseconds")
-V.S = Slow([None])
+V.S = Slow([None]); V.PAUSE_BUDGET[0] = 120
 try:
     V.ecb_obs("EXR.D.CHF.EUR.SP00.A"); check("timeout: an error", False)
 except Exception as e:
-    check("no answer is not asked again (40 s each)", V.S.calls == 1 and "no answer" in str(e), f"{e} · {V.S.calls} calls")
+    check("no answer: asked again within the budget (3 calls, 80 s counted), then named", V.S.calls == 3 and "no answer" in str(e) and V.PAUSE_BUDGET[0] == 40, f"{e} · {V.S.calls} calls · budget {V.PAUSE_BUDGET[0]}")
+V.S = Slow([None]); V.PAUSE_BUDGET[0] = 30
+try:
+    V.ecb_obs("EXR.D.CHF.EUR.SP00.A")
+except Exception as e:
+    check("no answer, budget spent: not asked again", V.S.calls == 1, f"{V.S.calls} calls")
+class Hang(Fake):
+    def get(self, url, timeout=None):
+        self.calls += 1
+        if self.calls == 1: raise TimeoutError("Operation timed out")
+        return R(200, "KEY,TIME_PERIOD,OBS_VALUE\nX,2026-12-18,1.0412\n")
+V.S = Hang([None]); V.PAUSE_BUDGET[0] = 120
+check("ECB first call hangs, the second answers: read", V.ecb_obs("EXR.D.USD.EUR.SP00.A") == [("2026-12-18", 1.0412)])
+V.PAUSE_BUDGET[0] = 120
 V.S = Fake([R(200, HTML)])
 try:
     V.ecb_obs("EXR.D.USD.EUR.SP00.A"); check("ECB web page: an error", False)

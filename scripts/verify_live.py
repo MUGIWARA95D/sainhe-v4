@@ -34,27 +34,29 @@ def get_json(url):
 
 
 PAUSES = (0, 10, 30)  # FRED refuses bursts, from GitHub too (21 Dec 2026): ask again after a pause before failing
-PAUSE_BUDGET = [120]  # seconds of pauses for the whole check: the workflow stops it at 15 minutes and then opens no alert
+PAUSE_BUDGET = [120]  # seconds of pauses and of unanswered calls asked again, for the whole check: the workflow stops it at 15 minutes and then opens no alert
 RETRY = {403, 429, 500, 502, 503, 504}
 
 
 def get_text(url, name):
-    """The text of a source. A refusal (403, 429, 5xx) is asked again after a pause, within PAUSE_BUDGET;
-    no answer, or another status, fails at once (a timeout already costs 40 s). A failure is named as such."""
-    why = ""
-    for wait in PAUSES:
-        if wait:
-            if PAUSE_BUDGET[0] < wait:
+    """The text of a source. A refusal (403, 429, 5xx) or no answer is asked again, within PAUSE_BUDGET (pauses
+    and the 40 s of an unanswered call count); another status (404…) fails at once. A failure is named as such."""
+    why, cost = "", 0
+    for i, wait in enumerate(PAUSES):
+        if i:                                 # asking again costs the pause, or the 40 s of a call that hung
+            spend = max(wait, cost)
+            if PAUSE_BUDGET[0] < spend:
                 break
-            PAUSE_BUDGET[0] -= wait
+            PAUSE_BUDGET[0] -= spend
             time.sleep(wait)
         try:
             r = S.get(url, timeout=40)
-        except Exception as e:
-            raise RuntimeError(f"{name} no answer ({str(e)[:40]})") from None
+        except Exception as e:                # the ECB's first call often hangs, the next answers in 0.1 s (22 Dec 2026)
+            why, cost = f"no answer ({str(e)[:40]})", 40
+            continue
         if r.status_code == 200:
             return r.text
-        why = f"refused (HTTP {r.status_code})"
+        why, cost = f"refused (HTTP {r.status_code})", 0
         if r.status_code not in RETRY:
             break
     raise RuntimeError(f"{name} {why}")
