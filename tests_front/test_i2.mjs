@@ -26,7 +26,7 @@ async function run(name, w, h, touch) {
     const hash = () => js(`return decodeURIComponent(location.hash)`);
     console.log(`── ${name} ${w}×${h}`);
 
-    await open("#compare=KO,MSFT");
+    await open("#compare=KO,MSFT"); await sleep(900);
     ok(await until(`q("#sa-fcmp") && !q("#sa-fcmp").hidden && a("#sa-fcmp thead .sa-tk").length===2`), "a #compare= link opens the comparison");
     ok(JSON.stringify(await cols()) === '["KO","MSFT"]', "same companies, same order", JSON.stringify(await cols()));
     ok(await js(`const r=q("#sa-fcmp-card").getBoundingClientRect();return r.top<innerHeight&&r.bottom>0`), "the comparison is in view");
@@ -50,9 +50,9 @@ async function run(name, w, h, touch) {
     await open("");
     await js(`q("#sa-pick-cmp")?.click()`); await sleep(150);
     await js(`q('#sa-pick [data-pick="KO"]')?.click()`); await sleep(150);
-    await js(`q('#sa-pick [data-pick="PEP"]')?.click()`); await sleep(400);
-    ok(JSON.stringify(await cols()) === '["KO","PEP"]', "« Compare » then two companies: side by side", JSON.stringify(await cols()));
-    ok((await hash()) === "#compare=KO,PEP", "and the address can be shared as it is", await hash());
+    await js(`q('#sa-pick [data-pick="XOM"]')?.click()`); await sleep(400);
+    ok(JSON.stringify(await cols()) === '["KO","XOM"]', "« Compare » then two companies: side by side", JSON.stringify(await cols()));
+    ok((await hash()) === "#compare=KO,XOM", "and the address can be shared as it is", await hash());
 
     await open("#compare=ZZZ,KO,,MSFT,MSFT,AAPL,NVDA,ASML");
     ok(JSON.stringify(await cols()) === '["KO","MSFT","AAPL","NVDA"]', "a wrong link keeps what is valid, four at most, no double", JSON.stringify(await cols()));
