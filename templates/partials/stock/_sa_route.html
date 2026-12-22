@@ -10,6 +10,12 @@
     <div class="rt-path" id="rp" role="group" aria-label="The four stops of the route"></div>
     <div id="rs"></div>
   </div>
+  {# Every company, one deck (approved mockup MAQUETTES_V4/v2.html, task stock-refonte, 22 Dec 2026). Test: tests_front/test_stock_links.mjs #}
+  <div class="sec-band sec-choc dk-band" id="nav-codeck">
+    <div class="dk-top"><div><h2>Every company, one deck</h2><p>What the price assumes, next to what the accounts can finance. Turn a card to see where its figures come from.</p></div></div>
+    <div class="cd-row" id="cd" aria-label="Every company of the analysis, one card each"><p class="dk-empty">Loading the companies…</p></div>
+    <p class="rt-say" aria-live="polite"></p>
+  </div>
 </div>
 <style>{% raw %}
 #rt .rt-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#rt .rt-pick select{height:48px;max-width:100%;border-radius:10px;border:1px solid #A58A6B;background:var(--card);color:var(--ink);padding:0 12px;font:inherit;font-size:16px}
@@ -20,6 +26,8 @@
 #rt .dk-acts{margin-top:22px}.rt-end{margin-top:18px;color:var(--oncr)}.rt-say{min-height:24px;margin-top:10px;color:var(--oncr)}#rt .rt-say a{color:var(--skyt);display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:1100px){#rt .rt-row{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(290px,80%);overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 18px;margin:0 -4px}.rt-row>*{scroll-snap-align:start}}
 @media(prefers-reduced-motion:no-preference){.rt-in>*{animation:rt-in .42s var(--ease) both;animation-delay:calc(var(--n,0)*60ms)}.rt-in>:nth-child(2){--n:1}.rt-in>:nth-child(3){--n:2}.rt-in>:nth-child(4){--n:3}@keyframes rt-in{from{transform:translateY(14px);opacity:0}}}
+#cd{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:6px}
+@media(max-width:1100px){#cd{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(290px,80%);overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 18px;margin:6px -4px 0}#cd>*{scroll-snap-align:start}}
 @media(prefers-reduced-motion:reduce){#rt *{transition:none!important}}
 {% endraw %}</style>
 <script>{% raw %}
@@ -69,9 +77,10 @@
   }
   function go(n){ if(!D) return; stop = n; show(true); keepLink(); }
   function keepLink(){ try{ history.replaceState(history.state, "", `#route=${encodeURIComponent(co)}&stop=${stop}`); }catch(e){} }
-  const say = h => { $(".rt-say").innerHTML = h; }, refused = "This browser does not let SAINHE keep a desk.";
-  function openFile(){                                          /* the page's own picker opens the file and writes its link */
-    const b = [...document.querySelectorAll("#sa-pick [data-pick]")].find(x => x.dataset.pick === co); if(b) b.click();
+  let sayIn = null;   /* the message appears in the band that was clicked: the route's or the deck's */
+  const say = h => { (sayIn || $(".rt-say")).innerHTML = h; }, refused = "This browser does not let SAINHE keep a desk.";
+  function openFile(t){                                         /* the page's own picker opens the file and writes its link */
+    t = t || co; const b = [...document.querySelectorAll("#sa-pick [data-pick]")].find(x => x.dataset.pick === t); if(b) b.click();
     const f = document.getElementById("sa-sec-file"); if(f) f.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
   }
   const path = SainhePath($("#rp"), {stops: STOPS.map(s => [s[0]]), attr: "stop", go});
@@ -79,7 +88,8 @@
   root.addEventListener("click", e => {
     if(!D || e.target.closest(".rt-path")) return;
     const a = e.target.closest("a"), b = e.target.closest("button"), c = e.target.closest(".dk-card");
-    if(a){ if(/#file=/.test(a.hash)){ e.preventDefault(); openFile(); } return; }
+    sayIn = e.target.closest(".sec-band")?.querySelector(".rt-say") || null;
+    if(a){ const f = /^#file=([^&]+)/.exec(a.hash); if(f){ e.preventDefault(); let t = ""; try{ t = decodeURIComponent(f[1]); }catch(x){} openFile(t); } return; }   /* #route= links: the hash handler below */
     if(!b){ if(c && !String(getSelection())) C.flip(c); return; }
     const d = b.dataset;
     if(d.stop){ go(+d.stop); $("#rs h3").focus({preventScroll: true}); const t = $("#rp").getBoundingClientRect(); if(t.top < 60) $("#nav-route").scrollIntoView({block: "start"}); }
@@ -104,8 +114,11 @@
     if(!Object.hasOwn(C.CO, co)) co = d.companies[0].t;
     fromLink();
     sel.innerHTML = d.companies.map(c => `<option value="${esc(c.t)}">${esc(c.n)}</option>`).join(""); sel.value = co; sel.disabled = false;
+    const C2 = SainheCards(d, id => desk().includes(id), {route: true});
+    $("#cd").innerHTML = d.companies.map((c, i) => C2.card("c:" + c.t, i)).join("") || '<p class="dk-empty">N/D: no company could be read.</p>';
     show();
   }).catch(() => { if(!root.isConnected) return; D = null; sel.innerHTML = "<option>N/D</option>";
-    box.innerHTML = '<p class="dk-empty">The figures of the route could not be loaded. The map, the files and the Lab below still work.</p>'; });
+    box.innerHTML = '<p class="dk-empty">The figures of the route could not be loaded. The map, the files and the Lab below still work.</p>';
+    $("#cd").innerHTML = '<p class="dk-empty">The company cards could not be loaded. The map and the files below still work.</p>'; });
 })();
 {% endraw %}</script>
