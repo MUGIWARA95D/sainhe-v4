@@ -26,10 +26,11 @@ async function run(name, w, h, touch) {
     const hash = () => js(`return decodeURIComponent(location.hash)`);
     console.log(`── ${name} ${w}×${h}`);
 
-    await open("#compare=KO,MSFT"); await sleep(900);
+    await open("#compare=KO,MSFT"); await sleep(5000);
     ok(await until(`q("#sa-fcmp") && !q("#sa-fcmp").hidden && a("#sa-fcmp thead .sa-tk").length===2`), "a #compare= link opens the comparison");
     ok(JSON.stringify(await cols()) === '["KO","MSFT"]', "same companies, same order", JSON.stringify(await cols()));
-    ok(await js(`const r=q("#sa-fcmp-card").getBoundingClientRect();return r.top<innerHeight&&r.bottom>0`), "the comparison is in view");
+    ok(await js(`const r=q("#sa-fcmp-card").getBoundingClientRect();return r.top>=-5&&r.top<innerHeight*.4`), "the comparison is at the top of the screen, five seconds later", String(await js(`return Math.round(q("#sa-fcmp-card").getBoundingClientRect().top)`)));
+    ok((await js(`return (q("#sa-head")?.textContent||"")`)).includes("Coca-Cola"), "the file above is the first company compared");
     for (const t of ["KO", "MSFT"]) {
       const F = await facts(t), i = t === "KO" ? 0 : 1;
       for (const [label, id, k] of ROWS) {

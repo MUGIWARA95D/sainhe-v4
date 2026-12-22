@@ -545,6 +545,7 @@ function compareFromLink(){
   raw.split(',').forEach(t => { t = t.trim(); if(ROW[t] && list.indexOf(t) < 0 && list.length < 4) list.push(t); });
   if(!list.length) return false;
   st.compare = list; st.cmpMode = true;
+  if(selected !== list[0]) openFile(list[0], false, true);   // the file above is the first company compared, not an unrelated one
   const mb = $('#sa-pick-cmp'); if(mb){ mb.classList.add('on'); mb.setAttribute('aria-pressed', 'true'); }
   syncCompareBoxes(); renderCompare(); syncPickChips(); keepCompareLink();
   return true;
@@ -2006,9 +2007,17 @@ const first = hf && ROW[decodeURIComponent(hf[1])] ? decodeURIComponent(hf[1]) :
 if(hf && hf[2] && first === decodeURIComponent(hf[1])){ let raw = hf[2]; try{ raw = decodeURIComponent(raw); }catch(e){} pendingView = {t: first, v: parseView(raw)}; }
 if(first) openFile(first, false, !hf || !!hf[2]);   // a shared view keeps its link in the address bar
 if(hf){ const s = $('#sa-sec-file'); if(s) setTimeout(() => s.scrollIntoView({block: 'start'}), 50); }
-if(!hf && compareFromLink()){ const c = $('#sa-fcmp-card');   // again once the figures above have loaded, unless the reader moved
-  if(c){ let y = -1; setTimeout(() => { c.scrollIntoView({block: 'start'}); y = scrollY; }, 50);
-    setTimeout(() => { const r = c.getBoundingClientRect(); if(scrollY === y && (r.top < 0 || r.top > innerHeight * .5)) c.scrollIntoView({block: 'start'}); }, 1200); } }
+if(!hf && compareFromLink()) holdInView($('#sa-fcmp-card'), 6000);
+/* keep a linked section in view while what sits above it loads (company file, route), until the reader moves */
+function holdInView(el, ms){
+  if(!el) return;
+  let stop = false; const quit = () => { stop = true; };
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(t => addEventListener(t, quit, {once: true, passive: true}));
+  const go = () => { if(!stop && el.isConnected) el.scrollIntoView({block: 'start'}); };
+  setTimeout(go, 50);
+  const ro = window.ResizeObserver ? new ResizeObserver(go) : null; if(ro) ro.observe(document.body);
+  setTimeout(() => { stop = true; if(ro) ro.disconnect(); }, ms);
+}
 
 /* lab_data.json is the heaviest file (about 350 KB compressed): on a phone it loads when the Lab comes
    within about 1.5 screens, or at once for a shared #lab= link. Desktop unchanged (13 Dec 2026). */
