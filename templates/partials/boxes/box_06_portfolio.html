@@ -6,7 +6,7 @@
 <style>
 .cur-pill{
   display:inline-block;font-size:7.5px;font-weight:700;
-  padding:1px 5px;border-radius:3px;letter-spacing:.2px;
+  padding:1px 5px;border-radius:var(--r-s);letter-spacing:.2px;
   margin-left:4px;vertical-align:middle;white-space:nowrap;
 }
 [data-theme="dark"] .cur-pill{color:var(--cur-dk)!important}
@@ -25,7 +25,7 @@
     <span class="card-t">Portfolio Signal Table</span>
     <div style="display:flex;align-items:center;gap:10px">
       <span class="box-ts"><span>Updated</span> {{ ts_portfolio }}</span>
-      <span class="badge badge-green" id="pt-cur-badge">{{ box_portfolio.total }} tickers &middot; <span id="pt-cur-label">{{ box_portfolio.currency }}</span></span>
+      <span class="badge badge-green" id="pt-cur-badge">{{ box_portfolio.total }} tickers &middot; <span id="pt-cur-label" data-cur-name>{{ box_portfolio.currency }}</span></span>
     </div>
   </div>
   <div id="pt-anomalies"></div>
@@ -100,7 +100,7 @@
       Array.from(thToday.childNodes).forEach(function(n){ if(n.nodeType===3) n.remove(); });
       thToday.insertBefore(document.createTextNode(todayLbl+" "), retBtn);
       retBtn.title = I18N.toggle_returns||"Toggle 1M · 3M · 1Y";
-      retBtn.textContent = "▸";
+      retBtn.innerHTML = '<i class="chev"></i>';
     }
     var thMom  = ptTh("th-momentum");
     var sigBtn = document.getElementById("pt-sig-btn");
@@ -108,7 +108,7 @@
       Array.from(thMom.childNodes).forEach(function(n){ if(n.nodeType===3) n.remove(); });
       thMom.insertBefore(document.createTextNode(momentumLbl+" "), sigBtn);
       sigBtn.title = I18N.toggle_signals||"Toggle MFI · RVOL · DMA200";
-      sigBtn.textContent = "▸";
+      sigBtn.innerHTML = '<i class="chev"></i>';
     }
   }
 
@@ -356,18 +356,7 @@
       cv.width=56; cv.height=22; cv.className="idx-spark";
       var priceTd = tr.appendChild(mk("td"));
       priceTd.style.fontVariantNumeric = "tabular-nums";
-      var conv = window.fxConvert(p.close, nd);
-      if(conv !== null){
-        priceTd.textContent = window.fxSymbol() + conv.toLocaleString(window.SAINHE_LOCALE||'en',{minimumFractionDigits:2,maximumFractionDigits:2});
-      } else {
-        priceTd.textContent = (p.close != null
-          ? p.close.toLocaleString(window.SAINHE_LOCALE||'en',{minimumFractionDigits:2,maximumFractionDigits:2})
-          : '—') + ' ';
-        var ndBadgeEl = document.createElement('span');
-        ndBadgeEl.className = 'idx-cur-badge';
-        ndBadgeEl.textContent = nd;
-        priceTd.appendChild(ndBadgeEl);
-      }
+      priceTd.innerHTML = fxSpan(p.close, nd);
       if(p.price_stale && p.price_date){
         /* the source stopped publishing: say how old the price is, and show no "day" move */
         var asOf = document.createElement('span');
@@ -419,9 +408,8 @@
       var ttd = ttr.appendChild(document.createElement("td"));
       ttd.colSpan = 12; ttd.className = "pt-toggle-td";
       var hiddenN = sorted.length - PT_PREVIEW;
-      ttd.textContent = ptExpanded
-        ? (I18N.pt_collapse || "▲  Show less")
-        : (I18N.pt_expand   || "▾  Show " + hiddenN + " more");
+      ttd.innerHTML = '<i class="chev ' + (ptExpanded ? 'up' : 'dn') + '"></i> ';
+      ttd.appendChild(document.createTextNode(ptExpanded ? "Show less" : "Show " + hiddenN + " more"));
       ttr.addEventListener("click", function(){
         ptExpanded = !ptExpanded;
         renderTable();
@@ -456,7 +444,7 @@
       e.stopPropagation();
       retCollapsed=!retCollapsed;
       ptTable.classList.toggle("pt-ret-collapsed",retCollapsed);
-      retBtn.textContent=retCollapsed?"▸":"▾";
+      retBtn.firstChild.classList.toggle("up",!retCollapsed); retBtn.setAttribute("aria-expanded",!retCollapsed);
     });
   }
   var sigCollapsed=true;
@@ -466,7 +454,7 @@
       e.stopPropagation();
       sigCollapsed=!sigCollapsed;
       ptTable.classList.toggle("pt-sig-collapsed",sigCollapsed);
-      sigBtn.textContent=sigCollapsed?"▸":"▾";
+      sigBtn.firstChild.classList.toggle("up",!sigCollapsed); sigBtn.setAttribute("aria-expanded",!sigCollapsed);
     });
   }
 

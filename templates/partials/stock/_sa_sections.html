@@ -92,7 +92,7 @@
         <span><i class="sa-lg-c" style="background:var(--s1)"></i>US 10-K</span>
         <span><i class="sa-lg-t" style="border-bottom-color:var(--s2)"></i>Foreign 20-F</span>
         <span><i class="sa-lg-d" style="background:var(--s3)"></i>Europe ESEF</span>
-        <span><i style="background:var(--muted);border-radius:2px"></i>Yahoo statements (secondary source)</span>
+        <span><i style="background:var(--muted);border-radius:var(--r-s)"></i>Yahoo statements (secondary source)</span>
         <span><i class="sa-lg-h"></i>Hollow = accounts older than 15 months</span>
         <span><i class="sa-lg-n1"></i><i class="sa-lg-n2"></i>Marker size = fiscal years measured (a 4/4 record is drawn smaller than 10/10)</span>
         <span id="sa-lg-ghost" hidden>Outline + line = base case before the WACC shift</span>
@@ -225,8 +225,8 @@
         <button class="sa-chip" data-preset="lowbeta" aria-pressed="false" data-tt="The mix that gave the most return per unit of wobble in the past, with its market beta held at 0.6 or less, so the result does not simply come from owning the market. Fitted to history: it flatters the past, which is why the out-of-sample check is shown with it.">Best Sharpe, low market beta</button>
         <button class="sa-chip" data-preset="mine" id="sa-preset-mine" aria-pressed="false" hidden>My saved mix</button>
         <span class="sa-sep" aria-hidden="true"></span>
-        <span class="sa-lens-l"><span class="sa-kicker">Measured in</span><span class="sa-lens-sub">overrides the site currency for this panel</span></span>
-        <span class="sa-seg" id="sa-lens" role="group" aria-label="Measured in — overrides the site currency for this panel"></span>
+        <span class="sa-lens-l"><span class="sa-kicker">Measured in</span><span class="sa-lens-sub">the currency of the whole site, as in the menu</span></span>
+        <span class="sa-seg" id="sa-lens" role="group" aria-label="Measured in: the currency of the whole site"></span>
         <span class="sa-lens-sync" id="sa-lens-sync" aria-live="polite"></span>
         <span class="sa-sep" aria-hidden="true"></span>
         <button class="sa-btn" id="sa-lab-save">Save my mix</button>
@@ -365,7 +365,7 @@
           <div class="sa-details-b">
             <div>
               <h4>Three currencies, one rule</h4>
-              <p><em>accountsCurrency</em> is the currency of the filing: the reverse DCF, the EPV, residual earnings and the WACC are computed in it and never converted. <em>discountCurrency</em> is always the same currency — discounting Swiss-franc cash flows at a euro rate would be wrong. <em>displayCurrency</em>, the header selector, only adds an “≈” equivalent under absolute amounts, with the rate, its date and its source (N/D when no rate is published); ratios and rates carry no currency. In the Lab the measuring currency is part of the return, so prices are converted every day at that day's rate.</p>
+              <p><em>accountsCurrency</em> is the currency of the filing: the reverse DCF, the EPV, residual earnings and the WACC are computed in it and never converted. <em>discountCurrency</em> is always the same currency — discounting Swiss-franc cash flows at a euro rate would be wrong. <em>displayCurrency</em>, the currency of the menu, is the one every amount is shown in, on every page: the figure of the accounts stays in small underneath, with the rate, its date and its source. When no rate is published, the amount stays in its own currency. Ratios and rates carry no currency. In the Lab the measuring currency is part of the return, so prices are converted every day at that day's rate.</p>
               <h4>Equity risk premium and beta</h4>
               <p>Equity risk premium: <span id="sa-mn-erp">Damodaran's implied ERP</span>, one mature-market premium for every currency (no country risk premium yet). Beta: five years of weekly returns in US dollars against the MSCI World (URTH ETF), adjusted towards 1 with Blume's rule, 0.67 × raw + 0.33.</p>
               <h4>Return on invested capital</h4>
@@ -401,7 +401,7 @@
 <aside id="sa-drawer" role="dialog" aria-modal="true" aria-labelledby="sa-dr-title" aria-hidden="true">
   <div class="sa-dr-h">
     <div><div class="sa-kicker" id="sa-dr-kicker">Source</div><div class="sa-dr-t" id="sa-dr-title">—</div></div>
-    <button class="sa-dr-x" id="sa-dr-close" aria-label="Close">✕</button>
+    <button class="xb" id="sa-dr-close" aria-label="Close"></button>
   </div>
   <div class="sa-dr-b" id="sa-dr-body"></div>
 </aside>

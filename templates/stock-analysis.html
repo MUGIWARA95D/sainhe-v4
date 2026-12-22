@@ -125,62 +125,6 @@ if(_TB) _TB.addEventListener("click",function(){setTheme(_H.dataset.theme==="dar
     wm.style.transform="rotate("+(p*720)+"deg)";
   },{passive:true});
 })();
-
-/* ── CI tooltip (floating, event-delegated) ──────── */
-(function(){
-  if(document.getElementById('ci-tip')) return;
-  var tip=document.createElement('div');
-  tip.id='ci-tip';
-  var _txt=document.createElement('span');
-  var _hint=document.createElement('span');
-  _hint.className='ci-hint';
-  tip.appendChild(_txt);
-  tip.appendChild(_hint);
-  document.body.appendChild(tip);
-  var _hideT=null,_tab=null,_row=null;
-  function showTip(ci){
-    clearTimeout(_hideT);
-    _tab=ci.dataset.tab||null; _row=ci.dataset.row||null;
-    _txt.textContent=ci.dataset.tip;
-    if(_tab){
-      _hint.textContent=(window.SAINHE_I18N&&window.SAINHE_I18N.ci_hint)||'→ Click to open Learn panel';
-      _hint.style.display='block';
-    } else {
-      _hint.style.display='none';
-    }
-    tip.classList.add('ci-vis');
-    var r=ci.getBoundingClientRect();
-    tip.style.left=Math.max(8,Math.min(r.left-10,window.innerWidth-260))+'px';
-    tip.style.top=(r.bottom+8)+'px';
-  }
-  function scheduleHide(){
-    clearTimeout(_hideT);
-    _hideT=setTimeout(function(){ tip.classList.remove('ci-vis'); },300);
-  }
-  document.addEventListener('mouseover',function(e){
-    var ci=e.target.classList.contains('ci')?e.target:null;
-    if(ci&&ci.dataset.tip){ showTip(ci); return; }
-    if(tip.contains(e.target)){ clearTimeout(_hideT); return; }
-    scheduleHide();
-  });
-  tip.addEventListener('mouseleave',scheduleHide);
-  function _learnUrl(tab,row){
-    var lang=window.SAINHE_LANG||'en';
-    var base=lang!=='en'?'/'+lang+'/learn':'/learn';
-    return base+'#open-lrn-'+tab+(row?'--'+row:'');
-  }
-  document.addEventListener('click',function(e){
-    var ci=e.target.classList.contains('ci')?e.target:null;
-    if(ci&&ci.dataset.tab){
-      e.stopPropagation();
-      window.location.href=_learnUrl(ci.dataset.tab,ci.dataset.row||null);
-      return;
-    }
-    if(e.target===_hint&&_tab){
-      window.location.href=_learnUrl(_tab,_row);
-    }
-  });
-})();
 </script>
 
 {% include "partials/_swipe_nav.html" %}

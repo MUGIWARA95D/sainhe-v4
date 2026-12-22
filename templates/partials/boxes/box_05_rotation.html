@@ -14,7 +14,7 @@
 .sm-hero-sub{font-size:13px;color:var(--muted);line-height:1.6}
 .sm-hero-chip{
   display:inline-block;font-size:12px;font-weight:700;letter-spacing:.5px;
-  padding:3px 8px;border-radius:3px;text-transform:uppercase;
+  padding:3px 8px;border-radius:var(--r-s);text-transform:uppercase;
 }
 .sm-hero-chip.healthy {background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
 .sm-hero-chip.narrow  {background:var(--orange-bg);color:var(--orange);border:1px solid var(--orange-border)}
@@ -46,7 +46,7 @@
   aspect-ratio:1;
   background:var(--card-alt);
   border:1px solid var(--border-lt);
-  border-radius:8px;
+  border-radius:var(--r);
   padding:9px 10px;
   cursor:pointer;
   position:relative;
@@ -85,7 +85,7 @@
 .sm-c-bot   {display:flex;justify-content:center;align-items:center;gap:4px}
 .sm-sig{
   display:inline-flex;align-items:center;justify-content:center;gap:1px;
-  min-width:28px;height:22px;padding:0 6px;border-radius:3px;
+  min-width:28px;height:22px;padding:0 6px;border-radius:var(--r-s);
   font-size:12px;font-weight:700;font-family:var(--sans);line-height:1;
   text-transform:uppercase;letter-spacing:.5px;
   background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.06);
@@ -136,7 +136,7 @@
 
 .sm-v-alphas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .sm-v-cell{
-  background:rgba(255,255,255,.5);border:1px solid rgba(0,0,0,.07);border-radius:5px;
+  background:rgba(255,255,255,.5);border:1px solid rgba(0,0,0,.07);border-radius:var(--r-s);
   padding:7px 5px;text-align:center;
 }
 [data-theme="dark"] .sm-v-cell{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.08)}
@@ -149,7 +149,7 @@
 
 .sm-v-sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .sm-v-sig{
-  background:rgba(255,255,255,.5);border:1px solid rgba(0,0,0,.07);border-radius:5px;
+  background:rgba(255,255,255,.5);border:1px solid rgba(0,0,0,.07);border-radius:var(--r-s);
   padding:9px 11px;display:flex;flex-direction:column;gap:3px;border-left:3px solid var(--border-lt);
 }
 [data-theme="dark"] .sm-v-sig{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.08)}
@@ -163,7 +163,7 @@
 
 .sm-v-bias{
   font-size:12px;color:var(--p);line-height:1.55;font-style:italic;opacity:.95;
-  padding:8px 11px;background:var(--gold-bg);border-left:3px solid var(--gold);border-radius:5px;
+  padding:8px 11px;background:var(--gold-bg);border-left:3px solid var(--gold);border-radius:var(--r-s);
 }
 
 /* ── Responsive ─────────────────────────────────────────── */
@@ -172,7 +172,7 @@
   .sm-hero-value{font-size:14px}
   #sm-grid-wrap{padding:12px 14px}
   #sm-grid{gap:6px;max-width:none}
-  .sm-cell{padding:6px 7px;border-radius:6px}
+  .sm-cell{padding:6px 7px;border-radius:var(--r-s)}
   .sm-c-name{font-size:10px;letter-spacing:.3px;-webkit-line-clamp:2}
   .sm-c-score-small{font-size:9.5px;padding:2px 4px}
   .sm-c-alpha-big{font-size:16px}
@@ -382,10 +382,10 @@
     // persistence/trend/σ (all of those were derived from a composite that has
     // been retired in favor of independent signals and the AQR-style alpha).
     const meta = el("div", "sm-v-meta");
-    if(cell.close   != null){ const m = el("span"); m.innerHTML = `Close <b>${fmtNum(cell.close)}</b>`; meta.appendChild(m); }
+    if(cell.close   != null){ const m = el("span"); m.innerHTML = `Close <b>${fxSpan(cell.close, cell.cur)}</b>`; meta.appendChild(m); }
     if(cell.chg_pct != null){ const m = el("span"); m.innerHTML = `Today <b>${fmtPct(cell.chg_pct)}</b>`; meta.appendChild(m); }
-    if(cell.dma_200 != null){ const m = el("span"); m.innerHTML = `DMA200 <b>${fmtNum(cell.dma_200)}</b>`; meta.appendChild(m); }
-    if(cell.dma_50  != null){ const m = el("span"); m.innerHTML = `DMA50 <b>${fmtNum(cell.dma_50)}</b>`; meta.appendChild(m); }
+    if(cell.dma_200 != null){ const m = el("span"); m.innerHTML = `DMA200 <b>${fxSpan(cell.dma_200, cell.cur)}</b>`; meta.appendChild(m); }
+    if(cell.dma_50  != null){ const m = el("span"); m.innerHTML = `DMA50 <b>${fxSpan(cell.dma_50, cell.cur)}</b>`; meta.appendChild(m); }
     // RVOL — relative volume vs 20-day average (>1.2 highlighted gold)
     if(cell.rvol    != null){
       const m = el("span");
@@ -472,7 +472,7 @@
       const rb = el("div", "sm-v-regime-narr");
       rb.textContent = rNarr;
       rb.style.cssText = "font-size:10.5px;color:var(--muted);font-style:italic;line-height:1.5;"
-        + "padding:7px 10px;background:var(--card-alt);border-radius:5px;border:1px solid var(--border-lt)";
+        + "padding:7px 10px;background:var(--card-alt);border-radius:var(--r-s);border:1px solid var(--border-lt)";
       v.appendChild(rb);
     }
 

@@ -161,7 +161,7 @@ def _fetch_grid(con: sqlite3.Connection) -> dict:
                s.dma_50, s.dma_200, s.close, s.chg_pct,
                s.ret_1m, s.ret_3m, s.ret_6m, s.ret_1y,
                s.rvol, s.rvol_dir,
-               s.ts_update
+               s.ts_update, ti.devise
         FROM snapshot s
         JOIN ticker_info ti ON ti.ticker = s.ticker
         WHERE ti.type = 'etf_sector' AND ti.actif = 1
@@ -172,7 +172,7 @@ def _fetch_grid(con: sqlite3.Connection) -> dict:
             "dma_50", "dma_200", "close", "chg_pct",
             "ret_1m", "ret_3m", "ret_6m", "ret_1y",
             "rvol", "rvol_dir",
-            "ts_update"]
+            "ts_update", "devise"]
     snap_by_ticker = {r[0]: dict(zip(cols, r)) for r in rows}
 
     # Raw historical values for MFI/OBV comparison displayed in the 3×3 verso
@@ -246,6 +246,7 @@ def _fetch_grid(con: sqlite3.Connection) -> dict:
                 "obv_signal" : obv_sig,
                 # Price context for the verso
                 "close"  : snap.get("close"),
+                "cur"    : snap.get("devise") or "USD",     # quote currency: the page converts to the reader's
                 "chg_pct": snap.get("chg_pct"),
                 "dma_50" : snap.get("dma_50"),
                 "dma_200": snap.get("dma_200"),

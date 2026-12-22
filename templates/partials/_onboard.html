@@ -1,13 +1,13 @@
 <!-- ═══ ONBOARDING — welcome bar + opt-in guided tour + translation hint ══════ -->
 <!-- Layer 1: dismissible bottom bar (first visit only).                        -->
-<!-- Layer 2: spotlight tour, launched only on opt-in or via the header ? pill. -->
+<!-- Layer 2: spotlight tour, launched only on opt-in or from the menu. -->
 <style>
 /* ── Layer 1: welcome bar ─────────────────────────────── */
 #onb-bar{
   position:fixed;left:50%;bottom:76px;transform:translateX(-50%) translateY(140%);
   z-index:8800;max-width:620px;width:calc(100% - 32px);
   background:var(--card);border:1px solid var(--border);border-left:3px solid var(--gold);
-  border-radius:10px;box-shadow:var(--shadow-md);
+  border-radius:var(--r);box-shadow:var(--shadow-md);
   padding:16px 18px;display:flex;flex-direction:column;gap:10px;
   transition:transform .45s cubic-bezier(.4,0,.2,1);opacity:0;
   font-family:var(--sans);
@@ -23,25 +23,22 @@
 .onb-bar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .onb-btn{
   font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;
-  padding:8px 14px;border-radius:6px;border:1px solid var(--border);
+  padding:8px 14px;min-height:44px;border-radius:var(--r);border:1px solid var(--border);
   background:var(--card-alt);color:var(--p);transition:all .15s;white-space:nowrap;
 }
 .onb-btn:hover{border-color:var(--gold);color:var(--h)}
 .onb-btn.primary{background:var(--gold);border-color:var(--gold);color:#fff}
 [data-theme="dark"] .onb-btn.primary,[data-theme="dark"] .onb-btn.primary:hover{color:#2E1608}
 .onb-btn.primary:hover{filter:brightness(1.06);color:#fff}
-.onb-x{background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;
-  line-height:1;padding:4px 6px;border-radius:5px}
-.onb-x:hover{color:var(--h);background:var(--hover)}
 .onb-trans{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);
   border-top:1px dashed var(--border);padding-top:10px;line-height:1.45}
 .onb-trans b{color:var(--h)}
 
 /* ── Layer 2: spotlight tour ──────────────────────────── */
 #onb-hole{
-  position:fixed;border-radius:8px;pointer-events:none;z-index:9400;
+  position:fixed;border-radius:var(--r);pointer-events:none;z-index:9400;
   box-shadow:0 0 0 9999px rgba(20,15,8,.64);
-  transition:all .28s cubic-bezier(.4,0,.2,1);opacity:0;
+  transition:opacity .2s;opacity:0;
 }
 #onb-ov.on #onb-hole{opacity:1}
 #onb-ov{position:fixed;inset:0;z-index:9390;display:none}
@@ -52,7 +49,7 @@
   bottom:76px;left:50%;transform:translateX(-50%);
   width:calc(100% - 32px);max-width:420px;
   background:var(--card);border:1px solid var(--border);border-top:3px solid var(--gold);
-  border-radius:10px;box-shadow:var(--shadow-md);padding:16px 18px;
+  border-radius:var(--r);box-shadow:var(--shadow-md);padding:16px 18px;
   font-family:var(--sans);opacity:0;transition:opacity .2s;
 }
 #onb-ov.on #onb-tip{opacity:1}
@@ -72,8 +69,7 @@
   .onb-bar-row{gap:8px}
   .onb-bar-txt{font-size:13px;line-height:1.35}
   .onb-long{display:none}
-  .onb-btn{padding:0 14px;min-height:40px}
-  .onb-x{min-width:40px;min-height:40px;font-size:20px}
+  .onb-btn{padding:0 14px;min-height:44px}
   .onb-trans{font-size:12px;padding-top:6px}
 }
 </style>
@@ -83,7 +79,7 @@
     <div class="onb-bar-txt"><b>New to SAINHE?</b> <span class="onb-long">Take a </span>30-second tour<span class="onb-long"> of the dashboard</span>.</div>
     <div class="onb-bar-actions">
       <button class="onb-btn primary" id="onb-start">Quick tour</button>
-      <button class="onb-x" id="onb-dismiss" aria-label="Dismiss">&times;</button>
+      <button class="xb" id="onb-dismiss" aria-label="Dismiss"></button>
     </div>
   </div>
   <div class="onb-trans" id="onb-trans" style="display:none">
@@ -94,7 +90,7 @@
 
 <div id="onb-ov" aria-hidden="true">
   <div id="onb-hole"></div>
-  <div id="onb-tip" role="dialog" aria-label="Guided tour step">
+  <div id="onb-tip" role="dialog" aria-modal="true" aria-label="Guided tour step">
     <div class="onb-tip-step" id="onb-step"></div>
     <div class="onb-tip-title" id="onb-title"></div>
     <div class="onb-tip-body" id="onb-body"></div>
@@ -122,11 +118,11 @@
   //    a step never highlights "nothing" when its primary target is hidden
   //    (e.g. .hdr-nav is display:none on mobile -> fall back to the Menu button).
   var STEPS = [
-    {sels:["#dd-cur"], menu:true, title:"Display currency", body:"Switch prices between USD, EUR, CHF and HKD here. Everything is stored in USD and converted on the fly."},
-    {sels:[".ci",".bib-wrap",".box-info-btn"], title:"The (i) marks", body:"Spot an italic (i) next to a metric? Click it to jump to the Learn page, right at the explanation for that exact signal."},
+    {sels:["#dd-cur"], menu:true, title:"Display currency", body:"Choose USD, EUR, CHF or HKD here, in the menu. Every price and amount on the four pages follows, converted at the latest exchange rate."},
+    {sels:[".ci",".bib-wrap",".box-info-btn"], title:"The (i) marks", body:"An italic (i) stands next to a section or a metric. Click or tap it: a short explanation opens. For a metric, Read more leads to its full explanation on the Learn page."},
     {sels:["#page-dots"], title:"Navigate between pages", body:"There are 4 pages: Dashboard, Stock Analysis, Learn and Contact. Once the tour is closed: on mobile, swipe left or right anywhere on the page; on desktop, press the arrow keys or drag horizontally. The blue dot shows where you are - tap any dot to jump directly."},
     {sels:['a.hero-chip[href="/learn"]','a[href="/learn"]'], title:"Start with Learn", body:"New to markets? Learn explains every concept on the site in plain language. Look for the read-more links."},
-    {sels:["#onb-help"], menu:true, title:"Replay anytime", body:"Click the ? button up here whenever you want to take this tour again."}
+    {sels:["#onb-help"], menu:true, title:"Replay anytime", body:"Open the menu and choose Guided tour whenever you want to take this tour again."}
   ];
 
   // ── Pick the first selector that resolves to a *visible* element ──────────
@@ -136,7 +132,7 @@
       for(var j=0;j<nodes.length;j++){
         var n = nodes[j];
         var r = n.getBoundingClientRect();
-        if(r.width > 0 && r.height > 0) return n;
+        if(r.width > 0 && r.height > 0 && getComputedStyle(n).visibility !== "hidden") return n;
       }
     }
     return null;
@@ -168,9 +164,10 @@
 
   // ── Layer 2: spotlight tour ────────────────────────────
   function startTour(){
+    window._sainheMenu(false);                // the menu hides the page dots: a step of the tour
     window.scrollTo({top:0, behavior:"instant"});
     // Keep only steps whose target is *visible* in the current viewport/layout.
-    active = STEPS.filter(function(s){ return s.menu || firstVisible(s.sels) !== null; });
+    active = STEPS.filter(function(s){ return s.menu || s.sels[0] === ".ci" && document.querySelector(".ci,.bib-wrap") || firstVisible(s.sels) !== null; });
     if(!active.length) return;
     idx = 0;
     ov.classList.add("on"); ov.setAttribute("aria-hidden","false");
@@ -179,8 +176,9 @@
     document.addEventListener("keydown", onKey);
   }
   function endTour(){
-    ov.classList.remove("on"); ov.setAttribute("aria-hidden","true");
-    window._sainheMenu(false);
+    ov.classList.remove("on"); ov.setAttribute("aria-hidden","true"); target = null;
+    try{ document.documentElement.dataset.ci = localStorage.getItem("sainhe_ci") || "on"; }catch(e){}
+    window._sainheMenu(false); document.getElementById("mb").focus({preventScroll:true});
     document.removeEventListener("keydown", onKey);
   }
   function onKey(e){
@@ -196,43 +194,42 @@
       d.appendChild(dot);
     });
   }
-  function showStep(){
-    var step = active[idx];
-    window._sainheMenu(!!step.menu);          // two steps show a control of the menu panel
-    var el = firstVisible(step.sels);
-    // Element became hidden between filter and display (e.g. resize): skip
-    if(!el){ next(); return; }
-    // Hide the spotlight rectangle while we (re)measure — never highlight (0,0,0,0)
-    hole.style.opacity = "0";
-    el.scrollIntoView({block:"center", behavior:"smooth"});
-
-    function paint(){
-      var r = el.getBoundingClientRect();
-      if(r.width <= 0 || r.height <= 0){
-        // Target collapsed; skip rather than highlight empty space
-        hole.style.opacity = "0"; next(); return;
-      }
-      var pad = 6;
-      hole.style.top    = (r.top - pad) + "px";
-      hole.style.left   = (r.left - pad) + "px";
-      hole.style.width  = (r.width + pad*2) + "px";
-      hole.style.height = (r.height + pad*2) + "px";
-      hole.style.opacity = "1";
-
-      document.getElementById("onb-step").textContent = "Step " + (idx+1) + " of " + active.length;
-      document.getElementById("onb-title").textContent = step.title;
-      document.getElementById("onb-body").textContent  = step.body;
-      document.getElementById("onb-back").style.visibility = idx===0 ? "hidden" : "visible";
-      document.getElementById("onb-next").textContent = idx===active.length-1 ? "Done" : "Next";
-      renderDots();
-
-      // Tooltip is CSS-anchored to bottom-centre — no JS positioning needed.
+  /* The spotlight follows its target, frame by frame: smooth scrolling, the menu sliding in, a rotated phone or a
+     block that grows while loading can no longer leave it beside or outside the screen (22 Dec 2026). */
+  var target = null, seen = null;
+  function follow(){
+    if(!target || !ov.classList.contains("on")) return;
+    if(!target.isConnected) target = firstVisible(active[idx].sels);
+    var r = target && target.getBoundingClientRect(), now = r && [r.top, r.left, r.width, r.height],
+        still = now && seen && now.every(function(v,i){ return Math.abs(v - seen[i]) < 1.5; });
+    if(r && r.width > 0){
+      hole.style.top = (r.top - 6) + "px"; hole.style.left = (r.left - 6) + "px";
+      hole.style.width = (r.width + 12) + "px"; hole.style.height = (r.height + 12) + "px";
     }
-
-    // Measure twice: once after smooth-scroll settles, once a tick later for
-    // any layout pass (header animation, sticky elements).
-    setTimeout(paint, 280);
-    setTimeout(paint, 520);
+    hole.style.opacity = still && r.width > 0 ? "1" : "0";     // shown once the target stands still
+    seen = now;
+    requestAnimationFrame(follow);
+  }
+  function showStep(){
+    var step = active[idx], inMenu = !!step.menu;
+    window._sainheMenu(inMenu);               // two steps show a control of the menu panel
+    if(!inMenu && document.documentElement.dataset.ci === "off" && step.sels[0] === ".ci") document.documentElement.dataset.ci = "on";   // for the tour only
+    var el = firstVisible(step.sels), running = !!target;
+    if(!el){ next(); return; }                // hidden between filter and display (e.g. resize): skip
+    target = el; seen = null;
+    // the target goes to the free part of the screen, above the text of the tour; a fixed one does not move
+    document.getElementById("onb-step").textContent = "Step " + (idx+1) + " of " + active.length;
+    document.getElementById("onb-title").textContent = step.title;
+    document.getElementById("onb-body").textContent  = step.body;
+    document.getElementById("onb-back").style.visibility = idx===0 ? "hidden" : "visible";
+    document.getElementById("onb-next").textContent = idx===active.length-1 ? "Done" : "Next";
+    renderDots();
+    var r = el.getBoundingClientRect(), tall = tip.offsetHeight;
+    tip.style.bottom = el.closest("#page-dots") ? (innerHeight - r.top + 18) + "px" : "";
+    var box = el.closest("#nav-panel"), free = innerHeight - tall - 90, by = r.top + r.height / 2 - Math.max(80, free / 2);
+    if(!el.closest("#page-dots,#hdr")) (box || window).scrollBy({top: by, behavior: "instant"});
+    if(!running) requestAnimationFrame(follow);
+    document.getElementById("onb-next").focus({preventScroll:true});
   }
   function next(){ if(idx >= active.length-1){ endTour(); } else { idx++; showStep(); } }
   function prev(){ if(idx > 0){ idx--; showStep(); } }
@@ -247,7 +244,7 @@
     clearTimeout(_rzt);
     _rzt = setTimeout(function(){
       var currentTitle = active[idx] && active[idx].title;
-      active = STEPS.filter(function(s){ return s.menu || firstVisible(s.sels) !== null; });
+      active = STEPS.filter(function(s){ return s.menu || s.sels[0] === ".ci" && document.querySelector(".ci,.bib-wrap") || firstVisible(s.sels) !== null; });
       if(!active.length){ endTour(); return; }
       var newIdx = active.findIndex(function(s){ return s.title === currentTitle; });
       idx = newIdx >= 0 ? newIdx : Math.min(idx, active.length - 1);

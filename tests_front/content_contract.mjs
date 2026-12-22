@@ -7,7 +7,7 @@
  * fold, then everything a reader can meet is listed:
  *   text     every block of text, hidden or folded ones included
  *   control  buttons, fields, sliders, choices (by label)
- *   tip      tooltips and accessibility labels (title, aria-label, data-tt, alt)
+ *   tip      tooltips and accessibility labels (title, aria-label, data-tt, data-tip, alt)
  *   link     link targets; anchor: every #id a link on the site points to
  *   meta     title, description, canonical
  *   string   sentences written inside the scripts: shown only in some states (errors, tips, descriptions)
@@ -89,8 +89,8 @@ async function collect() {
   document.querySelectorAll("button,input,select,textarea,[role=button],summary,option").forEach((e) => { if (skip(e)) return;
     const l = clean(e.getAttribute("aria-label") || (e.labels && e.labels[0] && e.labels[0].textContent) || e.textContent || e.id);
     out.control.push((e.type && e.tagName === "INPUT" ? e.type : e.tagName.toLowerCase()) + ": " + l); });
-  document.querySelectorAll("[title],[aria-label],[data-tt],[alt]").forEach((e) => { if (skip(e)) return;
-    ["title", "aria-label", "data-tt", "alt"].forEach((a) => { const v = clean(e.getAttribute(a)); if (v.length > 2) out.tip.push(v); }); });
+  document.querySelectorAll("[title],[aria-label],[data-tt],[data-tip],[alt]").forEach((e) => { if (skip(e)) return;
+    ["title", "aria-label", "data-tt", "data-tip", "alt"].forEach((a) => { const v = clean(e.getAttribute(a)); if (v.length > 2) out.tip.push(v); }); });
   document.querySelectorAll("a[href]").forEach((e) => { if (skip(e)) return; const h = e.getAttribute("href"); if (h && h !== "#") out.link.push(h); });
   document.querySelectorAll("[id]").forEach((e) => out.anchor.push(e.id));
   out.meta.push("title: " + document.title);

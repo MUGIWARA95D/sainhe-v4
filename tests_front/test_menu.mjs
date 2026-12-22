@@ -36,15 +36,15 @@ async function run(name, w, h) {
     });
     await tryIt("open", async () => {
       await open("/"); await click("#mb");
-      const r = await js(`const p=q("#nav-panel"),b=p.getBoundingClientRect();return{open:${isOpen},ex:q("#mb").getAttribute("aria-expanded"),lab:q("#mb").getAttribute("aria-label"),right:Math.round(document.documentElement.clientWidth-b.right),vis:a("#nav-panel li a").filter(vis).length,main:q("#main").inert,hero:q("#hero").closest("[inert]")!==null,small:a("#nav-panel a,#nav-panel button").filter(vis).filter(e=>e.getBoundingClientRect().height<44).map(e=>e.textContent.trim()),wide:p.scrollWidth-p.clientWidth,cur:a("#nav-panel [aria-current=page]").map(e=>e.textContent.trim()).join()}`);
-      ok("click: open on the right, 23 sections visible at once, page behind out of reach", r.open && r.ex === "true" && r.lab === "Close menu" && r.right === 0 && r.vis === 23 && r.main && r.hero && !r.small.length && r.wide <= 0, r);
+      const r = await js(`const p=q("#nav-panel"),b=p.getBoundingClientRect();return{open:${isOpen},ex:q("#mb").getAttribute("aria-expanded"),lab:document.activeElement.getAttribute("aria-label"),cross:Math.round(b.right-q("#np-x").getBoundingClientRect().right),top:document.elementFromPoint(b.x+40,30).closest("#nav-panel")!==null,right:Math.round(document.documentElement.clientWidth-b.right),vis:a("#nav-panel li a").filter(vis).length,main:q("#main").inert,hero:q("#hero").closest("[inert]")!==null,small:a("#nav-panel a,#nav-panel button").filter(vis).filter(e=>e.getBoundingClientRect().height<44).map(e=>e.textContent.trim()),wide:p.scrollWidth-p.clientWidth,cur:a("#nav-panel [aria-current=page]").map(e=>e.textContent.trim()).join()}`);
+      ok("click: open on the right, its cross in its own corner and nothing over it, 23 sections visible at once, page behind out of reach", r.open && r.ex === "true" && r.lab === "Close menu" && r.right === 0 && r.cross < 40 && r.top && r.vis === 23 && r.main && r.hero && !r.small.length && r.wide <= 0, r);
       ok("the current page is marked", r.cur === "Dashboard", r.cur);
-      const f = []; for (let i = 0; i < 45; i++) { await key("Tab"); f.push(await js(`const e=document.activeElement;return e===document.body||!!e.closest("#hdr,#nav-panel")`)); }
-      ok("Tab stays in the header and the panel", f.every(Boolean), f);
+      const f = []; for (let i = 0; i < 45; i++) { await key("Tab"); f.push(await js(`const e=document.activeElement;return e===document.body||!!e.closest("#nav-panel")`)); }
+      ok("Tab stays in the panel", f.every(Boolean), f);
       const y = await js("return location.pathname"); await js(`document.activeElement.blur()`); await key("ArrowRight"); await sleep(600);
       ok("an arrow key does not change the page under the open menu", (await js("return location.pathname")) === y && (await js(`return ${isOpen}`)));
       await key("Escape"); ok("Escape closes it and gives the focus back to the button", await js(`return !${isOpen}&&document.activeElement===q("#mb")&&!q("#main").inert&&q("#nav-panel").inert`), await js("return document.activeElement.id"));
-      await key("Enter"); ok("Enter opens it", await js(`return ${isOpen}`)); await click("#mb"); ok("the button closes it", !(await js(`return ${isOpen}`)));
+      await key("Enter"); ok("Enter opens it", await js(`return ${isOpen}`)); await click("#np-x"); ok("the cross closes it", !(await js(`return ${isOpen}`)));
       if (w > 800) { await click("#mb"); for (const type of ["mousePressed", "mouseReleased"]) await s("Input.dispatchMouseEvent", { type, x: 200, y: 500, button: "left", clickCount: 1 }); await sleep(400); ok("a click beside it closes it", !(await js(`return ${isOpen}`))); }
     });
     await tryIt("same page", async () => { await open("/"); await click("#mb"); await click('#nav-panel a[href="/#nav-rotation"]'); await sleep(1800);
@@ -60,7 +60,7 @@ async function run(name, w, h) {
       await open(path); await js(`localStorage.sainhe_theme="light"`); await open(path); await click("#mb"); await click("#np-theme button[data-theme-set=dark]");
       ok(`${path}: theme from the panel, kept`, await js(`return document.documentElement.dataset.theme==="dark"&&localStorage.sainhe_theme==="dark"&&q("#np-theme [data-theme-set=dark]").getAttribute("aria-pressed")==="true"`));
       await click('#dd-cur [data-cur="CHF"]'); ok(`${path}: currency from the panel, kept`, await js(`return window.SAINHE_CUR==="CHF"&&localStorage.sainhe_currency==="CHF"&&q('#dd-cur [data-cur="CHF"]').getAttribute("aria-pressed")==="true"`));
-      const was = await js("return document.documentElement.dataset.ci"); await click("#ci-tgl"); ok(`${path}: the (i) marks switch off and on`, (await js("return document.documentElement.dataset.ci")) !== was, was); await click("#ci-tgl");
+      const seen = `return getComputedStyle(document.body.appendChild(Object.assign(document.createElement("span"),{className:"ci"}))).visibility+document.documentElement.dataset.ci`; await click("#np-ci [data-ci-set=off]"); const off = await js(seen); await click("#np-ci [data-ci-set=on]"); const on = await js(seen); ok(`${path}: the (i) marks hide and come back`, off === "hiddenoff" && on === "visibleon", [off, on]);
       await js("localStorage.clear();localStorage.sainhe_onboarded='1'"); } });
     await tryIt("tour", async () => { await open("/"); await click("#mb"); await click("#onb-help"); await sleep(900); const r = await js(`return{on:q("#onb-ov").classList.contains("on"),n:q("#onb-step").textContent,body:q("#onb-body").textContent,hole:q("#onb-hole").getBoundingClientRect().toJSON(),cur:q("#dd-cur").getBoundingClientRect().toJSON(),vis:vis(q("#dd-cur"))||${isOpen}}`);
       ok("the guided tour starts from the panel and shows the currency where it now is", r.on && /of 5/.test(r.n) && Math.abs(r.hole.x + 6 - r.cur.x) < 3 && Math.abs(r.hole.y + 6 - r.cur.y) < 3 && r.vis, r);

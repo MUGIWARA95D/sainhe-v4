@@ -105,25 +105,25 @@
             <div style="color:var(--b2);font-size:1rem">Your money earns interest — then that interest earns more.</div>
           </div>
 
-          <div style="background:#1A0C05;border:1px solid rgba(109,184,223,.18);border-radius:16px;padding:1.6rem 1.8rem 1.2rem;box-shadow:0 24px 64px rgba(0,0,0,.45)">
+          <div style="background:#1A0C05;border:1px solid rgba(109,184,223,.18);border-radius:var(--r-l);padding:1.6rem 1.8rem 1.2rem;box-shadow:0 24px 64px rgba(0,0,0,.45)">
 
             <!-- Legend -->
             <div style="display:flex;gap:1.6rem;margin-bottom:1.2rem;flex-wrap:wrap">
               <div style="display:flex;align-items:center;gap:.45rem">
-                <div style="width:10px;height:10px;border-radius:2px;background:rgba(109,184,223,.72);flex-shrink:0"></div>
+                <div style="width:10px;height:10px;border-radius:3px;background:rgba(109,184,223,.72);flex-shrink:0"></div>
                 <span style="color:#DCCBB0;font-size:.875rem">Initial Investment</span>
               </div>
               <div style="display:flex;align-items:center;gap:.45rem">
-                <div style="width:10px;height:10px;border-radius:2px;background:rgba(109,184,223,.36);flex-shrink:0"></div>
+                <div style="width:10px;height:10px;border-radius:3px;background:rgba(109,184,223,.36);flex-shrink:0"></div>
                 <span style="color:#DCCBB0;font-size:.875rem">Interest Earned</span>
               </div>
               <div style="display:flex;align-items:center;gap:.45rem">
-                <div style="width:10px;height:10px;border-radius:2px;background:rgba(191,223,240,.28);flex-shrink:0"></div>
+                <div style="width:10px;height:10px;border-radius:3px;background:rgba(191,223,240,.28);flex-shrink:0"></div>
                 <span style="color:#DCCBB0;font-size:.875rem">Interest on Interest</span>
               </div>
             </div>
 
-            <svg viewBox="0 0 700 285" xmlns="http://www.w3.org/2000/svg" class="ci-curve" role="img" style="width:100%;display:block" aria-label="Compound interest stacked area chart — $10,000 at 8% over 30 years">
+            <svg viewBox="0 0 700 285" xmlns="http://www.w3.org/2000/svg" class="ci-curve" role="img" style="width:100%;display:block" aria-label="Compound interest stacked area chart — 10,000 at 8% over 30 years">
 
               <!-- Grid (horizontal) -->
               <line x1="70" y1="250" x2="650" y2="250" stroke="rgba(251,243,226,.14)" stroke-width="1"/>
@@ -133,11 +133,11 @@
               <line x1="70" y1="65"  x2="650" y2="65"  stroke="rgba(251,243,226,.05)" stroke-width="1" stroke-dasharray="3,6"/>
 
               <!-- Y labels -->
-              <text x="62" y="253" fill="#DCCBB0" font-size="9" text-anchor="end" font-family="monospace">$0</text>
-              <text x="62" y="203" fill="#DCCBB0" font-size="9" text-anchor="end" font-family="monospace">$25k</text>
-              <text x="62" y="158" fill="#DCCBB0" font-size="9" text-anchor="end" font-family="monospace">$50k</text>
-              <text x="62" y="113" fill="#DCCBB0" font-size="9" text-anchor="end" font-family="monospace">$75k</text>
-              <text x="62" y="68"  fill="#DCCBB0" font-size="9" text-anchor="end" font-family="monospace">$100k</text>
+              <text x="62" y="253" fill="#DCCBB0" font-size="9" text-anchor="end" font-family="monospace"><tspan data-cur-name>USD</tspan> 0</text>
+              <text x="62" y="203" fill="#DCCBB0" font-size="9" text-anchor="end" font-family="monospace"><tspan data-cur-name>USD</tspan> 25k</text>
+              <text x="62" y="158" fill="#DCCBB0" font-size="9" text-anchor="end" font-family="monospace"><tspan data-cur-name>USD</tspan> 50k</text>
+              <text x="62" y="113" fill="#DCCBB0" font-size="9" text-anchor="end" font-family="monospace"><tspan data-cur-name>USD</tspan> 75k</text>
+              <text x="62" y="68"  fill="#DCCBB0" font-size="9" text-anchor="end" font-family="monospace"><tspan data-cur-name>USD</tspan> 100k</text>
 
               <!-- Area 1 — Initial Investment ($10k, constant) -->
               <!-- y = 250 − (10000/105000)×235 ≈ 227 -->
@@ -192,13 +192,13 @@
 
               <!-- Value callouts -->
               <rect x="222" y="185" width="40" height="13" rx="3" fill="rgba(26,12,5,.92)" stroke="rgba(109,184,223,.28)" stroke-width=".7"/>
-              <text x="242" y="195" fill="#DCCBB0" font-size="8.5" text-anchor="middle" font-family="monospace">$21.6k</text>
+              <text x="242" y="195" fill="#DCCBB0" font-size="8.5" text-anchor="middle" font-family="monospace"><tspan data-cur-name>USD</tspan> 21.6k</text>
 
               <rect x="415" y="129" width="40" height="13" rx="3" fill="rgba(26,12,5,.92)" stroke="rgba(109,184,223,.28)" stroke-width=".7"/>
-              <text x="435" y="139" fill="#DCCBB0" font-size="8.5" text-anchor="middle" font-family="monospace">$46.6k</text>
+              <text x="435" y="139" fill="#DCCBB0" font-size="8.5" text-anchor="middle" font-family="monospace"><tspan data-cur-name>USD</tspan> 46.6k</text>
 
               <rect x="571" y="9"  width="47" height="13" rx="3" fill="rgba(109,184,223,.22)" stroke="rgba(109,184,223,.48)" stroke-width=".8"/>
-              <text x="594" y="19" fill="#6DB8DF" font-size="8.5" text-anchor="middle" font-family="monospace" font-weight="600">$100.6k</text>
+              <text x="594" y="19" fill="#6DB8DF" font-size="8.5" text-anchor="middle" font-family="monospace" font-weight="600"><tspan data-cur-name>USD</tspan> 100.6k</text>
 
               <!-- Acceleration annotation -->
               <text class="ci-note" x="485" y="96"  fill="#DCCBB0" font-size="8.5" font-style="italic" text-anchor="middle">growth</text>
@@ -229,8 +229,8 @@
 
             <!-- Footer strip -->
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.9rem;padding-top:.8rem;border-top:1px solid rgba(109,184,223,.1);flex-wrap:wrap;gap:.5rem">
-              <span style="color:#DCCBB0;font-size:.875rem">$10,000 invested once at 8% per year</span>
-              <span style="color:#6DB8DF;font-size:.95rem;font-weight:600;font-family:monospace">$100,627 after 30 years &rarr; ×10</span>
+              <span style="color:#DCCBB0;font-size:.875rem"><span data-cur-name>USD</span> 10,000 invested once at 8% per year</span>
+              <span style="color:#6DB8DF;font-size:.95rem;font-weight:600;font-family:monospace"><span data-cur-name>USD</span> 100,627 after 30 years &rarr; ×10</span>
             </div>
           </div>
 
@@ -246,7 +246,7 @@
 
           <div class="gr-card">
             <div class="gr-title">Consistency</div>
-            <div class="gr-body">Investing $200 every month removes the timing decision and keeps you invested through every phase. With the same sum available today, investing it at once has historically ended higher about two times in three, because markets rise more often than they fall (Vanguard, 2012 and 2023); regular investing trades some of that return for less regret.</div>
+            <div class="gr-body">Investing <span data-cur-name>USD</span> 200 every month removes the timing decision and keeps you invested through every phase. With the same sum available today, investing it at once has historically ended higher about two times in three, because markets rise more often than they fall (Vanguard, 2012 and 2023); regular investing trades some of that return for less regret.</div>
           </div>
 
           <div class="gr-card">
@@ -764,7 +764,7 @@ window.addEventListener('resize', function() {
 
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Currency switcher</div>
-              <div class="lrn-panel-row-val">The dropdown in the top-right of the navigation bar — labelled <strong>USD</strong>, <strong>EUR</strong>, <strong>CHF</strong> or <strong>HKD</strong> — converts all displayed prices into your preferred currency. Your choice is saved in your browser and persists across sessions.<br><br> <strong>What changes:</strong> any index or portfolio position whose native currency is USD, EUR, CHF or HKD. Switch to EUR and the S&amp;P 500 recalculates in real time using an FX rate refreshed every 6 hours.<br><br> <strong>What does not change:</strong> indices priced in JPY, GBP, AUD, CHF, CAD, and similar currencies. Their value appears in native units with a small currency badge — e.g. <code>38,572 JPY</code>. No conversion is applied because their FX rates are outside the standard pipeline scope.<br><br> <strong>Dimensionless instruments (VIX, DXY, TNX, IRX) never show a currency symbol.</strong> VIX is a volatility index in “points”, DXY is a ratio, TNX and IRX are yield percentages. They are not prices and have no currency to display or convert. The absence of a symbol is deliberate — it tells you at a glance that you are looking at an indicator, not a traded price.</div>
+              <div class="lrn-panel-row-val">The four buttons at the top of the menu — <strong>USD</strong>, <strong>EUR</strong>, <strong>CHF</strong> and <strong>HKD</strong> — set the currency of every price and amount on the four pages. Your choice is saved in your browser and persists across sessions.<br><br> <strong>What changes:</strong> every amount, written the same way everywhere: the code of the currency, then the number, e.g. <code>CHF 296.32</code> or <code>CHF 5.85 tn</code>. Portfolio prices, sector funds, company cards, company files, the Lab and the central-bank balance sheets all use the same exchange rates.<br><br> <strong>What does not change:</strong> index levels. A level is a number of points, not an amount: the Nikkei 225 stays at <code>38,572</code>, with a small badge for the currency of its companies. Exchange rates such as USD/JPY stay as quoted too, and an amount without a published rate stays in its own currency.<br><br> <strong>Dimensionless instruments (VIX, DXY, TNX, IRX) never show a currency symbol.</strong> VIX is a volatility index in “points”, DXY is a ratio, TNX and IRX are yield percentages. They are not prices and have no currency to display or convert. The absence of a symbol is deliberate — it tells you at a glance that you are looking at an indicator, not a traded price.</div>
             </div>
 
             <div class="lrn-panel-row">
@@ -818,12 +818,12 @@ window.addEventListener('resize', function() {
 
             <div class="lrn-panel-row" id="lrn-row-price">
               <div class="lrn-panel-row-lbl">Price &amp; % Day</div>
-              <div class="lrn-panel-row-val"><strong>Price</strong> — the most recent adjusted closing value of the index or the ETF that tracks it, displayed in your selected currency.<br><br><strong>% Day</strong> — the percentage it moved on the most recent trading day. <span class="t-up">Blue + plus</span> means it rose, <span class="t-dn">brown + minus</span> means it fell. A day of −3% or more is considered a significant drop worthy of investigation.</div>
+              <div class="lrn-panel-row-val"><strong>Price</strong> — the most recent adjusted closing value of the index or the ETF that tracks it, in points: an index level is not an amount, so it is never converted.<br><br><strong>% Day</strong> — the percentage it moved on the most recent trading day. <span class="t-up">Blue + plus</span> means it rose, <span class="t-dn">brown + minus</span> means it fell. A day of −3% or more is considered a significant drop worthy of investigation.</div>
             </div>
 
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Currency display</div>
-              <div class="lrn-panel-row-val">The Price column uses three distinct display formats, each carrying a precise meaning:<br><br> <strong>Symbol + number</strong> (<code>$ 6,152</code> / <code>€ 5,634</code> / <code>HK$ 48,122</code>) — a price in your selected display currency. Applies to all indices whose native currency is USD, EUR, CHF or HKD. Switching the currency dropdown in the header reconverts every such row instantly.<br><br> <strong>Native value + badge</strong> (e.g. <code>38,572 <span class="idx-cur-badge">JPY</span></code>) — the raw native price with a currency code pill. Applies to indices priced outside the conversion scope: JPY, GBP, AUD, CHF, CAD, CNY… Switching to EUR or USD has no effect on these rows — the badge is a visual reminder of that.<br><br> <strong>Plain number, no symbol</strong> (e.g. <code>17.32</code>) — applies exclusively to dimensionless instruments: VIX, DXY, TNX, IRX. These measure volatility, dollar strength, and yield percentages — not prices. The complete absence of a currency indicator is intentional and informative.</div>
+              <div class="lrn-panel-row-val">The Price column uses two display formats, each carrying a precise meaning:<br><br> <strong>Level + badge</strong> (e.g. <code>38,572 <span class="idx-cur-badge">JPY</span></code>) — the level of a share index, in points, with the currency of its companies. Changing the currency in the menu has no effect on these rows: a level is not an amount, and converting it would make it impossible to recognise.<br><br> <strong>Plain number, no symbol</strong> (e.g. <code>17.32</code>) — applies exclusively to dimensionless instruments: VIX, DXY, TNX, IRX. These measure volatility, dollar strength, and yield percentages — not prices. The complete absence of a currency indicator is intentional and informative.</div>
             </div>
 
             <div class="lrn-panel-row">
@@ -1097,9 +1097,9 @@ window.addEventListener('resize', function() {
           <div class="lrn-ci-callout" id="lrn-row-ci">
             <div class="lrn-ci-callout-body">
               Each <span style="display:inline-flex;align-items:center;justify-content:center;font-style:italic;font-weight:700;font-family:Georgia,serif;font-size:12px;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--cs);color:var(--cs);line-height:1;flex-shrink:0;vertical-align:middle">i</span>
-              badge on the dashboard shows a short source note on hover.
-              <strong>Click</strong> it to jump directly to the relevant section here — the matching row highlights automatically.
-              Toggle all badges using the <code>i</code> pill in the dashboard header.
+              badge shows a short explanation on hover. <strong>Click or tap</strong> it to keep the explanation open;
+              <strong>Read more</strong> then leads to the relevant section here, and the matching row highlights automatically.
+              Show or hide all badges in the menu, under <strong>(i) marks</strong>.
             </div>
           </div>
 
@@ -1305,7 +1305,7 @@ window.addEventListener('resize', function() {
             </div>
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Currencies</div>
-              <div class="lrn-panel-row-val">Valuations are computed in the currency of each company's accounts — Swiss-franc cash flows are discounted at a Swiss-franc rate. The currency selector in the header only adds an "≈" equivalent under prices and amounts, with the rate, its date and its source. In the Lab the currency you measure in is part of the return, so prices are converted every day there.</div>
+              <div class="lrn-panel-row-val">Valuations are computed in the currency of each company's accounts — Swiss-franc cash flows are discounted at a Swiss-franc rate. Amounts are then shown in the currency you chose in the menu, with the amount of the accounts in small underneath, and the rate, its date and its source. In the Lab the currency you measure in is part of the return, so prices are converted every day there.</div>
             </div>
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">What it doesn't do</div>
@@ -1399,11 +1399,11 @@ window.addEventListener('resize', function() {
             </div>
             <div class="lrn-panel-row" id="lrn-row-sa-audit">
               <div class="lrn-panel-row-lbl">The audit trail</div>
-              <div class="lrn-panel-row-val">Every underlined figure opens its source: formula with the numbers in, each input, the XBRL tag and the filing. The panel states the currency rule at the top: computed in the currency of the accounts, with the site currency shown for reference, the exchange rate, its date and its source.</div>
+              <div class="lrn-panel-row-val">Every underlined figure opens its source: formula with the numbers in, each input, the XBRL tag and the filing. The panel states the currency rule at the top: shown in your currency, computed in the currency of the accounts, with the exchange rate, its date and its source.</div>
             </div>
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Ten years of accounts</div>
-              <div class="lrn-panel-row-val">Revenue, free cash flow after stock-based pay, ROIC against today's WACC and gross margin, on one common window. Historical series stay in the currency of the accounts — converting ten years at today's exchange rate would invent growth that never happened.</div>
+              <div class="lrn-panel-row-val">Revenue, free cash flow after stock-based pay, ROIC against today's WACC and gross margin, on one common window. All years are shown in your currency at one single rate, today's: the growth you read stays exactly the growth of the accounts, without the exchange-rate moves of the past.</div>
             </div>
           </div>
         </div>
@@ -1440,7 +1440,7 @@ window.addEventListener('resize', function() {
             </div>
             <div class="lrn-panel-row" id="lrn-row-sa-lens">
               <div class="lrn-panel-row-lbl">Measured in</div>
-              <div class="lrn-panel-row-val">The site currency sets the default; the Lab's own selector overrides it for this panel only. A Swiss investor in Apple earns Apple's return plus the dollar's move against the franc — so prices are converted every day at that day's rate (Yahoo Finance; the Federal Reserve's H.10 series before 2004 and on days Yahoo lacks; the Saudi riyal at its official peg).</div>
+              <div class="lrn-panel-row-val">The Lab is measured in the currency of the site: its four buttons and those of the menu are the same setting. A Swiss investor in Apple earns Apple's return plus the dollar's move against the franc — so prices are converted every day at that day's rate (Yahoo Finance; the Federal Reserve's H.10 series before 2004 and on days Yahoo lacks; the Saudi riyal at its official peg).</div>
             </div>
           </div>
         </div>
@@ -1509,7 +1509,7 @@ window.addEventListener('resize', function() {
           <div class="lrn-panel-rows">
             <div class="lrn-panel-row lrn-row-plain">
               <div class="lrn-panel-row-lbl">In plain words</div>
-              <div class="lrn-panel-row-val">These are the rules behind every number, for when you want to check how the page thinks. Each company is valued in the currency of its own accounts; your currency only adds a converted figure underneath. The cost of money (WACC) is built from a government bond rate, the company's sensitivity to the market and a standard premium for owning shares. Return on capital measures the profit made on the money invested in the business. Some ratios stop making sense in special cases, for example when a company has bought back most of its shares: they are then marked n/m with the reason. European and US accounting rules treat research costs differently, so compare such companies with care. A growth rate above the risk-free rate cannot last forever: read it as how much is expected, not as a forecast. Missing numbers stay N/D: nothing is guessed.</div>
+              <div class="lrn-panel-row-val">These are the rules behind every number, for when you want to check how the page thinks. Each company is valued in the currency of its own accounts; the amounts are then shown in your currency, with the figure of the accounts underneath. The cost of money (WACC) is built from a government bond rate, the company's sensitivity to the market and a standard premium for owning shares. Return on capital measures the profit made on the money invested in the business. Some ratios stop making sense in special cases, for example when a company has bought back most of its shares: they are then marked n/m with the reason. European and US accounting rules treat research costs differently, so compare such companies with care. A growth rate above the risk-free rate cannot last forever: read it as how much is expected, not as a forecast. Missing numbers stay N/D: nothing is guessed.</div>
             </div>
             <div class="lrn-panel-row lrn-row-example">
               <div class="lrn-panel-row-lbl">Example</div>
@@ -1519,7 +1519,7 @@ window.addEventListener('resize', function() {
 
             <div class="lrn-panel-row" id="lrn-row-sa-currency">
               <div class="lrn-panel-row-lbl">Three currencies, one rule</div>
-              <div class="lrn-panel-row-val"><strong>accountsCurrency</strong>, the currency of the filing, is the one every valuation is computed in, never converted. <strong>discountCurrency</strong> is always the same. <strong>displayCurrency</strong>, the header selector, only adds an equivalent under absolute amounts, with rate, date and source (N/D when no rate is published). Ratios and rates carry no currency.</div>
+              <div class="lrn-panel-row-val"><strong>accountsCurrency</strong>, the currency of the filing, is the one every valuation is computed in, never converted. <strong>discountCurrency</strong> is always the same. <strong>displayCurrency</strong>, the currency of the menu, is the one every amount is shown in, with the figure of the accounts underneath, and the rate, date and source. When no rate is published, the amount stays in its own currency. Ratios and rates carry no currency.</div>
             </div>
             <div class="lrn-panel-row" id="lrn-row-sa-wacc-m">
               <div class="lrn-panel-row-lbl">WACC, ERP and beta</div>

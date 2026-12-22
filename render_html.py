@@ -77,33 +77,27 @@ def load_boxes(con: sqlite3.Connection, currency: str) -> list[dict]:
 #  HELPERS
 # ============================================================
 
-def _get_fx_rates(con: sqlite3.Connection) -> dict:
+def _get_fx_rates(con: sqlite3.Connection) -> tuple[dict, dict]:
     """
-    Retourne un dict {DEVISE: taux_USD} utilisé côté JS dans fxConvert.
-    USD = 1.0 (base), EUR/HKD avec fallback hardcodé, autres paires dynamiquement.
-    Structure : {"USD": 1.0, "EUR": 0.92, "HKD": 7.82, "JPY": 145.0, ...}
+    ({CUR: units per US dollar}, {CUR: {date, source}}), the newest row of each pair in fx_rates.
+    The page converts with this one table, everywhere (22 Dec 2026). A currency without a rate is absent:
+    the page then shows the amount in its own currency. No default rate is ever invented.
     """
-    rows = con.execute("SELECT pair, rate FROM fx_rates ORDER BY ts DESC").fetchall()
-    seen: dict[str, float] = {}
-    for pair, rate in rows:
-        if pair not in seen:
-            seen[pair] = rate          # garde la valeur la plus récente par paire
-
-    # Base toujours présente (USD = 1.0, devises d'affichage avec repli si DB vide)
-    result: dict[str, float] = {
-        "USD": 1.0,
-        "EUR": round(seen.get("USD_EUR", 0.9200), 6),
-        "CHF": round(seen.get("USD_CHF", 0.8400), 6),
-        "HKD": round(seen.get("USD_HKD", 7.8200), 6),
-    }
-    # Toutes les autres paires stockées (JPY, CHF, GBP, CNY, ILS, SAR…)
-    for pair, rate in seen.items():
-        if "_" in pair:
-            target = pair.split("_")[1]   # "USD_JPY" → "JPY"
-            if target not in result:
-                result[target] = round(rate, 6)
-
-    return result
+    from facts import FX_PEGS
+    try:
+        rows = con.execute("SELECT pair, rate, ts, source FROM fx_rates ORDER BY ts DESC").fetchall()
+    except sqlite3.OperationalError:                      # database older than the source column
+        rows = [r + (None,) for r in con.execute("SELECT pair, rate, ts FROM fx_rates ORDER BY ts DESC").fetchall()]
+    rates, info = {"USD": 1.0}, {}
+    for pair, rate, ts, source in rows:
+        cur = pair.split("_", 1)[1] if pair.startswith("USD_") else None
+        if not cur or cur in rates or not rate or rate <= 0:
+            continue
+        rates[cur] = round(rate, 6)
+        info[cur] = {"date": str(ts)[:10],
+                     "source": f"official peg: {FX_PEGS[cur]:g} {cur} per US dollar" if cur in FX_PEGS
+                               else source or "ECB reference rate or Yahoo Finance"}
+    return rates, info
 
 
 def _box_timestamps(con: sqlite3.Connection) -> dict:
@@ -414,7 +408,7 @@ def render(currency: str = DEFAULT_CURRENCY):
     if broken and os.environ.get("BOX_ERRORS", "fail") != "warn":
         raise SystemExit(f"Boîte(s) en erreur : {', '.join(broken)} — rendu arrêté, rien n'est publié "
                          "(BOX_ERRORS=warn pour publier quand même)")
-    fx_rates  = _get_fx_rates(con)
+    fx_rates, fx_info = _get_fx_rates(con)
     ts_map    = _box_timestamps(con)
     ts_render = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
@@ -432,6 +426,11 @@ def render(currency: str = DEFAULT_CURRENCY):
     if publish_stock_data(stock_analysis_live):
         _manifest_add_valuation_map()
     stock_vmap = load_stock_valuation_map() if stock_analysis_live else None
+    # Currencies only the valued companies use (Kazakh tenge, Taiwan dollar): the rate of the valuation map completes the table.
+    for cur, x in ((stock_vmap or {}).get("fx") or {}).items():
+        if cur not in fx_rates and (x.get("usd_per_unit") or 0) > 0:
+            fx_rates[cur] = round(1 / x["usd_per_unit"], 6)
+            fx_info[cur] = {"date": x.get("date"), "source": x.get("source")}
 
     # Shared base context (EN-only build)
     base_ctx = {
@@ -443,6 +442,7 @@ def render(currency: str = DEFAULT_CURRENCY):
         "currencies"         : CURRENCIES,
         "ts_render"          : ts_render,
         "fx_rates_js"        : fx_rates,
+        "fx_info_js"         : fx_info,
         "stock_analysis_live": stock_analysis_live,
         "stock_vmap"         : stock_vmap,
         "site_url"           : SITE_URL,

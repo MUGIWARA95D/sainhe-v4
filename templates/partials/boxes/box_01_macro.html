@@ -4,7 +4,7 @@
 .region-cards{display:flex;flex-wrap:wrap;gap:10px;padding:6px 16px 14px}
 .region-card{
   flex:1 1 200px;min-width:175px;
-  background:var(--card-alt);border-radius:7px;
+  background:var(--card-alt);border-radius:var(--r);
   border-left:3px solid var(--border-lt);      /* standard grey — same as .liq-card */
   padding:14px 18px 12px;
 }
@@ -45,7 +45,7 @@
 .macro-grid{display:flex;flex-wrap:wrap;gap:9px;padding:10px 16px 12px}
 .mc{
   display:flex;flex-direction:column;gap:4px;
-  padding:12px 16px 11px;border-radius:7px;
+  padding:12px 16px 11px;border-radius:var(--r);
   flex:1 1 200px;min-width:160px;
   border-left:3px solid var(--border-lt);
   background:var(--card-alt);transition:background .2s;
@@ -58,7 +58,7 @@
 .mc-val{font-size:clamp(20px,3.5vw,28px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;word-break:break-word;overflow-wrap:break-word}
 .mc-sub{font-size:13px;color:var(--muted);line-height:1.6;margin-top:2px;word-break:break-word}
 .mc-sig{display:inline-block;margin-top:5px;font-size:12px;font-weight:700;
-  padding:3px 8px;border-radius:3px;text-transform:uppercase;letter-spacing:.5px}
+  padding:3px 8px;border-radius:var(--r-s);text-transform:uppercase;letter-spacing:.5px}
 
 /* ── Global indicators strip ─────────────────────────────── */
 #liq-strip{padding:12px 16px 8px}
@@ -70,7 +70,7 @@
 .liq-cards{display:flex;flex-wrap:wrap;gap:9px}
 .liq-card{
   display:flex;flex-direction:column;gap:4px;
-  padding:12px 16px 10px;border-radius:7px;
+  padding:12px 16px 10px;border-radius:var(--r);
   flex:1 1 145px;min-width:115px;
   border-left:3px solid var(--border-lt);
   background:var(--card-alt);transition:background .2s;
@@ -133,13 +133,6 @@
     transition:background .2s,transform .18s;
   }
   .rc-dot.active{background:var(--gold);transform:scale(1.5)}
-  .rc-arrow-btn{
-    background:none;border:1px solid var(--border-lt);border-radius:4px;
-    color:var(--muted);font-size:16px;padding:3px 12px;line-height:1.5;
-    cursor:pointer;transition:color .15s,border-color .15s,opacity .15s;
-  }
-  .rc-arrow-btn:not(:disabled):active{color:var(--gold);border-color:var(--gold)}
-  .rc-arrow-btn:disabled{opacity:.2;pointer-events:none}
   /* US Signal Cards carousel */
   .macro-grid{
     flex-wrap:nowrap;
@@ -226,12 +219,12 @@
   function fmtPE(v) { return v!=null ? "×"+v.toFixed(1) : null; }
   function fmtM2(v) { return v!=null ? (v>=0?"+":"")+v.toFixed(1)+"%" : null; }
   function fmtOAS(v){ return v!=null ? Math.round(v)+"bp" : null; }
-  function fmtT(v, sym)  { return v!=null ? (sym||"$")+v.toFixed(2)+"T" : "—"; }
-  function fmtB(v)  { return v!=null ? "$"+Math.round(v).toLocaleString()+"B" : "—"; }
+  /* amounts follow the currency of the menu: fxSpan (_head.html) */
+  function amtT(v, cur){ return v!=null ? {html: fxSpan(v*1e12, cur||"USD", "b")} : "—"; }
+  function amtB(v){ return v!=null ? {html: fxSpan(v*1e9, "USD", "b")} : "—"; }
   function fmtPct(v,dec){ dec=dec||1; return v!=null?(v>=0?"+":"")+v.toFixed(dec)+"%":"—"; }
-  function fmtCu(v) { return v!=null ? "$"+v.toFixed(4)+"/lb" : null; }
   function fmtCuAu(v){ return v!=null ? v.toFixed(4) : null; }
-  function fmtJpy(v){ return v!=null ? "¥"+v.toFixed(2) : null; }
+  function fmtJpy(v){ return v!=null ? v.toFixed(2) : null; }
   function fmtEur(v){ return v!=null ? v.toFixed(4) : null; }
   function fmtAud(v){ return v!=null ? v.toFixed(4) : null; }
   function fmtDxy(v){ return v!=null ? v.toFixed(2) : null; }
@@ -376,11 +369,11 @@
       nav.className = "rc-nav";
 
       var prevBtn = document.createElement("button");
-      prevBtn.className = "rc-arrow-btn"; prevBtn.textContent = "‹"; prevBtn.disabled = true;
+      prevBtn.className = "ar ar-l"; prevBtn.type = "button"; prevBtn.setAttribute("aria-label", "Previous card"); prevBtn.disabled = true;
       var dotsWrap = document.createElement("div");
       dotsWrap.className = "rc-dots";
       var nextBtn = document.createElement("button");
-      nextBtn.className = "rc-arrow-btn"; nextBtn.textContent = "›";
+      nextBtn.className = "ar"; nextBtn.type = "button"; nextBtn.setAttribute("aria-label", "Next card");
 
       nav.appendChild(prevBtn);
       nav.appendChild(dotsWrap);
@@ -495,7 +488,7 @@
       const lbl=card.appendChild(mk("div","liq-card-label",label));
       if(learnRow && window._ci) lbl.appendChild(window._ci(LIQ_TIPS[learnRow]||'', 'macro', learnRow));
       const val=card.appendChild(mk("div","liq-card-val"+(isNA?" na":(sig?" "+sig:""))));
-      val.textContent=value;
+      if(value && value.html) val.innerHTML=value.html; else val.textContent=value;
       if(sub){const s=card.appendChild(mk("div","liq-card-sub"));s.textContent=sub;}
       // inf (explanatory text) removed → moved to Learn page
       return card;
@@ -514,12 +507,12 @@
     // ── Central Banks — Fed + ECB balance sheets + plumbing ────────────────
     mkSection("Central Banks — FRED / ECB SDW", [
       mkCard("Fed Balance Sheet",
-        fmtT(L.fed_walcl_t), wkSig(L.fed_walcl_wk_pct),
+        amtT(L.fed_walcl_t), wkSig(L.fed_walcl_wk_pct),
         [fedWkTxt, L.fed_walcl_date?asOf2(L.fed_walcl_date):null].filter(Boolean).join(" · ")||null,
         "cb"),
 
       mkCard("ECB Balance Sheet",
-        fmtT(L.ecb_assets_t, "€"), wkSig(L.ecb_assets_wk_pct),
+        amtT(L.ecb_assets_t, "EUR"), wkSig(L.ecb_assets_wk_pct),
         [ecbWkTxt, L.ecb_assets_date?asOf2(L.ecb_assets_date):null].filter(Boolean).join(" · ")||null,
         "cb"),
 
@@ -528,12 +521,12 @@
         "Fed + ECB direction combined", "cb"),
 
       mkCard("Reverse Repo (RRP)",
-        fmtB(L.rrp_b), null,
+        amtB(L.rrp_b), null,
         L.rrp_date?asOf2(L.rrp_date):null,
         "cb"),
 
       mkCard("Treasury Acct (TGA)",
-        fmtB(L.tga_b), null,
+        amtB(L.tga_b), null,
         L.tga_date?asOf2(L.tga_date):null,
         "cb"),
     ]);
@@ -559,7 +552,7 @@
     if(L.copper_price!=null || L.jpy_usd!=null){
       mkSection("Real Economy — yfinance", [
         mkCard("Copper Price",
-          L.copper_price!=null?("$"+L.copper_price.toFixed(4)+"/lb"):"—", null,
+          L.copper_price!=null?{html:fxSpan(L.copper_price,"USD","p4","/lb")}:"—", null,
           "HG=F · front month futures",
           "realeco"),
 
@@ -569,7 +562,7 @@
           "realeco"),
 
         mkCard("JPY / USD",
-          L.jpy_usd!=null?("¥"+L.jpy_usd.toFixed(2)):"—",
+          L.jpy_usd!=null?(L.jpy_usd.toFixed(2)):"—",
           jpySig(L.jpy_usd), null,
           "realeco"),
       ]);
@@ -707,11 +700,11 @@
     var nav = document.createElement("div");
     nav.className = "rc-nav";
     var prevBtn = document.createElement("button");
-    prevBtn.className = "rc-arrow-btn"; prevBtn.textContent = "‹"; prevBtn.disabled = true;
+    prevBtn.className = "ar ar-l"; prevBtn.type = "button"; prevBtn.setAttribute("aria-label", "Previous card"); prevBtn.disabled = true;
     var dotsWrap = document.createElement("div");
     dotsWrap.className = "rc-dots";
     var nextBtn = document.createElement("button");
-    nextBtn.className = "rc-arrow-btn"; nextBtn.textContent = "›";
+    nextBtn.className = "ar"; nextBtn.type = "button"; nextBtn.setAttribute("aria-label", "Next card");
     nav.appendChild(prevBtn); nav.appendChild(dotsWrap); nav.appendChild(nextBtn);
     var dots = mcCards.map(function(c, i){
       var d = document.createElement("span");
