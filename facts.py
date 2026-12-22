@@ -178,6 +178,13 @@ def _newest(dates) -> str | None:
     return max((iso(d) for d in dates if d), default=None)
 
 
+def _reached(dates) -> str | None:
+    """The day that more than a third of the lines have reached. One coin that trades on Sundays, or one market whose fetch still
+    works, does not speak for the others; a holiday in one region does not make the set old either."""
+    d = sorted((iso(x) for x in dates if x), reverse=True)
+    return d[len(d) // 3] if d else None
+
+
 def _num(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
@@ -435,7 +442,7 @@ def sector_facts(reg: Registry, data: Path) -> dict:
                            "mfi_signal": g.get("mfi_signal"), "obv_signal": g.get("obv_signal")}
         out.append({"sector": s["nom"], "regions": regions})
     b = sen.get("breadth") or {}
-    return {"as_of": _newest(days.values()), "source": "Yahoo Finance daily closes of sector ETFs", "returns_unit": "fraction",
+    return {"as_of": _reached(days.values()), "source": "Yahoo Finance daily closes of sector ETFs", "returns_unit": "fraction",
             "sectors": out, "breadth": {"above_200d": b.get("count_above"), "total": b.get("count_total"),
                                         "share_percent": b.get("pct"), "label": b.get("label")},
             "regime": sen.get("regime"), "term": "breadth"}
@@ -458,7 +465,7 @@ def watchlist_facts(reg: Registry, data: Path) -> dict:
                      "returns": None if x.get("price_stale") else {k: x.get(k) for k in ("chg_pct", "ret_1m", "ret_3m", "ret_1y")},
                      "above_200d_average": {1: True, 0: False}.get(x.get("above_dma200")),
                      "momentum_label": (x.get("signal") or "").title() or None})
-    return {"as_of": _newest(days), "returns_unit": "fraction", "momentum_label_definition": MOMENTUM_DEFINITION,
+    return {"as_of": _reached(days), "returns_unit": "fraction", "momentum_label_definition": MOMENTUM_DEFINITION,
             "note": "The author's personal watchlist; he may or may not hold positions. Daily price series are not redistributed.",
             "rows": rows}
 
@@ -753,11 +760,15 @@ def build(out: Path, ts_render: str, stock_live: bool, fx_rows: list[tuple] | No
 
 
 def _market_asof(data: Path, market: dict):
-    """The newest reading at a source or session of a close. macro.json's own as_of is the hour of the build: it says nothing
-    about the fetch. Nor does an official peg, which is a constant."""
-    read = {f"macro.{k}": m.get("read_at") for k, m in ((_load(data / "macro.json") or {}).get("data") or {}).items()}
-    return _newest([read.get(f["id"]) or f.get("observation_date") for f in market["indicators"] + market["indices"] if f["value"] is not None]
-                   + [f["as_of"] for f in market["fx"] if f["id"][3:] not in FX_PEGS])
+    """The market set is as old as the slowest of its three fetches: closes of the indices, exchange rates, macro readings. Taking the
+    newest of all let the exchange rates of the day hide dead prices (review of 22 Dec 2026). macro.json's own as_of is the hour of
+    the build and an official peg is a constant: neither says anything about a fetch."""
+    macro = ((_load(data / "macro.json") or {}).get("data") or {}).values()
+    parts = [_reached(f.get("observation_date") for f in market["indices"] if f["value"] is not None),
+             _newest(f["as_of"] for f in market["fx"] if f["id"][3:] not in FX_PEGS),
+             _newest(m.get("read_at") for m in macro)]
+    have = [p for p, group in zip(parts, (market["indices"], market["fx"], macro)) if len(group)]       # a group without any date: unknown, so stale
+    return None if not have or None in have else min(have, key=lambda p: p + "T23:59:59Z" if len(p) == 10 else p)
 
 
 def gate(report: dict):
