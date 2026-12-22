@@ -44,7 +44,7 @@ def get_text(url, name):
     why, cost = "", 0
     for i, wait in enumerate(PAUSES):
         if i:                                 # asking again costs the pause, or the 40 s of a call that hung
-            spend = max(wait, cost)
+            spend = wait + cost
             if PAUSE_BUDGET[0] < spend:
                 break
             PAUSE_BUDGET[0] -= spend
