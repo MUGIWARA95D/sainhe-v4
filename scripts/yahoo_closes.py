@@ -56,3 +56,16 @@ def finished(chart, prev, now, last_trade=None, other=None):
         bars[k][2] = px if bars[k][1] is None else bars[k][2] * px / bars[k][1]
         bars[k][1] = px
     return [(day(t, m), c, x) for t, c, x in bars if c is not None]
+
+
+def plant(pool, n, judge):
+    """([falsified copies], [ids set aside]): +2 % on a close, +0.5 point on a return, on n figures the audit finds right as published.
+    A figure already wrong is no place for a trap: 23 Dec 2026, XLV was 0.4 point low (dividend not taken off yet) and
+    the planted +0.5 landed on the truth. Such a figure is counted by the audit itself, as DIFF."""
+    put, aside = [], []
+    for x in pool:
+        if len(put) == n: break
+        if judge(x) not in ("OK", "STALE"):
+            aside.append(x["id"]); continue
+        put.append(dict(x, value=x["value"] * 1.02 if x["kind"].endswith("close") else x["value"] + 0.005))
+    return put, aside

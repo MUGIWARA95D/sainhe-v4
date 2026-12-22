@@ -192,14 +192,52 @@ def _settle_last_bar(ticker: str, ts: list, q: dict, adj: list, meta: dict, now:
     return ts, q, adj
 
 
-def _delete_orphans(con: sqlite3.Connection, ticker: str, rows: list[tuple]) -> int:
+PREV_MAX_GAP = 0.005     # previous close against the last five-minute price of the same session (closing auction), as in the audit
+
+
+def _fill_previous(ticker: str, ts: list, q: dict, meta: dict, ask) -> None:
+    """
+    Yahoo can leave the bar of a finished session empty for days (22 Dec 2026: Asia, 18 and 21 Dec). Asia trades while we
+    fetch, so its last price is already the next session's: the official close is then only in the « previous close » of
+    the range=1d answer. It belongs to the session before the last trade's, and to no other.
+    Left out when a dividend is taken off that day (Yahoo lowers the previous close by it) or when the last five-minute
+    price of the session does not confirm it: late is better than wrong. Fills q["close"] in place. ask(range, interval) → Yahoo's result.
+    """
+    if not any(c is None for c in q["close"][-3:]):
+        return
+    one = ask("1d", "1d"); m = one.get("meta") or {}
+    prev, rmt = m.get("chartPreviousClose"), m.get("regularMarketTime")
+    if not prev or not rmt:
+        return
+    i = max((k for k, t in enumerate(ts) if _session_day(t, meta) < _session_day(rmt, meta)), default=None)
+    if i is None or q["close"][i] is not None:
+        return
+    d = _session_day(ts[i], meta)
+    if (one.get("events") or {}).get("dividends"):
+        log.warning("%s — %s left empty: dividend day, Yahoo's previous close is not a close", ticker, d)
+        return
+    five = ask("5d", "5m")
+    seen = [c for t, c in zip(five.get("timestamp") or [], five["indicators"]["quote"][0].get("close") or [])
+            if c is not None and _session_day(t, meta) == d]
+    if not seen or abs(prev / seen[-1] - 1) > PREV_MAX_GAP:
+        log.warning("%s — %s left empty: previous close %.4f not confirmed by the last trade %s", ticker, d, prev, seen[-1:])
+        return
+    log.info("%s — close of %s from Yahoo's previous close %.4f (daily bar still empty)", ticker, d, prev)
+    q["close"][i] = float(prev)
+    for k in ("open", "high", "low"):
+        q[k][i] = q[k][i] or float(prev)
+
+
+def _delete_orphans(con: sqlite3.Connection, ticker: str, rows: list[tuple], listed: set[str] = frozenset()) -> int:
     """Rows of the last 30 days whose date Yahoo no longer lists: live bars once stored under a wrong date.
+    `listed`: every finished session of Yahoo's answer, empty close included — an empty bar never erases a stored close
+    (22 Dec 2026: 18 Dec lost for 19 funds, two sessions published as one day's change).
     Never more than 8, and only when Yahoo's own answer looks complete (15 sessions or more in those 30 days)."""
     if not rows:
         return 0
     floor = (datetime.strptime(rows[-1][1], "%Y-%m-%d") - timedelta(days=30)).strftime("%Y-%m-%d")
     dates = {r[1] for r in rows if r[1] >= floor}
-    old = [d for (d,) in con.execute("SELECT date FROM prices WHERE ticker=? AND date>=?", (ticker, floor)) if d not in dates]
+    old = [d for (d,) in con.execute("SELECT date FROM prices WHERE ticker=? AND date>=?", (ticker, floor)) if d not in dates and d not in listed]
     if not old or len(old) > 8 or len(dates) < 15:
         return 0
     con.executemany("DELETE FROM prices WHERE ticker=? AND date=?", [(ticker, d) for d in old])
@@ -268,7 +306,7 @@ def _maybe_update_devise(con: sqlite3.Connection, ticker: str, currency: str) ->
                  ticker, row[0], currency)
 
 
-def _fetch_moex(ticker: str, period1: int, period2: int) -> tuple[list[tuple] | None, str | None]:
+def _fetch_moex(ticker: str, period1: int, period2: int) -> tuple[list[tuple] | None, str | None, set[str]]:
     """Bourse de Moscou (moex.py) : pas de dividende ajusté dans l'ISS → adj_close = close."""
     import moex
     start = datetime.fromtimestamp(period1, tz=timezone.utc).strftime("%Y-%m-%d")
@@ -277,18 +315,19 @@ def _fetch_moex(ticker: str, period1: int, period2: int) -> tuple[list[tuple] | 
         hist = moex.history(ticker, start, end)
     except Exception as exc:
         log.error("%s — MOEX indisponible : %s", ticker, exc)
-        return None, None
+        return None, None, set()
     rows = [(ticker, h["date"], h["open"], h["high"], h["low"], h["close"], h["close"], h["volume"]) for h in hist]
-    return (rows or None), "RUB"
+    return (rows or None), "RUB", {h["date"] for h in hist}
 
 
-def fetch_one(ticker: str, period1: int, period2: int) -> tuple[list[tuple] | None, str | None]:
+def fetch_one(ticker: str, period1: int, period2: int) -> tuple[list[tuple] | None, str | None, set[str]]:
     """
     Télécharge l'historique OHLCV pour un ticker via Yahoo Finance v8.
-    Retourne (rows, detected_currency) :
+    Retourne (rows, detected_currency, listed) :
       - rows    : liste de tuples (ticker, date, open, high, low, close, adj_close, volume)
       - currency: devise native détectée dans meta.currency (ex: "JPY", "USD"…)
-    Retourne (None, None) sur échec.
+      - listed  : dates des séances finies que Yahoo liste, même quand leur close est vide
+    Retourne (None, None, set()) sur échec.
     """
     if PRICE_SOURCES.get(ticker) == "moex":
         return _fetch_moex(ticker, period1, period2)
@@ -312,7 +351,7 @@ def fetch_one(ticker: str, period1: int, period2: int) -> tuple[list[tuple] | No
 
             if resp.status_code == 404:
                 log.warning("%s — 404 introuvable, skip", ticker)
-                return None, None
+                return None, None, set()
 
             if resp.status_code != 200:
                 log.warning("%s — HTTP %d (tentative %d/%d)",
@@ -324,7 +363,7 @@ def fetch_one(ticker: str, period1: int, period2: int) -> tuple[list[tuple] | No
             result = data.get("chart", {}).get("result")
             if not result:
                 log.warning("%s — réponse vide", ticker)
-                return None, None
+                return None, None, set()
 
             res               = result[0]
             detected_currency = res.get("meta", {}).get("currency")   # ex: "JPY", "USD", "CHF"
@@ -334,6 +373,16 @@ def fetch_one(ticker: str, period1: int, period2: int) -> tuple[list[tuple] | No
 
             meta = res.get("meta") or {}
             ts_list, quote, adj_list = _settle_last_bar(ticker, ts_list, quote, adj_list, meta, time.time())
+            def ask(rng, interval):
+                r = cffi.get(url, params={"range": rng, "interval": interval, "events": "div"}, impersonate="chrome110", timeout=15)
+                if r.status_code != 200:
+                    raise RuntimeError(f"HTTP {r.status_code}")
+                return r.json()["chart"]["result"][0]
+            try:
+                _fill_previous(ticker, ts_list, quote, meta, ask)
+            except Exception as exc:                                     # a missing extra must not lose the ticker's prices
+                log.warning("%s — previous close not read: %s", ticker, exc)
+            listed = {_session_day(ts, meta) for ts in ts_list}
             rows = []
             for j, ts in enumerate(ts_list):
                 c = quote["close"][j]
@@ -355,7 +404,7 @@ def fetch_one(ticker: str, period1: int, period2: int) -> tuple[list[tuple] | No
             # closes (Nikkei closed at 06:30 UTC, a thin ETF day) — 17 Dec 2026.
             if not ((meta.get("currentTradingPeriod") or {}).get("regular") or {}).get("end"):
                 rows = _filter_partial_intraday(ticker, rows)
-            return rows, detected_currency
+            return rows, detected_currency, listed
 
         except Exception as exc:
             log.warning("%s — erreur tentative %d/%d : %s", ticker, attempt, MAX_RETRIES, exc)
@@ -363,7 +412,7 @@ def fetch_one(ticker: str, period1: int, period2: int) -> tuple[list[tuple] | No
                 time.sleep(SLEEP_429 if "429" in str(exc) else 10)
 
     log.error("%s — abandon après %d tentatives.", ticker, MAX_RETRIES)
-    return None, None
+    return None, None, set()
 
 
 # ============================================================
@@ -536,7 +585,7 @@ def main(mode: str = "update", half: int = -1, tickers_filter: list[str] | None 
                     log.info("NEW  %s — %d lignes en base (< %d) → fetch 2 ans",
                              ticker, n_local, NEW_TICKER_MIN_ROWS)
 
-        rows, detected_currency = fetch_one(ticker, period1, period2)
+        rows, detected_currency, listed = fetch_one(ticker, period1, period2)
 
         if rows is None:
             total_skip += 1
@@ -545,7 +594,7 @@ def main(mode: str = "update", half: int = -1, tickers_filter: list[str] | None 
             if mode != "backfill":
                 _rebase_if_needed(con, ticker, rows)   # AVANT insert : compare à l'ancien état
             if mode == "update" and ticker not in PRICE_SOURCES:
-                _delete_orphans(con, ticker, rows)
+                _delete_orphans(con, ticker, rows, listed)
             n = insert_prices(con, rows)
             total_inserted += n
             total_ok       += 1

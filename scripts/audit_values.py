@@ -21,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from curl_cffi import requests as cr
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from yahoo_closes import day, finished
+from yahoo_closes import day, finished, plant
 ap = argparse.ArgumentParser()
 ap.add_argument("--site", default="https://sainhe.com")
 ap.add_argument("--n", type=int, default=100)
@@ -64,9 +64,7 @@ for r in watch["rows"]:
         pop.append({"kind": "watch_return", "id": f"watchlist.{r['ticker']}.{k}", "ticker": r["ticker"], "win": k, "value": v, "src": c["source"], "as_of": c["as_of"]})
 
 sample = random.Random(ARGS.seed).sample(pop, min(ARGS.n, len(pop)))
-if ARGS.plant:                                             # +2 % on a close, +0.5 point on a return
-    sample = [dict(x) for x in sample if x.get("ticker") not in (None, "GAZP") and x["value"] is not None][:ARGS.plant]
-    for x in sample: x["value"] = x["value"] * 1.02 if x["kind"].endswith("close") else x["value"] + 0.005
+if ARGS.plant: sample = [x for x in sample if x.get("ticker") not in (None, "GAZP") and x["value"] is not None]
 
 # ── sources ──────────────────────────────────────────────────────────────────
 _yc, _m5, _mz, _other = {}, {}, {}, {}
@@ -239,6 +237,13 @@ def warm(t):
     except Exception: pass                                 # said again, with its reason, by the check itself
 with ThreadPoolExecutor(4) as ex: list(ex.map(warm, sorted({x["ticker"] for x in sample if x.get("ticker") and x["ticker"] != "GAZP"})))
 
+ASIDE = []
+if ARGS.plant:
+    def judge(x):
+        try: return check(x)[0]
+        except Exception: return "NOSRC"
+    sample, ASIDE = plant(sample, ARGS.plant, judge)
+
 rows = []
 for x in sample:
     try: verdict, note = check(x)
@@ -268,6 +273,8 @@ if ARGS.out:
     json.dump([{"id": x["id"], "value": x["value"], "source": x["src"], "as_of": x["as_of"], "verdict": vd, "check": nt}
                for x, vd, nt, _ in rows], open(ARGS.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 if ARGS.plant:
-    missed = [x["id"] for x, vd, _, _ in rows if vd not in ("DIFF", "STALE")]
+    missed = [x["id"] for x, vd, _, _ in rows if vd != "DIFF"]        # STALE is what a figure four days late says without any plant
+    if ASIDE: print(f"set aside, not right before the plant (the audit itself counts them): {len(ASIDE)} · {ASIDE}")
+    if n < ARGS.plant: print(f"only {n} figures right enough to plant on, {ARGS.plant} asked"); sys.exit(1)
     print(f"self-test: {n - len(missed)}/{n} planted errors caught" + (f" · missed {missed}" if missed else "")); sys.exit(1 if missed else 0)
 sys.exit(1 if bad else 0)
