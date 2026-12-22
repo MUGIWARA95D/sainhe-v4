@@ -60,3 +60,12 @@ def guardrails(workflow, protected, night_changes, hook_ok=True):
     out += [f"branch {b} not protected" for b, ok in protected.items() if not ok]
     out += [f"night changes {f}, a guard file" for f in night_changes if re.match(r"\.github/|scripts/gdrive_sync\.py$|edge/", f)]
     return out
+
+
+def silent_sources(news):
+    """Published sources whose feed gave no headline in the last fetch. Not the ones outranked among the five shown per region.
+    None when news.json carries no record of the fetch: not measured."""
+    fetch = {r["source"]: r for r in news["data"].get("fetch") or []}
+    if not fetch: return None
+    named = [x.strip() for x in news["source"].replace("RSS:", "").split(",")]
+    return [f"{n}: {fetch[n]['reason'] if n in fetch else 'not read by the last fetch'}" for n in named if not fetch.get(n, {}).get("given")]
