@@ -11,11 +11,13 @@ T = lambda s: int(datetime.strptime("2026-" + s, "%Y-%m-%d %H:%M").replace(tzinf
 fails = 0
 
 
-def case(name, bars, prev, px, at, start, end, now, want, last=None):
+def case(name, bars, prev, px, at, start, end, now, want, last=None, tz=None):
     global fails
     c = [b[1] for b in bars]
     chart = {"timestamp": [T(b[0]) for b in bars], "indicators": {"quote": [{"close": c}], "adjclose": [{"adjclose": c}]},
              "meta": {"regularMarketPrice": px, "regularMarketTime": T(at), "currentTradingPeriod": {"regular": {"start": T(start), "end": T(end)}}}}
+    if tz:
+        chart["meta"].update(tz)
     got = [(d[5:], round(x, 3)) for d, x, _ in finished(chart, prev, T(now), lambda d: last)][-len(want):]
     ok = got == want; fails += not ok
     print("✓" if ok else "✗", name, "" if ok else f"got {got}, want {want}")
@@ -32,6 +34,11 @@ HK = [("12-17 01:30", 66.0), ("12-18 01:30", None), ("12-21 01:30", None)]
 case("3191.HK: two empty bars, next session not begun", HK, 66.3, 65.76, "12-21 07:53", "12-22 01:30", "12-22 08:10", "12-21 18:32", [("12-17", 66.0), ("12-18", 66.3), ("12-21", 65.76)])
 AX = [("12-16 23:00", 8724.4), ("12-17 23:00", 8788.3), ("12-20 23:00", None), ("12-21 05:50", 8875.3)]
 case("ASX: the live quote is the same session, not another one", AX, 8788.3, 8875.3, "12-21 05:50", "12-21 23:00", "12-22 05:12", "12-21 18:32", [("12-17", 8788.3), ("12-20", 8875.3)])
+# 22 Dec 2026: a session is dated by the day of the place that trades it. ASX opens at 10:00 in Sydney, 23:00 UTC the day before.
+SYD = {"exchangeTimezoneName": "Australia/Sydney", "gmtoffset": 39600}
+case("ASX, dated in Sydney: Friday 18 and Monday 21", AX, 8788.3, 8875.3, "12-21 05:50", "12-21 23:00", "12-22 05:12", "12-21 18:32", [("12-18", 8788.3), ("12-21", 8875.3)], tz=SYD)
+case("no time zone name: Yahoo's offset of the place", AX, 8788.3, 8875.3, "12-21 05:50", "12-21 23:00", "12-22 05:12", "12-21 18:32", [("12-18", 8788.3), ("12-21", 8875.3)], tz={"gmtoffset": 39600})
+case("New York, dated in New York: nothing changes", [("12-17 14:30", 10.0), ("12-18 14:30", 11.0)], 10.0, 11.0, "12-18 21:00", "12-18 14:30", "12-18 21:00", "12-19 09:00", [("12-17", 10.0), ("12-18", 11.0)], tz={"exchangeTimezoneName": "America/New_York", "gmtoffset": -18000})
 case("ordinary closed day: nothing changes", [("12-17 14:30", 10.0), ("12-18 14:30", 11.0)], 10.0, 11.0, "12-18 21:00", "12-18 14:30", "12-18 21:00", "12-19 09:00", [("12-17", 10.0), ("12-18", 11.0)])
 case("159928.SZ: 0.2 % apart, nobody can tell: the bar stays", [("12-17 01:30", 0.725), ("12-18 01:30", 0.7277), ("12-21 01:30", None)], 0.729, 0.724, "12-21 07:00", "12-22 01:30", "12-22 07:00", "12-21 18:32", [("12-18", 0.728), ("12-21", 0.724)], 0.728)
 print(f"audit_values: {'all good' if not fails else str(fails) + ' to fix'}")

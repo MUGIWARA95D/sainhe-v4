@@ -9,11 +9,18 @@ Three traps, all seen on 21 Dec 2026:
      five-minute price of that session says which one is the close. Under 0.5 % apart that price cannot tell (it comes
      before the closing auction): the two readings are kept, `other` holds the second one.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 
-def day(ts):
-    return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d")
+def day(ts, m=None):
+    """Day of the session where the place trades it (ASX opens 23:00 UTC the day before): its time zone, else its offset, else UTC."""
+    m = m or {}
+    try:
+        tz = ZoneInfo(m["exchangeTimezoneName"])
+    except Exception:
+        tz = timezone(timedelta(seconds=int(m.get("gmtoffset") or 0)))
+    return datetime.fromtimestamp(ts, tz).strftime("%Y-%m-%d")
 
 
 def finished(chart, prev, now, last_trade=None, other=None):
@@ -29,7 +36,7 @@ def finished(chart, prev, now, last_trade=None, other=None):
         if bars[-1][1] is None:
             bars[-1][1:] = live[1:]
     if not bars or not at:
-        return [(day(t), c, x) for t, c, x in bars if c is not None]
+        return [(day(t, m), c, x) for t, c, x in bars if c is not None]
     k = max((i for i, b in enumerate(bars) if b[0] <= at), default=len(bars) - 1)       # the session of the last quote
     per = m.get("currentTradingPeriod", {}).get("regular", {})
     if k and prev:
@@ -38,9 +45,9 @@ def finished(chart, prev, now, last_trade=None, other=None):
             b[1:] = [prev, prev]
         elif abs(prev / b[1] - 1) <= 0.005:
             if other is not None:
-                other[day(b[0])] = prev
+                other[day(b[0], m)] = prev
         else:
-            seen = last_trade(day(b[0])) if last_trade else None
+            seen = last_trade(day(b[0], m)) if last_trade else None
             if seen and abs(prev - seen) < abs(b[1] - seen):
                 b[1:] = [prev, prev]
     if per.get("start") and bars[k][0] >= per["start"] - 60 and now < per["end"]:
@@ -48,4 +55,4 @@ def finished(chart, prev, now, last_trade=None, other=None):
     elif px:
         bars[k][2] = px if bars[k][1] is None else bars[k][2] * px / bars[k][1]
         bars[k][1] = px
-    return [(day(t), c, x) for t, c, x in bars if c is not None]
+    return [(day(t, m), c, x) for t, c, x in bars if c is not None]
