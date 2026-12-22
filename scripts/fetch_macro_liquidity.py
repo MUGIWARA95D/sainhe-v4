@@ -180,8 +180,9 @@ def _ecb_obs(dataset: str, series_key: str, n: int = 14) -> list[dict]:
     """
     Returns last n observations from ECB REST API.
     Tries new endpoint (data-api.ecb.europa.eu) first, then legacy SDW.
+    Each one is asked twice: the ECB's first call often hangs, the next one answers at once (22 Dec 2026).
     """
-    for base in ECB_ENDPOINTS:
+    for base in [e for e in ECB_ENDPOINTS for _ in range(2)]:
         try:
             url = f"{base}/{dataset}/{series_key}"
             r = requests.get(
@@ -207,7 +208,7 @@ def _ecb_obs(dataset: str, series_key: str, n: int = 14) -> list[dict]:
 
         except Exception as e:
             print(f"[ecb] {base}/{dataset}/{series_key} error: {e}")
-            continue  # try next endpoint
+            continue  # ask again, then next endpoint
 
     return []  # all endpoints failed
 
@@ -558,6 +559,61 @@ def _cape_multpl() -> float | None:
     return None
 
 
+# ── Silent source: last known value, with its own date ────────────────────────
+
+# (values kept together, their date, age in days past which they are left empty). The first value decides.
+# Daily figures 10 days, weekly 21, monthly 120: a month's figure is dated by its first day and stays the latest
+# one until about three months later. Undated figures (P/E, copper, currencies) are not kept: the site could not
+# say how old they are.
+CARRY = [
+    (("fed_walcl_t", "fed_walcl_wk_pct"), "fed_walcl_date", 21),
+    (("ecb_assets_t", "ecb_assets_wk_pct"), "ecb_assets_date", 21),
+    (("tga_b",), "tga_date", 21),
+    (("rrp_b",), "rrp_date", 10),
+    (("us_m2_yoy",), "us_m2_date", 120),
+    (("eu_m3_yoy",), "eu_m3_date", 120),
+    (("japan_m2_yoy",), "japan_m2_date", 120),
+    (("hy_oas_us",), "hy_oas_us_date", 10),
+    (("hy_oas_eu",), "hy_oas_eu_date", 10),
+    (("hy_oas_em",), "hy_oas_em_date", 10),
+    (("us_tips_10y",), "us_tips_date", 10),
+    (("us_breakeven_10y",), "us_breakeven_date", 10),
+    (("bund_10y", "bund_2y", "bund_spread", "bund_signal"), "bund_date", 10),
+    (("jgb_10y", "jgb_2y", "jgb_spread", "jgb_signal"), "jgb_10y_date", 10),
+    (("cgb_10y", "cgb_2y", "cgb_spread", "cgb_signal"), "cgb_date", 10),
+    (("uk_10y",), "uk_10y_date", 120),
+]
+
+
+def _age_days(date: str | None, today: dt.date) -> int | None:
+    """Age of '2026-12-18', '2026-10' or '202610' (a month counts from its first day). None if unreadable."""
+    digits = str(date or "").replace("-", "")
+    try:
+        return (today - dt.datetime.strptime(digits + "01" if len(digits) == 6 else digits, "%Y%m%d").date()).days
+    except ValueError:
+        return None
+
+
+def _carry_last_known(con: sqlite3.Connection, row: dict, today: dt.date) -> None:
+    """A source that did not answer must not empty the site: its last published figure is kept, never re-dated."""
+    for values, date_col, max_days in CARRY:
+        if row.get(values[0]) is not None:
+            continue
+        cols = (*values, date_col)
+        try:
+            old = con.execute(f"SELECT {', '.join(cols)} FROM macro_liquidity WHERE {values[0]} IS NOT NULL "
+                              "ORDER BY date DESC LIMIT 1").fetchone()
+        except sqlite3.Error as e:
+            print(f"[carry] {values[0]}: {e}")
+            continue
+        age = _age_days(old[-1], today) if old else None
+        if age is None or age > max_days:
+            print(f"[carry] {values[0]}: source silent, no recent value to keep → N/D")
+            continue
+        row.update(zip(cols, old))
+        print(f"[carry] {values[0]}: source silent → last known {old[0]} (as of {old[-1]})")
+
+
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def run():
@@ -752,6 +808,11 @@ def run():
         row["cgb_spread"] = cgb_spr
         row["cgb_signal"] = _yc_signal(cgb_spr)
         print(f"[cgb] spread 10Y-2Y = {cgb_spr:+.3f}% -> {row['cgb_signal']}")
+
+    # ── 3d. Sources that did not answer: last known value, before anything is derived from it ──
+    con = sqlite3.connect(DB_PATH, timeout=30)
+    _carry_last_known(con, row, dt.date.today())
+    con.close()
 
     # ── 4. Global CB Trend ────────────────────────────────────────────────────
     cb_signals = []
