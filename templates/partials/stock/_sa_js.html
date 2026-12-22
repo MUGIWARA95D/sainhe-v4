@@ -662,10 +662,10 @@ function openChecks(opener){
   const s = QUAL.summary || {}, T = QUAL.tickers || {}, tol = isNum(TH.cross_check_tol) ? pct(TH.cross_check_tol, 0) : 'the tolerance';
   const rows = [];
   Object.keys(T).sort().forEach(t => {
-    const v = T[t], cks = Array.isArray(v.checks) ? v.checks : null;
+    const v = T[t], cur = (ROW[t] || {}).currency, cks = Array.isArray(v.checks) ? v.checks : null;
     if(cks && cks.length) cks.forEach(c => rows.push('<tr><td class="l"><span class="sa-tk">' + esc(t) + '</span> ' + esc(String(c.field).replace(/_/g, ' ')) +
-      '<div class="sa-co" style="margin:0">' + esc(c.fiscal_end) + (c.xbrl_tag ? ' · ' + esc(c.xbrl_tag) : '') + '</div></td><td>' + H(big(c.xbrl)) +
-      '</td><td>' + H(big(c.second_value)) + '<div class="sa-co" style="margin:0">' + esc(c.second_source_row || '') + '</div></td><td>' +
+      '<div class="sa-co" style="margin:0">' + esc(c.fiscal_end) + (c.xbrl_tag ? ' · ' + esc(c.xbrl_tag) : '') + '</div></td><td>' + H(big(c.xbrl, cur)) + dualSub(c.xbrl, cur) +
+      '</td><td>' + H(big(c.second_value, cur)) + dualSub(c.second_value, cur) + '<div class="sa-co" style="margin:0">' + esc(c.second_source_row || '') + '</div></td><td>' +
       (c.status === 'gap' ? '<span class="badge badge-red">' + esc(num(c.gap_pct, 2)) + '%</span>' : esc(num(c.gap_pct, 2)) + '%') + '</td></tr>'));
     else if(v.secondary_source) rows.push('<tr><td class="l"><span class="sa-tk">' + esc(t) + '</span></td><td colspan="3" class="l sa-note">secondary source (Yahoo): no independent second source — accounting identities checked below</td></tr>');
     else rows.push('<tr><td class="l"><span class="sa-tk">' + esc(t) + '</span></td><td colspan="3" class="l sa-note">' +
@@ -817,7 +817,7 @@ const FLAG_EN = {
   transitory_items: ['Transitory items', () => 'One-off items were adjusted out of EBIT and net income.'],
   invested_capital_near_zero: ['Invested capital close to zero', d => 'Invested capital = ' + pct(d.invested_capital_share_of_assets, 0) + ' of total assets: ROIC (' + pct(d.roic, 0) + ') and sustainable growth (' + pct(d.sgr, 0) + ') are not meaningful.'],
   sgr_not_meaningful: ['Sustainable growth not meaningful', d => esc(NM_TXT[d.reason] || '') + ' Net reinvestment rate ' + pct(d.rr, 0) + '.'],
-  fcf_basis_median: ['Free cash flow negative last year', d => 'The reverse DCF uses the median free cash flow of fiscal years ' + esc((d.years || []).join(', ')) + ' (' + esc(big(d.fcf)) + ') instead of last year\'s negative figure.'],
+  fcf_basis_median: ['Free cash flow negative last year', (d, cur) => 'The reverse DCF uses the median free cash flow of fiscal years ' + esc((d.years || []).join(', ')) + ' (' + esc(big(d.fcf, cur)) + ') instead of last year\'s negative figure.'],
   tax_rate_abnormal: ['Tax rate out of the normal range', d => 'This year\'s effective rate is ' + pct(d.raw) + ': ' +
     (d.source === 'median' ? 'the median of the normal years ' + esc((d.years || []).join(', ')) + ' (' + pct(d.rate) + ') is used instead.'
       : d.source === 'cash' ? 'fewer than two normal earlier years, so the tax actually paid in cash that year is used: ' + pct(d.rate) + ' of pre-tax income, from the same filing.'
@@ -835,10 +835,11 @@ const FLAG_EN = {
 };
 const SEV = {high: 'high', medium: 'medium', info: 'info', low: 'info'};
 function flagsListHTML(rep){
+  const m = rep.meta || {}, cur = m.reporting_currency || (ROW[rep.ticker] || {}).currency;
   const out = (rep.bloc_B_flags || []).map(f => {
     const tr = FLAG_EN[f.id], d = f.details || {};
     const title = tr ? tr[0] : String(f.id || '').replace(/_/g, ' ');
-    let body = ''; try{ body = tr ? tr[1](d) : ''; }catch(e){}
+    let body = ''; try{ body = tr ? tr[1](d, cur) : ''; }catch(e){}
     return '<div class="sa-flag ' + (SEV[f.severity] || 'info') + '"><b>' + esc(f.severity || 'info') + '</b><span><strong>' + esc(title) + '.</strong> ' + body + '</span></div>';
   }).join('');
   return out ? '<div class="sa-flags">' + out + '</div>' : '<p class="sa-note">No flag raised.</p>';

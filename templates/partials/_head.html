@@ -1214,6 +1214,8 @@ a.news-hl:hover{color:var(--gold)}
       document.addEventListener('keydown',function(e){
         var c=mark(e);
         if(c && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); e.stopPropagation(); at===c&&kept?hide():(show(c,true),more.hidden||setTimeout(function(){ more.focus(); },0)); }
+        /* the bubble is written at the end of the page: Tab goes on from its mark, not from there */
+        else if(at && e.key==='Tab' && tip.contains(e.target)){ var m=at; hide(); m.focus({preventScroll:true}); if(e.shiftKey) e.preventDefault(); }
         else if(at && e.key==='Escape'){ var b=at; e.stopPropagation(); hide(); b.focus({preventScroll:true}); }
       },true);
       window.addEventListener('scroll',function(){ if(at) kept?place():hide(); },{passive:true,capture:true});

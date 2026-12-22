@@ -25,8 +25,8 @@ async function run(C, name, w, h) {
   await s("Page.addScriptToEvaluateOnNewDocument", { source: "try{localStorage.sainhe_onboarded='1'}catch(e){}" });
   const js = async (e) => { const r = await s("Runtime.evaluate", { expression: `(async()=>{const q=x=>document.querySelector(x),a=x=>[...document.querySelectorAll(x)],wait=ms=>new Promise(r=>setTimeout(r,ms)),vis=e=>{if(!e)return false;const b=e.getBoundingClientRect();return b.width>0&&b.height>0&&getComputedStyle(e).visibility!=="hidden"&&!e.closest("[inert]")};${e}})()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
   const tap = async (x, y) => { if (touch) { await s("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] }); await s("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); } else for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) await s("Input.dispatchMouseEvent", { type, x, y, button: type === "mouseMoved" ? "none" : "left", clickCount: type === "mouseMoved" ? 0 : 1 }); };
-  const key = async (k) => { for (const type of ["keyDown", "keyUp"]) await s("Input.dispatchKeyEvent", { type, key: k, code: k, windowsVirtualKeyCode: { Escape: 27, Enter: 13 }[k], text: k === "Enter" && type === "keyDown" ? "\r" : undefined }); await sleep(60); };
-  const open = async (p, ms = 3000) => { await s("Page.navigate", { url: "about:blank" }); await s("Page.navigate", { url: URL0 + p }); await sleep(ms); };
+  const key = async (k) => { for (const type of ["keyDown", "keyUp"]) await s("Input.dispatchKeyEvent", { type, key: k, code: k, windowsVirtualKeyCode: { Escape: 27, Enter: 13, Tab: 9 }[k], text: k === "Enter" && type === "keyDown" ? "\r" : undefined }); await sleep(60); };
+  const open = async (p, ms = 3000) => { await s("Page.navigate", { url: "about:blank" }); await s("Page.navigate", { url: URL0 + p }); for (let i = 0; i < 80; i++) { await sleep(150); if (await js(`return document.readyState==="complete"&&!!q("#mb")`).catch(() => 0)) break; } await sleep(ms); };
 
   for (const p of PAGES) {
     await open(p, p === "/stock-analysis#file=ASML" ? 4500 : 3000);
@@ -74,6 +74,9 @@ async function run(C, name, w, h) {
     ok(`${p}: the ${steps.length} steps of the tour light their target`, steps.length >= (p === "/" ? 5 : 3) && !f.length, f.length ? f : steps.map((r) => r.t));
     ok(`${p}: after the tour the page is usable`, await js(`return !q("#onb-ov").classList.contains("on")&&!document.documentElement.classList.contains("nav-open")&&!q("#main").inert`));
   }
+  // ── the quality drawer names a currency on every figure; Tab leaves a bubble from its own mark
+  await open("/stock-analysis", 3500); const Q = await js(`_sainheSetCurrency("CHF");q("#sa-quality-badge").click();await wait(500);const t=a(".sa-chk tbody td:nth-child(2)").filter(e=>/\\d/.test(e.textContent)&&e.colSpan===1).map(e=>e.textContent);return{n:t.length,bad:t.filter(x=>!/^CHF /.test(x)).slice(0,4)}`); ok("cross-checked figures are in the currency of the menu", Q.n > 40 && !Q.bad.length, Q);
+  if (!touch) { await open("/"); await js(`window.__m=a("#main .ci[data-tab]").filter(vis)[3];__m.scrollIntoView({block:"center",behavior:"instant"});__m.focus()`); await key("Enter"); await key("Tab"); ok("Tab after a bubble goes on from its mark", await js(`const e=document.activeElement;return e!==document.body&&!q("#ci-tip.ci-vis")&&!!(__m.compareDocumentPosition(e)&4)&&!e.closest("#ci-tip")`), await js("return document.activeElement.outerHTML.slice(0,120)")); }
   ok("0 script errors", !errs.length, errs);
   console.log(`── ${name} ${w}×${h}: ${out.filter((l) => l[0] === "✓").length}/${out.length}\n` + out.filter((l) => l[0] === "✗").join("\n"));
 }
