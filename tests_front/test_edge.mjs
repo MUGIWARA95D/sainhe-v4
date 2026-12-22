@@ -169,7 +169,7 @@ q("Q14 Gold ETF → out of scope, with the reason", async () => {
 q("Q15 Company by name (Nestlé)", async () => (await tool("get_company", { ticker: "Nestlé" })).structuredContent.data.ticker === "NESN.SW");
 q("Q16 Freshness: fresh one hour after the data, stale ten days later", async () => {
   // tests the mechanism on the build's own as_of, so late source data never fails the deploy
-  const t0 = Date.parse(manifest.datasets.market.as_of);
+  const d = manifest.datasets.market.as_of, t0 = Date.parse(d.length === 10 ? d + "T23:59:59Z" : d);   // a plain date counts to the end of the day, as in edge/core.js
   const at = async (t) => (await (await handleMcp(new Request("https://sainhe.com/mcp", { method: "POST", body: JSON.stringify({
     jsonrpc: "2.0", id: 99, method: "tools/call", params: { name: "get_data_freshness", arguments: {} } }) }), store, t)).json()).result.structuredContent;
   const a = await at(t0 + 3600e3), b = await at(t0 + 10 * 86400e3);

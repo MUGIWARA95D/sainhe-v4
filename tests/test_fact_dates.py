@@ -53,9 +53,10 @@ check("a value with its own observation day keeps it", f["us_tips_10y"].get("obs
 check("the values do not move", [f[k]["value"] for k in ("sp500_pe", "pe_eu", "jpy_usd")], [22.19, 15.7, 161.49])
 for k in ("us_tips_10y", "jgb_10y"):
     check(f"{k}: read by the liquidity fetch, not by the build", f[k]["as_of"], LIQ_READ)
-with tempfile.TemporaryDirectory() as d:      # the freshness given to the API: the hour of the calculation, not the date of the first figure
-    (Path(d) / "macro.json").write_text(json.dumps({"as_of": BUILD}), encoding="utf-8")
-    check("the whole market set keeps the hour of its calculation", facts._market_asof(Path(d), {"indicators": [{"as_of": "2026-12-18"}], "indices": [], "fx": []}), BUILD)
+with tempfile.TemporaryDirectory() as d:      # the freshness given to the API: the newest reading, neither the hour of the build nor the date of the first figure
+    (Path(d) / "macro.json").write_text(json.dumps({"as_of": BUILD, "data": {"a": {"read_at": PE_READ}, "b": {"read_at": LIQ_READ}, "c": {}}}), encoding="utf-8")
+    ind = [{"id": f"macro.{k}", "value": 1, "as_of": BUILD} for k in "abc"]
+    check("the whole market set is as old as its newest reading, not as its build", facts._market_asof(Path(d), {"indicators": ind, "indices": [], "fx": []}), LIQ_READ)
 f = published(closes="2026-12-18")
 for k in ("vix", "us_10y", "us_3m", "dxy", "yield_curve_10y_3m"):
     check(f"{k}: dated by its last close", (f[k]["as_of"][:10], f[k].get("observation_date")), ("2026-12-18", "2026-12-18"))

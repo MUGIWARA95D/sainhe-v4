@@ -35,7 +35,7 @@ import os
 import re
 from pathlib import Path
 
-from config import SITE_URL, WATCHLIST
+from config import PRICE_SOURCES, SITE_URL, WATCHLIST
 from glossary import GLOSSARY
 
 log = logging.getLogger(__name__)
@@ -171,6 +171,11 @@ def iso(ts) -> str | None:
         return f"{m.group(1)}T{m.group(2)}{m.group(3) or ':00'}Z"
     m = re.match(r"^(\d{4}-\d{2}-\d{2})$", s)
     return m.group(1) if m else s
+
+
+def _newest(dates) -> str | None:
+    """The as_of of a dataset: the newest date found in its data, never the hour of the build; None (stale) without any date."""
+    return max((iso(d) for d in dates if d), default=None)
 
 
 def _num(v):
@@ -404,6 +409,7 @@ def rf_source_en(s: str | None, currency: str | None = None) -> str:
 # ───────────────────────────── sectors and watchlist ─────────────────────────────
 def sector_facts(reg: Registry, data: Path) -> dict:
     sec = _load(data / "sectors.json") or {}
+    days = (sec.get("data") or {}).get("price_dates") or {}
     sen = (_load(data / "rotation.json") or {}).get("data") or {}
     grid = sen.get("grid") or {}
     out = []
@@ -427,7 +433,7 @@ def sector_facts(reg: Registry, data: Path) -> dict:
                            "mfi_signal": g.get("mfi_signal"), "obv_signal": g.get("obv_signal")}
         out.append({"sector": s["nom"], "regions": regions})
     b = sen.get("breadth") or {}
-    return {"as_of": iso(sec.get("as_of")), "source": "Yahoo Finance daily closes of sector ETFs", "returns_unit": "fraction",
+    return {"as_of": _newest(days.values()), "source": "Yahoo Finance daily closes of sector ETFs", "returns_unit": "fraction",
             "sectors": out, "breadth": {"above_200d": b.get("count_above"), "total": b.get("count_total"),
                                         "share_percent": b.get("pct"), "label": b.get("label")},
             "regime": sen.get("regime"), "term": "breadth"}
@@ -435,9 +441,11 @@ def sector_facts(reg: Registry, data: Path) -> dict:
 
 def watchlist_facts(reg: Registry, data: Path) -> dict:
     p = _load(data / "portfolio.json") or {}
-    rows = []
+    rows, days = [], []
     for x in (p.get("data") or {}).get("tickers", []):
         t = x.get("ticker")
+        if t not in PRICE_SOURCES:          # GAZP: another source, frozen on purpose, says nothing about the fetch
+            days.append(x.get("price_date"))
         f = fact(f"watchlist.{t}.close", f"{x.get('nom') or t} — last close ({t})", x.get("close"), "currency",
                  currency=x.get("native_devise"), as_of=x.get("price_date") or x.get("ts_update"),
                  source=f"Yahoo Finance close {t}" + (" (Moscow Exchange; source stopped)" if x.get("price_stale") else ""),
@@ -448,7 +456,7 @@ def watchlist_facts(reg: Registry, data: Path) -> dict:
                      "returns": None if x.get("price_stale") else {k: x.get(k) for k in ("chg_pct", "ret_1m", "ret_3m", "ret_1y")},
                      "above_200d_average": {1: True, 0: False}.get(x.get("above_dma200")),
                      "momentum_label": (x.get("signal") or "").title() or None})
-    return {"as_of": iso(p.get("as_of")), "returns_unit": "fraction", "momentum_label_definition": MOMENTUM_DEFINITION,
+    return {"as_of": _newest(days), "returns_unit": "fraction", "momentum_label_definition": MOMENTUM_DEFINITION,
             "note": "The author's personal watchlist; he may or may not hold positions. Daily price series are not redistributed.",
             "rows": rows}
 
@@ -707,7 +715,7 @@ def build(out: Path, ts_render: str, stock_live: bool, fx_rows: list[tuple] | No
 
     gen = iso(ts_render)
     write = lambda name, obj: (dest / name).write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    write("market.json", {"schema": SCHEMA_VERSION, "as_of": _market_asof(data, market) or gen,
+    write("market.json", {"schema": SCHEMA_VERSION, "as_of": _market_asof(data, market),
                           "disclaimer": DISCLAIMER, **market})
     write("sectors.json", {"schema": SCHEMA_VERSION, "disclaimer": DISCLAIMER, **sectors})
     write("watchlist.json", {"schema": SCHEMA_VERSION, "disclaimer": DISCLAIMER, **watch})
@@ -743,14 +751,11 @@ def build(out: Path, ts_render: str, stock_live: bool, fx_rows: list[tuple] | No
 
 
 def _market_asof(data: Path, market: dict):
-    """When the market set was last computed. Each fact carries its own, older date: a close is dated by its session."""
-    computed = iso((_load(data / "macro.json") or {}).get("as_of"))
-    if computed:
-        return computed
-    for k in ("indicators", "indices", "fx"):
-        if market[k]:
-            return market[k][0]["as_of"]
-    return None
+    """The newest reading at a source or session of a close. macro.json's own as_of is the hour of the build: it says nothing
+    about the fetch. Nor does an official peg, which is a constant."""
+    read = {f"macro.{k}": m.get("read_at") for k, m in ((_load(data / "macro.json") or {}).get("data") or {}).items()}
+    return _newest([read.get(f["id"]) or f.get("observation_date") for f in market["indicators"] + market["indices"] if f["value"] is not None]
+                   + [f["as_of"] for f in market["fx"] if f["id"][3:] not in FX_PEGS])
 
 
 def gate(report: dict):
