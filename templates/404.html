@@ -8,18 +8,18 @@
 <main id="main">
   <style>
     .nf{max-width:760px;margin:120px auto 64px;padding:0 20px}
-    .nf-card{background:var(--card,#fff);border-radius:18px;padding:36px 32px;box-shadow:0 2px 14px rgba(60,40,20,.08)}
-    .nf-code{font:600 13px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent,#1f6f9f)}
-    .nf h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(28px,5vw,40px);margin:14px 0 10px;line-height:1.15}
+    .nf-card{background:var(--card);color:var(--p);border:1px solid var(--border-lt);border-radius:18px;padding:36px 32px;box-shadow:0 2px 14px rgba(60,40,20,.08)}
+    .nf-code{font:600 13px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+    .nf h1{color:var(--h);font-family:var(--serif);font-weight:400;font-size:clamp(28px,5vw,40px);margin:14px 0 10px;line-height:1.15}
     .nf h1 em{font-style:italic}
     .nf p{font-size:16px;line-height:1.6;margin:0 0 18px}
     .nf ul{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-    .nf li a{display:block;min-height:44px;padding:12px 14px;border-radius:12px;border:1px solid currentColor;text-decoration:none;color:inherit;font-weight:600}
-    .nf li a:hover,.nf li a:focus-visible{background:rgba(127,127,127,.12)}
-    .nf li small{display:block;font-weight:400;opacity:.8;margin-top:2px}
+    .nf li a{display:block;min-height:44px;padding:12px 14px;border-radius:12px;border:1px solid var(--border);text-decoration:none;color:var(--h);font-weight:600}
+    .nf li a:hover,.nf li a:focus-visible{background:var(--hover);border-color:var(--gold)}
+    .nf li small{display:block;font-weight:400;font-size:13px;color:var(--p);margin-top:2px}
     @media (max-width:520px){.nf{margin-top:96px}.nf-card{padding:26px 20px}}
   </style>
-  <section class="sec-band sec-creme nf" aria-labelledby="nf-title">
+  <section class="nf" aria-labelledby="nf-title">
     <div class="nf-card">
       <div class="nf-code">Error 404</div>
       <h1 id="nf-title">This page does not exist, <em>or no longer does.</em></h1>
@@ -33,6 +33,16 @@
     </div>
   </section>
   <script>try{var e=document.getElementById("nf-path");e.textContent=location.pathname;}catch(x){}</script>
+  <script>
+  /* theme, as on the four pages: the reader's choice is kept */
+  (function(){
+    var H=document.documentElement, TB=document.getElementById("thm");
+    var SUN=TB?TB.querySelector(".tp-sun"):null, MOON=TB?TB.querySelector(".tp-moon"):null;
+    window.setTheme=function(t){ H.dataset.theme=t; if(SUN) SUN.style.opacity=t==="dark"?"0.3":"1"; if(MOON) MOON.style.opacity=t==="dark"?"1":"0.3"; try{localStorage.setItem("sainhe_theme",t);}catch(e){} };
+    try{ setTheme(localStorage.getItem("sainhe_theme")||"light"); }catch(e){ setTheme("light"); }
+    if(TB) TB.addEventListener("click",function(){ setTheme(H.dataset.theme==="dark"?"light":"dark"); });
+  })();
+  </script>
 </main>
 {% include "partials/_footer.html" %}
 </body>
