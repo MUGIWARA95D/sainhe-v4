@@ -513,7 +513,8 @@ function renderCompareInto(el){
     ['Accounts', r => esc(SRC_NAME[r.src_kind]) + '<br>FY end ' + esc(r.fiscal_year_end || 'N/D') + (r.stale_financials ? ' <span class="badge badge-red">old</span>' : '')]
   ];
   el.hidden = false;
-  el.innerHTML = '<div class="sa-h3"><span>Side by side</span><em>' + cols.length + ' of 4 · kept while you filter</em></div>' +
+  el.innerHTML = '<div class="sa-h3"><span>Side by side</span><em>' + cols.length + ' of 4 · kept while you filter</em>' +
+    '<button class="sa-btn" data-sharecmp title="Copy a link that opens this comparison" style="margin-left:auto">Copy link</button></div>' +
     '<div class="sa-tbl-wrap"><table class="sa-tbl sa-cmp-tbl"><thead><tr><th class="l" scope="col">Metric</th>' +
     cols.map(r => '<th class="l" scope="col"><span class="sa-tk">' + esc(r.ticker) + '</span><button class="sa-cmp-x" data-uncmp="' + esc(r.ticker) +
       '" aria-label="Remove ' + esc(r.name) + ' from the comparison">✕</button><div class="sa-co" style="margin:2px 0 0">' + esc(r.name) + '</div></th>').join('') +
@@ -528,7 +529,25 @@ function toggleCompare(t, on){
   const i = st.compare.indexOf(t);
   if(on && i < 0 && st.compare.length < 4) st.compare.push(t);
   if(!on && i >= 0) st.compare.splice(i, 1);
-  syncCompareBoxes(); renderCompare();
+  syncCompareBoxes(); renderCompare(); keepCompareLink();
+}
+/* #compare=KO,PEP opens the same comparison for anyone (idea i2, 22 Dec 2026); the address follows each change */
+function keepCompareLink(){
+  try{
+    if(st.compare.length) history.replaceState(null, '', '#compare=' + st.compare.map(encodeURIComponent).join(','));
+    else if(/^#compare=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  }catch(e){}
+}
+function compareFromLink(){
+  const m = /^#compare=(.*)$/.exec(location.hash); if(!m) return false;
+  let raw = m[1]; try{ raw = decodeURIComponent(raw); }catch(e){}
+  const list = [];
+  raw.split(',').forEach(t => { t = t.trim(); if(ROW[t] && list.indexOf(t) < 0 && list.length < 4) list.push(t); });
+  if(!list.length) return false;
+  st.compare = list; st.cmpMode = true;
+  const mb = $('#sa-pick-cmp'); if(mb){ mb.classList.add('on'); mb.setAttribute('aria-pressed', 'true'); }
+  syncCompareBoxes(); renderCompare(); syncPickChips(); keepCompareLink();
+  return true;
 }
 function renderS1(rebuild){ renderMap(rebuild); renderTable(); renderCompare(); renderBrushbar(); }
 function focusCompany(t, opener){
@@ -1159,6 +1178,16 @@ onDoc('click', e => {
   const b = e.target.closest && e.target.closest('[data-onmap]'); if(!b) return;
   const t = b.dataset.onmap; st.hover = t; const sec = $('#sa-sec-map'); if(sec) sec.scrollIntoView({behavior: 'smooth', block: 'start'});
   renderMap(); hlRow(true);
+});
+onDoc('click', e => {   // ✕ of the side-by-side table in the company file (it only worked in section 01's)
+  const b = e.target.closest && e.target.closest('#sa-fcmp [data-uncmp]'); if(b) toggleCompare(b.dataset.uncmp, false);
+});
+onDoc('click', e => {   // link to the comparison
+  const b = e.target.closest && e.target.closest('[data-sharecmp]'); if(!b) return;
+  keepCompareLink();
+  const done = t => { b.textContent = t; setTimeout(() => { b.textContent = 'Copy link'; }, 1800); };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(() => done('Link copied'), () => done('Link in address bar'));
+  else done('Link in address bar');
 });
 onDoc('click', e => {   // shareable link to the open company file (it already worked as #file=T, nothing showed it)
   const b = e.target.closest && e.target.closest('[data-sharefile]'); if(!b) return;
@@ -1977,6 +2006,7 @@ const first = hf && ROW[decodeURIComponent(hf[1])] ? decodeURIComponent(hf[1]) :
 if(hf && hf[2] && first === decodeURIComponent(hf[1])){ let raw = hf[2]; try{ raw = decodeURIComponent(raw); }catch(e){} pendingView = {t: first, v: parseView(raw)}; }
 if(first) openFile(first, false, !hf || !!hf[2]);   // a shared view keeps its link in the address bar
 if(hf){ const s = $('#sa-sec-file'); if(s) setTimeout(() => s.scrollIntoView({block: 'start'}), 50); }
+if(!hf && compareFromLink()){ const c = $('#sa-fcmp-card'); if(c) setTimeout(() => c.scrollIntoView({block: 'start'}), 50); }
 
 /* lab_data.json is the heaviest file (about 350 KB compressed): on a phone it loads when the Lab comes
    within about 1.5 screens, or at once for a shared #lab= link. Desktop unchanged (13 Dec 2026). */
