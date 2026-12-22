@@ -27,7 +27,6 @@ window._sainheInitAnim = function(){
   if(!('IntersectionObserver' in window)) return;
   var COMPACT = window.matchMedia('(max-width:900px)').matches
              || window.matchMedia('(pointer:coarse)').matches;
-  var TH = COMPACT ? 0    : 0.12;
   var RM = COMPACT ? '0px 0px 15% 0px' : '0px 0px -8% 0px';
 
   var io = new IntersectionObserver(function(entries){
@@ -37,7 +36,7 @@ window._sainheInitAnim = function(){
       e.target.classList.add('anim-in');
       io.unobserve(e.target);
     });
-  }, {threshold: TH, rootMargin: RM});
+  }, {threshold: 0, rootMargin: RM}   /* never a share of the section: one taller than eight screens stayed invisible (22 Dec 2026) */);
   window._sainheAnimObserver = io;
 
   document.querySelectorAll('#main .card, #main .sec-band').forEach(function(el){

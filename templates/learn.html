@@ -102,7 +102,7 @@
 
           <div style="margin-bottom:1.4rem">
             <div style="font-family:var(--serif);font-size:1.45rem;color:#FBF3E2;line-height:1.25;margin-bottom:.4rem">Compound interest, <em style="color:#6DB8DF">made legible.</em></div>
-            <div style="color:rgba(251,243,226,.5);font-size:.85rem;letter-spacing:.01em">Your money earns interest — then that interest earns more.</div>
+            <div style="color:var(--b2);font-size:1rem">Your money earns interest — then that interest earns more.</div>
           </div>
 
           <div style="background:#1A0C05;border:1px solid rgba(109,184,223,.18);border-radius:16px;padding:1.6rem 1.8rem 1.2rem;box-shadow:0 24px 64px rgba(0,0,0,.45)">
@@ -111,19 +111,19 @@
             <div style="display:flex;gap:1.6rem;margin-bottom:1.2rem;flex-wrap:wrap">
               <div style="display:flex;align-items:center;gap:.45rem">
                 <div style="width:10px;height:10px;border-radius:2px;background:rgba(109,184,223,.72);flex-shrink:0"></div>
-                <span style="color:rgba(251,243,226,.55);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase">Initial Investment</span>
+                <span style="color:#DCCBB0;font-size:.875rem">Initial Investment</span>
               </div>
               <div style="display:flex;align-items:center;gap:.45rem">
                 <div style="width:10px;height:10px;border-radius:2px;background:rgba(109,184,223,.36);flex-shrink:0"></div>
-                <span style="color:rgba(251,243,226,.55);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase">Interest Earned</span>
+                <span style="color:#DCCBB0;font-size:.875rem">Interest Earned</span>
               </div>
               <div style="display:flex;align-items:center;gap:.45rem">
                 <div style="width:10px;height:10px;border-radius:2px;background:rgba(191,223,240,.28);flex-shrink:0"></div>
-                <span style="color:rgba(251,243,226,.55);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase">Interest on Interest</span>
+                <span style="color:#DCCBB0;font-size:.875rem">Interest on Interest</span>
               </div>
             </div>
 
-            <svg viewBox="0 0 700 285" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block" aria-label="Compound interest stacked area chart — $10,000 at 8% over 30 years">
+            <svg viewBox="0 0 700 285" xmlns="http://www.w3.org/2000/svg" class="ci-curve" role="img" style="width:100%;display:block" aria-label="Compound interest stacked area chart — $10,000 at 8% over 30 years">
 
               <!-- Grid (horizontal) -->
               <line x1="70" y1="250" x2="650" y2="250" stroke="rgba(251,243,226,.14)" stroke-width="1"/>
@@ -133,11 +133,11 @@
               <line x1="70" y1="65"  x2="650" y2="65"  stroke="rgba(251,243,226,.05)" stroke-width="1" stroke-dasharray="3,6"/>
 
               <!-- Y labels -->
-              <text x="62" y="253" fill="rgba(251,243,226,.28)" font-size="9" text-anchor="end" font-family="monospace">$0</text>
-              <text x="62" y="203" fill="rgba(251,243,226,.28)" font-size="9" text-anchor="end" font-family="monospace">$25k</text>
-              <text x="62" y="158" fill="rgba(251,243,226,.28)" font-size="9" text-anchor="end" font-family="monospace">$50k</text>
-              <text x="62" y="113" fill="rgba(251,243,226,.28)" font-size="9" text-anchor="end" font-family="monospace">$75k</text>
-              <text x="62" y="68"  fill="rgba(251,243,226,.28)" font-size="9" text-anchor="end" font-family="monospace">$100k</text>
+              <text x="62" y="253" fill="#DCCBB0" font-size="9" text-anchor="end" font-family="monospace">$0</text>
+              <text x="62" y="203" fill="#DCCBB0" font-size="9" text-anchor="end" font-family="monospace">$25k</text>
+              <text x="62" y="158" fill="#DCCBB0" font-size="9" text-anchor="end" font-family="monospace">$50k</text>
+              <text x="62" y="113" fill="#DCCBB0" font-size="9" text-anchor="end" font-family="monospace">$75k</text>
+              <text x="62" y="68"  fill="#DCCBB0" font-size="9" text-anchor="end" font-family="monospace">$100k</text>
 
               <!-- Area 1 — Initial Investment ($10k, constant) -->
               <!-- y = 250 − (10000/105000)×235 ≈ 227 -->
@@ -192,17 +192,17 @@
 
               <!-- Value callouts -->
               <rect x="222" y="185" width="40" height="13" rx="3" fill="rgba(26,12,5,.92)" stroke="rgba(109,184,223,.28)" stroke-width=".7"/>
-              <text x="242" y="195" fill="rgba(251,243,226,.7)" font-size="8.5" text-anchor="middle" font-family="monospace">$21.6k</text>
+              <text x="242" y="195" fill="#DCCBB0" font-size="8.5" text-anchor="middle" font-family="monospace">$21.6k</text>
 
               <rect x="415" y="129" width="40" height="13" rx="3" fill="rgba(26,12,5,.92)" stroke="rgba(109,184,223,.28)" stroke-width=".7"/>
-              <text x="435" y="139" fill="rgba(251,243,226,.7)" font-size="8.5" text-anchor="middle" font-family="monospace">$46.6k</text>
+              <text x="435" y="139" fill="#DCCBB0" font-size="8.5" text-anchor="middle" font-family="monospace">$46.6k</text>
 
               <rect x="571" y="9"  width="47" height="13" rx="3" fill="rgba(109,184,223,.22)" stroke="rgba(109,184,223,.48)" stroke-width=".8"/>
               <text x="594" y="19" fill="#6DB8DF" font-size="8.5" text-anchor="middle" font-family="monospace" font-weight="600">$100.6k</text>
 
               <!-- Acceleration annotation -->
-              <text x="485" y="96"  fill="rgba(191,223,240,.5)" font-size="8.5" font-style="italic" text-anchor="middle">growth</text>
-              <text x="485" y="107" fill="rgba(191,223,240,.5)" font-size="8.5" font-style="italic" text-anchor="middle">accelerates ↗</text>
+              <text class="ci-note" x="485" y="96"  fill="#DCCBB0" font-size="8.5" font-style="italic" text-anchor="middle">growth</text>
+              <text class="ci-note" x="485" y="107" fill="#DCCBB0" font-size="8.5" font-style="italic" text-anchor="middle">accelerates ↗</text>
 
               <!-- Timeline baseline -->
               <line x1="65"  y1="262" x2="652" y2="262" stroke="rgba(251,243,226,.09)" stroke-width="1"/>
@@ -215,10 +215,10 @@
               <line x1="650" y1="259" x2="650" y2="265" stroke="rgba(251,243,226,.35)" stroke-width="1.2"/>
 
               <!-- Timeline labels -->
-              <text x="70"  y="277" fill="rgba(251,243,226,.38)" font-size="9.5" text-anchor="middle">Year 1</text>
-              <text x="263" y="277" fill="rgba(251,243,226,.38)" font-size="9.5" text-anchor="middle">Year 10</text>
-              <text x="457" y="277" fill="rgba(251,243,226,.38)" font-size="9.5" text-anchor="middle">Year 20</text>
-              <text x="650" y="277" fill="rgba(251,243,226,.38)" font-size="9.5" text-anchor="middle">Year 30</text>
+              <text x="70"  y="277" fill="#DCCBB0" font-size="9.5" text-anchor="middle">Year 1</text>
+              <text x="263" y="277" fill="#DCCBB0" font-size="9.5" text-anchor="middle">Year 10</text>
+              <text x="457" y="277" fill="#DCCBB0" font-size="9.5" text-anchor="middle">Year 20</text>
+              <text x="650" y="277" fill="#DCCBB0" font-size="9.5" text-anchor="middle">Year 30</text>
 
               <!-- Dashed connectors between timeline marks -->
               <line x1="92"  y1="262" x2="244" y2="262" stroke="rgba(251,243,226,.11)" stroke-width="1" stroke-dasharray="2,4"/>
@@ -229,29 +229,29 @@
 
             <!-- Footer strip -->
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.9rem;padding-top:.8rem;border-top:1px solid rgba(109,184,223,.1);flex-wrap:wrap;gap:.5rem">
-              <span style="color:rgba(251,243,226,.32);font-size:.72rem;font-style:italic">$10,000 invested once at 8% per year</span>
-              <span style="color:#6DB8DF;font-size:.76rem;font-weight:600;font-family:monospace">$100,627 after 30 years &rarr; ×10</span>
+              <span style="color:#DCCBB0;font-size:.875rem">$10,000 invested once at 8% per year</span>
+              <span style="color:#6DB8DF;font-size:.95rem;font-weight:600;font-family:monospace">$100,627 after 30 years &rarr; ×10</span>
             </div>
           </div>
 
         </div>
 
         <!-- ── Three insight cards ────────────────────────── -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-bottom:1.8rem">
+        <div class="lrn-ins">
 
-          <div style="background:rgba(109,184,223,.08);border:1px solid rgba(109,184,223,.2);border-radius:10px;padding:1.1rem 1.2rem">
-            <div style="color:#6DB8DF;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.5rem">Time</div>
-            <div style="color:rgba(251,243,226,.9);font-size:.88rem;line-height:1.55">Starting at 25 rather than 35 often means <strong style="color:#6DB8DF">doubling</strong> your final capital — at the exact same return rate.</div>
+          <div class="gr-card">
+            <div class="gr-title">Time</div>
+            <div class="gr-body">Starting at 25 rather than 35 often means <strong>doubling</strong> your final capital — at the exact same return rate.</div>
           </div>
 
-          <div style="background:rgba(109,184,223,.08);border:1px solid rgba(109,184,223,.2);border-radius:10px;padding:1.1rem 1.2rem">
-            <div style="color:#6DB8DF;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.5rem">Consistency</div>
-            <div style="color:rgba(251,243,226,.9);font-size:.88rem;line-height:1.55">Investing $200 every month removes the timing decision and keeps you invested through every phase. With the same sum available today, investing it at once has historically ended higher about two times in three, because markets rise more often than they fall (Vanguard, 2012 and 2023); regular investing trades some of that return for less regret.</div>
+          <div class="gr-card">
+            <div class="gr-title">Consistency</div>
+            <div class="gr-body">Investing $200 every month removes the timing decision and keeps you invested through every phase. With the same sum available today, investing it at once has historically ended higher about two times in three, because markets rise more often than they fall (Vanguard, 2012 and 2023); regular investing trades some of that return for less regret.</div>
           </div>
 
-          <div style="background:rgba(109,184,223,.08);border:1px solid rgba(109,184,223,.2);border-radius:10px;padding:1.1rem 1.2rem">
-            <div style="color:#6DB8DF;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.5rem">Fees</div>
-            <div style="color:rgba(251,243,226,.9);font-size:.88rem;line-height:1.55">A 1% annual fee looks negligible — over 30 years, it can silently consume <strong style="color:#6DB8DF">25%</strong> of your total wealth.</div>
+          <div class="gr-card">
+            <div class="gr-title">Fees</div>
+            <div class="gr-body">A 1% annual fee looks negligible — over 30 years, it can silently consume <strong>25%</strong> of your total wealth.</div>
           </div>
 
         </div>
@@ -372,7 +372,7 @@ var tipEl = document.getElementById('mm-tip');
 
 /* Phones (13 Dec 2026): the same 165 nodes also as an outline under the graph — at phone width the
    fitted graph draws its labels at about 6 px. Category > concept > its formulas and notions, each
-   with its description. Shown by CSS at 700 px and below only (partials/_mobile.html). */
+   with its description. On wide screens too since 22 Dec 2026: the whole map fits its frame, its labels are read after a zoom, or here. */
 (function buildOutline(){
   var old = document.getElementById('mm-list'); if(old) old.remove();
   var N = MMGRAPH.nodes, byCat = {};
@@ -404,7 +404,7 @@ var tipEl = document.getElementById('mm-tip');
 /* "compact" = touch device OR narrow viewport — both crowd the graph and need bigger tap targets */
 var MM_COARSE = !!(window.matchMedia && (window.matchMedia('(pointer:coarse)').matches || window.matchMedia('(max-width:700px)').matches));
 var W = wrap.clientWidth || 820;
-var H = MM_COARSE ? 620 : 540;   /* taller on touch so bigger nodes have room */
+var H = MM_COARSE ? 460 : 680;   /* a phone's width sets the scale: more height was only empty */
 svgEl.style.height = H + 'px';
 
 // ── Colours & sizes ─────────────────────────────────────────
@@ -427,14 +427,15 @@ var zoomBeh = d3.zoom()
 svg.call(zoomBeh).on('dblclick.zoom', null);
 
 window.mmZoom = function(k) { svg.transition().duration(300).call(zoomBeh.scaleBy, k); };
-window.mmFit  = function() {
+window.mmFit  = function(now) {
   var b = g.node().getBBox();
   if(!b.width) return;
-  var pad = 48;
+  var pad = MM_COARSE ? 14 : 48;
   var sc  = Math.min((W-pad*2)/b.width, (H-pad*2)/b.height, 1.6);
   var tx  = W/2 - sc*(b.x + b.width/2);
   var ty  = H/2 - sc*(b.y + b.height/2);
-  svg.transition().duration(600).call(zoomBeh.transform, d3.zoomIdentity.translate(tx,ty).scale(sc));
+  var to = d3.zoomIdentity.translate(tx,ty).scale(sc);
+  if(now === true) svg.call(zoomBeh.transform, to); else svg.transition().duration(600).call(zoomBeh.transform, to);
 };
 
 svg.on('mousedown', function() { svgEl.style.cursor='grabbing'; });
@@ -488,6 +489,8 @@ var sim = d3.forceSimulation(nodes)
   .force('center', d3.forceCenter(W/2, H/2))
   .force('collide', d3.forceCollide().radius(function(d) { return nodeR(d)+22; }).iterations(4))
   .alphaDecay(0.022);
+sim.stop().tick(160);   /* 22 Dec 2026: laid out before it is drawn; the reader used to see one dot for fifteen seconds */
+sim.restart().alpha(0.05);
 window._sainheD3Sim = sim; /* allow swipe engine to stop it on page nav */
 
 // ── Curved links ─────────────────────────────────────────────
@@ -557,7 +560,7 @@ var nodeSel = g.append('g')
 
 // ── Labels — ALL nodes ───────────────────────────────────────
 var labelSel = g.append('g')
-  .selectAll('text').data(nodes).join('text')
+  .selectAll('text').data(nodes.slice().sort(function(a, b) { return (a.type==='Category'||a.type==='Root') - (b.type==='Category'||b.type==='Root'); })).join('text')
   .text(function(d) {
     if(d.type==='Root')     return d.label;
     if(d.type==='Category') return d.label;
@@ -565,8 +568,8 @@ var labelSel = g.append('g')
   })
   .attr('font-family', 'Georgia, serif')
   .attr('font-size', function(d) {
-    if(d.type==='Root')     return 12;
-    if(d.type==='Category') return 9;
+    if(d.type==='Root')     return MM_COARSE ? 52 : 32;
+    if(d.type==='Category') return MM_COARSE ? 44 : 27;   /* read when the whole map is in its frame */
     return 6.5;
   })
   .attr('fill', function(d) {
@@ -575,22 +578,20 @@ var labelSel = g.append('g')
     return nodeColor(d);
   })
   .attr('font-weight', function(d) { return d.type==='Root' ? '700' : '400'; })
+  .attr('class', function(d) { return (d.type==='Root'||d.type==='Category') ? 'mm-big' : null; })
   .attr('opacity', function(d) { return (d.type==='Root'||d.type==='Category') ? 1 : 0.75; })
   .attr('text-anchor', 'middle')
   .attr('dy', function(d) { return -(nodeR(d)+4); })
   .attr('pointer-events', 'none');
 
 // ── Tick ─────────────────────────────────────────────────────
-sim.on('tick', function() {
+function draw() {
   linkSel.attr('d', arcPath);
   nodeSel.attr('cx', function(d) { return d.x; }).attr('cy', function(d) { return d.y; });
   labelSel.attr('x', function(d) { return d.x; }).attr('y', function(d) { return d.y; });
-});
-
-var _initialFitDone = false;
-sim.on('end', function() {
-  if(!_initialFitDone) { _initialFitDone = true; setTimeout(mmFit, 10000); }
-});
+}
+sim.on('tick', draw);
+draw(); mmFit(true);
 
 // ── Tooltip logic ─────────────────────────────────────────────
 var _pinned = false;
@@ -759,7 +760,7 @@ window.addEventListener('resize', function() {
 
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Ticker tape</div>
-              <div class="lrn-panel-row-val">The dark scrolling strip that runs just below the navigation bar on every page — this is the ticker tape. It cycles through all 15 tracked indices continuously, showing three things for each: the ticker symbol, the latest closing price, and the daily percentage change in <span style="color:var(--green)">blue</span> if it rose or <span style="color:var(--red)">brown</span> if it fell.<br><br> Indices appear in a fixed order — USA first, then Europe, Asia, then Global instruments — and the loop repeats seamlessly. <strong>Hover anywhere on the tape to pause it</strong> so you can read a specific entry without it scrolling away.<br><br> The tape is populated from the same Indices data as the rest of the dashboard, so it reflects the most recent pipeline run. It is not a live intraday feed — prices update at the standard pipeline cadence (nightly after US market close). Use it as a rapid orientation tool: one glance before scrolling the page tells you whether today was broadly blue or broadly brown across all four regions.</div>
+              <div class="lrn-panel-row-val">The dark scrolling strip that runs just below the navigation bar on every page — this is the ticker tape. It cycles through all 15 tracked indices continuously, showing three things for each: the ticker symbol, the latest closing price, and the daily percentage change in <span class="t-up">blue</span> if it rose or <span class="t-dn">brown</span> if it fell.<br><br> Indices appear in a fixed order — USA first, then Europe, Asia, then Global instruments — and the loop repeats seamlessly. <strong>Hover anywhere on the tape to pause it</strong> so you can read a specific entry without it scrolling away.<br><br> The tape is populated from the same Indices data as the rest of the dashboard, so it reflects the most recent pipeline run. It is not a live intraday feed — prices update at the standard pipeline cadence (nightly after US market close). Use it as a rapid orientation tool: one glance before scrolling the page tells you whether today was broadly blue or broadly brown across all four regions.</div>
             </div>
 
             <div class="lrn-panel-row">
@@ -818,7 +819,7 @@ window.addEventListener('resize', function() {
 
             <div class="lrn-panel-row" id="lrn-row-price">
               <div class="lrn-panel-row-lbl">Price &amp; % Day</div>
-              <div class="lrn-panel-row-val"><strong>Price</strong> — the most recent adjusted closing value of the index or the ETF that tracks it, displayed in your selected currency.<br><br><strong>% Day</strong> — the percentage it moved on the most recent trading day. <span style="color:var(--green)">Blue + plus</span> means it rose, <span style="color:var(--red)">brown + minus</span> means it fell. A day of −3% or more is considered a significant drop worthy of investigation.</div>
+              <div class="lrn-panel-row-val"><strong>Price</strong> — the most recent adjusted closing value of the index or the ETF that tracks it, displayed in your selected currency.<br><br><strong>% Day</strong> — the percentage it moved on the most recent trading day. <span class="t-up">Blue + plus</span> means it rose, <span class="t-dn">brown + minus</span> means it fell. A day of −3% or more is considered a significant drop worthy of investigation.</div>
             </div>
 
             <div class="lrn-panel-row">
@@ -828,7 +829,7 @@ window.addEventListener('resize', function() {
 
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Freshness indicator</div>
-              <div class="lrn-panel-row-val">Each index row carries a small colored dot next to its name. This is the <strong>staleness indicator</strong> — the same system used in the Portfolio table — and tells you how recently that row's data was fetched:<br><br> <strong style="color:rgba(104,158,188,1)">Blue dot</strong> — updated within the last 6 hours. Current and reliable.<br> <strong style="color:rgba(80,167,214,1)">Light brown dot</strong> — 6 to 30 hours old. Still usable for context but verify before acting.<br> <strong style="color:rgba(154,102,63,1)">Brown dot</strong> — 30 to 72 hours old. One or more trading sessions behind.<br> <strong>Grey dot</strong> — older than 72 hours. Data is stale; that row should not be relied on.<br><br> In normal operation all Indices rows update together in the nightly pipeline run, so dots are uniformly blue after each successful run. A single non-blue dot in an otherwise fresh table means that specific ticker threw a fetch error during the last run — its price, RVOL, and price-volume reading may be one or more sessions behind. Check the box timestamp and the individual dot before drawing conclusions from that row.</div>
+              <div class="lrn-panel-row-val">Each index row carries a small colored dot next to its name. This is the <strong>staleness indicator</strong> — the same system used in the Portfolio table — and tells you how recently that row's data was fetched:<br><br> <strong class="t-up">Blue dot</strong> — updated within the last 6 hours. Current and reliable.<br> <strong class="t-up">Light brown dot</strong> — 6 to 30 hours old. Still usable for context but verify before acting.<br> <strong class="t-dn">Brown dot</strong> — 30 to 72 hours old. One or more trading sessions behind.<br> <strong>Grey dot</strong> — older than 72 hours. Data is stale; that row should not be relied on.<br><br> In normal operation all Indices rows update together in the nightly pipeline run, so dots are uniformly blue after each successful run. A single non-blue dot in an otherwise fresh table means that specific ticker threw a fetch error during the last run — its price, RVOL, and price-volume reading may be one or more sessions behind. Check the box timestamp and the individual dot before drawing conclusions from that row.</div>
             </div>
 
             <div class="lrn-panel-row" id="lrn-row-rvol">
@@ -981,7 +982,7 @@ window.addEventListener('resize', function() {
 
             <div class="lrn-panel-row" id="lrn-row-rot-alpha">
               <div class="lrn-panel-row-lbl">Cell colors — Alpha</div>
-              <div class="lrn-panel-row-val">The background color of each cell encodes the sector's <strong>relative performance (alpha) versus the MONDE benchmark</strong> at the selected timeframe (1M / 3M / 6M / 1Y):<br><br> <strong style="color:rgba(104,158,188,1)">Blue</strong> — this sector outperformed the World index over the selected period. Money flowed into this sector faster than into the average global basket.<br> <strong style="color:rgba(201,128,79,1)">Brown</strong> — this sector underperformed MONDE. Capital rotated away relative to the benchmark.<br> <strong>Neutral cream</strong> — no data available, MONDE itself (its own benchmark, so alpha is zero by definition), or missing ETF coverage.<br><br> Alpha = <code>sector ETF return − MONDE ETF return</code> over the selected timeframe. A cell that is dark blue in the ASIE column but pale brown in the USA column for the same sector tells you the move is Asia-specific — regional leadership, not a global trend. That distinction matters before acting.<br><br><strong>Exception — MONDE tab:</strong> since MONDE is the benchmark itself, cells in the World region show <strong>absolute ETF returns</strong> rather than alpha. <strong>Today tab (all regions):</strong> shows the daily % change, not alpha.</div>
+              <div class="lrn-panel-row-val">The background color of each cell encodes the sector's <strong>relative performance (alpha) versus the MONDE benchmark</strong> at the selected timeframe (1M / 3M / 6M / 1Y):<br><br> <strong class="t-up">Blue</strong> — this sector outperformed the World index over the selected period. Money flowed into this sector faster than into the average global basket.<br> <strong class="t-dn">Brown</strong> — this sector underperformed MONDE. Capital rotated away relative to the benchmark.<br> <strong>Neutral cream</strong> — no data available, MONDE itself (its own benchmark, so alpha is zero by definition), or missing ETF coverage.<br><br> Alpha = <code>sector ETF return − MONDE ETF return</code> over the selected timeframe. A cell that is dark blue in the ASIE column but pale brown in the USA column for the same sector tells you the move is Asia-specific — regional leadership, not a global trend. That distinction matters before acting.<br><br><strong>Exception — MONDE tab:</strong> since MONDE is the benchmark itself, cells in the World region show <strong>absolute ETF returns</strong> rather than alpha. <strong>Today tab (all regions):</strong> shows the daily % change, not alpha.</div>
             </div>
 
             <div class="lrn-panel-row" id="lrn-row-rot-signals">
@@ -996,12 +997,12 @@ window.addEventListener('resize', function() {
 
             <div class="lrn-panel-row" id="lrn-row-rot-breadth">
               <div class="lrn-panel-row-lbl">Market Breadth</div>
-              <div class="lrn-panel-row-val">The Breadth strip shows the percentage of all active sector ETFs (across all 4 regions) currently trading above their 200-day moving average.<br><br> <strong style="color:rgba(104,158,188,1)">Healthy (≥60%)</strong> — advances have broad participation. Uptrend readings across the matrix are shared by most sectors.<br><br> <strong>Narrowing (40–60%)</strong> — participation is shrinking. The overall index may still be rising, but driven by fewer sectors. Narrow rallies often precede corrections because they depend on a small group of leaders continuing to carry the market.<br><br> <strong style="color:rgba(201,128,79,1)">Risk-off (&lt;40%)</strong> — most sectors are in long-term downtrends. Even blue-alpha cells should be treated with caution — they may simply be falling less than the benchmark, not genuinely outperforming.</div>
+              <div class="lrn-panel-row-val">The Breadth strip shows the percentage of all active sector ETFs (across all 4 regions) currently trading above their 200-day moving average.<br><br> <strong class="t-up">Healthy (≥60%)</strong> — advances have broad participation. Uptrend readings across the matrix are shared by most sectors.<br><br> <strong>Narrowing (40–60%)</strong> — participation is shrinking. The overall index may still be rising, but driven by fewer sectors. Narrow rallies often precede corrections because they depend on a small group of leaders continuing to carry the market.<br><br> <strong class="t-dn">Risk-off (&lt;40%)</strong> — most sectors are in long-term downtrends. Even blue-alpha cells should be treated with caution — they may simply be falling less than the benchmark, not genuinely outperforming.</div>
             </div>
 
             <div class="lrn-panel-row" id="lrn-row-rot-regime">
               <div class="lrn-panel-row-lbl">Macro Regime</div>
-              <div class="lrn-panel-row-val">The Regime chip classifies the current macro environment into three buckets using three objective inputs:<br><br> <strong style="color:rgba(104,158,188,1)">RISK-ON</strong> — VIX below 20, yield curve positive, and HY credit spreads below 400 bps simultaneously. The most favorable backdrop for cyclical sector rotation.<br><br> <strong>NEUTRAL</strong> — mixed signals. The most common state.<br><br> <strong style="color:rgba(201,128,79,1)">RISK-OFF</strong> — VIX above 30 or HY OAS above 600 bps. Elevated fear or credit stress. In this context, blue-alpha cells in cyclical categories (Tech, Industrials, Digital Assets) carry lower conviction — risk-off environments historically reward defensives (Staples, Healthcare, Infrastructure).<br><br> The Regime does not block signals — it provides the context that changes how much weight to assign them.</div>
+              <div class="lrn-panel-row-val">The Regime chip classifies the current macro environment into three buckets using three objective inputs:<br><br> <strong class="t-up">RISK-ON</strong> — VIX below 20, yield curve positive, and HY credit spreads below 400 bps simultaneously. The most favorable backdrop for cyclical sector rotation.<br><br> <strong>NEUTRAL</strong> — mixed signals. The most common state.<br><br> <strong class="t-dn">RISK-OFF</strong> — VIX above 30 or HY OAS above 600 bps. Elevated fear or credit stress. In this context, blue-alpha cells in cyclical categories (Tech, Industrials, Digital Assets) carry lower conviction — risk-off environments historically reward defensives (Staples, Healthcare, Infrastructure).<br><br> The Regime does not block signals — it provides the context that changes how much weight to assign them.</div>
             </div>
 
             <div class="lrn-panel-row">
@@ -1026,9 +1027,9 @@ window.addEventListener('resize', function() {
           <div class="lrn-panel-rows">
 
             <!-- ── Navigation callout ── -->
-            <div class="lrn-ci-callout" style="margin-bottom:4px">
+            <div class="lrn-ci-callout">
               <div class="lrn-ci-callout-body">
-                <strong style="color:rgba(251,243,226,.88);font-size:12.5px">Navigate between pages</strong><br><br>
+                <strong>Navigate between pages</strong><br><br>
                 SAINHE has <strong>4 pages</strong> — Dashboard · Stock Analysis · Learn · Contact. The
                 <span style="display:inline-flex;gap:5px;align-items:center;vertical-align:middle;margin:0 2px">
                   <span style="width:7px;height:7px;border-radius:50%;background:#6DB8DF;display:inline-block"></span>
@@ -1096,7 +1097,7 @@ window.addEventListener('resize', function() {
           <!-- ══ CI badge note ═════════════════════════ -->
           <div class="lrn-ci-callout" id="lrn-row-ci">
             <div class="lrn-ci-callout-body">
-              Each <span style="display:inline-flex;align-items:center;justify-content:center;font-style:italic;font-weight:700;font-family:Georgia,serif;font-size:9px;width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(109,184,223,.5);color:rgba(109,184,223,.8);line-height:1;flex-shrink:0;vertical-align:middle">i</span>
+              Each <span style="display:inline-flex;align-items:center;justify-content:center;font-style:italic;font-weight:700;font-family:Georgia,serif;font-size:12px;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--cs);color:var(--cs);line-height:1;flex-shrink:0;vertical-align:middle">i</span>
               badge on the dashboard shows a short source note on hover.
               <strong>Click</strong> it to jump directly to the relevant section here — the matching row highlights automatically.
               Toggle all badges using the <code>i</code> pill in the dashboard header.
@@ -1104,7 +1105,7 @@ window.addEventListener('resize', function() {
           </div>
 
           <!-- ══ Regional Overview Cards ════════════════ -->
-          <div class="lrn-panel-rows" style="margin-top:4px">
+          <div class="lrn-panel-rows">
 
             <div class="lrn-panel-subhdr">Regional Overview Cards</div>
 
@@ -1200,7 +1201,7 @@ window.addEventListener('resize', function() {
 
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Anomaly feed</div>
-              <div class="lrn-panel-row-val">Directly below the Pulse, a narrow strip surfaces <strong>automatic flags from the most recent pipeline run</strong>. Examples: a position crossing its 200-day moving average, a relative volume spike above 1.5×, a reading flipping from Uptrend to Downtrend. Alerts are color-coded — <span style="color:var(--green)">blue</span> for positive structural events, <span style="color:var(--red)">brown</span> for negative ones, <span style="color:var(--orange)">light brown</span> for crossovers that require attention. If no anomaly fired in the last pipeline run, the strip is hidden entirely. Check it first — it tells you exactly which rows deserve scrutiny that day.</div>
+              <div class="lrn-panel-row-val">Directly below the Pulse, a narrow strip surfaces <strong>automatic flags from the most recent pipeline run</strong>. Examples: a position crossing its 200-day moving average, a relative volume spike above 1.5×, a reading flipping from Uptrend to Downtrend. Alerts are color-coded — <span class="t-up">blue</span> for positive structural events, <span class="t-dn">brown</span> for negative ones, <span class="t-dn">light brown</span> for crossovers that require attention. If no anomaly fired in the last pipeline run, the strip is hidden entirely. Check it first — it tells you exactly which rows deserve scrutiny that day.</div>
             </div>
 
             <div class="lrn-panel-row">
@@ -1215,12 +1216,12 @@ window.addEventListener('resize', function() {
 
             <div class="lrn-panel-row" id="lrn-row-pt-score">
               <div class="lrn-panel-row-lbl">How signals are computed</div>
-              <div class="lrn-panel-row-val">Each position gets one of three trend readings — <strong>Uptrend</strong>, <strong>Mixed</strong> or <strong>Downtrend</strong> — using three independent inputs: <strong>3-month return</strong>, <strong>DMA200 position</strong>, and <strong>OBV direction</strong> (On-Balance Volume trend).<br><br> The logic is explicit and threshold-based:<br><br> <strong style="color:rgba(104,158,188,1)">Uptrend</strong> — 3M return &gt; +5% <em>AND</em> price above DMA200 <em>AND</em> OBV is not in distribution. All three conditions must be met.<br><br> <strong style="color:rgba(201,128,79,1)">Downtrend</strong> — 3M return &lt; −5% <em>OR</em> (price below DMA200 <em>AND</em> OBV is distributing). Either the return condition alone is sufficient, or both structural conditions together give Downtrend.<br><br> <strong>Mixed</strong> — everything else. Borderline readings: momentum is present but trend is not confirmed, or trend is intact but momentum is fading.<br><br> These three inputs were chosen deliberately: <strong>3M return</strong> captures medium-term price momentum (the most predictive single timeframe for trend continuation), <strong>DMA200</strong> confirms the long-term structural direction, and <strong>OBV</strong> checks whether volume is confirming or contradicting the price move. Uptrend means the same story is told by price, time structure and volume at once. The readings describe a chart, not a company, and are not recommendations.</div>
+              <div class="lrn-panel-row-val">Each position gets one of three trend readings — <strong>Uptrend</strong>, <strong>Mixed</strong> or <strong>Downtrend</strong> — using three independent inputs: <strong>3-month return</strong>, <strong>DMA200 position</strong>, and <strong>OBV direction</strong> (On-Balance Volume trend).<br><br> The logic is explicit and threshold-based:<br><br> <strong class="t-up">Uptrend</strong> — 3M return &gt; +5% <em>AND</em> price above DMA200 <em>AND</em> OBV is not in distribution. All three conditions must be met.<br><br> <strong class="t-dn">Downtrend</strong> — 3M return &lt; −5% <em>OR</em> (price below DMA200 <em>AND</em> OBV is distributing). Either the return condition alone is sufficient, or both structural conditions together give Downtrend.<br><br> <strong>Mixed</strong> — everything else. Borderline readings: momentum is present but trend is not confirmed, or trend is intact but momentum is fading.<br><br> These three inputs were chosen deliberately: <strong>3M return</strong> captures medium-term price momentum (the most predictive single timeframe for trend continuation), <strong>DMA200</strong> confirms the long-term structural direction, and <strong>OBV</strong> checks whether volume is confirming or contradicting the price move. Uptrend means the same story is told by price, time structure and volume at once. The readings describe a chart, not a company, and are not recommendations.</div>
             </div>
 
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Uptrend / Mixed / Downtrend</div>
-              <div class="lrn-panel-row-val">The Momentum column is a mechanical reading of each position's trend. See "How signals are computed" above for the exact thresholds. In practice:<br><br> <strong style="color:rgba(104,158,188,1)">Uptrend</strong> — 3M return above +5%, price above DMA200, and volume not in distribution: price, trend structure and volume all point up.<br><br> <strong style="color:rgba(201,128,79,1)">Downtrend</strong> — either the 3M return has fallen below −5% (a momentum breakdown alone is enough), or the price is below DMA200 while OBV is distributing (structural weakness confirmed by volume).<br><br> <strong>Mixed</strong> — everything else: momentum improving but DMA200 not yet reclaimed, or DMA200 intact but the 3M return drifting.<br><br> These readings describe a chart, not a company, and are not recommendations. They come from price and volume only: a stock can read Uptrend while facing a legal risk, a product recall or a governance issue that is not yet priced in. The News Feed carries that context.</div>
+              <div class="lrn-panel-row-val">The Momentum column is a mechanical reading of each position's trend. See "How signals are computed" above for the exact thresholds. In practice:<br><br> <strong class="t-up">Uptrend</strong> — 3M return above +5%, price above DMA200, and volume not in distribution: price, trend structure and volume all point up.<br><br> <strong class="t-dn">Downtrend</strong> — either the 3M return has fallen below −5% (a momentum breakdown alone is enough), or the price is below DMA200 while OBV is distributing (structural weakness confirmed by volume).<br><br> <strong>Mixed</strong> — everything else: momentum improving but DMA200 not yet reclaimed, or DMA200 intact but the 3M return drifting.<br><br> These readings describe a chart, not a company, and are not recommendations. They come from price and volume only: a stock can read Uptrend while facing a legal risk, a product recall or a governance issue that is not yet priced in. The News Feed carries that context.</div>
             </div>
 
 
@@ -1239,9 +1240,9 @@ window.addEventListener('resize', function() {
 
 
         <!-- ══ EMPTY STATE (no tab selected) ══════════ -->
-        <div class="lrn-empty" id="lrn-empty" style="text-align:center;padding:3rem 1rem">
-          <div class="lrn-empty-icon" style="font-size:1.4rem;margin-bottom:.8rem">←</div>
-          <p class="lrn-empty-txt" style="font-size:.9rem;line-height:1.6;max-width:340px;margin:0 auto">Select a topic on the left to explore the dashboard — each section has its own detailed breakdown.</p>
+        <div class="lrn-empty" id="lrn-empty">
+          <div class="lrn-empty-icon" aria-hidden="true">←</div>
+          <p class="lrn-empty-txt lrn-wide">Select a topic on the left to explore the dashboard — each section has its own detailed breakdown.</p>
         </div>
 
       </div><!-- /lrn-body -->
@@ -1581,65 +1582,14 @@ window.addEventListener('resize', function() {
           </div>
         </div>
 
-        <div class="lrn-empty" style="text-align:center;padding:3rem 1rem">
-          <div class="lrn-empty-icon" style="font-size:1.4rem;margin-bottom:.8rem">←</div>
-          <p class="lrn-empty-txt" style="font-size:.9rem;line-height:1.6;max-width:340px;margin:0 auto">Select a topic on the left — each section of the Stock Analysis page has its own breakdown.</p>
+        <div class="lrn-empty">
+          <div class="lrn-empty-icon" aria-hidden="true">←</div>
+          <p class="lrn-empty-txt lrn-wide">Select a topic on the left — each section of the Stock Analysis page has its own breakdown.</p>
         </div>
 
       </div><!-- /lrn-body -->
     </div><!-- /lrn-wrap -->
 
-    <script>
-    /* Learn tabs, one independent set per section (Dashboard, Stock Analysis), and deep links
-       from the (i) marks of the other pages:
-         #lrn-{tab}            → scroll to that section, highlight the topic to click
-         #open-lrn-{tab}[--row] → scroll, open the topic, highlight the row
-         #{any id}              → scroll to it
-       Runs after the page-load intro (which resets the scroll to the top). */
-    (function(){
-      function activate(wrap, btn){
-        wrap.querySelectorAll('.lrn-toc-link[data-tab]').forEach(function(b){ b.classList.remove('active'); });
-        wrap.querySelectorAll('.lrn-tab-panel').forEach(function(p){ p.classList.remove('active'); });
-        var empty = wrap.querySelector('.lrn-empty');
-        if(!btn){ if(empty) empty.style.display = 'flex'; return null; }
-        btn.classList.add('active');
-        var panel = document.getElementById('lrn-' + btn.dataset.tab);
-        if(panel){ panel.classList.add('active'); if(empty) empty.style.display = 'none'; }
-        return panel;
-      }
-      document.querySelectorAll('.lrn-wrap').forEach(function(wrap){
-        wrap.querySelectorAll('.lrn-toc-link[data-tab]').forEach(function(btn){
-          btn.addEventListener('click', function(){ activate(wrap, btn.classList.contains('active') ? null : btn); });
-        });
-        activate(wrap, null);                       // nothing open by default
-      });
-      function flash(el, cls){ if(!el) return; setTimeout(function(){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(function(){ el.classList.remove(cls); }, 3200); }, 650); }   // once the scroll has arrived
-      // the intro or the welcome bar may reset the scroll right after load: the shared helper retries,
-      // and a newer click cancels an older scroll instead of fighting it (_head.html)
-      function goTo(el, center){ window._sainheGoTo(el, {center: !!center, tries: 3}); }
-      function deepLink(){
-        var h = location.hash || ''; try{ h = decodeURIComponent(h); }catch(e){}
-        if(h.length < 2) return;
-        var m = /^#(open-)?lrn-(.+)$/.exec(h);
-        if(!m){ var el = document.getElementById(h.slice(1)); if(el) goTo(el); return; }
-        var parts = m[2].split('--'), tab = parts[0], row = parts[1] || null;
-        var btn = document.querySelector('.lrn-toc-link[data-tab="' + tab + '"]'); if(!btn) return;
-        var wrap = btn.closest('.lrn-wrap'), band = btn.closest('.sec-band');
-        var lbl = band ? band.querySelector('.section-lbl[id^="learn-"]') : null;
-        if(m[1] || row){
-          var panel = activate(wrap, btn), rowEl = row ? document.getElementById('lrn-row-' + row) : null;
-          flash(btn, 'lrn-btn-flash');
-          if(rowEl){ goTo(rowEl, true); flash(rowEl, 'lrn-row-flash'); }
-          else { goTo(lbl || wrap); flash(panel, 'lrn-panel-flash'); }
-        } else {
-          goTo(lbl || wrap); flash(btn, 'lrn-btn-flash');
-        }
-      }
-      function later(){ setTimeout(deepLink, 950); }   // after the page-load intro (hidden at 0.9 s)
-      if(document.readyState === 'complete') later(); else window.addEventListener('load', later);
-      window.addEventListener('hashchange', deepLink);
-    })();
-    </script>
   </div>
 
   <!-- ═══ PIPELINE STRIP ══════════════════════════════════════ -->
@@ -1652,6 +1602,7 @@ window.addEventListener('resize', function() {
     <span>Read</span>
   </div>
 
+{% include "partials/_topics.html" %}
 </main>
 
 {% include "partials/_footer.html" %}

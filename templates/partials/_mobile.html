@@ -11,11 +11,11 @@
   /* ── 1. Readability: nothing under 10.5 px, labels 11 px, data 12 px ─────────── */
   .hero-eyebrow,.box-ts,.box-ts span,.badge,.ts-age,.section-num,.pipeline span,.pl-arr,
   .cur-pill,.idx-cur-badge,#pt-cur-badge,.sec-hdr-name,.sec-hdr-perf,.sec-hdr-spark,
-  .pt-anom-hdr,.pt-anom-hdr span,.sa-flag b,.lrn-toc-num,.lrn-toc-label
+  .pt-anom-hdr,.pt-anom-hdr span,.sa-flag b
     {font-size:10.5px!important}
   .smb,.sig,.news-time,.pt-alert-time,.pt-pulse-lbl,
   .sa-m-l,.sa-m-5y,.sa-kicker,.sa-sort,.sa-tile-l,.sa-big-l,.sa-axl,.sa-sr,
-  #sa-crisis-tbl th,#sa-crisis-tbl .l,.lrn-panel-row-lbl,#foot,#foot a,#foot span,
+  #sa-crisis-tbl th,#sa-crisis-tbl .l,#foot,#foot a,#foot span,
   #box-indices th,#box-portfolio th,.sa-tbl th,.sa-ff-axis span
     {font-size:11px!important}
   .news-anchor,.ptab,.sa-tk,.sa-co,.sa-td-co .sa-co,.sa-bar-v,.sa-m-c,.sa-ff-key span,
@@ -99,12 +99,10 @@
 
   /* Stock Analysis: the note about the discount-rate choice belongs to the folded settings */
   #sa-map-filters.m-folded ~ #sa-rv-note{display:none}
-
-  /* ── 7. Learn: mind map also as an outline ───────────────────────────────── */
-  body #mm-list{display:block}
 }
 .sa-mfilt{display:none}
-#mm-list{display:none;margin-top:14px;font-size:14px;line-height:1.55}
+/* Learn: the mind map also as an outline, on every screen since 22 Dec 2026 */
+#mm-list{margin-top:14px;font-size:14px;line-height:1.55}
 #mm-list .mm-list-intro{font-size:13px;color:var(--muted);margin:0 0 8px}
 #mm-list details{border-top:1px solid var(--border-lt)}
 #mm-list summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--h);list-style:none}

@@ -1,0 +1,77 @@
+{# ═══ GUIDES AS DECKS (22 Dec 2026): Learn (Dashboard, Stock Analysis) and Legal. Each .lrn-wrap is one guide: its topics are
+   already in the page (.lrn-tab-panel); this builds one card per topic from them, and « Previous / All topics / Next » under
+   each open topic. Nothing is written twice: the words of a card are the topic's own. Style: _head.html, « GUIDES ».
+     #lrn-{tab}             → scroll to the guide, point at the card (Legal: open the topic)
+     #open-lrn-{tab}[--row] → open the topic, point at the row
+     #{any id}              → scroll to it
+   Test: tests_front/test_learn_links.mjs. Include it at the end of <main>. #}
+<script>{% raw %}
+(function(){
+  "use strict";
+  const guides = [...document.querySelectorAll("#main .lrn-wrap")].filter(w => w.querySelector(".lrn-toc-link[data-tab]"));
+  if(!guides.length) return;
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; };
+  const btns = w => [...w.querySelectorAll(".lrn-toc-link[data-tab]")], panel = b => document.getElementById("lrn-" + b.dataset.tab);
+  const num = b => (b.querySelector(".lrn-toc-num") || {}).textContent || "", name = b => b.textContent.replace(num(b), "").trim();
+  const legal = b => /^legal-/.test(b.dataset.tab), address = b => "#" + (legal(b) ? "" : "open-") + "lrn-" + b.dataset.tab;
+  const label = w => w.closest(".sec-band").querySelector(".section-lbl[id]");
+  const cardOf = b => b.closest(".lrn-wrap").querySelector('.tp-card[data-tab="' + b.dataset.tab + '"]');
+  /* the first sentence of a topic; a full stop inside « 10.5 » or « S&P 500. » is not cut before a capital letter follows */
+  const first = p => { const t = p.querySelector(".lrn-panel-row-val").textContent.replace(/\s+/g, " ").trim(), m = /^.{40,}?[.?!](?=\s+[A-Z])/.exec(t); return m ? m[0] : t; };
+
+  function show(w, b){
+    btns(w).forEach(x => { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", x === b); });
+    w.querySelectorAll(".lrn-tab-panel").forEach(p => p.classList.toggle("active", !!b && p === panel(b)));
+    w.querySelector(".lrn-empty").hidden = !!b;
+  }
+  /* the reader opens a topic, or goes back to the deck: the address follows and can be shared */
+  function go(w, b, from){
+    show(w, b);
+    history.replaceState(history.state, "", b ? address(b) : "#" + label(w).id);
+    const t = b ? panel(b).querySelector(".lrn-panel-title") : cardOf(from).querySelector("button");
+    t.focus({preventScroll: true});
+    if(!b) cardOf(from).scrollIntoView({block: "nearest", inline: "center"});
+    window._sainheGoTo(b ? panel(b) : label(w), {});
+  }
+
+  guides.forEach(w => {
+    const bs = btns(w), deck = el("div", "tp-deck"); deck.setAttribute("data-no-swipe", "");
+    bs.forEach((b, i) => {
+      const p = panel(b), n = p.querySelectorAll(".lrn-panel-row,.lrn-ci-callout").length, c = el("article", "tp-card"), h = el("h3"), o = el("button", null, name(b));
+      c.dataset.tab = b.dataset.tab; o.type = "button"; o.addEventListener("click", () => go(w, b)); h.append(o);
+      c.append(el("span", "tp-num", /\d/.test(num(b)) ? num(b) : b.classList.contains("lrn-toc-overview") ? "Start here" : ""), h, el("p", null, first(p)), el("span", "tp-foot", n + (n > 1 ? " points" : " point") + " to read"));
+      deck.append(c);
+      b.type = "button"; b.addEventListener("click", () => b.classList.contains("active") ? go(w, null, b) : go(w, b));
+      p.querySelector(".lrn-panel-title").tabIndex = -1;
+      const nav = el("nav", "tp-nav"), prev = bs[i - 1], next = bs[i + 1]; nav.setAttribute("aria-label", "Topics of this guide");
+      const add = (k, txt, f) => { const x = el("button", "tp-btn", txt); x.type = "button"; x.dataset.tp = k; x.addEventListener("click", f); nav.append(x); };
+      if(prev) add("prev", "← " + name(prev), () => go(w, prev));
+      add("all", "All topics", () => go(w, null, b));
+      if(next) add("next", name(next) + " →", () => go(w, next));
+      p.append(nav);
+    });
+    w.querySelector(".lrn-empty").append(deck);
+    show(w, null);                                 // nothing open by default
+  });
+
+  function flash(e){ if(e) setTimeout(() => { e.classList.remove("lrn-flash"); void e.offsetWidth; e.classList.add("lrn-flash"); setTimeout(() => e.classList.remove("lrn-flash"), 3200); }, 650); }   // once the scroll has arrived
+  function deepLink(){
+    let h = location.hash; try{ h = decodeURIComponent(h); }catch(e){}
+    if(h.length < 2) return;
+    /* the intro or the welcome bar may reset the scroll right after load: the shared helper retries (_head.html) */
+    const goTo = (e, center) => window._sainheGoTo(e, {center: !!center, tries: 3}), m = /^#(open-)?lrn-([\w-]+?)(?:--([\w-]+))?$/.exec(h);
+    if(!m){ const e = document.getElementById(h.slice(1)); if(e) goTo(e); return; }
+    const w = guides.find(x => btns(x).some(b => b.dataset.tab === m[2])), b = w && btns(w).find(x => x.dataset.tab === m[2]); if(!b) return;
+    if(m[1] || m[3] || legal(b)){
+      show(w, b);
+      const row = m[3] && document.getElementById("lrn-row-" + m[3]);
+      goTo(row || panel(b), row); flash(row || panel(b).querySelector(".lrn-panel-rows"));
+    } else {
+      show(w, null); goTo(label(w)); const c = cardOf(b), d = c.parentNode; d.scrollLeft = c.offsetLeft - d.offsetLeft; flash(c); flash(b);
+    }
+  }
+  const later = () => setTimeout(deepLink, 950);   // after the page-load intro (hidden at 0.9 s)
+  if(document.readyState === "complete") later(); else window.addEventListener("load", later);
+  addEventListener("hashchange", function f(){ if(!guides[0].isConnected) return removeEventListener("hashchange", f); deepLink(); });
+})();
+{% endraw %}</script>
