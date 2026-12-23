@@ -47,8 +47,11 @@
   }
 
   function go(x) {
-    const [path] = IX.pages[x.p], url = path + (x.id && "#" + x.id), from = location.href;
     window._sainheMenu(false); $("mb").focus({ preventScroll: true });
+    window._sainheAfter(() => reach(x));                                         /* the menu was a step of the history: it goes first */
+  }
+  function reach(x) {
+    const [path] = IX.pages[x.p], url = path + (x.id && "#" + x.id), from = location.href;
     if (!window._sainheOpen) { location.href = url; return; }                    /* « page not found »: no swipe engine there */
     if (+root.dataset.pageIndex !== x.p) return window._sainheOpen(x.p, x.id, true);
     /* on the page already open: one more step for the back button, which knows the height left; then the page's own way to follow a link */
