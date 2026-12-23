@@ -6,9 +6,9 @@
   "bloc_A_verdict": {
     "prix": 392.16,
     "EPV": {
-      "epv_ev": 30706358242.334286,
-      "epv_equity": 66389358242.33429,
-      "epv_per_share": 18.817845,
+      "epv_ev": 30706351699.425358,
+      "epv_equity": 66389351699.425354,
+      "epv_per_share": 18.817843,
       "inputs": {
         "ebit_adj": 4745000000.0,
         "tax": 0.26961,
@@ -18,16 +18,16 @@
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 19.663958,
-      "central": 18.817845,
-      "plus_100bps": 18.109462
+      "minus_100bps": 19.663956,
+      "central": 18.817843,
+      "plus_100bps": 18.109461
     },
     "RE_valuation": {
-      "re_value_equity": 12183001719.028603,
+      "re_value_equity": 12183001251.82743,
       "re_value_per_share": 3.453232,
       "inputs": {
         "B0": 82137000000.0,
-        "RE": -5232684203.367008,
+        "RE": -5232686190.67738,
         "ke": 0.113366,
         "g": 0.05011,
         "g_sgr": 0.067443,
@@ -93,6 +93,16 @@
       "message": "SBC = 45% du FCF brut (>15%) : FCF brut significativement surestimé",
       "details": {
         "sbc_pct_fcf": 0.45418
+      }
+    },
+    {
+      "id": "growth_near_wacc",
+      "severity": "info",
+      "message": "Croissance implicite à moins d'un point du coût du capital : elle suit le taux d'actualisation plus que le flux de trésorerie",
+      "details": {
+        "implied_g": 0.11007,
+        "wacc": 0.112866,
+        "gap": 0.002796
       }
     }
   ],
@@ -339,8 +349,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.593348,
-      "beta_raw": 1.885594,
+      "beta": 1.593349,
+      "beta_raw": 1.885595,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },

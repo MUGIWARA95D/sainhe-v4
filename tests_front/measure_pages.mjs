@@ -12,7 +12,10 @@ function inside(phone) {
   const own = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()), shown = all.filter(vis), out = {};
   out.tiny_text = phone ? shown.filter((e) => own(e) && parseFloat(cs(e).fontSize) < 11).map(name) : [];
   // WCAG 2.2, 2.5.8: 24 px, links inside a sentence excepted
-  out.small_targets = phone ? shown.filter((e) => e.matches("a[href],button,select,input:not([type=hidden]),[role=button]") && !(e.matches("a") && cs(e).display === "inline") && !(e.matches("input") && e.closest("label"))).filter((e) => { const b = e.getBoundingClientRect(); return Math.min(b.width, b.height) < 23.5; }).map(name) : [];
+  out.small_targets = phone ? shown.filter((e) => e.matches("a[href],button,select,input:not([type=hidden]),[role=button]") && !(e.matches("a") && cs(e).display === "inline") && !(e.matches("input") && e.closest("label"))).filter((e) => { const b = e.getBoundingClientRect(); if (Math.min(b.width, b.height) >= 23.5) return false;
+    // a small drawing may sit in a larger invisible area: touch 12 px away from its centre on each side, that is what a finger gets
+    e.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }); const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+    return ![[-11.7, 0], [11.7, 0], [0, -11.7], [0, 11.7]].every(([a, c]) => { const t = document.elementFromPoint(x + a, y + c); return t && (t === e || e.contains(t)); }); }).map(name) : [];
   out.overflow = document.documentElement.scrollWidth > innerWidth + 1 ? [`${document.documentElement.scrollWidth - innerWidth} px too wide`] : [];
   out.cut_text = shown.filter((e) => own(e) && /hidden|clip/.test(cs(e).overflowX) && e.scrollWidth > e.clientWidth + 2 && !e.title).map(name);
   out.bad_words = shown.filter((e) => own(e) && [...e.childNodes].some((n) => n.nodeType === 3 && /\b(undefined|NaN|Infinity)\b|\[object |^\s*null\s*$|\{\{|\}\}/.test(n.nodeValue))).map(name);
@@ -52,7 +55,7 @@ async function look(path, size, theme, speed) {
   const js = async (e) => { const r = await s("Runtime.evaluate", { expression: `(async()=>{${e}})()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(at + ": " + r.exceptionDetails.exception?.description); return r.result.value; };
   const [w, h] = SIZES[size];
   await s("Page.enable"); await s("Runtime.enable"); await s("Network.enable"); await s("Emulation.setFocusEmulationEnabled", { enabled: true });
-  await s("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: size === "phone" }); await s("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }, { name: "prefers-color-scheme", value: theme }] });
+  await s("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: size === "phone" }); await s("Emulation.setTouchEmulationEnabled", { enabled: size === "phone" }); await s("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }, { name: "prefers-color-scheme", value: theme }] });
   await s("Page.addScriptToEvaluateOnNewDocument", { source: `try{localStorage.setItem("sainhe_theme","${theme}");localStorage.setItem("sainhe_onboarded","1")}catch{};window.__m={lcp:0,cls:0,tbt:0};new PerformanceObserver(l=>l.getEntries().forEach(e=>__m.lcp=e.startTime)).observe({type:"largest-contentful-paint",buffered:true});new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(!e.hadRecentInput)__m.cls+=e.value})).observe({type:"layout-shift",buffered:true});new PerformanceObserver(l=>l.getEntries().forEach(e=>__m.tbt+=Math.max(0,e.duration-50))).observe({type:"longtask",buffered:true})` });
   await s("Page.navigate", { url: URL0 + path });
   for (let i = 0; i < 250 && !(await js(`return document.readyState==="complete"&&!!document.querySelector("footer")`).catch(() => false)); i++) await sleep(100);

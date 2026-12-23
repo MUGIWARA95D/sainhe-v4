@@ -8,11 +8,12 @@
    Audit before/after: tests_front/mobile_audit.js (baseline in PLAN_MOBILE, 12 Dec 2026). #}
 <style>{% raw %}
 @media(max-width:700px){
-  /* ── 1. Readability: nothing under 10.5 px, labels 11 px, data 12 px ─────────── */
+  /* ── 1. Readability: nothing under 11 px, data 12 px ─────────── */
   .hero-eyebrow,.box-ts,.box-ts span,.badge,.ts-age,.section-num,.pipeline span,.pl-arr,
   .cur-pill,.idx-cur-badge,#pt-cur-badge,.sec-hdr-name,.sec-hdr-perf,.sec-hdr-spark,
-  .pt-anom-hdr,.pt-anom-hdr span,.sa-flag b
-    {font-size:10.5px!important}
+  .pt-anom-hdr,.pt-anom-hdr span,.sa-flag b,.hero-eyebrow span,.sa-pick .sa-chip,.sa-lens-sub,#sa-asof,
+  .sa-row-n,.sa-row-n span:not(.sa-tk),.sm-c-bot,.sm-sig .lt,.sm-sig .sg,.ci,.card-h .box-ts
+    {font-size:11px!important}
   .smb,.sig,.news-time,.pt-alert-time,.pt-pulse-lbl,
   .sa-m-l,.sa-m-5y,.sa-kicker,.sa-sort,.sa-tile-l,.sa-big-l,.sa-axl,.sa-sr,
   #sa-crisis-tbl th,#sa-crisis-tbl .l,#foot,#foot a,#foot span,
@@ -82,11 +83,11 @@
      timeframe label is dropped from each tile (the selected timeframe button below says it) */
   #sm-grid{aspect-ratio:auto!important;grid-template-rows:repeat(4,clamp(100px,29vw,118px))!important}
   #sm-grid .sm-cell:not(.zoomed){aspect-ratio:auto;padding:6px 3px 5px 5px}
-  #sm-grid .sm-c-name{font-size:clamp(8.6px,2.75vw,12px)!important;letter-spacing:-.01em!important;text-transform:none;line-height:1.2;overflow-wrap:normal;hyphens:none;overflow:visible}
+  #sm-grid .sm-c-name{font-size:clamp(11px,2.85vw,12px)!important;letter-spacing:-.01em!important;text-transform:none;line-height:1.2;overflow-wrap:normal;hyphens:none;overflow:visible}
   #sm-grid .sm-cell:not(.zoomed) .sm-c-recto{gap:2px}
-  #sm-grid .sm-cell:not(.zoomed) .sm-c-vs{line-height:1.15}
+  #sm-grid .sm-cell:not(.zoomed) .sm-c-vs{line-height:1.15;font-size:11px!important}
   #sm-grid .sm-cell:not(.zoomed) .sm-c-bot{gap:4px}
-  #sm-grid .sm-cell:not(.zoomed) .sm-sig{min-width:0;height:auto;padding:0;border:0;background:none;letter-spacing:0;font-size:9.5px}
+  #sm-grid .sm-cell:not(.zoomed) .sm-sig{min-width:0;height:auto;padding:0;border:0;background:none;letter-spacing:0;font-size:11px}
   #sm-grid .sm-cell:not(.zoomed) .sm-c-tf-lbl{display:none}
   #sm-grid .sm-cell:not(.zoomed) .sm-c-alpha-big{font-size:15px!important}
 
@@ -133,8 +134,8 @@
 @media(pointer:coarse){
   .ci{position:relative}
   .ci::before{content:"";position:absolute;inset:-12px;border-radius:50%}
-  .pg-dot{position:relative}
-  .pg-dot::before{content:"";position:absolute;inset:-12px -6px}
+  .pg-dot{position:relative;width:26px;height:26px}
+  .pg-dot::before{content:"";position:absolute;inset:-10px 0}     /* the dots touch each other: each keeps its own width */
 }
 
 /* ── iPhone gesture bar / notch ──────────────────────────────────────────────── */

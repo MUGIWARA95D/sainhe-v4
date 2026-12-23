@@ -137,6 +137,7 @@ FLAG_TITLES = {  # English titles, same text as FLAG_EN in templates/partials/st
     "invested_capital_near_zero": "Invested capital close to zero",
     "sgr_not_meaningful": "Sustainable growth not meaningful",
     "fcf_basis_median": "Free cash flow negative last year",
+    "growth_near_wacc": "Implied growth close to the cost of capital",
     "tax_rate_abnormal": "Tax rate out of the normal range",
     "secondary_field": "Figure taken from a second source",
     "ebit_proxy": "Operating income not tagged this year",

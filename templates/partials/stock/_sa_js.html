@@ -962,6 +962,7 @@ const FLAG_EN = {
   transitory_items: ['Transitory items', () => 'One-off items were adjusted out of EBIT and net income.'],
   invested_capital_near_zero: ['Invested capital close to zero', d => 'Invested capital = ' + pct(d.invested_capital_share_of_assets, 0) + ' of total assets: ROIC (' + pct(d.roic, 0) + ') and sustainable growth (' + pct(d.sgr, 0) + ') are not meaningful.'],
   sgr_not_meaningful: ['Sustainable growth not meaningful', d => esc(NM_TXT[d.reason] || '') + ' Net reinvestment rate ' + pct(d.rr, 0) + '.'],
+  growth_near_wacc: ['Implied growth close to the cost of capital', d => 'The price implies ' + pct(d.implied_g, 2) + ' a year forever for a cost of capital of ' + pct(d.wacc, 2) + '. Under one point apart, that growth follows the discount rate more than the cash flow.'],
   fcf_basis_median: ['Free cash flow negative last year', (d, cur) => 'The reverse DCF uses the median free cash flow of fiscal years ' + esc((d.years || []).join(', ')) + ' (' + esc(big(d.fcf, cur)) + ') instead of last year\'s negative figure.'],
   tax_rate_abnormal: ['Tax rate out of the normal range', d => 'This year\'s effective rate is ' + pct(d.raw) + ': ' +
     (d.source === 'median' ? 'the median of the normal years ' + esc((d.years || []).join(', ')) + ' (' + pct(d.rate) + ') is used instead.'

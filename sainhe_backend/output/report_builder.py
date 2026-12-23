@@ -73,6 +73,11 @@ def build_report(cd: CompanyData, price: float | None, yf_info: dict | None,
         flags.append({"id": "fcf_basis_median", "severity": "info",
                       "message": "FCF du dernier exercice ≤ 0 : DCF inverse calculé sur la médiane des derniers exercices",
                       "details": {"years": rdcf["inputs"].get("fcf_years"), "fcf": rdcf["inputs"].get("fcf_adj")}})
+    wacc_ = (rdcf.get("inputs") or {}).get("wacc")
+    if impl_g is not None and wacc_ is not None and wacc_ - impl_g < 0.01:      # g is then fixed by the discount rate more than by the cash flow
+        flags.append({"id": "growth_near_wacc", "severity": "info",
+                      "message": "Croissance implicite à moins d'un point du coût du capital : elle suit le taux d'actualisation plus que le flux de trésorerie",
+                      "details": {"implied_g": impl_g, "wacc": wacc_, "gap": wacc_ - impl_g}})
     tax_info = metrics.effective_tax(cd, fy)
     if tax_info["source"] != "year":
         flags.append({"id": "tax_rate_abnormal", "severity": "info",

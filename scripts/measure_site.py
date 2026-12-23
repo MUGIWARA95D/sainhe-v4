@@ -140,7 +140,7 @@ def facts():
     put("price_jumps", [f"{r['ticker']} {r['returns']['chg_pct']:+.1%}" for r in wa["rows"] if abs((r.get("returns") or {}).get("chg_pct") or 0) > .25 and r["ticker"] != "GAZP"]
         + [f"{s['sector']} {z} {d['returns']['chg_pct']:+.1%}" for s in se["sectors"] for z, d in s["regions"].items() if d and abs((d.get("returns") or {}).get("chg_pct") or 0) > .25])
     B = {"wacc": (.025, .20), "implied_growth": (-.15, .30), "sgr": (-.5, .6), "epv_vs_price_pct": (-1, 3)}
-    put("wild_valuations", [f"{r['ticker']} {k} = {r[k]:.3f}" for r in vm["rows"] for k, (a, b) in B.items() if isinstance(r.get(k), (int, float)) and not a <= r[k] <= b])
+    put("wild_valuations", [f"{r['ticker']} {k} = {r[k]:.3f}" for r in vm["rows"] for k, (a, b) in B.items() if isinstance(r.get(k), (int, float)) and not a <= r[k] <= b and not (k == "sgr" and r.get("sgr_status") == "n/m")])   # n/m: the site prints the reason, not the number
     cc = {c["ticker"]: c for c in co["companies"]}; pc = lambda s: float(s.replace("−", "-").replace("%", "").replace(",", "")) / 100
     two = [f"{r['ticker']} {k}: {r[k]:.4%} in the map, {cc[r['ticker']][n]} in the facts" for r in vm["rows"] if r["ticker"] in cc for k, n in (("implied_growth", "implied_growth"), ("wacc", "wacc"), ("epv_vs_price_pct", "epv_vs_price"))
            if isinstance(r.get(k), (int, float)) and re.search(r"\d", cc[r["ticker"]][n]) and abs(pc(cc[r["ticker"]][n]) - r[k]) > .000051]
