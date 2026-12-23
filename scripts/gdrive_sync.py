@@ -43,8 +43,9 @@ log = logging.getLogger(__name__)
 SCOPES   = ["https://www.googleapis.com/auth/drive"]
 DB_PATH  = Path(os.environ.get("DB_PATH", "db/sainhe.db"))
 SNAPSHOT_EVERY_DAYS = 7
-PURGED = {"news", "fx_rates"}
+PURGED = {"news", "fx_rates", "missing_asks"}
 KEEP_MIN = 0.95          # share of the price lines an upload must still hold (a repair of dates removes far less)
+KEEP_HALF, FROM = 0.5, 20   # and of each history taken alone, once it has FROM lines: one company, one table
 
 
 def _service():
@@ -136,9 +137,15 @@ def last_price(path: Path) -> str:
         return con.execute("SELECT MAX(date) FROM prices").fetchone()[0] or ""
 
 
+def price_lines(path: Path) -> dict[str, int]:
+    """Lines of each company in the prices."""
+    with closing(sqlite3.connect(path)) as con:
+        return dict(con.execute("SELECT ticker, COUNT(*) FROM prices GROUP BY ticker"))
+
+
 def loss_problem(new: Path, old: Path) -> str | None:
-    """None when `new` may replace `old`. Refused: a table gone or emptied, more than KEEP_MIN of the price lines lost, or a
-    last session older than the one it replaces (23 Dec 2026: a sound but empty base would have passed the integrity check)."""
+    """None when `new` may replace `old`. Refused: a table gone or emptied, more than 1 - KEEP_MIN of the price lines lost,
+    one company or one table that loses more than half of its history, or a last session older than the one it replaces (23 Dec 2026: a sound but empty base would have passed the integrity check)."""
     if integrity_problem(old):              # the copy on Drive is itself damaged: a sound one may repair it
         return None
     a, b = row_counts(new), row_counts(old)
@@ -149,6 +156,14 @@ def loss_problem(new: Path, old: Path) -> str | None:
             return f"table {table}: {n} lines on Drive, none in the new base"
     if a.get("prices", 0) < b.get("prices", 0) * KEEP_MIN:
         return f"table prices: {a.get('prices', 0)} lines against {b['prices']} on Drive"
+    for table, n in b.items():
+        if table not in PURGED and n >= FROM and a[table] < n * KEEP_HALF:
+            return f"table {table}: {a[table]} lines against {n} on Drive"
+    if b.get("prices"):
+        now, before = price_lines(new), price_lines(old)
+        for ticker, n in before.items():
+            if n >= FROM and now.get(ticker, 0) < n * KEEP_HALF:
+                return f"prices of {ticker}: {now.get(ticker, 0)} lines against {n} on Drive"
     if b.get("prices") and last_price(new) < last_price(old):
         return f"last session {last_price(new)}, older than {last_price(old)} on Drive"
     return None

@@ -286,7 +286,7 @@
       const lbl = row.appendChild(mk("span","rc-label",label));
       if(learn && window._ci) lbl.appendChild(window._ci((!val && why ? 'Empty: ' + why + ' ' : '') + (RC_TIPS[learn]||''), 'macro', learn));   // an empty figure says why
       const right = row.appendChild(mk("div","rc-right"));
-      right.appendChild(mk("span","rc-val"+(val?(" "+cls):" rc-na"), val||"—"));
+      right.appendChild(mk("span","rc-val"+(val?(" "+cls):" rc-na"), val||(why?"N/D":"—")));
       const srcEl = right.appendChild(mk("span","rc-src"));
       srcEl.textContent = (src && val) ? src : " "; // nbsp locks row height when no data
       return row;
@@ -616,7 +616,7 @@
       mkCard(e.what, new Date(e.date+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"}), null, e.by, null)));
 
     const ft=ls.appendChild(mk("div","liq-footer"));
-    ft.textContent="Sources: FRED API, ECB SDW, MoF Japan, ChinaBond CCDC, shillerdata.com, yfinance · as of "+L.date+" · China M2: PBoC · emerging markets P/E: Vanguard";
+    ft.textContent="Sources: FRED API, ECB SDW, MoF Japan, ChinaBond CCDC, shillerdata.com, yfinance · as of "+L.date+(L.china_m2_yoy!=null?" · China M2: PBoC":" · China M2: N/D, no free source since 2019")+" · emerging markets P/E: Vanguard";
   }
   }
 

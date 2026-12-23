@@ -23,7 +23,8 @@ import config  # noqa: E402
 
 log = logging.getLogger("sainhe.official")
 DATA = Path(__file__).resolve().parent.parent / "data"
-FORMS = {"8-K": "Current report", "10-Q": "Quarterly report", "10-K": "Annual report", "20-F": "Annual report", "6-K": "Report of a foreign company"}
+FORMS = {"8-K": "Current report", "10-Q": "Quarterly report", "10-K": "Annual report", "20-F": "Annual report", "6-K": "Report of a foreign company",
+         "NT 10-Q": "Notice of a late quarterly report", "NT 10-K": "Notice of a late annual report"}
 # Names of the items of form 8-K, as the SEC gives them (shortened)
 ITEMS = {"1.01": "material agreement signed", "1.02": "material agreement ended", "1.05": "cybersecurity incident", "2.01": "acquisition or sale completed", "2.02": "results published",
          "2.03": "new financial obligation", "2.05": "restructuring costs", "2.06": "impairment", "3.01": "listing notice", "3.02": "unregistered sale of shares",

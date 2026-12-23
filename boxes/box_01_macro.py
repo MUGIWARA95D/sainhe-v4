@@ -545,7 +545,7 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
                 "cnh_usd": liq.get("cnh_usd"), "cnh_text": cnh_text,
                 "eur_usd": eur_usd, "eur_text": eur_text,
                 "aud_usd": aud_usd, "aud_text": aud_text,
-                "ts": liq.get("ts"), "date": liq.get("date"),
+                "ts": liq.get("ts"), "date": liq.get("date"), "kept_read_at": liq.get("kept_read_at"),       # hour of the last real reading of each figure kept from a silent source
                 "calendar": _official_dates(),
             },
         },
