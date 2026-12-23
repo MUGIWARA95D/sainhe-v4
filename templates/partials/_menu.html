@@ -129,6 +129,19 @@
   });
   q.addEventListener('keydown', function(e){ if(e.key === 'Escape' && q.value){ e.stopPropagation(); empty(); } });
   function close(){ menu(false); btn.focus({preventScroll: true}); }
+  /* with the keyboard, the next Tab starts from the place reached, not from the menu button: the focus follows once the place is drawn */
+  window._sainheArrive = function(page, id){
+    var m = /^open-lrn-(.+?)(?:--(.+))?$/.exec(id), to = m ? (m[2] ? 'lrn-row-' + m[2] : 'lrn-' + m[1]) : /^file=/.test(id) ? 'sa-sec-file' : id || 'main', t0 = Date.now();
+    var iv = setInterval(function(){
+      var e = document.getElementById(to), at = document.activeElement;
+      if(Date.now() - t0 > 6000 || (at && at !== document.body && at !== btn)) return clearInterval(iv);      /* the reader has moved on */
+      if(+root.dataset.pageIndex !== page || root.dataset.navScroll || !e || !e.getClientRects().length) return;
+      var y = e.getBoundingClientRect().top; if(id && (y < 0 || y > innerHeight)) return;      /* the page is not there yet */
+      clearInterval(iv);
+      if(!e.matches('a,button,input,select,[tabindex]')){ e.tabIndex = -1; e.style.outline = 'none'; }
+      e.focus({preventScroll: true});
+    }, 150);
+  };
   btn.addEventListener('click', function(){ menu(true); if(!step()) history.pushState(Object.assign({}, history.state, {mn: 1}), ''); });
   document.getElementById('np-x').addEventListener('click', close);
   document.getElementById('nav-veil').addEventListener('click', close);
@@ -142,8 +155,11 @@
     else if(b && b.dataset.ciSet){ root.dataset.ci = b.dataset.ciSet; try{ localStorage.setItem('sainhe_ci', b.dataset.ciSet); }catch(x){} marks(); }
     else if(a && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)){
       e.preventDefault(); menu(false);
-      var cat = a.closest('.np-cat');            /* « My profile » and « page not found » have no swipe engine: the link loads its page */
-      window._sainheAfter(function(){ cat && window._sainheOpen ? window._sainheOpen(+cat.querySelector('h2 a').dataset.page, a.hash.slice(1)) : location.href = a.href; }); }
+      var cat = a.closest('.np-cat'), byKey = !e.detail;            /* « My profile » and « page not found » have no swipe engine: the link loads its page */
+      window._sainheAfter(function(){
+        if(!cat || !window._sainheOpen){ location.href = a.href; return; }
+        var page = +cat.querySelector('h2 a').dataset.page, id = a.hash.slice(1);
+        window._sainheOpen(page, id); if(byKey) window._sainheArrive(page, id); }); }
   });
 })();
 </script>

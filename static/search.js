@@ -51,7 +51,7 @@
 
   function go(x, byKey) {
     window._sainheMenu(false); $("mb").focus({ preventScroll: true });
-    window._sainheAfter(() => { reach(x); if (byKey) arrive(x); });                                         /* the menu was a step of the history: it goes first */
+    window._sainheAfter(() => { reach(x); if (byKey) window._sainheArrive(x.p, x.id); });                                         /* the menu was a step of the history: it goes first */
   }
   function reach(x) {
     const [path] = IX.pages[x.p], url = path + (x.id && "#" + x.id), from = location.href;
@@ -63,17 +63,6 @@
     const e = x.id && $(x.id);
     if (!x.id || /^(ind|row)-/.test(x.id) || (e && e.getClientRects().length)) window._sainheOpen(x.p, x.id);
     else dispatchEvent(new HashChangeEvent("hashchange", { oldURL: from, newURL: location.href }));
-  }
-
-  /* with the keyboard, the next Tab starts from the place reached, not from the menu button: the focus follows once the place is drawn */
-  function arrive(x) {
-    const m = /^open-lrn-(.+?)(?:--(.+))?$/.exec(x.id), id = m ? (m[2] ? "lrn-row-" + m[2] : "lrn-" + m[1]) : x.id.startsWith("file=") ? "sa-sec-file" : x.id || "main", t0 = Date.now();
-    const iv = setInterval(() => {
-      const e = $(id), at = document.activeElement;
-      if (Date.now() - t0 > 6000 || (at && at !== document.body && at !== $("mb"))) return clearInterval(iv);      /* the reader has moved on */
-      if (+root.dataset.pageIndex !== x.p || root.dataset.navScroll || !e || !e.getClientRects().length) return;
-      clearInterval(iv); if (!e.matches("a,button,input,select,[tabindex]")) { e.tabIndex = -1; e.style.outline = "none"; } e.focus({ preventScroll: true });
-    }, 150);
   }
 
   /* the browser gives up on its own return when the page is still moving. The height serves once: the reader may move after that */

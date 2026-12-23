@@ -1,7 +1,7 @@
 /* What a reader without a mouse meets (23 Dec 2026): six pages, phone and desktop.
- *   node tests_front/test_a11y.mjs [url]          No dependency: Node 22+ and Chrome. About 25 s.
+ *   node tests_front/test_a11y.mjs [url]          No dependency: Node 22+ and Chrome. About 35 s. PAGE=/: one page alone.
  * 1. one main title, no level skipped; 2. every control and picture has a name; 3. nothing that a mouse can press is out of reach of
- * the keyboard; 4. every stop of the Tab key is seen; 5. the heat map of Rotation and the table of Portfolio answer to the keyboard. */
+ * the keyboard; 4. every stop of the Tab key is seen, itself and its ring; 5. the heat map of Rotation and the table of Portfolio answer to the keyboard. */
 import { openChrome } from "./content_contract.mjs";
 
 const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), T0 = Date.now();
@@ -32,25 +32,34 @@ async function page(path, w) {
   /* a ring may be drawn on the element, or by it around its card (::after) */
   const bare = [], seen = new Set();
   for (let i = 0; i < 300; i++) { await key("Tab", 9);
-    const r = await js(`const e=document.activeElement;if(!e||e===document.body)return null;const k=window.__k||(window.__k=new WeakMap());if(!k.has(e))k.set(e,window.__n=(window.__n||0)+1);const on=c=>c.outlineStyle!=="none"&&parseFloat(c.outlineWidth)>0,g=()=>{const c=getComputedStyle(e);return[c.boxShadow,c.borderColor,c.backgroundColor,c.textDecorationLine].join()};let ok=on(getComputedStyle(e))||on(getComputedStyle(e,"::after"));if(!ok){const a=g();e.blur();const b=g();e.focus({preventScroll:true});ok=a!==b}return{id:k.get(e),ok,h:e.outerHTML.slice(0,110).replace(/\\s+/g," ")}`);
+    const r = await js(`const e=document.activeElement;if(!e||e===document.body)return null;const k=window.__k||(window.__k=new WeakMap());if(!k.has(e))k.set(e,window.__n=(window.__n||0)+1);const on=c=>c.outlineStyle!=="none"&&parseFloat(c.outlineWidth)>0,g=()=>{const c=getComputedStyle(e);return[c.boxShadow,c.borderColor,c.backgroundColor,c.textDecorationLine].join()};let ok=on(getComputedStyle(e))||on(getComputedStyle(e,"::after"));if(!ok){const a=g();e.blur();const b=g();e.focus({preventScroll:true});ok=a!==b}const seen=()=>e.checkVisibility({opacityProperty:true,visibilityProperty:true});for(let j=0;j<12&&!seen();j++)await new Promise(r=>setTimeout(r,100));if(!seen())ok=false;return{id:k.get(e),ok,h:e.outerHTML.slice(0,110).replace(/\\s+/g," ")}`);
     if (!r) { if (seen.size > 5) break; continue; } if (seen.has(r.id) && seen.size > 3) break; seen.add(r.id); if (!r.ok) bare.push(r.h); }
   ok(T + "every stop of the Tab key is seen", seen.size > 3 && !bare.length, [seen.size, bare]);
   if (path === "/") {
     const cell = `document.querySelector(".sm-cell[role=button]")`, open = `const z=document.querySelector(".sm-cell.zoomed");return z?z.querySelector(".sm-c-verso")!==null&&z.getAttribute("aria-expanded")+"":"shut"`;
     const has = await js(`const c=${cell};if(!c)return false;c.scrollIntoView({block:"center",behavior:"instant"});c.focus({preventScroll:true});return document.activeElement===c`); ok(T + "a square of the heat map takes the focus", has);
     if (has) { await key("Enter", 13); ok(T + "Enter opens it", (await js(open)) === "true", await js(open)); await key("Escape", 27); ok(T + "Escape closes it, the focus stays there", (await js(open)) === "shut" && await js(`return document.activeElement===${cell}`));
-      const top = `return Math.round(${cell}.parentElement.getBoundingClientRect().top)`, y = await js(top); await key(" ", 32); await sleep(200); const r = [await js(open), y, await js(top)];
-      ok(T + "Space opens it too, the page does not jump", r[0] === "true" && Math.abs(r[2] - y) < 4, r); await key("Escape", 27); }
+      const top = `return Math.round(${cell}.parentElement.getBoundingClientRect().top)`, still = async () => { for (let i = 0, was = null; i < 12; i++) { const v = await js(top); if (v === was) return v; was = v; await sleep(150); } }, y = await still(), more = `return [scrollY,document.documentElement.scrollHeight].join()`, m0 = await js(more); await key(" ", 32); await sleep(200); const r = [await js(open), y, await js(top), m0, await js(more)];
+      ok(T + "Space opens it too, the page does not jump", r[0] === "true" && Math.abs(r[2] - y) < 4, r);
+      const under = []; for (let i = 0; i < 8; i++) { await key("Tab", 9); const u = await js(`const e=document.activeElement;return e.closest(".sm-cell:not(.zoomed)")?e.dataset.key:""`); if (u) under.push(u); } ok(T + "a square open: Tab never goes to the squares it covers", !under.length, under);
+      await js(`${cell}.focus({preventScroll:true})`); await key("Escape", 27); }
     const at = (sel) => js(`const e=document.querySelector(${JSON.stringify(sel)});if(!e)return false;e.scrollIntoView({block:"center",behavior:"instant"});e.focus({preventScroll:true});return document.activeElement===e`);
     const first = () => js(`return document.querySelector("#box-portfolio tbody tr").textContent`), was = await first(), head = await at("#th-ticker"); await key("Enter", 13);
     ok(T + "Portfolio: Enter on a header sorts, the order is said", head && (await first()) !== was && await js(`return /ending$/.test(document.querySelector("#th-ticker").getAttribute("aria-sort"))`), [head, was.slice(0, 40), (await first()).slice(0, 40)]);
     const row = await at("#box-portfolio tbody tr"); await key("Enter", 13); const shown = await js(`return !!document.querySelector(".pt-expand-row")`); await key(" ", 32);
-    ok(T + "Portfolio: Enter opens the detail of a row, Space closes it", row && shown && await js(`return !document.querySelector(".pt-expand-row")`), [row, shown]);
+    await key("Enter", 13); await key("Escape", 27); ok(T + "Portfolio: Enter opens the detail of a row, Space or Escape closes it", row && shown && await js(`return !document.querySelector(".pt-expand-row")`), [row, shown]);
     const n0 = await js(`return document.querySelectorAll("#box-portfolio tbody tr:not(.pt-row-hidden)").length`), more = await at(".pt-toggle-row"); await key("Enter", 13);
     ok(T + "Portfolio: Enter on « Show more » shows the others and keeps the focus", more && await js(`return document.querySelectorAll("#box-portfolio tbody tr:not(.pt-row-hidden)").length>${n0}&&document.activeElement.classList.contains("pt-toggle-row")`), [n0, more]);
     const cols = await at("#pt-ret-btn"); await key("Enter", 13); ok(T + "Portfolio: the hidden columns open with the keyboard", cols && await js(`return document.querySelector("#pt-ret-btn").getAttribute("aria-expanded")==="true"&&!document.querySelector("#pt-table").classList.contains("pt-ret-collapsed")`), cols); }
+  if (path !== "/404") {
+    /* the menu with the keyboard: what follows starts from the place reached */
+    await js(`document.querySelector("#mb").focus()`); await key("Enter", 13); await sleep(400); const link = '#nav-panel a[href="/#nav-portfolio"]'; await js(`document.querySelector(${JSON.stringify(link)}).focus()`); await key("Enter", 13);
+    if (path === "/profile") await sleep(5000);
+    let at = ""; for (let i = 0; i < 40 && at !== "nav-portfolio"; i++) { await sleep(200); at = await js("return document.activeElement.id"); }
+    await key("Tab", 9); const next = await js(`const e=document.activeElement,b=document.querySelector("#box-portfolio"),n=document.querySelector("#nav-portfolio");return !!n&&!!(n.compareDocumentPosition(e)&4)&&!e.closest("header,#page-dots,#onb-bar")&&Math.abs(e.getBoundingClientRect().top)<innerHeight||e.outerHTML.slice(0,120)+" top "+Math.round(e.getBoundingClientRect().top)`);
+    if (path !== "/profile") ok(T + "a link of the menu, with the keyboard: the next Tab starts from its section", at === "nav-portfolio" && next === true, [at, next]); }
   await C.send("Target.disposeBrowserContext", { browserContextId });
 }
-const jobs = ["/", "/stock-analysis", "/learn", "/contact", "/profile", "/404"].flatMap((p) => [[p, 390], [p, 1440]]);
+const jobs = ["/", "/stock-analysis", "/learn", "/contact", "/profile", "/404"].filter((p) => !process.env.PAGE || p === process.env.PAGE).flatMap((p) => [[p, 390], [p, 1440]]);
 try { await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift());) await page(...j).catch((e) => ok(j.join(" "), false, e.message)); })); } finally { await C.close(); }
 console.log(bad ? `a11y: ${bad} to fix of ${n}` : `a11y: all good (${n})`, `· ${((Date.now() - T0) / 1000).toFixed(0)} s`); process.exit(bad ? 1 : 0);

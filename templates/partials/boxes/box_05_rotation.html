@@ -640,7 +640,7 @@
     cell.style.width = zW + "px";
     cell.style.height = zH + "px";
     cell.classList.add("zoomed"); cell.setAttribute("aria-expanded", "true");
-    grid.classList.add("has-zoomed");
+    grid.classList.add("has-zoomed"); grid.querySelectorAll(".sm-cell").forEach(c => { c.inert = c !== cell; });   /* those it covers: out of reach of Tab too */
     zoomedKey = cell.dataset.key;
   }
   function zoomOut(){
@@ -652,7 +652,7 @@
       z.style.position = "";
       z.style.top = z.style.left = z.style.width = z.style.height = "";
     }
-    grid.classList.remove("has-zoomed");
+    grid.classList.remove("has-zoomed"); grid.querySelectorAll(".sm-cell").forEach(c => { c.inert = false; });
     zoomedKey = null;
   }
 
