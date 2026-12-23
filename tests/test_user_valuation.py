@@ -84,6 +84,7 @@ class Ticker:
         if self.t.endswith("=X"): return pd.DataFrame({"Close": []}, index=DAYS[:0])
         b = self.f["beta"]; h = PATHS.setdefault(b, path(b))
         if self.f.get("idle"): h = h.copy(); h["Close"] = h["Close"].where(h.index.month % 2 == 1).ffill()       # one month in two without a trade
+        for d in self.f.get("holes", ()): h = h.drop(pd.Timestamp(d))
         return h[-300:] if self.f.get("young") else h
 FX = {"USDCNY=X": 7.0, "USDCAD=X": 1.25, "GBPUSD=X": 1.25}
 sys.modules["yfinance"] = types.SimpleNamespace(Ticker=Ticker, set_tz_cache_location=lambda p: None)
@@ -158,6 +159,12 @@ d = filing(36, ticker="LOSSTAG", drop=("shares", "eps", "revenue"))
 for i, y in enumerate(YEARS): fact(d, "us-gaap", "WeightedAverageNumberOfShareOutstandingBasicAndDiluted", "shares", y, 100, f"0000000001-{y + 1 - 2000}-000036", 1, "10-K"); fact(d, "us-gaap", "RevenueFromContractWithCustomerIncludingAssessedTax", "USD", y, LINES["revenue"][5][i], f"0000000001-{y + 1 - 2000}-000036", 1, "10-K")
 market("LOSSTAG"); v = val("LOSSTAG")
 ok(not near(v) and v["accounts"]["revenue"]["value"] == 1000, "revenue and shares under the other standard names", near(v))
+
+# ---- the day of the price, while the market is open: Yahoo Finance leaves yesterday out of its days for a few hours
+live = dict(marketState="REGULAR", regularMarketPreviousClose=20.0, regularMarketTime=1797973200, currentPrice=21.0)      # 22 December 2026
+for t, holes, day in (("HOLE", ("2026-12-21",), "2026-12-21"), ("HOLES", ("2026-12-18", "2026-12-21"), None)):
+    filing(26 + len(holes), ticker=t); market(t, **live); YAHOO[t]["holes"] = holes; v = val(t)
+    ok(v["price"]["value"] == 20 and v["price"]["date"] == day and "None" not in json.dumps(V.lines(v)) and not near(v), f"{len(holes)} day(s) missing: the price is dated {day or 'the last close, without a day'}, never from the day before", (v["price"], V.lines(v)[1]))
 
 # ---- the debt
 filing(38, ticker="LEASES", drop=("ltd",)); d = SEC["companyfacts:38"]; [fact(d, "us-gaap", "LongTermDebtAndCapitalLeaseObligations", "USD", y, 150, f"0000000001-{y + 1 - 2000}-000038", 0, "10-K") for y in YEARS]

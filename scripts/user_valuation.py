@@ -81,7 +81,7 @@ def lines(v):
     """What the profile page writes, already worded: label and text."""
     if v["level"] == "none": return [{"label": "Valuation", "text": f"{LABEL}. N/D: {v['reason']}"}]
     pct = lambda x: ("−" if round(x, 4) < 0 else "") + f"{abs(x) * 100:.1f}%"; sign = lambda x: ("+" if round(x, 3) > 0 else "") + pct(x)
-    f, p, y = v["figures"], v["price"], f"fiscal {v['fiscal_year']}"; at = f"at {p['listing_currency']} {p['value']:,.2f} on {p['date']}" if p["value"] is not None else ""
+    f, p, y = v["figures"], v["price"], f"fiscal {v['fiscal_year']}"; at = f"at {p['listing_currency']} {p['value']:,.2f}" + (f" on {p['date']}" if p["date"] else ", the last close") if p["value"] is not None else ""
     text = {"implied_growth": lambda x: f"{sign(x)} a year, without end, {at}", "roic": lambda x: f"{pct(x)}, {y}", "wacc": lambda x: f"{pct(x)} a year, {at}", "sgr": lambda x: f"{sign(x)} a year, {y}", "epv_vs_price_pct": lambda x: f"{sign(x)}, {at}"}
     src = f"Accounts from a secondary source, Yahoo Finance ({v['why_secondary']})" if v["level"] == "secondary" else v["source"]
     return [{"label": "Valuation", "text": f"{LABEL}. {src}, fiscal year ended {v['fiscal_year_end']}, accounts in {v['currency']}"}] \
@@ -457,6 +457,18 @@ def capital_cost(r, unit_why, again):
     return None
 
 
+def price_day(ticker, m, info):
+    """The day of the last close. While a market is open Yahoo Finance leaves yesterday out of its days for some hours: the engine then
+    gave yesterday's close the day before. Another close on that day = the missing one, if only one weekday is missing."""
+    day, price = m["price_date"], num(m["price_listing"])
+    if not day or not price or str(info.get("marketState")).upper() != "REGULAR": return day
+    h = {str(d)[:10]: float(x) for d, x in yf.Ticker(ticker, session=P._yf_session()).history(period="1mo", auto_adjust=False)["Close"].items() if x == x}
+    if day not in h or gap(price, h[day]) <= .001: return day
+    d, end = datetime.date.fromisoformat(day), min((x for x in h if x > day), default=(TODAY or datetime.date.today()).isoformat())
+    free = [x for i in range(1, 15) if (x := d + datetime.timedelta(days=i)).isoformat() < end and x.weekday() < 5]
+    return free[0].isoformat() if len(free) == 1 else None
+
+
 def figures(ticker, client, info, load, level, unit=(1.0, None), cov=None, page=None, why=None):
     """The report of the engine, the checks of the rivals and those of this file → the valuation that is stored."""
     C.RIVAL_TICKERS, C.RIVAL_NO_DEBT_LINE = [ticker], {}      # same reading as the rivals: a debt that is not found is unknown, one debt under two names counts once
@@ -521,7 +533,7 @@ def figures(ticker, client, info, load, level, unit=(1.0, None), cov=None, page=
     if F["wacc"][0] is not None and "S&P 500" in str(wd.get("beta_source")): notes.append("beta of Yahoo Finance, against the S&P 500")
     if F["wacc"][0] is not None and num(wd.get("kd")) is None and num(wd.get("D")): notes.append("the interest paid is not in the report: the debt is too small to move the cost of capital by 3%")
     return {"level": level, "label": LABEL, "as_of": datetime.date.today().isoformat(), "source": m["source"].split(" — ")[0], "why_secondary": why, "fiscal_year": fy, "fiscal_year_end": end, "currency": cur, "filing": page,
-            "price": {"value": num(m["price_listing"]), "listing_currency": m["listing_currency"], "date": m["price_date"], "shares_per_unit": unit[0]}, "figures": {k: full(x) for k, x in F.items()}, "accounts": {k: full(x) for k, x in A.items()},
+            "price": {"value": num(m["price_listing"]), "listing_currency": m["listing_currency"], "date": price_day(ticker, m, info), "shares_per_unit": unit[0]}, "figures": {k: full(x) for k, x in F.items()}, "accounts": {k: full(x) for k, x in A.items()},
             "checked": sorted({c["field"] for c in r["rival_checks"] if c.get("field") and "second_value" in c}), "gaps": [{k: c.get(k) for k in ("field", "fiscal_end", "xbrl", "second_value", "gap_pct")} for c in r["rival_checks"] if c.get("status") == "gap"],
             "inputs": {k: num(wd.get(k)) for k in ("rf", "erp", "beta", "ke", "kd", "tax_rate", "E", "D")}, "notes": notes}
 
