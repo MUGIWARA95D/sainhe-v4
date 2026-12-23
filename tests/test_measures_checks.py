@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from measure_checks import advice, avoidable_proxy, ghost_debt, growth_at_wacc, guardrails, range_outside, unpinned, whole
+from measure_checks import advice, avoidable_proxy, ghost_debt, growth_at_wacc, guardrails, loaded, range_outside, unpinned, whole
 
 bad = 0
 
@@ -61,4 +61,9 @@ case("night changing the workflows", guardrails("", {"main": True}, [".github/wo
 case("unprotected main", guardrails("", {"main": False}, []), True)
 case("no guard on the night worktree", guardrails("refs/heads/night CF_API_TOKEN_NIGHT", {"main": True}, [], False), True)
 case("all guarded: sound", guardrails("refs/heads/night CF_API_TOKEN_NIGHT", {"main": True, "dev": True}, ["templates/learn.html"]), False)
+for how, text, want in (("named in a docstring", '"""fetch_x.py stores the P/E."""', False), ("named in a comment", "import db   # like fetch_x.py", False), ("read as text only", 't = Path("scripts/fetch_x.py").read_text()', False),
+                        ("imported", "import fetch_x as F", True), ("imported from scripts", "from scripts.fetch_x import main", True), ("run", 'subprocess.run([sys.executable, "scripts/fetch_x.py"])', True)):
+    case(f"a script {how}", loaded("fetch_x", {"tests/test_a.py": text}), want)
+case("a script run by a browser test", loaded("fetch_x", {"tests_front/a.mjs": "spawn('py', ['scripts/fetch_x.py'])"}), True)
+case("a script named in a comment of a browser test", loaded("fetch_x", {"tests_front/a.mjs": "// see 'scripts/fetch_x.py'"}), False)
 print(f"measures checks: {'all good' if not bad else str(bad) + ' to fix'}"); sys.exit(1 if bad else 0)

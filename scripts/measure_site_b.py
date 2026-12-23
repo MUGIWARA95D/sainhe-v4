@@ -144,7 +144,8 @@ def bind(put, get, cmd, NODE, A, ROOT, res):
         put("private_in_repo", [f"{k} in {f}:{t[:m.start()].count(chr(10)) + 1}" for f, t in txt.items() if not f.endswith(("measure_site_b.py",)) for k, rx in P.items() for m in list(re.finditer(rx, t))[:3]])
         put("loose_dependencies", [f"{f}: {l.strip()}" for f, t in txt.items() if f.endswith("requirements.txt") for l in t.splitlines() if l.strip() and not l.strip().startswith(("#", "-")) and "==" not in l])
         put("huge_files", [f"{f}: {t.count(chr(10))} lines" for f, t in txt.items() if t.count("\n") > 1200 and f.endswith((".py", ".mjs", ".js", ".html"))])
-        tests = " ".join(t for f, t in txt.items() if "test" in f.lower()); put("untested_scripts", [f for f in txt if re.match(r"scripts/\w+\.py$", f) and not re.search(rf"\b{re.escape(f.split('/')[-1][:-3])}\b", tests)])
+        from measure_checks import loaded; tests = {f: t for f, t in txt.items() if "test" in f.lower()}
+        put("untested_scripts", [f for f in txt if re.match(r"scripts/\w+\.py$", f) and not loaded(f.split("/")[-1][:-3], tests)])
         used = " ".join(t for f, t in txt.items() if f.endswith((".html", ".py"))); put("orphan_templates", [f for f in txt if f.startswith("templates/partials/") and f.split("/")[-1] not in used])
 
     def guard():

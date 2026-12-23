@@ -1,5 +1,6 @@
 """Pure checks behind the « honest method » and « guardrails » measures (added 21 Dec 2026 after an independent audit):
 no network here, so tests/test_measures_checks.py can feed them known faults."""
+import ast
 import re
 
 num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)
@@ -85,3 +86,23 @@ def silent_sources(news):
     if not fetch: return None
     named = [x.strip() for x in news["source"].replace("RSS:", "").split(",")]
     return [f"{n}: {fetch[n]['reason'] if n in fetch else 'not read by the last fetch'}" for n in named if not fetch.get(n, {}).get("given")]
+
+
+def loaded(name, tests):
+    """Does a test load or run scripts/<name>.py? tests: {path: text}. A name in a comment, a docstring or a file only read as text does not count."""
+    path = re.compile(rf"(^|[/\\\s]){re.escape(name)}\.py\b")
+    for f, text in tests.items():
+        if not f.endswith(".py"):
+            code = re.sub(r"/\*.*?\*/|(?<!:)//[^\n]*", "", text, flags=re.S)
+            if any(path.search(s) for l in code.splitlines() if "read" not in l for s in re.findall(r"['\"`]([^'\"`]*)['\"`]", l)): return True
+            continue
+        try: tree = ast.parse(text)
+        except SyntaxError: continue
+        docs = {id(n.body[0].value) for n in ast.walk(tree) if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef)) and n.body and isinstance(n.body[0], ast.Expr)}
+        lines = text.splitlines()
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Import) and any(a.name.split(".")[-1] == name for a in n.names): return True
+            if isinstance(n, ast.ImportFrom) and (n.module or "").split(".")[-1] == name: return True
+            if isinstance(n, ast.ImportFrom) and n.module == "scripts" and any(a.name == name for a in n.names): return True
+            if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs and (n.value == name or path.search(n.value)) and "read_text" not in lines[n.lineno - 1]: return True
+    return False

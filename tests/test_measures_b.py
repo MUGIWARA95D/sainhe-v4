@@ -58,4 +58,7 @@ check("runs failed or cancelled in seven days, the older one left out", len(r["f
 check("news without a record of its last fetch: not measured, never « 0 »", r["silent_news"], None)
 gap = {}; measure_site_b.bind(lambda *a: None, lambda u: SimpleNamespace(json=lambda: {"data": {}}), answer(RUN(1, "success"), RUN(60, "success"), RUN(30, "success", b="night"), *[RUN(h, "success") for h in range(61, 168, 6)]), "node", SimpleNamespace(pages="p", data="d"), Path("."), gap)["runs"]()
 check("the longest time without a good run; a night build does not fill it", round(gap["longest_gap_h"]["value"]), 59)
+run = lambda limit: subprocess.run([sys.executable, "-X", "utf8", "scripts/measure_site.py", "--only", "huge_files", "--max", str(limit)], cwd=Path(__file__).resolve().parent.parent, capture_output=True, text=True, encoding="utf-8")
+ok, over = run(9999), run(-1)
+check("the command itself: green within its limit, red over it, the figure said", (ok.returncode, over.returncode != 0, "huge_files: " in ok.stdout, "NOT ok" in over.stdout), (0, True, True, True))
 print("second set of measures:", "all passed" if not bad else f"{bad} failed"); sys.exit(1 if bad else 0)

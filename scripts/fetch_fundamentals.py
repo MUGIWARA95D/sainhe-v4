@@ -55,7 +55,7 @@ def _get_session_with_crumb() -> tuple[object, str | None]:
 def fetch_trailing_pe(ticker: str = "^GSPC") -> float | None:
     """
     Retourne trailingPE via quoteSummary v10.
-    Fallback : forwardPE si trailingPE absent.
+    None if Yahoo gives no trailing P/E: a forward one is another figure, never stored in its place (23 Dec 2026).
     """
     sess, crumb = _get_session_with_crumb()
 
@@ -80,11 +80,8 @@ def fetch_trailing_pe(ticker: str = "^GSPC") -> float | None:
         summary = result[0].get("summaryDetail", {}) or {}
         keystat = result[0].get("defaultKeyStatistics", {}) or {}
 
-        for node in (summary.get("trailingPE"),
-                     keystat.get("trailingPE"),
-                     summary.get("forwardPE"),
-                     keystat.get("forwardPE")):
-            if isinstance(node, dict) and node.get("raw") is not None:
+        for node in (summary.get("trailingPE"), keystat.get("trailingPE")):
+            if isinstance(node, dict) and node.get("raw"):
                 return float(node["raw"])
 
         log.warning("%s — aucun PE dans la réponse", ticker)
@@ -106,11 +103,9 @@ def _fetch_pe_v7(sess, ticker: str) -> float | None:
         res = r.json().get("quoteResponse", {}).get("result") or []
         if not res:
             return None
-        for key in ("trailingPE", "forwardPE"):
-            val = res[0].get(key)
-            if val is not None:
-                log.info("%s — PE via v7/%s = %.2f", ticker, key, float(val))
-                return float(val)
+        if val := res[0].get("trailingPE"):
+            log.info("%s — PE via v7 = %.2f", ticker, float(val))
+            return float(val)
         return None
     except Exception as exc:
         log.error("%s v7 fallback — %s", ticker, exc)
