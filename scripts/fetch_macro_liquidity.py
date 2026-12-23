@@ -444,7 +444,7 @@ def _pe_proxies() -> dict:
     lo, hi = PE_PLAUSIBLE_RANGE
     for col, ticker in proxies.items():
         info = _yf_info(ticker)
-        pe   = info.get("trailingPE") or info.get("forwardPE")
+        pe   = info.get("trailingPE")          # publié « trailing P/E » : jamais le P/E prévu (forwardPE) à sa place (23 déc. 2026)
         result[col] = round(float(pe), 1) if pe else None
         if result[col] is not None and not lo <= result[col] <= hi:
             print(f"[yf] {ticker} P/E = {result[col]} hors de [{lo:g}, {hi:g}] → N/D")

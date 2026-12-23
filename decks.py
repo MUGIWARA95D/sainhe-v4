@@ -53,17 +53,17 @@ DECKS = [
 ]
 
 
-# The engine's reasons (missing_reasons of valuation_map.json) in the few words a card can hold; another reason keeps its first sentence.
+# The engine's reasons (missing_reasons of valuation_map.json) in the few words a card can hold; another short reason is shown as it is, a long one is left to the file of the company.
 SHORT_WHY = {
     "The last annual report describes the company before its spin-off": "last annual report older than its spin-off",
-    "Sustainable growth needs total depreciation and amortisation": "its accounts give no total depreciation",
+    "Sustainable growth needs total depreciation and amortisation": "Yahoo Finance gives no total depreciation",
 }
 
 
 def missing_growth(r):
     """Why a growth rate of the card is N/D: igw for the rate the price assumes, sgw for the one the accounts can finance."""
     m = r.get("missing_reasons") or {}
-    short = lambda k: next((v for s, v in SHORT_WHY.items() if m[k].startswith(s)), m[k].split(". ")[0].rstrip(".")) if m.get(k) else None
+    short = lambda k: next((v for s, v in SHORT_WHY.items() if m[k].startswith(s)), first if len(first := m[k].split(". ")[0].rstrip(".")) <= 60 else "the reason is in its file") if m.get(k) else None
     ig = short("implied_growth") if _num(r.get("implied_growth")) is None else None
     sg = short("sgr") if r.get("sgr_status") == "N/D" else None
     return {**({"igw": ig} if ig else {}), **({"sgw": "same reason" if sg == ig else sg} if sg else {})}

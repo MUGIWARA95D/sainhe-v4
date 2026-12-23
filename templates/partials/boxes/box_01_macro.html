@@ -308,7 +308,7 @@
     wrap.appendChild(mkRegionCard("USA", [
       { label:"10Y Yield", val: fmtYld(yc.us10y),    cls:"",                  src:"US Treasury",      learn:"10y" },
       { label:"Curve",     val: fmtSpr(yc.valeur),   cls:sprSig(yc.valeur),   src:"10Y−3M · NY Fed",  learn:"yc" },
-      { label:"P/E",       val: fmtPE(erp.sp500_pe), cls:peSig(erp.sp500_pe), src:"S&P 500 trailing", learn:"pe" },
+      { label:"P/E",       val: fmtPE(erp.sp500_pe), cls:peSig(erp.sp500_pe), src:"S&P 500 trailing"+(erp.pe_read_at?" · read "+asOf(erp.pe_read_at.slice(0,10)):""), learn:"pe" },
       { label:"M2 YoY",    val: fmtM2(L.us_m2_yoy),  cls:m2Sig(L.us_m2_yoy),  src:"FRED M2SL"+(L.us_m2_date?" · "+asOf(L.us_m2_date):""),  learn:"m2" },
       { label:"HY Spread", val: fmtOAS(L.hy_oas_us), cls:hySig(L.hy_oas_us),  src:"ICE BofA US"+(L.hy_oas_us_date?" · "+asOf(L.hy_oas_us_date):""), learn:"hy" },
       { label:"DXY",       val: fmtDxy(M.dxy&&M.dxy.valeur), cls:dxySig(M.dxy&&M.dxy.valeur), src:"ICE Dollar Index", learn:"dxy" },

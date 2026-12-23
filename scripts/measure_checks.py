@@ -88,21 +88,28 @@ def silent_sources(news):
     return [f"{n}: {fetch[n]['reason'] if n in fetch else 'not read by the last fetch'}" for n in named if not fetch.get(n, {}).get("given")]
 
 
+RUNS = {"run", "Popen", "call", "check_call", "check_output", "run_path", "run_module", "import_module", "__import__", "spec_from_file_location", "SourceFileLoader"}
+
+
 def loaded(name, tests):
-    """Does a test load or run scripts/<name>.py? tests: {path: text}. A name in a comment, a docstring or a file only read as text does not count."""
-    path = re.compile(rf"(^|[/\\\s]){re.escape(name)}\.py\b")
+    """Does a test load or run scripts/<name>.py? tests: {path: text}. Counted: an import, or the script handed to something that runs
+    it (subprocess, runpy, importlib, a helper of the test that does so), directly or through a name. Its name anywhere else is not a test."""
+    path = re.compile(rf"(^|[/\\\s]){re.escape(name)}\.py\b|^(scripts\.)?{re.escape(name)}$")
+    called = lambda c: c.func.attr if isinstance(c.func, ast.Attribute) else getattr(c.func, "id", "")
+    says = lambda n: any(isinstance(x, ast.Constant) and isinstance(x.value, str) and path.search(x.value) for x in ast.walk(n))
     for f, text in tests.items():
         if not f.endswith(".py"):
             code = re.sub(r"/\*.*?\*/|(?<!:)//[^\n]*", "", text, flags=re.S)
-            if any(path.search(s) for l in code.splitlines() if "read" not in l for s in re.findall(r"['\"`]([^'\"`]*)['\"`]", l)): return True
+            if any(path.search(s) for l in code.splitlines() if re.search(r"\b(spawn|exec|fork)\w*\(", l) for s in re.findall(r"['\"`]([^'\"`]*)['\"`]", l)): return True
             continue
         try: tree = ast.parse(text)
         except SyntaxError: continue
-        docs = {id(n.body[0].value) for n in ast.walk(tree) if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef)) and n.body and isinstance(n.body[0], ast.Expr)}
-        lines = text.splitlines()
-        for n in ast.walk(tree):
+        nodes = list(ast.walk(tree))
+        for n in nodes:
             if isinstance(n, ast.Import) and any(a.name.split(".")[-1] == name for a in n.names): return True
-            if isinstance(n, ast.ImportFrom) and (n.module or "").split(".")[-1] == name: return True
-            if isinstance(n, ast.ImportFrom) and n.module == "scripts" and any(a.name == name for a in n.names): return True
-            if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs and (n.value == name or path.search(n.value)) and "read_text" not in lines[n.lineno - 1]: return True
+            if isinstance(n, ast.ImportFrom) and ((n.module or "").split(".")[-1] == name or n.module == "scripts" and any(a.name == name for a in n.names)): return True
+        runs = RUNS | {d.name for d in nodes if isinstance(d, ast.FunctionDef) and any(isinstance(c, ast.Call) and called(c) in RUNS for c in ast.walk(d))}
+        names = {x.id for a in nodes if isinstance(a, ast.Assign) and says(a.value) for g in a.targets for x in ast.walk(g) if isinstance(x, ast.Name)}
+        for c in nodes:
+            if isinstance(c, ast.Call) and called(c) in runs and any(says(a) or any(isinstance(x, ast.Name) and x.id in names for x in ast.walk(a)) for a in [*c.args, *(k.value for k in c.keywords)]): return True
     return False

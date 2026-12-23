@@ -37,4 +37,11 @@ con = base(); con.execute("INSERT INTO app_state VALUES ('sp500_pe', '-3', '2026
 check("impossible value (zero or below): the last published one", _sp500_pe(con), 25.9809)
 con = sqlite3.connect(":memory:"); con.execute("CREATE TABLE macro_bandeau (ts TEXT, sp500_pe REAL)")
 check("empty database without app_state: None, no crash", _sp500_pe(con), None)
-print(f"macro P/E: {5 - fails}/5"); sys.exit(1 if fails else 0)
+# Europe, Japan and China: published as trailing P/E, so never a forward one in its place (23 Dec 2026)
+import scripts.fetch_macro_liquidity as L
+pe = lambda info: (setattr(L, "_yf_info", lambda t: info), L._pe_proxies())[1]
+NONE = {"pe_eu": None, "pe_jp": None, "pe_cn": None}
+check("regions: the trailing P/E", pe({"trailingPE": 15.84, "forwardPE": 11.1}), {k: 15.8 for k in NONE})
+check("regions: only a forward P/E given: nothing stored", pe({"forwardPE": 11.1}), NONE)
+check("regions: a trailing P/E of zero or absent: nothing stored", (pe({"trailingPE": 0, "forwardPE": 11.1}), pe({})), (NONE, NONE))
+print(f"macro P/E: {8 - fails}/8"); sys.exit(1 if fails else 0)
