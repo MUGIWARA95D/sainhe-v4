@@ -55,6 +55,12 @@ async function run(name, w, h) {
       ok("a section of another page: opened at that section", r.hash === "#nav-sa-lab" && !r.open && r.top > 0 && r.top < h * 0.6, r);
       await click("#mb"); ok("the mark follows the page", (await js(`return a("#nav-panel [aria-current=page]").map(e=>e.textContent.trim()).join()`)) === "Stock Analysis"); await key("Escape");
       await js("history.back()"); ok("the back button returns to the Dashboard", await until(`location.pathname==="/"&&q("#box-macro")`), await js("return location.href")); });
+    await tryIt("back", async () => { await open("/"); await js("window._sainheOpen(2)"); await until(`location.pathname==="/learn"&&q("#mm-wrap")`); await sleep(900); const n = await js("return history.length");
+      await click("#mb"); const was = await js(`return ${isOpen}`); await js("history.back()"); await sleep(600);
+      ok("the browser's Back closes the open menu and stays on the page", was && await js(`return !${isOpen}&&location.pathname==="/learn"&&!!q("#mm-wrap")&&!q("#main").inert`), await js("return location.href"));
+      await click("#mb"); await click("#np-x"); await sleep(400); await click("#mb"); await click('#nav-panel a[href="/stock-analysis#nav-sa-lab"]'); await until(`location.pathname==="/stock-analysis"&&q("#nav-sa-lab")`); await sleep(900);
+      const m = await js("return history.length"); await js("history.back()"); await until(`q("#mm-wrap")`); await sleep(500); const one = await js(`return location.pathname`); await js("history.back()");
+      ok("opened, closed, then a section of another page: no dead step, each Back shows another page", m === n + 1 && one === "/learn" && await until(`location.pathname==="/"&&q("#box-macro")`), [n, m, one, await js("return location.href")]); });
     await tryIt("shared link", async () => { await open("/learn#learn-mindmap"); await sleep(1500); const t = await js(`return Math.round(q("#learn-mindmap").getBoundingClientRect().top)`); ok("a shared section link opens at the section", t > 0 && t < h * 0.6, t); });
     await tryIt("settings", async () => { for (const path of Object.keys(PAGES)) {
       await open(path); await js(`localStorage.sainhe_theme="light"`); await open(path); await click("#mb"); await click("#np-theme button[data-theme-set=dark]");
