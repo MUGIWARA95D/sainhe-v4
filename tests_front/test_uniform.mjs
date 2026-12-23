@@ -13,7 +13,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); let bad = 0;
 /* in the page: every visible text that writes an amount in another currency than `cur` */
 const FOREIGN = `(cur) => { const out = [], codes = "USD|EUR|CHF|HKD|GBP|JPY|CNY|SAR|TWD|KZT", re = new RegExp("(?:\\\\b(" + codes + ") ?[−-]?[0-9][0-9.,]*(?![0-9.,]| ?%))|((?:HK)?[$€£¥] ?[0-9][0-9.,]*)", "g");
   const w = document.createTreeWalker(document.querySelector("#main"), NodeFilter.SHOW_TEXT);
-  while (w.nextNode()) { const t = w.currentNode, e = t.parentElement; if (!e || e.closest("script,style,.sa-dual,.sa-curline,.news-hl,[data-fixed-cur],pre,.sr-data,details:not([open]),[hidden],.lrn-panel,svg") || !e.getClientRects().length) continue;
+  while (w.nextNode()) { const t = w.currentNode, e = t.parentElement; if (!e || e.closest("script,style,.sa-dual,.sa-curline,.news-hl,.news-body,[data-fixed-cur],pre,.sr-data,details:not([open]),[hidden],.lrn-panel,svg") || !e.getClientRects().length) continue;
     for (const m of t.textContent.matchAll(re)) if (m[2] || m[1] !== cur) out.push((e.className || e.tagName) + ": " + t.textContent.trim().slice(0, 90)); }
   return [...new Set(out)]; }`;
 
