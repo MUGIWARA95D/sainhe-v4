@@ -172,7 +172,7 @@ def ratio(title):
     t = re.sub(r"\s+", " ", html.unescape(title or "").lower()).replace("the right to receive ", ""); t = re.sub(r"(?:,|;|\band\b|\bwith\b)[^,;]*\b(?:purchase rights?|rights? to purchase)\b.*$", "", t)
     if re.search(OTHER_LINE, t): return None, "not an ordinary share"
     if not re.search(r"depositary|\bad[sr]s?\b", t): return (1.0, None) if t else (None, "no title")
-    m = re.search(r"represent\w*\s+(?:an? (?:ownership )?interest in )?(.*?)\s*(?:fully|class|series|ordinary|common|registered|shares?\b|units?\b|h shares?)", t)
+    m = re.search(r"represent\w*\s+(?:an? (?:ownership )?interest in )?(.*?)\s*(?:fully|class|series|ordinary|common|registered|shares?\b|units?\b|[b-z] shares?\b)", t)
     before = t[:m.start()] if m else ""
     n = amount(m[1]) if m and re.search(r"\b(?:each|one|1)\b", before) and not re.search(r"of which|\bevery\b", before) else None
     return (n, None) if n else (None, "its report does not say in plain figures how many ordinary shares one depositary receipt stands for")
@@ -195,7 +195,7 @@ def cover(page):
         if m := re.search(r"shares in (Thousands|Millions|Billions)", c[0]): k = {"Thousands": 1e3, "Millions": 1e6, "Billions": 1e9}[m[1]]
         what = "title" if c[0].startswith("Title of 12(") else "symbol" if c[0] in ("Trading Symbol", "No Trading Symbol Flag") else None
         if what:
-            if what in now: L.append(now); now = {}
+            if what in now or (what == "title" and now): L.append(now); now = {}      # a title left out must not take the next one
             for i, x in enumerate(x for x in c[1:] if x and not re.fullmatch(r"\[\d+\]", x)):     # several classes side by side: one column each
                 if i and i >= len(now.get("more", [])): now.setdefault("more", []).append({})
                 (now if not i else now["more"][i - 1])[what] = "" if c[0].startswith("No ") else x
@@ -208,7 +208,8 @@ def quoted(ticker, cov, tickers, form):
     """(ordinary shares in one unit, None) or (None, why): the line of the report that this ticker is."""
     norm = lambda s: re.sub(r"[^A-Z0-9]", "", s.upper()); own = lambda s: {norm(x) for x in (s, *re.split(r"[:;,\s]+", s))}
     L = [x for x in cov["lines"] if x["symbol"]]; mine = next((x for x in L if norm(ticker) in own(x["symbol"]) | {re.sub(r"PR(?=[A-Z]$)", "P", y) for y in own(x["symbol"])}), None)
-    if mine: return ratio(mine["title"])
+    if mine and not mine["title"] and (form != "10-K" or len(cov["lines"]) > 1): return None, "its annual report does not say what kind of line this ticker is"
+    if mine: return ratio(mine["title"]) if mine["title"] else (1.0, None)      # the only line of an American report, its title left out: the market value still has to agree
     if L:
         shares = [x for x in L if ratio(x["title"])[1] != "not an ordinary share"]
         if len(set(tickers)) == 1 and len(shares) == 1: return ratio(shares[0]["title"])      # one line, renamed since
@@ -246,6 +247,7 @@ def raw_facts(client, cik, rep):
 
 # the same line under the other name the taxonomy allows: taken for the years without the usual one
 ALIAS = {"RevenueFromContractWithCustomerExcludingAssessedTax": "RevenueFromContractWithCustomerIncludingAssessedTax", "WeightedAverageNumberOfDilutedSharesOutstanding": "WeightedAverageNumberOfShareOutstandingBasicAndDiluted", "EarningsPerShareDiluted": "EarningsPerShareBasicAndDiluted"}
+ODD = "the lines of Yahoo Finance do not add up for that year: its revenue less its cost of revenue is not its gross profit"
 YEARLY = ("NetIncomeLoss", "ProfitLoss", "NetCashProvidedByUsedInOperatingActivities", "Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "OperatingIncomeLoss", "Revenue", "ProfitLossAttributableToOwnersOfParent", "ProfitLossBeforeTax", "CashFlowsFromUsedInOperatingActivities")
 
 
@@ -470,6 +472,9 @@ def figures(ticker, client, info, load, level, unit=(1.0, None), cov=None, page=
     c = next((c for c in r["rival_checks"] if str(c.get("check", "")).startswith("assets =") and str(c.get("year")) == y and c["status"] == "gap"), None)
     if c: drop(f"its assets and the sum of its liabilities and shareholders' equity are {c['gap_pct']:g}% apart: another kind of capital stands between them", "implied_growth", "roic", "sgr", "epv_vs_price_pct")
 
+    odd = level == "secondary" and any(c.get("check") == "gross profit = revenue − cost of revenue" and str(c.get("year")) == y and c["status"] == "gap" for c in r["rival_checks"])
+    if odd: drop(ODD, "roic", "sgr", "epv_vs_price_pct")      # nothing else to compare with
+
     # the cost of capital and the number of shares
     PRICED = ("implied_growth", "epv_vs_price_pct")
     bad = capital_cost(r, unit[1], again); E, fx, cap = num(wd.get("E")), num(m.get("fx_listing_to_reporting")), num(info.get("marketCap")); n = num((r["drill_down"]["three_statement_10y"].get("shares_diluted") or {}).get(y))
@@ -490,6 +495,7 @@ def figures(ticker, client, info, load, level, unit=(1.0, None), cov=None, page=
 
     st, cur = r["drill_down"]["three_statement_10y"], m["reporting_currency"]; a = row["accounts"]
     A = {k: [num(a[k]), why_.get(f"accounts.{k}")] for k in ("revenue", "net_income", "total_debt")}; A["shares_diluted"] = [n, R._why(r, ("shares_diluted",), fy, {})]
+    if odd: A["revenue"] = [None, ODD]
     if (c := next((c for c in r["rival_checks"] if c.get("field") == "shares_diluted" and c["status"] == "gap"), None)): A["shares_diluted"] = [None, f"not shown, two sources disagree: {c['xbrl']:,.0f} in the filing and {c['second_value']:,.0f} at Yahoo Finance"]
     full = lambda x: {"value": x[0], "reason": None if x[0] is not None else x[1] or "no line for it in the accounts read", "fiscal_year": fy, "currency": cur, "filing": page["url"]}
     notes = []

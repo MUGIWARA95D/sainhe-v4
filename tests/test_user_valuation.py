@@ -121,10 +121,14 @@ for i, (title, word) in enumerate((("American Depositary Shares", "how many"), (
     filing(10 + i, "20-F", ticker=f"LINE{i}", titles=((title, None),)); market(f"LINE{i}"); v = val(f"LINE{i}")
     ok(v["level"] == "none" and word in v["reason"] if "not an" in word else not none(v, *PRICED) and word in why(v, "wacc"), f"« {title[:60]} »: no figure for that line", v)
 for title, r in (("American Depositary Shares, each representing one-half of one ordinary share", .5), ("ADSs (each representing the right to receive 1/4 of a common share)", .25), ("American depositary shares (one American depositary share representing twenty (20) ordinary shares)", 20), ("American Depositary Shares, each representing 0.1 ordinary share", .1),
-                 ("Common Stock, par value $.01, and Preferred Stock Purchase Rights", 1), ("Common Units representing limited partner interests", 1), ("American Depositary Shares, every five of which represent two ordinary shares", None), ("American Depositary Shares, each representing approximately 3 shares", None)):
+                 ("Common Stock, par value $.01, and Preferred Stock Purchase Rights", 1), ("American Depositary Receipts, each representing one B Share", 1), ("American Depositary Shares, each representing a B Share", 1), ("Common Units representing limited partner interests", 1), ("American Depositary Shares, every five of which represent two ordinary shares", None), ("American Depositary Shares, each representing approximately 3 shares", None)):
     ok(V.ratio(title)[0] == r, f"« {title[:70]} » is {r}", V.ratio(title))
 filing(20, ticker="OTHER", titles=(("Class A Common Stock", "AAA"), ("Class B Common Stock", "BBB")), tickers=["AAA", "BBB", "OTHER"]); market("OTHER"); v = val("OTHER")
 ok(not none(v, *PRICED) and "does not name" in why(v, "wacc"), "a ticker the report does not name: nothing built on the price", v)
+filing(22, ticker="NOTITLE", titles=(("", None),)); market("NOTITLE"); v = val("NOTITLE")
+ok(not near(v), "a 10-K whose only line has a symbol and no title: the common stock, the market value still has to agree", near(v))
+filing(23, ticker="NOTITLE2", titles=(("", None), ("Class B Common Stock", "BBB"))); market("NOTITLE2"); v = val("NOTITLE2")
+ok(not none(v, *PRICED) and "does not say what" in why(v, "wacc") and "no title" != why(v, "wacc"), "two lines, this one without a title: nothing built on the price, and a reason a reader understands", v["figures"]["wacc"])
 filing(21, "40-F", "CAD", 1.25, ifrs=True, ticker="MAPLE", titles=(("Common Shares, no par value", None),)); market("MAPLE", fin="CAD", k=1.25); v = val("MAPLE")
 ok(not near(v) and v["currency"] == "CAD", "a 40-F in IFRS, in Canadian dollars", near(v))
 
@@ -244,6 +248,8 @@ filing(99, ticker="CEF"); SEC["submissions:99"]["filings"]["recent"]["form"] = [
 # ---- Yahoo's accounts alone
 market("SUR.PA", cur="CNY", fin="CNY"); v = val("SUR.PA")
 ok(v["level"] == "secondary" and not near(v) and v["filing"]["url"].startswith("https://finance.yahoo.com/") and "secondary source" in V.lines(v)[0]["text"], "a company outside the SEC: the same figures, marked secondary source", near(v))
+market("ODDSUM.PA", cur="EUR", fin="EUR"); d = YAHOO["ODDSUM.PA"]["income_stmt"]; d.loc["Cost Of Revenue"] = 100; d.loc["Gross Profit"] = 250; v = val("ODDSUM.PA")
+ok(v["accounts"]["revenue"]["value"] is None and "do not add up" in v["accounts"]["revenue"]["reason"] and not none(v, "roic", "sgr", "epv_vs_price_pct"), "revenue less its cost is not the gross profit at Yahoo Finance, and nothing else to compare with: withdrawn", v)
 market("TWO.PA", cur="CNY", fin="CNY"); YAHOO["TWO.PA"]["code"] = "USD"; v = val("TWO.PA"); ok(v["level"] == "none" and "CNY" in v["reason"] and "USD" in v["reason"], "two currencies given for the same accounts: nothing", v)
 market("ADR8.PA", cap=16000); v = val("ADR8.PA"); ok(not none(v, *PRICED), "a receipt of several shares outside the SEC: nothing built on the price", v["figures"])
 market("PENCE.L", cur="GBp", fin="GBP", price=2000.0); v = val("PENCE.L"); ok(not near(v), "a price in pence, accounts in pounds", near(v))
