@@ -376,9 +376,10 @@ def market_facts(reg: Registry, data: Path, fx_rows: list[tuple] | None, vmap: d
         for x in items:
             t = x.get("ticker")
             out["indices"].append(reg.add(fact(
-                f"index.{t}", x.get("nom") or t, x.get("close"), "index", as_of=x.get("price_date") or x.get("ts_update") or ind.get("as_of"),
+                f"index.{t}", x.get("nom") or t, x.get("close"), "index", as_of=x.get("price_date"),
                 source=f"Yahoo Finance {t}, last close", page=f"{SITE_URL}/",
-                extra={"observation_date": x.get("price_date"), "region": reg_name, "quote_currency": x.get("native_devise"), "returns": {k: x.get(k) for k in ("chg_pct", "ret_1m", "ret_1y")}, "returns_unit": "fraction",
+                extra={"observation_date": x.get("price_date"), "previous_close_date": x.get("previous_price_date"),   # chg_pct runs between these two days
+                       "region": reg_name, "quote_currency": x.get("native_devise"), "returns": {k: x.get(k) for k in ("chg_pct", "ret_1m", "ret_1y")}, "returns_unit": "fraction",
                        "above_200d_average": {1: True, 0: False}.get(x.get("above_dma200"))})))
     idx = {f["id"][6:]: f for f in out["indices"]}
     # Macro indicators read from the same Yahoo closes: the date of that close (14 Dec 2026 audit: they carried
@@ -469,12 +470,13 @@ def watchlist_facts(reg: Registry, data: Path) -> dict:
         if t not in PRICE_SOURCES:          # GAZP: another source, frozen on purpose, says nothing about the fetch
             days.append(x.get("price_date"))
         f = fact(f"watchlist.{t}.close", f"{x.get('nom') or t} — last close ({t})", x.get("close"), "currency",
-                 currency=x.get("native_devise"), as_of=x.get("price_date") or x.get("ts_update"),
+                 currency=x.get("native_devise"), as_of=x.get("price_date"),
                  source=f"Yahoo Finance close {t}" + (" (Moscow Exchange; source stopped)" if x.get("price_stale") else ""),
                  page=f"{SITE_URL}/", extra={"stale_source": bool(x.get("price_stale"))})
         f["display"] = display(x.get("close"), "per_share", x.get("native_devise"))
         reg.add(f)
         rows.append({"ticker": t, "name": x.get("nom"), "sector": x.get("secteur"), "close": f,
+                     "close_date": x.get("price_date"), "previous_close_date": x.get("previous_price_date"),   # chg_pct runs between these two days
                      "returns": None if x.get("price_stale") else {k: x.get(k) for k in ("chg_pct", "ret_1m", "ret_3m", "ret_1y")},
                      "above_200d_average": {1: True, 0: False}.get(x.get("above_dma200")),
                      "momentum_label": (x.get("signal") or "").title() or None})

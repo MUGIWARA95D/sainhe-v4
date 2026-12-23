@@ -4,6 +4,8 @@ box_06_portfolio.py — Scanner watchlist personnelle.
 
 import sqlite3
 
+from boxes._base import day_span, last_two_days
+
 # ════════════════════════════════════════════════════════════
 # ── 1. META
 # ════════════════════════════════════════════════════════════
@@ -52,8 +54,7 @@ def _fetch_watchlist(con: sqlite3.Connection) -> list[dict]:
             s.mfi,
             s.obv_dir,
             s.sparkline_json,
-            s.ts_update,
-            (SELECT MAX(p.date) FROM prices p WHERE p.ticker = ti.ticker) AS price_date
+            s.ts_update
         FROM ticker_info ti
         LEFT JOIN snapshot s ON s.ticker = ti.ticker
         WHERE ti.type  = 'watchlist'
@@ -74,12 +75,16 @@ def _fetch_watchlist(con: sqlite3.Connection) -> list[dict]:
         "dma_50", "dma_200", "above_dma200",
         "rvol", "rvol_dir",
         "mfi", "obv_dir",
-        "sparkline_json", "ts_update", "price_date",
+        "sparkline_json", "ts_update",
     ]
     # ticker_info keeps tickers removed from config.WATCHLIST (INSERT OR IGNORE): GAZP and SPACEX
     # were still listed with no data at all. The watchlist in config.py is the only authority.
     from config import WATCHLIST
-    return [dict(zip(cols, r)) for r in rows if r[0] in WATCHLIST]
+    items = [dict(zip(cols, r)) for r in rows if r[0] in WATCHLIST]
+    days = last_two_days(con, [i["ticker"] for i in items])
+    for i in items:
+        i["previous_price_date"], i["price_date"] = days.get(i["ticker"], (None, None))
+    return items
 
 
 # ════════════════════════════════════════════════════════════
@@ -159,6 +164,8 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
             "sparkline"      : item["sparkline_json"],
             "ts_update"      : item["ts_update"],
             "price_date"     : item["price_date"],
+            "previous_price_date": item["previous_price_date"],     # chg_pct runs between these two days
+            "change_days"    : day_span(item["previous_price_date"], item["price_date"]) if item["previous_price_date"] else None,
             "price_stale"    : _stale(item["price_date"]),
         })
 

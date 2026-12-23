@@ -4,6 +4,7 @@ box_02_indices.py — Indices boursiers globaux.
 
 import sqlite3
 
+from boxes._base import day_span, last_two_days
 from config import INDICES
 
 # ════════════════════════════════════════════════════════════
@@ -46,8 +47,7 @@ def _fetch_indices(con: sqlite3.Connection) -> list[dict]:
             s.above_dma200,
             s.rvol,
             s.sparkline_json,
-            s.ts_update,
-            (SELECT MAX(p.date) FROM prices p WHERE p.ticker = s.ticker) AS price_date
+            s.ts_update
         FROM snapshot s
         JOIN ticker_info ti ON ti.ticker = s.ticker
         WHERE ti.type = 'index'
@@ -59,7 +59,7 @@ def _fetch_indices(con: sqlite3.Connection) -> list[dict]:
     cols = [
         "ticker", "nom", "region", "devise", "volume_flag",
         "close", "chg_pct", "ret_1m", "ret_1y",
-        "dma_200", "above_dma200", "rvol", "sparkline_json", "ts_update", "price_date",
+        "dma_200", "above_dma200", "rvol", "sparkline_json", "ts_update",
     ]
     return [dict(zip(cols, r)) for r in rows]
 
@@ -87,6 +87,7 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
     Les tickers de taux/volatilité ont convertible=False (VIX, TNX, IRX, DXY).
     """
     indices = _fetch_indices(con)
+    days = last_two_days(con, [i["ticker"] for i in indices])
 
     # Ces tickers sont des taux / indices dimensionnels — ne pas convertir côté client
     NO_CONVERT = {"^TNX", "^IRX", "^VIX", "DX-Y.NYB"}
@@ -95,6 +96,7 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
 
     for idx in indices:
         region = idx["region"]
+        before, last = days.get(idx["ticker"], (None, None))
         if region not in par_region:
             par_region[region] = []
 
@@ -113,7 +115,9 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
             "sparkline"    : idx["sparkline_json"],
             "heures_cet"   : INDICES.get(idx["ticker"], {}).get("heures_cet"),
             "ts_update"    : idx["ts_update"],
-            "price_date"   : idx["price_date"],   # date of the close (ts_update = time of the computation)
+            "price_date"   : last,                                    # date of the close (ts_update = time of the computation)
+            "previous_price_date": before,                            # chg_pct runs between these two days
+            "change_days"  : day_span(before, last) if before else None,
         })
 
     return {

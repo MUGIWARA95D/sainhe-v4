@@ -61,12 +61,17 @@ _MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
 
 def last_two_days(con: sqlite3.Connection, tickers: list[str]) -> dict[str, tuple[str | None, str]]:
-    """{ticker: (day of the close before, day of the last close)}: the two closes that chg_pct compares (calc.py)."""
+    """{ticker: (day of the close before, day of the last close)}: the two closes that chg_pct compares (calc.py).
+    The figures shown come from snapshot, the days from prices: the days are those of the newest pair of closes that gives both the
+    close and the change of snapshot. A close fetched after the calculation is not theirs; a ticker whose history no longer holds the
+    pair is left out (day unknown)."""
     ph = ",".join("?" * len(tickers))
-    rows = con.execute(f"""SELECT ticker, MIN(date), MAX(date), COUNT(*) FROM (
-            SELECT ticker, date, ROW_NUMBER() OVER (PARTITION BY ticker ORDER BY date DESC) AS rn FROM prices WHERE ticker IN ({ph}))
-        WHERE rn <= 2 GROUP BY ticker ORDER BY ticker""", tickers).fetchall()
-    return {t: (a if k == 2 else None, b) for t, a, b, k in rows}
+    rows = con.execute(f"""SELECT s.ticker, CASE WHEN s.chg_pct IS NULL THEN NULL ELSE p.a END, MAX(p.b) FROM snapshot s JOIN (
+            SELECT ticker, date AS b, COALESCE(adj_close, close) AS y, LAG(date) OVER w AS a, LAG(COALESCE(adj_close, close)) OVER w AS x
+            FROM prices WHERE ticker IN ({ph}) WINDOW w AS (PARTITION BY ticker ORDER BY date)) p ON p.ticker = s.ticker
+        WHERE ABS(p.y - s.close) <= 1e-6 * ABS(s.close) AND (s.chg_pct IS NULL OR ABS(p.y / p.x - 1 - s.chg_pct) <= 1e-6)
+        GROUP BY s.ticker ORDER BY s.ticker""", tickers).fetchall()
+    return {t: (a, b) for t, a, b in rows}
 
 
 def day_span(a: str | None, b: str | None) -> str | None:
