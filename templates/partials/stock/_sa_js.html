@@ -914,6 +914,11 @@ function flagsListHTML(rep){
   }).join('');
   return out ? '<div class="sa-flags">' + out + '</div>' : '<p class="sa-note">No flag raised.</p>';
 }
+/* the figures left empty on this file, each with the reason written by the engine: nothing is estimated in their place */
+function missingHTML(rep){
+  const why = [...new Set(Object.entries(rep.missing_reasons || {}).filter(e => /^bloc_[AEH]/.test(e[0]) && !/^Not applicable/.test(e[1])).map(e => e[1]))];
+  return why.length ? '<details class="sa-read" id="sa-missing" style="margin-top:14px"><summary>Why some figures are empty (' + why.length + ')</summary><ul>' + why.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul></details>' : '';
+}
 let fileTok = 0, sim = null, simChart = null, trendCharts = [], SPECS = {}, curRep = null;
 
 function openFile(t, scroll, quiet){
@@ -1200,7 +1205,7 @@ function renderHead(row, rep){
       key('Implied growth, last year\'s FCF', '<button class="sa-src" data-srckey="implied">' + H(pct(ig)) + '</button>', 'nominal, in ' + esc(cur)) +
       key('ROIC above WACC', sparkHTML(d0), 'years, vs today\'s WACC') +
     '</div>' + valuationBar(row, rep) +
-    '<div style="margin-top:14px">' + flagsListHTML(rep) + '</div>';
+    '<div style="margin-top:14px">' + flagsListHTML(rep) + '</div>' + missingHTML(rep);
 }
 /* "What is one share worth?" — a football field: one row per method, its range of uncertainty,
  * the market price as a line through every row, an axis from 0, and the reader's own view from the

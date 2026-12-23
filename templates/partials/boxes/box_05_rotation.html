@@ -377,7 +377,7 @@
     // been retired in favor of independent signals and the AQR-style alpha).
     const meta = el("div", "sm-v-meta");
     if(cell.close   != null){ const m = el("span"); m.innerHTML = `Close <b>${fxSpan(cell.close, cell.cur)}</b>`; meta.appendChild(m); }
-    if(cell.chg_pct != null){ const m = el("span"); m.innerHTML = `Today <b>${fmtPct(cell.chg_pct)}</b>${cell.change_days ? ` (${cell.change_days})` : ""}`; meta.appendChild(m); }
+    if(cell.chg_pct != null){ const m = el("span"); m.innerHTML = `${cell.change_days || "Today"} <b>${fmtPct(cell.chg_pct)}</b>`; meta.appendChild(m); }
     if(cell.dma_200 != null){ const m = el("span"); m.innerHTML = `DMA200 <b>${fxSpan(cell.dma_200, cell.cur)}</b>`; meta.appendChild(m); }
     if(cell.dma_50  != null){ const m = el("span"); m.innerHTML = `DMA50 <b>${fxSpan(cell.dma_50, cell.cur)}</b>`; meta.appendChild(m); }
     // RVOL — relative volume vs 20-day average (>1.2 highlighted gold)
@@ -579,12 +579,12 @@
     const alphaBig = el("div", "sm-c-alpha-big", v == null ? "—" : fmtPct(v));
     alphaBig.style.color = alphaTextColor(v);
     mid.appendChild(alphaBig);
-    const tfLabel = TF === "chg_pct" ? "TODAY"
+    const tfLabel = TF === "chg_pct" ? (cell.change_days || "TODAY")      // the two days compared: « today » would hide a missing session
       : ((REGION === "MONDE" ? "RET " : "ALPHA ") + TF.toUpperCase());
     mid.appendChild(el("div", "sm-c-tf-lbl", tfLabel));
     // Sub-text clarifies what the % is compared to
     const subText = TF === "chg_pct"
-      ? (cell.change_days ? "close to close, " + cell.change_days : "vs yesterday's close")
+      ? (cell.change_days ? "close to close" : "vs yesterday's close")
       : (REGION === "MONDE"
           ? "vs " + tfWindowLabel(TF) + " ago"
           : "vs World benchmark · " + TF.toUpperCase());

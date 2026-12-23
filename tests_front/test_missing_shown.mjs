@@ -1,0 +1,31 @@
+/* A figure left empty says why where it is read, and a card reached with the keyboard is seen whole (23 Dec 2026).
+ *   node tests_front/test_missing_shown.mjs [url] */
+import { openChrome } from "./content_contract.mjs";
+const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, "");
+let fails = 0; const ok = (c, m, d = "") => { if (!c) fails++; console.log(`${c ? "✓" : "✗"} ${m}${c || !d ? "" : " — " + d}`); };
+const Ch = await openChrome();
+const tab = async (w, h) => {
+  const { targetId } = await Ch.send("Target.createTarget", { url: "about:blank" }), { sessionId } = await Ch.send("Target.attachToTarget", { targetId, flatten: true }), s = (m, p) => Ch.send(m, p, sessionId);
+  await s("Page.enable"); await s("Emulation.setFocusEmulationEnabled", { enabled: true }); await s("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 600 });
+  await s("Page.addScriptToEvaluateOnNewDocument", { source: "try{localStorage.sainhe_onboarded='1'}catch(e){}" });
+  const js = async (e) => { const r = await s("Runtime.evaluate", { expression: `(async()=>{const z=ms=>new Promise(r=>setTimeout(r,ms)),q=x=>document.querySelector(x),until=async f=>{for(let i=0;i<100;i++){try{const v=f();if(v)return v}catch(e){}await z(100)}return null};${e}})()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description); return r.result.value; };
+  return { s, js, go: async (u) => { await s("Page.navigate", { url: "about:blank" }); await s("Page.navigate", { url: URL0 + u }); await new Promise((r) => setTimeout(r, 1500)); } };
+};
+await Promise.all([...["KAP.IL", "CTVA", "AAPL"].map(async (t) => {
+  const p = await tab(1440, 900), rep = await (await fetch(`${URL0}/data/stock/${t}_report.json`)).json(); await p.go(`/stock-analysis#file=${t}`);
+  const r = await p.js(`const d=await until(()=>q("#sa-missing"));if(!d)return null;d.open=true;return{n:d.querySelectorAll("li").length,sum:d.querySelector("summary").textContent,txt:d.textContent}`);
+  const want = [...new Set(Object.entries(rep.missing_reasons).filter(([k, v]) => /^bloc_[AEH]/.test(k) && !/^Not applicable/.test(v)).map(([, v]) => v))];
+  ok(r && r.n > 0 && want.every((v) => r.txt.includes(v)), `${t}: every reason of the report is on the company file (${want.length})`, JSON.stringify(r).slice(0, 300));
+  ok(r && !/undefined|null|\b(?:bloc_|_)/.test(r.txt) && !/Not applicable/.test(r.txt), `${t}: in plain words`);
+}), (async () => {
+  const p = await tab(390, 844); await p.go("/learn");
+  const names = await p.js(`await until(()=>q(".tp-card button"));return [...document.querySelectorAll(".tp-deck")].map(d=>d.querySelectorAll(".tp-card").length)`), cut = [];
+  await p.js(`q(".tp-card button").focus();return 1`);
+  for (let i = 0; i < names.reduce((a, b) => a + b, 0); i++) {
+    if (i) for (const type of ["keyDown", "keyUp"]) await p.s("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+    const r = await p.js(`await z(450);const c=document.activeElement.closest(".tp-card");if(!c)return null;const b=c.getBoundingClientRect(),d=c.parentElement.getBoundingClientRect();return{t:c.querySelector("h3").textContent,l:Math.round(b.left-d.left),r:Math.round(d.right-b.right)}`);
+    if (r && (r.l < 4 || r.r < 4)) cut.push(r);
+  }
+  ok(!cut.length, "Learn at 390 px: each card reached with Tab is whole, ring included", JSON.stringify(cut).slice(0, 400));
+})()]);
+console.log(fails ? `missing figures: ${fails} to fix` : "missing figures and cards: all good"); process.exit(fails ? 1 : 0);
