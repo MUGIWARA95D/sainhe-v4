@@ -6,27 +6,28 @@
   "bloc_A_verdict": {
     "prix": 302.77,
     "EPV": {
-      "epv_ev": 26596998388.48008,
-      "epv_equity": 19006898388.48008,
-      "epv_per_share": 66.644104,
+      "epv_ev": 26596997173.743355,
+      "epv_equity": 19006897173.743355,
+      "epv_per_share": 66.644099,
       "inputs": {
         "ebit_adj": 2737600000.0,
         "tax": 0.178421,
         "wacc": 0.084564,
-        "net_debt": 7590100000.0
+        "net_debt": 7590100000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 79.151095,
-      "central": 66.644104,
-      "plus_100bps": 56.782298
+      "minus_100bps": 79.151089,
+      "central": 66.644099,
+      "plus_100bps": 56.782295
     },
     "RE_valuation": {
-      "re_value_equity": 24698796390.80632,
-      "re_value_per_share": 86.60167,
+      "re_value_equity": 24698795062.029926,
+      "re_value_per_share": 86.601666,
       "inputs": {
         "B0": 9770800000.0,
-        "RE": 1198995070.847587,
+        "RE": 1198995029.511246,
         "ke": 0.089717,
         "g": 0.012707,
         "g_sgr": 0.012707,
@@ -48,6 +49,7 @@
       "flag_unrealistic": false,
       "inputs": {
         "ev": 93940104000.0,
+        "stakes": 0.0,
         "fcf_adj": 1767700000.0,
         "wacc": 0.084564,
         "fcf_basis": "last_year",
@@ -221,8 +223,52 @@
     "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
-    "n_insider_filings_6m": 35,
+    "n_insider_filings_6m": 46,
     "recent": [
+      {
+        "form": "4",
+        "date": "2026-12-07"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-04"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-04"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-04"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-04"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-04"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-04"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-04"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-04"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-04"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-01"
+      },
       {
         "form": "4",
         "date": "2026-11-12"
@@ -258,50 +304,6 @@
       {
         "form": "4",
         "date": "2026-10-02"
-      },
-      {
-        "form": "4",
-        "date": "2026-10-02"
-      },
-      {
-        "form": "4",
-        "date": "2026-10-02"
-      },
-      {
-        "form": "4",
-        "date": "2026-10-02"
-      },
-      {
-        "form": "4",
-        "date": "2026-10-02"
-      },
-      {
-        "form": "4",
-        "date": "2026-10-02"
-      },
-      {
-        "form": "4",
-        "date": "2026-10-02"
-      },
-      {
-        "form": "4",
-        "date": "2026-10-02"
-      },
-      {
-        "form": "4",
-        "date": "2026-10-02"
-      },
-      {
-        "form": "4",
-        "date": "2026-09-14"
-      },
-      {
-        "form": "4",
-        "date": "2026-08-20"
-      },
-      {
-        "form": "4",
-        "date": "2026-08-11"
       }
     ],
     "note": "Number and dates of the filings only: what was bought or sold is not read from the forms."
@@ -391,7 +393,7 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.997652,
+      "beta": 0.997653,
       "beta_raw": 0.996496,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
@@ -424,6 +426,12 @@
       "st_investments": "N/D",
       "st_investments_deducted": false,
       "net_debt": 7590100000.0
+    },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false
     },
     "tax_detail": {
       "rate": 0.178421,

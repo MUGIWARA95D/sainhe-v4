@@ -17,7 +17,7 @@ if (!existsSync(join(OUT, "data/facts/manifest.json"))) {
   process.exit(1);
 }
 const read = (p) => JSON.parse(readFileSync(join(OUT, p), "utf8"));
-const store = makeStore(async (p) => (existsSync(join(OUT, p)) ? read(p) : null), 0);
+const store = makeStore(async (p) => (!existsSync(join(OUT, p)) ? null : p.endsWith(".md") ? readFileSync(join(OUT, p), "utf8") : read(p)), 0);
 const manifest = read("data/facts/manifest.json");
 const NOW = Date.parse(manifest.generated);
 
@@ -56,7 +56,7 @@ async function api(path) {
   const n = await rpc(null, { jsonrpc: "2.0", method: "notifications/initialized" }, { raw: true });
   ok(n.status === 202, "notification → 202 Accepted, no body");
   const t = await rpc("tools/list");
-  ok(t.body.result.tools.length === TOOLS.length && TOOLS.length === 8, "tools/list returns the 8 tools");
+  ok(t.body.result.tools.length === TOOLS.length && TOOLS.length === 10, "tools/list returns the 10 tools");
   ok(t.body.result.tools.every((x) => x.annotations.readOnlyHint && x.inputSchema.type === "object"), "every tool is read-only with a schema");
   ok((await rpc("ping")).body.result !== undefined, "ping");
   ok((await rpc("nope/nope")).body.error.code === -32601, "unknown method → -32601");
@@ -68,7 +68,7 @@ async function api(path) {
   const gp = await handleMcp(new Request("https://sainhe.com/mcp", { headers: { Accept: "text/html,*/*" } }), store, NOW);
   const gpt = await gp.text();
   ok(gp.status === 200 && /text\/html/.test(gp.headers.get("Content-Type")) && gpt.includes('rel="canonical" href="https://sainhe.com/mcp"')
-     && (gpt.match(/<li><code>/g) || []).length === 8, "GET /mcp from a browser or crawler → 200 page with the 8 tools (no 4xx for search engines)");
+     && (gpt.match(/<li><code>/g) || []).length === 10, "GET /mcp from a browser or crawler → 200 page with the 10 tools (no 4xx for search engines)");
   const gb = await handleMcp(new Request("https://sainhe.com/mcp"), store, NOW);
   ok(gb.status === 200, "GET /mcp without Accept (crawler default) → 200");
   const o = await handleMcp(new Request("https://sainhe.com/mcp", { method: "OPTIONS" }), store, NOW);

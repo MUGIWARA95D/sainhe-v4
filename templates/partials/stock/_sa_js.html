@@ -880,6 +880,7 @@ function drillHTML(row, rep){
   const rd = objOf(A.reverse_dcf), rdi = objOf(rd.inputs), E = objOf(A.EPV), ei = objOf(E.inputs), S = objOf(A.SGR);
   const adj = objOf(dd.adjustments), ndd = objOf(dd.net_debt_detail);
   const price = n_(meta.price_in_reporting_currency), sh = sm.shares_diluted || sm.shares_outstanding || null, shares = n_(sh && sh.value);
+  const sk = objOf(dd.stakes_detail), skE = n_(ei.stakes) || 0, skV = n_(rdi.stakes) || 0;
   const mc = n_(wd.E), nd = n_(ei.net_debt), ev = n_(rdi.ev), fcf = n_(rdi.fcf_adj);
   const w = n_(rdi.wacc) !== null ? rdi.wacc : n_(wd.wacc), g = n_(rd.implied_g);
   const fv = k => n_(objOf(sm[k]).value);
@@ -894,6 +895,7 @@ function drillHTML(row, rep){
     kv('× diluted shares', big(shares), tagLine(sh)) +
     kv('= market capitalisation', big(mc, cur), '', dualSub(mc, cur)) +
     kv('+ net debt', big(nd, cur), ndSub, dualSub(nd, cur)) +
+    (skV ? kv('− shares of unlisted companies', big(skV, cur), 'as filed for FY ' + esc(fy || 'N/D') + ': the price pays for them too, but they are not the business that makes the cash flow', dualSub(skV, cur)) : '') +
     kv('= enterprise value (EV)', big(ev, cur), '', dualSub(ev, cur)) +
     kv(rdi.fcf_basis === 'median_5y' ? 'Free cash flow, median of FY ' + esc((rdi.fcf_years || []).join(', ')) : 'Free cash flow, FY ' + (fy || 'N/D'), big(fcf, cur), (rdi.fcf_basis === 'median_5y' ? 'Last year\'s free cash flow was negative: the reverse DCF uses the median of the last years, from the same filings. Last year: ' : '') + 'operating cash flow ' + esc(big(fv('ocf'))) + ' − capex ' + esc(big(fv('capex'))) +
       ' − stock-based pay ' + (fv('sbc') === null ? '<span class="sa-nd">N/D</span> (not filed: nothing deducted)' : esc(big(fv('sbc')))) + inAcc(cur) + (sm.ocf ? ' · ' + tagLine(sm.ocf) : ''), dualSub(fcf, cur)) +
@@ -925,9 +927,10 @@ function drillHTML(row, rep){
       adjs.map(x => esc(String(x.item || '').replace(/_/g, ' ')) + ' ' + esc(big(n_(x.amount !== undefined ? x.amount : x.value), cur))).join(' · ')) +
     kv('= EBIT used', big(ebit, cur), 'Normalisation: last fiscal year only, one-off items removed. No averaging over the business cycle.', dualSub(ebit, cur)) +
     kv('Tax rate', pct(tax), taxNote(objOf(dd.tax_detail)) + (sm.tax_expense ? ' · ' + tagLine(sm.tax_expense) : '')) + '</dl>' +
-    '<pre class="sa-formula">' + inAccPre(cur) + 'EPV = EBIT × (1 − t) / WACC − net debt\n    = ' + big(ebit) + ' × (1 − ' + pct(tax) + ') / ' + pct(ew, 2) + ' − (' + big(nd) + ')\n    = ' +
+    '<pre class="sa-formula">' + inAccPre(cur) + (skE ? 'EPV = EBIT × (1 − t) / WACC − net debt + holdings\n    = ' : 'EPV = EBIT × (1 − t) / WACC − net debt\n    = ') + big(ebit) + ' × (1 − ' + pct(tax) + ') / ' + pct(ew, 2) + ' − (' + big(nd) + ')' + (skE ? ' + ' + big(skE) : '') + '\n    = ' +
       big(n_(E.epv_equity)) + '\n÷ ' + big(shares) + ' shares = ' + moneyOf(n_(E.epv_per_share), cur) + '   (price ' + moneyOf(price, cur) + ')</pre>' +
-    '<dl class="sa-kv">' + kv('EPV per share', money(n_(E.epv_per_share), cur), '', dualSub(n_(E.epv_per_share), cur, 'money')) +
+    '<dl class="sa-kv">' + (skE ? kv('Holdings in other companies', big(skE, cur), [isNum(n_(sk.unlisted_shares)) ? 'shares of unlisted companies ' + esc(big(n_(sk.unlisted_shares))) : '', isNum(n_(sk.equity_method)) && !sk.equity_method_inside_ebit ? 'companies it influences without controlling them ' + esc(big(n_(sk.equity_method))) : ''].filter(Boolean).join(' + ') + inAcc(cur) + ', as filed for FY ' + esc(fy || 'N/D') + '. Their profit is not in the operating income.', dualSub(skE, cur)) : '') +
+    kv('EPV per share', money(n_(E.epv_per_share), cur), '', dualSub(n_(E.epv_per_share), cur, 'money')) +
     kv('No-growth multiple', isNum(ew) ? mult(1 / ew) : 'N/D', 'no-growth multiple ' + (isNum(ew) ? mult(1 / ew) : 'N/D') + ' at a WACC of ' + pct(ew, 2) + ': what one unit of after-tax operating income is worth with zero growth') +
     (isNum(crOf(row).wacc) ? kv('At the common rate (' + esc(CR.currency || '') + ' ' + pct(CR.rf, 2) + ')', isNum(crOf(row).epv_per_share) ? money(crOf(row).epv_per_share, cur) : 'N/D',
       'WACC ' + pct(crOf(row).wacc, 2) + ' · multiple ' + mult(crOf(row).no_growth_multiple) + ' · EPV vs price ' + (isNum(crOf(row).epv_vs_price_pct) ? pctS(crOf(row).epv_vs_price_pct, 0) : 'N/D') +
@@ -1032,11 +1035,13 @@ function buildSpecs(row, rep){
                {l: 'ADR ratio', v: num(meta.adr_ratio, 0)}],
       note: 'Source: Yahoo Finance daily close (free source). Not a filed figure.'},
     epv: {k: 'Computed', t: 'Earnings power value per share', v: money(E.epv_per_share, cur), d: [E.epv_per_share, 'money'],
-      formula: 'EPV = [EBIT_adj × (1 − t) / WACC − net debt] / diluted shares\nValue of today\'s earnings with zero growth (Greenwald).',
+      formula: ei.stakes ? 'EPV = [EBIT_adj × (1 − t) / WACC − net debt + holdings] / diluted shares\nValue of today\'s earnings with zero growth (Greenwald), plus what it holds in other companies.'
+        : 'EPV = [EBIT_adj × (1 − t) / WACC − net debt] / diluted shares\nValue of today\'s earnings with zero growth (Greenwald).',
       inputs: [{l: 'Adjusted EBIT', v: big(ei.ebit_adj, cur), fact: f('ebit'), m: adj.length ? adj.length + ' adjustment(s) applied' : 'no adjustment'},
                {l: 'Effective tax rate t', v: pct(ei.tax), fact: f('tax_expense'), m: (objOf(dd.tax_detail).source === 'median' ? 'this year outside the normal range: median of the normal years ' + (objOf(dd.tax_detail).years || []).join(', ') : 'tax expense / pre-tax income')},
                {l: 'WACC', v: pct(ei.wacc), open: 'wacc'},
                {l: 'Net debt', v: big(ei.net_debt, cur), open: 'debt', m: 'debt + leases − cash − short-term investments'},
+               ...(ei.stakes ? [{l: 'Holdings in other companies', v: big(ei.stakes, cur), fact: f('stake_unlisted') || f('stake_equity_method'), m: 'as filed, same fiscal year as the debt'}] : []),
                {l: 'Diluted shares', v: big(sh && sh.value), fact: sh}]},
     re: {k: 'Computed', t: 'Residual-earnings value per share', v: money(R.re_value_per_share, cur), d: [R.re_value_per_share, 'money'],
       formula: 'V₀ = B₀ + Σ(t=1..5) RE / (1+ke)^t + [RE × (1+g) / (ke − g)] / (1+ke)^5\nRE = adjusted net income − ke × B₀ (held constant)',
@@ -1045,7 +1050,7 @@ function buildSpecs(row, rep){
                {l: 'Cost of equity ke', v: pct(ri.ke), open: 'wacc'},
                {l: 'Terminal growth g', v: pct(ri.g), m: 'capped at min(risk-free, ke − 2 pts); sustainable growth was ' + pct(ri.g_sgr)}]},
     implied: {k: 'Computed', t: 'Implied perpetual growth (reverse DCF)', v: pct(rd.implied_g),
-      formula: 'Solve EV = FCF × (1 + g) / (WACC − g)\n→ g = (WACC × EV − FCF) / (EV + FCF)\nEV = price × diluted shares + net debt',
+      formula: 'Solve EV = FCF × (1 + g) / (WACC − g)\n→ g = (WACC × EV − FCF) / (EV + FCF)\nEV = price × diluted shares + net debt' + (rdi.stakes ? ' − shares of unlisted companies (' + big(rdi.stakes, cur) + ')' : ''),
       inputs: [{l: 'Enterprise value EV', v: big(rdi.ev, cur), open: 'price'},
                {l: 'Adjusted FCF', v: big(rdi.fcf_adj, cur), open: 'fcf'},
                {l: 'WACC', v: pct(rdi.wacc), open: 'wacc'}],
@@ -1232,11 +1237,31 @@ function freshness(rep){
   return {cls: 'badge-green', text: base, tip: 'Accounts recent relative to the company\'s growth.'};
 }
 
+/* What the company filed in the last 90 days, and what it holds in others: facts of its filings, never a deduced figure */
+function renderOfficial(row){
+  const box = $('#sa-official'); if(!box) return;
+  const text = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'}), day = d => esc(text(d));
+  const a = (u, t) => /^https:\/\/www\.sec\.gov\//.test(u || '') ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + t + ' ↗</a>' : t;
+  Promise.all([getJSON('filings.json'), getJSON('stakes.json')]).then(([F, S]) => {
+    if(!curRep || curRep.ticker !== row.ticker) return;
+    const f = (F.filings || []).filter(x => x.ticker === row.ticker).slice(0, 8), h = (S.amounts || []).filter(x => x.ticker === row.ticker), n = (S.named || []).filter(x => x.ticker === row.ticker);
+    const sec = /^\d\d-[KF]$/.test((/\b\d\d-[FK]\b/.exec(String(row.source || '')) || [''])[0]);
+    box.innerHTML = '<div class="sa-dsec"><h3>Filed in the last 90 days</h3>' + (f.length
+        ? '<dl class="sa-kv">' + f.map(x => kv(text(x.date), x.form, a(x.url, esc(x.what)))).join('') + '</dl>'
+        : '<p class="sa-note">' + (sec ? 'Nothing filed at the SEC in the last 90 days.' : 'This company does not file at the SEC: its reports are on its own site and at its national authority.') + '</p>') + '</div>' +
+      '<div class="sa-dsec" style="margin-top:16px"><h3>Held in other companies</h3>' + (h.length || n.length
+        ? '<dl class="sa-kv">' + n.map(x => kv(x.in_company, x.says, a(x.url, esc(x.by)) + ', ' + day(x.as_of))).join('') +
+          h.map(x => kv(x.kind[0].toUpperCase() + x.kind.slice(1), big(x.amount_usd, 'USD'), a(x.url, 'its ' + esc(x.form)) + ', on ' + day(x.as_of))).join('') + '</dl>'
+        : '<p class="sa-note">' + (sec ? 'No such amount in its latest report filed at the SEC.' : 'Not read: SAINHE reads these amounts in the accounts filed at the SEC only.') + '</p>') + '</div>' +
+      '<p class="sa-note" style="margin-top:12px">Read on ' + day(F.read_on) + '.</p>';
+  }).catch(() => { box.innerHTML = '<p class="sa-note">The list of filings could not be loaded.</p>'; });
+}
 function renderFile(row, rep){
   curRep = rep;
   SPECS = buildSpecs(row, rep);
   renderHead(row, rep);
   renderFacts(row, rep, (rep.meta || {}).reporting_currency || row.currency || 'USD');
+  renderOfficial(row);
   initSim(rep, (rep.meta || {}).reporting_currency || 'USD');
   renderTrends(rep, (rep.meta || {}).reporting_currency || 'USD');
   syncPickChips();
@@ -1417,7 +1442,8 @@ function simInputs(rep){
   const price = isNum(meta.price_in_reporting_currency) ? meta.price_in_reporting_currency : (isNum(A.prix) ? A.prix : null);
   const sh = fact(rep, 'shares_diluted') || fact(rep, 'shares_outstanding');
   const shares = isNum(wd.E) && price ? wd.E / price : (sh && isNum(sh.value) ? sh.value : null);
-  const nd = isNum(ei.net_debt) ? ei.net_debt : (isNum(rdi.ev) && isNum(wd.E) ? rdi.ev - wd.E : null);
+  // the simulator's bridge from the business to the shares: net debt minus the shares of unlisted companies, as in the engine
+  const nd = isNum(ei.net_debt) ? ei.net_debt - (isNum(rdi.stakes) ? rdi.stakes : 0) : (isNum(rdi.ev) && isNum(wd.E) ? rdi.ev - wd.E : null);
   const fs = series((rep.bloc_D_trends || {}).fcf_adj_10y);
   const fcfLast = fs.length ? fs[fs.length - 1][1] : null;
   const last5 = fs.slice(-5).map(x => x[1]);

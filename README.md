@@ -25,7 +25,7 @@ SAINHE is a one-person project: a static website rebuilt several times a day by 
 | Page | What you get |
 |---|---|
 | **Dashboard** | Macro and liquidity signals (VIX, curves, credit spreads, central-bank balance sheets, real rates), 15 global indices, 16 sectors × 4 regions, rotation breadth, and a 32-name watchlist. |
-| **Stock Analysis** | For 28 companies: the growth the share price already assumes (reverse DCF) against the returns the accounts show (ROIC vs WACC, sustainable growth), earnings power value, residual earnings. An allocation lab, a 5,000-path Monte Carlo and a replay of four crises. |
+| **Stock Analysis** | For 29 companies: the growth the share price already assumes (reverse DCF) against the returns the accounts show (ROIC vs WACC, sustainable growth), earnings power value, residual earnings. An allocation lab, a 5,000-path Monte Carlo and a replay of four crises. |
 | **Learn** | Plain-language explanations of every box, reachable from each `(i)` on the other pages. |
 
 **What makes it different is that the numbers can be checked.** Click any figure in Stock Analysis and the drawer shows the formula with the numbers plugged in, every input, its XBRL tag, the fiscal year and a link to the SEC or ESEF filing. When a figure is not in the filings, the page says `N/D`; nothing is interpolated or imputed.
@@ -153,7 +153,7 @@ Daily price series are not redistributed.
 | ECB Data Portal · Deutsche Bundesbank | Euro-area data and reference FX · German Bund yields |
 | Japan Ministry of Finance · ChinaBond | JGB and Chinese government yields |
 | Aswath Damodaran (NYU Stern) | Implied equity risk premium, monthly |
-| multpl.com | Shiller CAPE |
+| shillerdata.com | Shiller CAPE |
 | Yahoo Finance | Prices, FX fallback, analyst consensus, and statements for 10 companies with no machine-readable filing (shown as secondary) |
 | Moscow Exchange (ISS API) | Gazprom prices, which have had no Western quote since 2022 |
 | RSS (Bloomberg, CNBC, MarketWatch, SCMP, FT) | Headlines, with TV and podcast blurbs filtered out |
@@ -242,7 +242,7 @@ No secret is committed: keys are read from the environment or a git-ignored `.en
 
 ## Limits, stated plainly
 
-- 28 companies, not thousands. Depth over breadth.
+- 29 companies, not thousands. Depth over breadth.
 - Ten companies have no usable free machine-readable filing: three Swiss issuers, plus one each from Japan, Saudi Arabia, China and Kazakhstan, and three European issuers absent from or incomplete in the ESEF index. Their accounts come from Yahoo Finance, shown in grey and never cross-checked as primary data.
 - Prices and FX rely on Yahoo Finance.
 - Informational only, not investment advice. The watchlist is the author's; he may or may not hold positions in it.

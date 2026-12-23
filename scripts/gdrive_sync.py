@@ -3,7 +3,7 @@ gdrive_sync.py — Download / upload sainhe.db depuis Google Drive.
 
 Usage:
     python scripts/gdrive_sync.py download
-    python scripts/gdrive_sync.py upload      # refuse une base corrompue (PRAGMA integrity_check)
+    python scripts/gdrive_sync.py upload      # refuse une base corrompue, ou plus pauvre que celle de Drive
     python scripts/gdrive_sync.py snapshot    # garde pour toujours une version par semaine
 
 Sauvegarde (9 déc. 2026) : `upload` remplace le contenu du même fichier Drive, dont Drive garde les
@@ -24,6 +24,8 @@ import logging
 import os
 import sqlite3
 import sys
+import tempfile
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -41,6 +43,8 @@ log = logging.getLogger(__name__)
 SCOPES   = ["https://www.googleapis.com/auth/drive"]
 DB_PATH  = Path(os.environ.get("DB_PATH", "db/sainhe.db"))
 SNAPSHOT_EVERY_DAYS = 7
+PURGED = {"news", "fx_rates"}
+KEEP_MIN = 0.95          # share of the price lines an upload must still hold (a repair of dates removes far less)
 
 
 def _service():
@@ -56,15 +60,18 @@ def _service():
     return svc, file_id
 
 
-def download():
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    svc, file_id = _service()
-    request = svc.files().get_media(fileId=file_id)
-    with open(DB_PATH, "wb") as fh:
-        dl = MediaIoBaseDownload(fh, request)
+def _fetch(svc, file_id: str, to: Path):
+    with open(to, "wb") as fh:
+        dl = MediaIoBaseDownload(fh, svc.files().get_media(fileId=file_id))
         done = False
         while not done:
             _, done = dl.next_chunk()
+
+
+def download():
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    svc, file_id = _service()
+    _fetch(svc, file_id, DB_PATH)
     size_mb = DB_PATH.stat().st_size / 1_048_576
     log.info("DB téléchargée → %s (%.2f MB)", DB_PATH, size_mb)
 
@@ -117,12 +124,48 @@ def snapshot():
              rid, len(revs), 1 + sum(1 for r in revs if r.get("keepForever")))
 
 
+def row_counts(path: Path) -> dict[str, int]:
+    """Lines of each table of a base."""
+    with closing(sqlite3.connect(path)) as con:
+        names = [n for (n,) in con.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
+        return {n: con.execute(f'SELECT COUNT(*) FROM "{n}"').fetchone()[0] for n in names}
+
+
+def last_price(path: Path) -> str:
+    with closing(sqlite3.connect(path)) as con:
+        return con.execute("SELECT MAX(date) FROM prices").fetchone()[0] or ""
+
+
+def loss_problem(new: Path, old: Path) -> str | None:
+    """None when `new` may replace `old`. Refused: a table gone or emptied, more than KEEP_MIN of the price lines lost, or a
+    last session older than the one it replaces (23 Dec 2026: a sound but empty base would have passed the integrity check)."""
+    if integrity_problem(old):              # the copy on Drive is itself damaged: a sound one may repair it
+        return None
+    a, b = row_counts(new), row_counts(old)
+    for table, n in b.items():
+        if table in PURGED and table in a:  # emptied by age when its source is silent: that must not stop the prices
+            continue
+        if n and not a.get(table):
+            return f"table {table}: {n} lines on Drive, none in the new base"
+    if a.get("prices", 0) < b.get("prices", 0) * KEEP_MIN:
+        return f"table prices: {a.get('prices', 0)} lines against {b['prices']} on Drive"
+    if b.get("prices") and last_price(new) < last_price(old):
+        return f"last session {last_price(new)}, older than {last_price(old)} on Drive"
+    return None
+
+
 def upload():
     problem = integrity_problem(DB_PATH)
     if problem:
         # jamais : une base abîmée qui écrase la bonne copie sur Drive
         raise SystemExit(f"Upload refusé — {problem}")
     svc, file_id = _service()
+    with tempfile.TemporaryDirectory() as d:
+        old = Path(d) / "on-drive.db"
+        _fetch(svc, file_id, old)
+        problem = loss_problem(DB_PATH, old)
+    if problem:
+        raise SystemExit(f"Upload refusé — {problem}")
     media = MediaFileUpload(str(DB_PATH), mimetype="application/x-sqlite3", resumable=True)
     svc.files().update(fileId=file_id, media_body=media).execute()
     size_mb = DB_PATH.stat().st_size / 1_048_576

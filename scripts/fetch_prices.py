@@ -246,6 +246,32 @@ def _delete_orphans(con: sqlite3.Connection, ticker: str, rows: list[tuple], lis
     return len(old)
 
 
+def _misdated(con: sqlite3.Connection, ticker: str) -> int:
+    """Rows dated on a Saturday or a Sunday in the last 400 days, for a market that never trades then: closes once stored one
+    day early (Australia all year, currencies in summer; dates right since a08f851, 22 Dec 2026). Under five of them it is a real
+    exception (Mumbai opened on Sunday 1 Feb 2026 for the budget), not a wrong calendar: 0 = nothing to repair."""
+    if ticker.endswith("-USD") or ticker.endswith(".SR") or ticker in PRICE_SOURCES:      # trades at the weekend, or another source
+        return 0
+    n = con.execute("SELECT COUNT(*) FROM prices WHERE ticker=? AND date>=date('now','-400 days') AND strftime('%w',date) IN ('0','6')", (ticker,)).fetchone()[0]
+    return n if n >= 5 else 0
+
+
+def _replace_window(con: sqlite3.Connection, ticker: str, rows: list[tuple], listed: set[str] = frozenset()) -> int:
+    """The wrong dates of `_misdated` go, the two years just read come in. Only when the answer covers what it replaces:
+    as many sessions as in the base, less 5 %, and no weekend in it. Otherwise nothing is touched."""
+    weekend = [r for r in rows if datetime.strptime(r[1], "%Y-%m-%d").weekday() >= 5]
+    first, last = rows[0][1], rows[-1][1]
+    old = [d for (d,) in con.execute("SELECT date FROM prices WHERE ticker=? AND date BETWEEN ? AND ?", (ticker, first, last))]
+    if len(weekend) >= 5 or len(rows) < 0.95 * len(old):
+        log.warning("%s — wrong dates kept: the answer has %d sessions for %d in the base, %d at a weekend", ticker, len(rows), len(old), len(weekend))
+        return 0
+    dates = {r[1] for r in rows} | set(listed)
+    gone = [d for d in old if d not in dates]
+    con.executemany("DELETE FROM prices WHERE ticker=? AND date=?", [(ticker, d) for d in gone])
+    log.info("%s — %d wrong date(s) removed, %d sessions read again", ticker, len(gone), len(rows))
+    return len(gone)
+
+
 def _filter_partial_intraday(ticker: str, rows: list[tuple]) -> list[tuple]:
     """
     Drop la dernière row si elle ressemble à de l'intraday partiel.
@@ -674,6 +700,9 @@ def main(mode: str = "update", half: int = -1, tickers_filter: list[str] | None 
                     log.info("NEW  %s — %d lignes en base (< %d) → fetch 2 ans",
                              ticker, n_local, NEW_TICKER_MIN_ROWS)
 
+        repair = mode == "update" and _misdated(con, ticker)
+        if repair:                                      # only these tickers, only once: no weekend date is left afterwards
+            period1, period2 = _periods_for_mode("full")
         rows, detected_currency, listed = fetch_one(ticker, period1, period2)
 
         if rows is None:
@@ -682,7 +711,9 @@ def main(mode: str = "update", half: int = -1, tickers_filter: list[str] | None 
         else:
             if mode != "backfill":
                 _rebase_if_needed(con, ticker, rows)   # AVANT insert : compare à l'ancien état
-            if mode == "update" and ticker not in PRICE_SOURCES:
+            if repair:
+                _replace_window(con, ticker, rows, listed)
+            elif mode == "update" and ticker not in PRICE_SOURCES:
                 _delete_orphans(con, ticker, rows, listed)
             n = insert_prices(con, rows)
             total_inserted += n

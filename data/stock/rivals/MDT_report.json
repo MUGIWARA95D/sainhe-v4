@@ -6,27 +6,28 @@
   "bloc_A_verdict": {
     "prix": 93.1,
     "EPV": {
-      "epv_ev": 77640132956.30247,
-      "epv_equity": 58899132956.302475,
-      "epv_per_share": 45.72559,
+      "epv_ev": 77640140281.1841,
+      "epv_equity": 59593140281.1841,
+      "epv_per_share": 46.264374,
       "inputs": {
         "ebit_adj": 6467000000.0,
         "tax": 0.211701,
         "wacc": 0.065661,
-        "net_debt": 18741000000.0
+        "net_debt": 18741000000.0,
+        "stakes": 694000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 56.554529,
-      "central": 45.72559,
-      "plus_100bps": 37.759142
+      "minus_100bps": 57.093315,
+      "central": 46.264374,
+      "plus_100bps": 38.297924
     },
     "RE_valuation": {
-      "re_value_equity": 62947035631.77433,
-      "re_value_per_share": 48.868128,
+      "re_value_equity": 62947041936.40782,
+      "re_value_per_share": 48.868133,
       "inputs": {
         "B0": 49463000000.0,
-        "RE": 1028433736.686892,
+        "RE": 1028434114.538604,
         "ke": 0.07627,
         "g": 0.0,
         "g_sgr": "N/D",
@@ -44,10 +45,11 @@
       "dispersion": 0.240741
     },
     "reverse_dcf": {
-      "implied_g": 0.028794,
+      "implied_g": 0.028635,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 138663110000.0,
+        "ev": 138047110000.0,
+        "stakes": 616000000.0,
         "fcf_adj": 4969000000.0,
         "wacc": 0.065661,
         "fcf_basis": "last_year",
@@ -217,9 +219,9 @@
     "ocf_ni": 1.526765,
     "accruals_pct_rev": -0.069547,
     "retained_earnings_test": {
-      "ratio": -0.17914,
+      "ratio": -0.179142,
       "retained_5y": 4043000000.0,
-      "delta_mcap": -724261296.081543,
+      "delta_mcap": -724271626.281738,
       "passes": false,
       "window": [
         2021,
@@ -435,6 +437,14 @@
       "st_investments_deducted": true,
       "net_debt": 18741000000.0
     },
+    "stakes_detail": {
+      "fy": 2026,
+      "in_epv": 694000000.0,
+      "in_ev": 616000000.0,
+      "equity_method_inside_ebit": false,
+      "unlisted_shares": 616000000.0,
+      "equity_method": 78000000.0
+    },
     "tax_detail": {
       "rate": 0.211701,
       "source": "year",
@@ -630,6 +640,15 @@
         "2024": 6721000000.0,
         "2025": 6747000000.0,
         "2026": 7271000000.0
+      },
+      "stake_unlisted": {
+        "2025": 705000000.0,
+        "2026": 616000000.0
+      },
+      "stake_equity_method": {
+        "2018": 18000000.0,
+        "2025": 89000000.0,
+        "2026": 78000000.0
       },
       "ar": {
         "2017": 5591000000.0,
@@ -1099,6 +1118,26 @@
         "accession": "0001628280-26-044354",
         "filing_form": "10-K",
         "xbrl_tag": "ShortTermInvestments",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1613103/000162828026044354/"
+      },
+      "stake_unlisted": {
+        "value": 616000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-04-24",
+        "accession": "0001628280-26-044354",
+        "filing_form": "10-K",
+        "xbrl_tag": "EquitySecuritiesWithoutReadilyDeterminableFairValueAmount",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1613103/000162828026044354/"
+      },
+      "stake_equity_method": {
+        "value": 78000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-04-24",
+        "accession": "0001628280-26-044354",
+        "filing_form": "10-K",
+        "xbrl_tag": "EquityMethodInvestments",
         "unit": "USD",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1613103/000162828026044354/"
       },

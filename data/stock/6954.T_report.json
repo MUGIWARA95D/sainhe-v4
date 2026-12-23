@@ -6,27 +6,28 @@
   "bloc_A_verdict": {
     "prix": 6034.0,
     "EPV": {
-      "epv_ev": 2019525121200.0354,
-      "epv_equity": 2773396121200.035,
-      "epv_per_share": 2972.051589,
+      "epv_ev": 2019525442806.4297,
+      "epv_equity": 2773396442806.4297,
+      "epv_per_share": 2972.051934,
       "inputs": {
         "ebit_adj": 183763000000.0,
         "tax": 0.255349,
         "wacc": 0.067758,
-        "net_debt": -753871000000.0
+        "net_debt": -753871000000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 3346.748545,
-      "central": 2972.051589,
-      "plus_100bps": 2693.729557
+      "minus_100bps": 3346.749019,
+      "central": 2972.051934,
+      "plus_100bps": 2693.729819
     },
     "RE_valuation": {
-      "re_value_equity": 2457902331384.053,
-      "re_value_per_share": 2633.959309,
+      "re_value_equity": 2457902722801.3716,
+      "re_value_per_share": 2633.959728,
       "inputs": {
         "B0": 1864871000000.0,
-        "RE": 40182726449.9478,
+        "RE": 40182746572.63164,
         "ke": 0.067758,
         "g": 0.0,
         "g_sgr": "N/D",
@@ -48,6 +49,7 @@
       "flag_unrealistic": false,
       "inputs": {
         "ev": 4876809253506.0,
+        "stakes": 0.0,
         "fcf_adj": 229715000000.0,
         "wacc": 0.067758,
         "fcf_basis": "last_year",
@@ -270,7 +272,7 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.013053,
+      "beta": 1.013052,
       "beta_raw": 1.019481,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
@@ -303,6 +305,12 @@
       "st_investments": 35800000000.0,
       "st_investments_deducted": true,
       "net_debt": -753871000000.0
+    },
+    "stakes_detail": {
+      "fy": 2026,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false
     },
     "tax_detail": {
       "rate": 0.255349,

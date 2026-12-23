@@ -98,6 +98,7 @@ WATCHLIST = {
     "NVDA"      : {"nom": "NVIDIA",             "secteur": "Tech & Semis"},
     "AAPL"      : {"nom": "Apple",              "secteur": "Tech & Semis"},
     "MSFT"      : {"nom": "Microsoft",          "secteur": "Tech & Semis"},
+    "GOOGL"     : {"nom": "Alphabet (Google)",  "secteur": "Tech & Semis"},           # added 23 Dec 2026, owner's request
     "ASML"      : {"nom": "ASML Holding",       "secteur": "Tech & Semis"},          # NASDAQ → USD
     "TSM"       : {"nom": "Taiwan Semi (TSMC)", "secteur": "Tech & Semis"},           # NYSE ADR → USD
     "ANT"       : {"nom": "Anthropic",          "secteur": "Tech & Semis"},           # Nasdaq, IPO 2026-11-19 → historique court
@@ -215,6 +216,7 @@ COMPETITORS = {
     "NVDA"     : ("AMD",       "AMD",                 "GPUs and AI accelerators"),
     "AAPL"     : ("005930.KS", "Samsung Electronics", "smartphones"),
     "MSFT"     : ("GOOGL",     "Alphabet",            "cloud and productivity software"),
+    "GOOGL"    : ("MSFT",      "Microsoft",           "cloud, web search and AI models"),
     "ASML"     : ("AMAT",      "Applied Materials",   "chip-making equipment (no listed rival in EUV lithography)"),
     "TSM"      : ("005930.KS", "Samsung Electronics", "advanced chip foundry"),
     "6954.T"   : ("6506.T",    "Yaskawa Electric",    "industrial robots and CNC controls"),

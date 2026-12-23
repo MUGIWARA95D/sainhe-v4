@@ -6,27 +6,28 @@
   "bloc_A_verdict": {
     "prix": 341.54,
     "EPV": {
-      "epv_ev": 1439136453541.016,
-      "epv_equity": 1414291453541.016,
-      "epv_per_share": 96.077585,
+      "epv_ev": 1439136185994.1936,
+      "epv_equity": 1414291185994.1936,
+      "epv_per_share": 96.077567,
       "inputs": {
         "ebit_adj": 158063000000.0,
         "tax": 0.169948,
         "wacc": 0.091166,
-        "net_debt": 24845000000.0
+        "net_debt": 24845000000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 108.12268,
-      "central": 96.077585,
-      "plus_100bps": 86.41374
+      "minus_100bps": 108.122657,
+      "central": 96.077567,
+      "plus_100bps": 86.413726
     },
     "RE_valuation": {
-      "re_value_equity": 1449825521801.5015,
-      "re_value_per_share": 98.491534,
+      "re_value_equity": 1449825252267.4966,
+      "re_value_per_share": 98.491516,
       "inputs": {
         "B0": 112093000000.0,
-        "RE": 121955913598.07883,
+        "RE": 121955911698.26967,
         "ke": 0.091166,
         "g": 0.0,
         "g_sgr": "N/D",
@@ -48,6 +49,7 @@
       "flag_unrealistic": false,
       "inputs": {
         "ev": 5052418311240.0,
+        "stakes": 0.0,
         "fcf_adj": 122267000000.0,
         "wacc": 0.091166,
         "fcf_basis": "last_year",
@@ -223,8 +225,32 @@
     "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
-    "n_insider_filings_6m": 30,
+    "n_insider_filings_6m": 36,
     "recent": [
+      {
+        "form": "4",
+        "date": "2026-12-17"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-17"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-10"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-03"
+      },
+      {
+        "form": "4",
+        "date": "2026-11-30"
+      },
+      {
+        "form": "4",
+        "date": "2026-11-25"
+      },
       {
         "form": "4",
         "date": "2026-11-19"
@@ -280,30 +306,6 @@
       {
         "form": "4",
         "date": "2026-10-05"
-      },
-      {
-        "form": "4",
-        "date": "2026-10-01"
-      },
-      {
-        "form": "4",
-        "date": "2026-09-29"
-      },
-      {
-        "form": "4",
-        "date": "2026-09-29"
-      },
-      {
-        "form": "4",
-        "date": "2026-09-29"
-      },
-      {
-        "form": "4",
-        "date": "2026-09-29"
-      },
-      {
-        "form": "4",
-        "date": "2026-09-29"
       }
     ],
     "note": "Number and dates of the filings only: what was bought or sold is not read from the forms."
@@ -426,6 +428,12 @@
       "st_investments": 20417000000.0,
       "st_investments_deducted": true,
       "net_debt": 24845000000.0
+    },
+    "stakes_detail": {
+      "fy": 2026,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false
     },
     "tax_detail": {
       "rate": 0.169948,
@@ -650,6 +658,10 @@
         "2024": 35228000000.0,
         "2025": 18763000000.0,
         "2026": 20417000000.0
+      },
+      "stake_unlisted": {
+        "2019": 2900000000.0,
+        "2020": 2800000000.0
       },
       "ar": {
         "2017": 17874000000.0,
@@ -1129,6 +1141,16 @@
         "xbrl_tag": "MarketableSecuritiesCurrent",
         "unit": "USD",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/"
+      },
+      "stake_unlisted": {
+        "value": 2800000000.0,
+        "fiscal_year": 2020,
+        "end_date": "2020-09-26",
+        "accession": "0000320193-20-000096",
+        "filing_form": "10-K",
+        "xbrl_tag": "EquitySecuritiesWithoutReadilyDeterminableFairValueAmount",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019320000096/"
       },
       "ar": {
         "value": 43817000000.0,

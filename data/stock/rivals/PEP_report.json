@@ -6,27 +6,28 @@
   "bloc_A_verdict": {
     "prix": 139.21,
     "EPV": {
-      "epv_ev": 165263452610.77045,
-      "epv_equity": 125611452610.77045,
-      "epv_per_share": 91.486856,
+      "epv_ev": 165263496942.19296,
+      "epv_equity": 127649496942.19296,
+      "epv_per_share": 92.971229,
       "inputs": {
         "ebit_adj": 12481000000.0,
         "tax": 0.190258,
         "wacc": 0.061153,
-        "net_debt": 39652000000.0
+        "net_debt": 39652000000.0,
+        "stakes": 2038000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 115.017469,
-      "central": 91.486856,
-      "plus_100bps": 74.57031
+      "minus_100bps": 116.501856,
+      "central": 92.971229,
+      "plus_100bps": 76.054675
     },
     "RE_valuation": {
-      "re_value_equity": 143117103326.1698,
-      "re_value_per_share": 104.236783,
+      "re_value_equity": 143117152868.22195,
+      "re_value_per_share": 104.236819,
       "inputs": {
         "B0": 20406000000.0,
-        "RE": 7563892471.419372,
+        "RE": 7563892892.297263,
         "ke": 0.07214,
         "g": 0.013254,
         "g_sgr": 0.013254,
@@ -48,6 +49,7 @@
       "flag_unrealistic": false,
       "inputs": {
         "ev": 230787330000.0,
+        "stakes": 0.0,
         "fcf_adj": 7384000000.0,
         "wacc": 0.061153,
         "fcf_basis": "last_year",
@@ -198,9 +200,9 @@
     "ocf_ni": 1.466869,
     "accruals_pct_rev": -0.040958,
     "retained_earnings_test": {
-      "ratio": 1.954537,
+      "ratio": 1.954538,
       "retained_5y": 9884000000.0,
-      "delta_mcap": 19318642898.55957,
+      "delta_mcap": 19318653518.676758,
       "passes": true,
       "window": [
         2020,
@@ -383,7 +385,7 @@
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 0.554906,
-      "beta_raw": 0.335681,
+      "beta_raw": 0.33568,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -423,6 +425,13 @@
       "st_investments": 371000000.0,
       "st_investments_deducted": true,
       "net_debt": 39652000000.0
+    },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 2038000000.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false,
+      "equity_method": 2038000000.0
     },
     "tax_detail": {
       "rate": 0.190258,
@@ -636,6 +645,18 @@
         "2023": 292000000.0,
         "2024": 761000000.0,
         "2025": 371000000.0
+      },
+      "stake_equity_method": {
+        "2016": 1950000000.0,
+        "2017": 2042000000.0,
+        "2018": 2409000000.0,
+        "2019": 2683000000.0,
+        "2020": 2792000000.0,
+        "2021": 2350000000.0,
+        "2022": 3073000000.0,
+        "2023": 2714000000.0,
+        "2024": 1985000000.0,
+        "2025": 2038000000.0
       },
       "inventory": {
         "2016": 2723000000.0,
@@ -1097,6 +1118,16 @@
         "accession": "0000077476-26-000007",
         "filing_form": "10-K",
         "xbrl_tag": "ShortTermInvestments",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/77476/000007747626000007/"
+      },
+      "stake_equity_method": {
+        "value": 2038000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-27",
+        "accession": "0000077476-26-000007",
+        "filing_form": "10-K",
+        "xbrl_tag": "EquityMethodInvestments",
         "unit": "USD",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/77476/000007747626000007/"
       },

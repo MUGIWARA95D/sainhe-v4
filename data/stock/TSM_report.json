@@ -6,27 +6,28 @@
   "bloc_A_verdict": {
     "prix": 2065.0,
     "EPV": {
-      "epv_ev": 19872538264918.95,
-      "epv_equity": 22463634464918.95,
-      "epv_per_share": 866.335228,
+      "epv_ev": 19872543020385.844,
+      "epv_equity": 22463639220385.844,
+      "epv_per_share": 866.335411,
       "inputs": {
         "ebit_adj": 1936091700000.0,
         "tax": 0.16973,
         "wacc": 0.080889,
-        "net_debt": -2591096200000.0
+        "net_debt": -2591096200000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 974.448139,
-      "central": 866.335228,
-      "plus_100bps": 782.012292
+      "minus_100bps": 974.448378,
+      "central": 866.335411,
+      "plus_100bps": 782.012437
     },
     "RE_valuation": {
-      "re_value_equity": 31377993353307.742,
-      "re_value_per_share": 1210.127465,
+      "re_value_equity": 31378007255305.97,
+      "re_value_per_share": 1210.128001,
       "inputs": {
         "B0": 5355038700000.0,
-        "RE": 1264034984274.7322,
+        "RE": 1264035088272.8906,
         "ke": 0.080965,
         "g": 0.038585,
         "g_sgr": 0.211493,
@@ -48,6 +49,7 @@
       "flag_unrealistic": false,
       "inputs": {
         "ev": 50953309787475.18,
+        "stakes": 0.0,
         "fcf_adj": 1001319000000.0,
         "wacc": 0.080889,
         "fcf_basis": "last_year",
@@ -223,9 +225,9 @@
     "ocf_ni": 1.34011,
     "accruals_pct_rev": -0.151579,
     "retained_earnings_test": {
-      "ratio": 7.550521,
+      "ratio": 7.550522,
       "retained_5y": 3620429900000.0,
-      "delta_mcap": 27336132825674.15,
+      "delta_mcap": 27336134408077.188,
       "passes": true,
       "window": [
         2020,
@@ -237,87 +239,87 @@
     "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
-    "n_insider_filings_6m": 188,
+    "n_insider_filings_6m": 220,
     "recent": [
       {
         "form": "4",
-        "date": "2026-11-20"
+        "date": "2026-12-23"
       },
       {
         "form": "4",
-        "date": "2026-11-18"
+        "date": "2026-12-23"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-09"
       }
     ],
     "note": "Number and dates of the filings only: what was bought or sold is not read from the forms."
@@ -415,8 +417,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.067493,
-      "beta_raw": 1.100735,
+      "beta": 1.067492,
+      "beta_raw": 1.100734,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 253 weeks"
     },
@@ -448,6 +450,12 @@
       "st_investments": "N/D",
       "st_investments_deducted": false,
       "net_debt": -2591096200000.0
+    },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false
     },
     "tax_detail": {
       "rate": 0.16973,

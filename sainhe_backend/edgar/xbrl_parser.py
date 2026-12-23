@@ -44,6 +44,9 @@ TAG_MAP: dict[str, list[str]] = {
              "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"],
     "st_investments": ["ShortTermInvestments", "MarketableSecuritiesCurrent",
                        "OtherShortTermInvestments"],   # KO depuis 2022
+    # Holdings in other companies (metrics.stakes_detail). Listed shares are left out: some filers put them inside st_investments.
+    "stake_unlisted": ["EquitySecuritiesWithoutReadilyDeterminableFairValueAmount"],
+    "stake_equity_method": ["EquityMethodInvestments"],
     "ar": ["AccountsReceivableNetCurrent", "ReceivablesNetCurrent"],   # LMT, GEV : 2e tag
     "inventory": ["InventoryNet"],
     "current_assets": ["AssetsCurrent"],
@@ -318,7 +321,7 @@ def parse_companyfacts(
             cd.series[internal_name] = merged
     _compose_debt(cd)
     _compose_da(cd)
-    _add_own_lines(cd, gaap, allowed, currency)
+    _add_own_lines(cd, gaap or ifrs, allowed, currency)
     _derive_ebit(cd)
     _derive_shares_and_liabilities(cd)
     return cd
@@ -329,11 +332,11 @@ def _add_own_lines(cd: "CompanyData", gaap: dict, allowed: frozenset[str], curre
     has two lines of depreciation and amortisation (750 + 2,254 M$ in 2025); the notes used otherwise round one of them (2,300)."""
     import config
     for name, tags in getattr(config, "RIVAL_LINES", {}).get(cd.ticker, {}).items():
-        parts = [_extract_series(gaap.get(t) or {}, allowed, t, currency) for t in tags]
+        parts = [_extract_series(gaap.get(t.lstrip("-")) or {}, allowed, t.lstrip("-"), currency) for t in tags]     # "-tag": taken off
         for y in set.intersection(*(set(p) for p in parts)):
             ref = parts[0][y]
-            cd.series.setdefault(name, {})[y] = DataPoint(value=sum(p[y].value for p in parts), fy=y, end=ref.end, accn=ref.accn,
-                                                          form=ref.form, tag="+".join(tags), unit=ref.unit)
+            cd.series.setdefault(name, {})[y] = DataPoint(value=sum(p[y].value * (-1 if t[0] == "-" else 1) for p, t in zip(parts, tags)), fy=y, end=ref.end, accn=ref.accn,
+                                                          form=ref.form, tag="+".join(tags).replace("+-", "-"), unit=ref.unit)
 
 
 def _derive_shares_and_liabilities(cd: "CompanyData") -> None:

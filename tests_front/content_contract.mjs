@@ -217,7 +217,7 @@ const DAMAGE = [   // [what, page, find, replace, must be caught]
   ["a tooltip emptied", "/stock-analysis", /data-tt="The mix that moved the least[^"]*"/, 'data-tt=""', true],
   ["a sentence removed from a script", "/stock-analysis", /Nothing allocated yet: move a slider[^<']*/, "", true],
   ["an anchor renamed (its links break)", "/stock-analysis", /id="nav-sa-lab"/, 'id="nav-lab-new"', true],
-  ["a legal link removed", "/contact", /<a href="https:\/\/www\.jsdelivr\.com[^>]*>([^<]*)<\/a>/, "$1", true],
+  ["a legal link removed", "/contact", /<a href="https:\/\/www\.cloudflare\.com[^>]*>([^<]*)<\/a>/, "$1", true],
   ["a Dashboard label removed", "/", /Regional splits \(USA, Europe, Asia\) are in/, "", true],
   ["same words, new markup and folded", "/learn", /<div class="lrn-panel-row-val">([^<]{60,}?) ([^<]+)</, '<div class="lrn-panel-row-val" style="display:none"><em>$1</em> <b class="new">$2</b><', false],
 ];

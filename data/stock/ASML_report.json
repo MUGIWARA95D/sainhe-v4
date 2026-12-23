@@ -6,27 +6,28 @@
   "bloc_A_verdict": {
     "prix": 1254.0,
     "EPV": {
-      "epv_ev": 104623430427.92308,
-      "epv_equity": 113132030427.92308,
-      "epv_per_share": 290.902624,
+      "epv_ev": 104623462535.15025,
+      "epv_equity": 115275362535.15025,
+      "epv_per_share": 296.413892,
       "inputs": {
         "ebit_adj": 11301400000.0,
         "tax": 0.17652,
         "wacc": 0.088952,
-        "net_debt": -8508600000.0
+        "net_debt": -8508600000.0,
+        "stakes": 2143300000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 324.976922,
-      "central": 290.902624,
-      "plus_100bps": 263.715349
+      "minus_100bps": 330.488212,
+      "central": 296.413892,
+      "plus_100bps": 269.226602
     },
     "RE_valuation": {
-      "re_value_equity": 107300976381.58362,
-      "re_value_per_share": 275.908913,
+      "re_value_equity": 107301009384.23135,
+      "re_value_per_share": 275.908998,
       "inputs": {
         "B0": 19612200000.0,
-        "RE": 7853018268.581327,
+        "RE": 7853018808.792904,
         "ke": 0.089556,
         "g": 0.0,
         "g_sgr": "N/D",
@@ -44,10 +45,11 @@
       "dispersion": 0.609249
     },
     "reverse_dcf": {
-      "implied_g": 0.06477,
+      "implied_g": 0.064705,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 479172000000.0,
+        "ev": 477851300000.0,
+        "stakes": 1320700000.0,
         "fcf_adj": 10882600000.0,
         "wacc": 0.088952,
         "fcf_basis": "last_year",
@@ -325,8 +327,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.424574,
-      "beta_raw": 1.633692,
+      "beta": 1.424573,
+      "beta_raw": 1.633691,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -358,6 +360,14 @@
       "st_investments": "N/D",
       "st_investments_deducted": false,
       "net_debt": -8508600000.0
+    },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 2143300000.0,
+      "in_ev": 1320700000.0,
+      "equity_method_inside_ebit": false,
+      "unlisted_shares": 1320700000.0,
+      "equity_method": 822600000.0
     },
     "tax_detail": {
       "rate": 0.17652,
@@ -559,6 +569,23 @@
         "2023": 7004700000.0,
         "2024": 12735900000.0,
         "2025": 12916000000.0
+      },
+      "stake_unlisted": {
+        "2023": 0.0,
+        "2024": 0.0,
+        "2025": 1320700000.0
+      },
+      "stake_equity_method": {
+        "2016": 0.0,
+        "2017": 982200000.0,
+        "2018": 915800000.0,
+        "2019": 833000000.0,
+        "2020": 820700000.0,
+        "2021": 892500000.0,
+        "2022": 923600000.0,
+        "2023": 919600000.0,
+        "2024": 903000000.0,
+        "2025": 822600000.0
       },
       "ar": {
         "2016": 700200000.0,
@@ -1017,6 +1044,26 @@
         "accession": "0001628280-26-011378",
         "filing_form": "20-F",
         "xbrl_tag": "CashAndCashEquivalentsAtCarryingValue",
+        "unit": "EUR",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/"
+      },
+      "stake_unlisted": {
+        "value": 1320700000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0001628280-26-011378",
+        "filing_form": "20-F",
+        "xbrl_tag": "EquitySecuritiesWithoutReadilyDeterminableFairValueAmount",
+        "unit": "EUR",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/"
+      },
+      "stake_equity_method": {
+        "value": 822600000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0001628280-26-011378",
+        "filing_form": "20-F",
+        "xbrl_tag": "EquityMethodInvestments",
         "unit": "EUR",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/"
       },

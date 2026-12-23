@@ -6,27 +6,28 @@
   "bloc_A_verdict": {
     "prix": 1183.0,
     "EPV": {
-      "epv_ev": 55724705884.670166,
-      "epv_equity": 67929705884.670166,
-      "epv_per_share": 646.713623,
+      "epv_ev": 55724714539.65891,
+      "epv_equity": 67929714539.65891,
+      "epv_per_share": 646.713706,
       "inputs": {
         "ebit_adj": 6569000000.0,
         "tax": 0.334022,
         "wacc": 0.078508,
-        "net_debt": -12205000000.0
+        "net_debt": -12205000000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 724.152992,
-      "central": 646.713623,
-      "plus_100bps": 586.77319
+      "minus_100bps": 724.1531,
+      "central": 646.713706,
+      "plus_100bps": 586.773255
     },
     "RE_valuation": {
-      "re_value_equity": 57625051682.53912,
-      "re_value_per_share": 548.609853,
+      "re_value_equity": 57625060632.68369,
+      "re_value_per_share": 548.609938,
       "inputs": {
         "B0": 18840000000.0,
-        "RE": 3044918289.678063,
+        "RE": 3044918519.404418,
         "ke": 0.078508,
         "g": 0.0,
         "g_sgr": "N/D",
@@ -48,6 +49,7 @@
       "flag_unrealistic": false,
       "inputs": {
         "ev": 112055320408.6371,
+        "stakes": 0.0,
         "fcf_adj": 4081000000.0,
         "wacc": 0.078508,
         "fcf_basis": "last_year",
@@ -195,9 +197,9 @@
     "ocf_ni": 1.187887,
     "accruals_pct_rev": -0.053118,
     "retained_earnings_test": {
-      "ratio": 12.058255,
+      "ratio": 12.058254,
       "retained_5y": 11021000000.0,
-      "delta_mcap": 132894024265.92607,
+      "delta_mcap": 132894017866.70644,
       "passes": true,
       "window": [
         2020,
@@ -330,6 +332,12 @@
       "st_investments": "N/D",
       "st_investments_deducted": false,
       "net_debt": -12205000000.0
+    },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false
     },
     "tax_detail": {
       "rate": 0.334022,

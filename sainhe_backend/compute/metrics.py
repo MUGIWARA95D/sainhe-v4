@@ -102,6 +102,25 @@ def net_debt(cd: CompanyData, fy: int | None = None):
     return net_debt_detail(cd, fy)["net_debt"]
 
 
+def stakes_detail(cd: CompanyData, fy: int | None = None) -> dict:
+    """Holdings in other companies, at the amount of the accounts of the same year as the debt: cash of one date is never set against
+    shares bought later. Their profit is not in the operating income, so the value of the business alone leaves them out:
+      in_epv  added to the no-growth value: shares of unlisted companies + companies accounted for by the equity method. The second
+              part is left out when EBIT is derived from pre-tax income (Exxon Mobil, Chevron): it already holds their profit;
+      in_ev   taken off the enterprise value of the reverse DCF: shares of unlisted companies only. The dividends paid by the
+              equity-method companies are inside operating cash flow, so the value of those companies stays in.
+    Listed shares are never counted here: NVIDIA files them with its short-term investments, already deducted from the debt."""
+    if fy is None:
+        fy = (cd.years("revenue") or cd.years("net_income") or [None])[-1]
+    un, eq = cd.value("stake_unlisted", fy), cd.value("stake_equity_method", fy)
+    ebit = cd.series.get("ebit", {}).get(fy)
+    inside = bool(ebit) and ebit.tag.startswith("derived:")
+    out = {"fy": fy, "in_epv": _nz(un) + (0.0 if inside else _nz(eq)), "in_ev": _nz(un), "equity_method_inside_ebit": inside}
+    if un is not None: out["unlisted_shares"] = un
+    if eq is not None: out["equity_method"] = eq
+    return out
+
+
 # ------------------------------------------------------------------ Reformulation Penman
 def reformulate(cd: CompanyData, fy: int | None = None) -> dict:
     """OA/FA/OO/FO → NOA, NFO (.txt REFORMULATION DU BILAN).

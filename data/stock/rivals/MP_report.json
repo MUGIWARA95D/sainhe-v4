@@ -6,14 +6,15 @@
   "bloc_A_verdict": {
     "prix": 40.83,
     "EPV": {
-      "epv_ev": -1334311740.236672,
-      "epv_equity": -1167041740.236672,
+      "epv_ev": -1334311821.019264,
+      "epv_equity": -1167041821.019264,
       "epv_per_share": -6.859837,
       "inputs": {
         "ebit_adj": -148908000.0,
         "tax": 0.157046,
         "wacc": 0.094073,
-        "net_debt": -167270000.0
+        "net_debt": -167270000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
@@ -22,11 +23,11 @@
       "plus_100bps": -6.106226
     },
     "RE_valuation": {
-      "re_value_equity": -824200165.186963,
+      "re_value_equity": -824200216.923019,
       "re_value_per_share": -4.844624,
       "inputs": {
         "B0": 1978757000.0,
-        "RE": -290886563.881539,
+        "RE": -290886550.991321,
         "ke": 0.103778,
         "g": 0.0,
         "g_sgr": "N/D",
@@ -322,7 +323,7 @@
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 1.35185,
-      "beta_raw": 1.52515,
+      "beta_raw": 1.525149,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -362,6 +363,13 @@
       "st_investments": "N/D",
       "st_investments_deducted": false,
       "net_debt": -167270000.0
+    },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false,
+      "equity_method": 0.0
     },
     "tax_detail": {
       "rate": 0.157046,
@@ -489,6 +497,12 @@
         "2023": 263351000.0,
         "2024": 282442000.0,
         "2025": 1166011000.0
+      },
+      "stake_equity_method": {
+        "2022": 0.0,
+        "2023": 9700000.0,
+        "2024": 9100000.0,
+        "2025": 0.0
       },
       "ar": {
         "2019": 370000.0,
@@ -811,6 +825,16 @@
         "accession": "0001801368-26-000008",
         "filing_form": "10-K",
         "xbrl_tag": "CashAndCashEquivalentsAtCarryingValue",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/"
+      },
+      "stake_equity_method": {
+        "value": 0.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0001801368-26-000008",
+        "filing_form": "10-K",
+        "xbrl_tag": "EquityMethodInvestments",
         "unit": "USD",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/"
       },

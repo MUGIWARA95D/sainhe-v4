@@ -258,7 +258,7 @@ forecasts prices or recommends trades. Every figure carries its source.
 ## How a number reaches the page
 
 1. **Fetch** (GitHub Actions, several times a day): prices and FX from Yahoo Finance and the ECB, Gazprom from the Moscow Exchange,
-   rates from FRED, the ECB, the Bundesbank, Japan's Ministry of Finance and ChinaBond, valuation from multpl.com, the implied equity
+   rates from FRED, the ECB, the Bundesbank, Japan's Ministry of Finance and ChinaBond, valuation from shillerdata.com, the implied equity
    risk premium from Aswath Damodaran, headlines from RSS.
 2. **Filings**: US 10-K and 20-F from SEC EDGAR (XBRL company facts, and the filing's own XBRL instance when the API lags),
    European annual reports from ESEF (filings.xbrl.org). Yahoo statements only where no machine-readable filing exists, shown as
@@ -438,7 +438,7 @@ def build(out: Path, ts_render: str, stock_live: bool) -> dict:
 
     # llms.txt (index) + llms-full.txt (everything)
     llms = [f"# {SITE_NAME}", "",
-            "> Free investment-analysis site: macro signals, global markets and a 28-company stock analysis that shows what each "
+            "> Free investment-analysis site: macro signals, global markets and a 29-company stock analysis that shows what each "
             "share price assumes against what the company's filings show. Every number is traced to its source; nothing is forecast.",
             "", DISCLAIMER, "", "## Pages (Markdown versions, regenerated at every build)", ""]
     llms += [f"- [{t}]({md}): HTML at {SITE_URL}{u}" for _, u, md, t in PAGES if md in docs]

@@ -360,7 +360,7 @@
           <div id="mm-tip"></div>
         </div>
 
-        <script src="https://d3js.org/d3.v7.min.js"></script>
+        <script src="/d3.v7.min.js"></script>
         <script>
 (function(){
 "use strict";
@@ -1157,7 +1157,7 @@ window.addEventListener('resize', function() {
 
             <div class="lrn-panel-row" id="lrn-row-val">
               <div class="lrn-panel-row-lbl">Valuation Indicators</div>
-              <div class="lrn-panel-row-val">Three cross-asset valuation signals providing long-term context. Unlike the other sections which are more tactical (days to months), these indicators move slowly: they show where prices stand against a long history, not when they turn.<br><br><strong>Shiller CAPE (Cyclically-Adjusted P/E):</strong> the S&amp;P 500 P/E ratio using 10-year inflation-adjusted average earnings, developed by Nobel laureate Robert Shiller. By smoothing out cyclical earnings volatility, it provides a more stable read of market expensiveness across the full cycle. A CAPE above 30 has historically been associated with below-average subsequent 10-year returns. Current levels (30–35 as of 2024–2025) put US equities in the upper part of their historical range, though the composition shift toward high-margin technology companies complicates direct historical comparison. <strong>Gold/S&amp;P 500 ratio:</strong> divides the gold price by the S&amp;P 500 index. A rising ratio means gold is outperforming equities — historically correlated with periods of real stress, dollar weakness, and systemic uncertainty. <strong>CNH/USD:</strong> the Chinese yuan vs the US dollar. Rising CNH = yuan appreciation = China policy confidence, stimulus effectiveness, or capital inflows. Falling CNH = devaluation pressure, capital outflows, or policy disappointment.<br><br><strong>Sources:</strong> Shiller CAPE data (multpl.com / FRED), Gold spot (GC=F), CNH/USD (CNHUSD=X).</div>
+              <div class="lrn-panel-row-val">Three cross-asset valuation signals providing long-term context. Unlike the other sections which are more tactical (days to months), these indicators move slowly: they show where prices stand against a long history, not when they turn.<br><br><strong>Shiller CAPE (Cyclically-Adjusted P/E):</strong> the S&amp;P 500 P/E ratio using 10-year inflation-adjusted average earnings, developed by Nobel laureate Robert Shiller. By smoothing out cyclical earnings volatility, it provides a more stable read of market expensiveness across the full cycle. A CAPE above 30 has historically been associated with below-average subsequent 10-year returns. Current levels (30–35 as of 2024–2025) put US equities in the upper part of their historical range, though the composition shift toward high-margin technology companies complicates direct historical comparison. <strong>Gold/S&amp;P 500 ratio:</strong> divides the gold price by the S&amp;P 500 index. A rising ratio means gold is outperforming equities — historically correlated with periods of real stress, dollar weakness, and systemic uncertainty. <strong>CNH/USD:</strong> the Chinese yuan vs the US dollar. Rising CNH = yuan appreciation = China policy confidence, stimulus effectiveness, or capital inflows. Falling CNH = devaluation pressure, capital outflows, or policy disappointment.<br><br><strong>Sources:</strong> Shiller CAPE data (shillerdata.com / FRED), Gold spot (GC=F), CNH/USD (CNHUSD=X).</div>
             </div>
 
             <div class="lrn-panel-subhdr">Reading the Macro Box</div>
@@ -1547,7 +1547,7 @@ window.addEventListener('resize', function() {
             </div>
             <div class="lrn-panel-row" id="lrn-row-sa-netdebt">
               <div class="lrn-panel-row-lbl">Net debt</div>
-              <div class="lrn-panel-row-val">Long- and short-term debt + finance leases − cash − short-term investments. Short-term investments are deducted only when filed for that year; otherwise net debt is overstated, never understated. Each component's tag is audited for migrations at every refresh.</div>
+              <div class="lrn-panel-row-val">Long- and short-term debt + finance leases − cash − short-term investments. Short-term investments are deducted only when filed for that year; otherwise net debt is overstated, never understated. Each component's tag is audited for migrations at every refresh. Holdings in other companies are counted at the amount filed for the same year as the debt. They are added to the no-growth value, because their profit is not in the operating income; where the operating income is derived from pre-tax income (Exxon Mobil, Chevron), companies held by the equity method are already in it and are not added. For implied growth, only shares of unlisted companies are taken off the enterprise value: the dividends of the others are inside the cash flow. Read in accounts filed at the SEC under US rules; not read elsewhere.</div>
             </div>
           </div>
         </div>
@@ -1569,6 +1569,10 @@ window.addEventListener('resize', function() {
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Filings</div>
               <div class="lrn-panel-row-val">US companies: annual 10-K; foreign issuers listed in the US: 20-F — both read as XBRL from SEC EDGAR. European companies: ESEF annual reports from filings.xbrl.org. When a company files a figure under its own element instead of the standard one (Deere's long-term debt, NVIDIA's capital expenditure before 2022 and short-term investments since 2026), the filing itself is read.</div>
+            </div>
+            <div class="lrn-panel-row" id="lrn-row-sa-short">
+              <div class="lrn-panel-row-lbl">Short names in full</div>
+              <div class="lrn-panel-row-val">EDGAR (Electronic Data Gathering, Analysis, and Retrieval) is the public register of the SEC, the US market authority. ESEF (European Single Electronic Format) is the format of annual reports in the European Union. MSCI (once Morgan Stanley Capital International) is a publisher of stock indices. ACWI (All Country World Index) is its index of developed and emerging markets. JGB (Japanese Government Bond) is the debt of the Japanese state. ESG (environmental, social and governance) names funds that filter companies on these three subjects.</div>
             </div>
             <div class="lrn-panel-row" id="lrn-row-sa-yahoo">
               <div class="lrn-panel-row-lbl">Yahoo Finance as a secondary source</div>

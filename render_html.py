@@ -138,7 +138,7 @@ def _page_title(page: dict) -> str:
     if page["title"] is None:
         return f"{SITE_NAME} — {SITE_SLOGAN}"
     if page["id"] == "contact":
-        return f"Contact {SITE_NAME} — feedback, data corrections, and partnership inquiries."
+        return f"Contact {SITE_NAME} — feedback, corrections, partnerships"
     return f"{page['title']} — {SITE_NAME}"
 
 
@@ -414,6 +414,8 @@ def render(currency: str = DEFAULT_CURRENCY):
         "  Content-Type: application/manifest+json; charset=utf-8\n"
     )
     (OUTPUT_DIR / "_headers").write_text(headers_content, encoding="utf-8")
+    # The home page is the Dashboard: its old name leads to the top of it (Hugo, 23 Dec 2026).
+    (OUTPUT_DIR / "_redirects").write_text("/dashboard / 301\n/dashboard/ / 301\n/dashboard.html / 301\n", encoding="utf-8")
     # Site icons + web app manifest (static/, 13 Dec 2026): favicon, home-screen icon on phones.
     static_dir = Path(__file__).resolve().parent / "static"
     for src in (static_dir.glob("*") if static_dir.exists() else []):

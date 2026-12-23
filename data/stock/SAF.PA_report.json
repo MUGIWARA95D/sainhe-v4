@@ -6,27 +6,28 @@
   "bloc_A_verdict": {
     "prix": 323.6,
     "EPV": {
-      "epv_ev": 47982188489.01084,
-      "epv_equity": 50344188489.01084,
-      "epv_per_share": 120.754309,
+      "epv_ev": 47982199397.085655,
+      "epv_equity": 50344199397.085655,
+      "epv_per_share": 120.754335,
       "inputs": {
         "ebit_adj": 4592000000.0,
         "tax": 0.290486,
         "wacc": 0.067902,
-        "net_debt": -2362000000.0
+        "net_debt": -2362000000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 140.630788,
-      "central": 120.754309,
-      "plus_100bps": 105.980771
+      "minus_100bps": 140.630824,
+      "central": 120.754335,
+      "plus_100bps": 105.980791
     },
     "RE_valuation": {
-      "re_value_equity": 164469073538.1409,
-      "re_value_per_share": 394.491398,
+      "re_value_equity": 164469144074.24857,
+      "re_value_per_share": 394.491567,
       "inputs": {
         "B0": 14839000000.0,
-        "RE": 6146014982.559111,
+        "RE": 6146015219.334018,
         "ke": 0.069478,
         "g": 0.033,
         "g_sgr": 0.12519,
@@ -48,6 +49,7 @@
       "flag_unrealistic": false,
       "inputs": {
         "ev": 132551441592.00002,
+        "stakes": 0.0,
         "fcf_adj": 3812000000.0,
         "wacc": 0.067902,
         "fcf_basis": "last_year",
@@ -206,7 +208,7 @@
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 0.918843,
-      "beta_raw": 0.87887,
+      "beta_raw": 0.878869,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -238,6 +240,12 @@
       "st_investments": 115000000.0,
       "st_investments_deducted": true,
       "net_debt": -2362000000.0
+    },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false
     },
     "tax_detail": {
       "rate": 0.290486,

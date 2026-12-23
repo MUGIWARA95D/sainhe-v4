@@ -7,7 +7,7 @@ Sources (zero paid APIs):
   Vanguard (no key)     : emerging markets P/E, the fund manager's own month-end ratio (VWO)
   ECB SDW (no key)      : ECB balance sheet, EU M3, Bund 10Y/2Y
   yfinance              : P/E proxies (VGK/EWJ/MCHI), GLD/^GSPC ratio, CNH/USD
-  multpl.com (scraping) : Shiller CAPE US
+  shillerdata.com (author's workbook) : Shiller CAPE US
 
 Run: python scripts/fetch_macro_liquidity.py
 Requires: FRED_API_KEY in environment (free at fred.stlouisfed.org/docs/api/api_key.html)
@@ -572,64 +572,53 @@ def _recent(day: str, today: dt.date | None = None, limit: int = 120) -> bool:
 
 # ── Shiller CAPE ─────────────────────────────────────────────────────────────
 
-def _cape_multpl() -> float | None:
-    """
-    Scrape current Shiller CAPE from multpl.com/shiller-pe/table/by-month.
-    Parses the structured data table — more reliable than regex on the main page.
-    Sanity check: historical CAPE range is ~5–55 (peak 2000 = ~44).
-    """
-    CAPE_MIN, CAPE_MAX = 5.0, 60.0
+SHILLER_PAGE = "https://shillerdata.com/"      # Professor Shiller's own page: the file's address changes with each edition
+CAPE_MIN, CAPE_MAX = 5.0, 60.0                 # the series has gone from 4.8 (1920) to 44.2 (1999)
 
-    def _from_table(text: str) -> float | None:
-        soup = BeautifulSoup(text, "html.parser")
-        table = soup.find("table", {"id": "datatable"})
-        if not table:
-            return None
-        for tr in table.find_all("tr")[1:]:   # skip header
-            cols = tr.find_all("td")
-            if len(cols) >= 2:
-                raw = cols[1].get_text(strip=True).replace(",", ".")
-                digits = "".join(c for c in raw if c.isdigit() or c == ".")
-                try:
-                    v = float(digits)
-                    if CAPE_MIN < v < CAPE_MAX:
-                        return v
-                except ValueError:
-                    pass
+
+def cape_from_workbook(content: bytes) -> tuple[float, str] | None:
+    """(CAPE, last day of its month) of the last month built on published figures only. The file ends with one or two months whose
+    consumer prices are estimated by its author, and says so in its last line (« Nov/Dec CPI estimated »): those are left out."""
+    import calendar
+    import xlrd
+    sheet = xlrd.open_workbook(file_contents=content).sheet_by_name("Data")
+    head = next(r for r in range(20) if str(sheet.cell_value(r, 0)).strip() == "Date")
+    col = [str(v).strip() for v in sheet.row_values(head)].index("CAPE")
+    names = {m: i for i, m in enumerate(calendar.month_abbr) if m}
+    rows, guessed = [], set()
+    for r in range(head + 1, sheet.nrows):
+        line = sheet.row_values(r)
+        if isinstance(line[0], float) and isinstance(line[col], float):
+            year = int(line[0]); rows.append((year, round((line[0] - year) * 100), line[col]))      # 2026.1 is October
+        for cell in line:
+            m = re.match(r"((?:[A-Z][a-z]{2}/?)+) CPI estimated", str(cell).strip())
+            if m:
+                guessed |= {names[x] for x in m.group(1).split("/") if x in names}
+    if guessed:
+        year = rows[-1][0] if rows else 0
+        while rows and rows[-1][1] in guessed and rows[-1][0] >= year - 1 and len(guessed) < 12:
+            rows.pop()
+    if not rows or not CAPE_MIN < rows[-1][2] < CAPE_MAX or not 1 <= rows[-1][1] <= 12:
         return None
+    y, m, v = rows[-1]
+    return round(v, 2), f"{y}-{m:02d}-{calendar.monthrange(y, m)[1]:02d}"
 
-    def _from_selector(text: str) -> float | None:
-        soup = BeautifulSoup(text, "html.parser")
-        for sel in ["#current-value", ".current", "#current"]:
-            el = soup.select_one(sel)
-            if el:
-                raw = el.get_text(strip=True).replace(",", ".")
-                digits = "".join(c for c in raw if c.isdigit() or c == ".")
-                try:
-                    v = float(digits)
-                    if CAPE_MIN < v < CAPE_MAX:
-                        return v
-                except ValueError:
-                    pass
+
+def _cape_shiller() -> tuple[float, str] | None:
+    """multpl.com, read until December 2026, refuses the connection: the figure now comes from its author."""
+    try:
+        page = requests.get(SHILLER_PAGE, headers=HEADERS, timeout=TIMEOUT); page.raise_for_status()
+        link = re.search(r'(?:https:)?//[^"\s]+/ie_data\.xls[^"\s]*', page.text)
+        if not link:
+            print("[cape] shillerdata.com: no workbook on the page"); return None
+        url = link.group(0) if link.group(0).startswith("http") else "https:" + link.group(0)
+        book = requests.get(url, headers=HEADERS, timeout=60); book.raise_for_status()
+        got = cape_from_workbook(book.content)
+        print(f"[cape] CAPE US = {got} (shillerdata.com)")
+        return got
+    except Exception as e:
+        print(f"[cape] shillerdata.com: {type(e).__name__}")
         return None
-
-    # Table page first (most structured), then main page
-    urls = [
-        ("https://www.multpl.com/shiller-pe/table/by-month", _from_table),
-        ("https://www.multpl.com/shiller-pe",                _from_selector),
-    ]
-    for url, parser in urls:
-        try:
-            r = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
-            r.raise_for_status()
-            v = parser(r.text)
-            if v:
-                print(f"[cape] CAPE US = {v} (from {url})")
-                return v
-        except Exception as e:
-            print(f"[cape] {url} error: {e}")
-
-    return None
 
 
 # ── Silent source: last known value, with its own date ────────────────────────
@@ -647,6 +636,7 @@ CARRY = [
     (("eu_m3_yoy",), "eu_m3_date", 120),
     (("japan_m2_yoy",), "japan_m2_date", 120),
     (("china_m2_yoy",), "china_m2_date", 120),
+    (("cape_us",), "cape_date", 120),
     (("pe_em",), "pe_em_date", 120),
     (("hy_oas_us",), "hy_oas_us_date", 10),
     (("hy_oas_eu",), "hy_oas_eu_date", 10),
@@ -925,11 +915,10 @@ def run():
         print(f"[yf] JPY/USD = {row['jpy_usd']}")
 
     # ── 6. CAPE ───────────────────────────────────────────────────────────────
-    print("[macro_liq] Fetching CAPE (multpl.com)...")
-    cape = _cape_multpl()
+    print("[macro_liq] Fetching CAPE (shillerdata.com)...")
+    cape = _cape_shiller()
     if cape:
-        row["cape_us"]   = cape
-        row["cape_date"] = today
+        row["cape_us"], row["cape_date"] = cape
 
     # ── 7. Write to DB ────────────────────────────────────────────────────────
     con = sqlite3.connect(DB_PATH, timeout=30)

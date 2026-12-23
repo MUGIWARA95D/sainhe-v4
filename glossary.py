@@ -13,7 +13,7 @@ GLOSSARY = [
      "aliases": ["reverse dcf", "reverse discounted cash flow", "market implied growth", "implied g"],
      "definition": "The perpetual growth rate of free cash flow that the current share price already assumes. SAINHE "
                    "solves it from the enterprise value: EV = FCF × (1 + g) / (WACC − g), so g = (EV × WACC − FCF) / (EV + FCF).",
-     "inputs": "EV = market capitalisation + net debt; FCF = adjusted free cash flow of the last fiscal year (operating cash "
+     "inputs": "EV = market capitalisation + net debt − shares of unlisted companies, when filed; FCF = adjusted free cash flow of the last fiscal year (operating cash "
                "flow − capex − stock-based pay), or the median of recent years when last year is negative; WACC below.",
      "reading": "Compare it with sustainable growth: a price that needs more growth than the company can fund on its own is "
                 "a high bar, not a forecast that it will fail."},
@@ -59,7 +59,7 @@ GLOSSARY = [
     {"term": "epv", "name": "Earnings power value (EPV)",
      "aliases": ["earnings power value", "no-growth value", "epv per share"],
      "definition": "Value of today's profits with zero growth: EPV of the firm = EBIT_adj × (1 − tax rate) / WACC; equity "
-                   "EPV = firm EPV − net debt; per share = equity EPV / diluted shares.",
+                   "EPV = firm EPV − net debt + holdings in other companies, when filed; per share = equity EPV / diluted shares.",
      "reading": "'EPV vs price' = EPV per share / price − 1. A large negative gap means most of the price rests on growth."},
     {"term": "residual_earnings", "name": "Residual earnings value",
      "aliases": ["residual income", "re value", "re per share"],
@@ -131,9 +131,9 @@ GLOSSARY = [
      "definition": "Option-adjusted spread of ICE BofA high-yield bond indices over government bonds, in basis points (FRED)."},
     {"term": "cape", "name": "Shiller CAPE",
      "aliases": ["cyclically adjusted pe", "shiller pe"],
-     "definition": "S&P 500 price divided by the 10-year average of inflation-adjusted earnings (multpl.com)."},
+     "definition": "S&P 500 price divided by the 10-year average of inflation-adjusted earnings (shillerdata.com)."},
     {"term": "vix", "name": "VIX",
-     "aliases": ["volatility index", "fear index"],
+     "aliases": ["volatility index", "fear index", "implied volatility"],
      "definition": "30-day implied volatility of S&P 500 options (Cboe), in index points."},
     {"term": "dxy", "name": "US dollar index (DXY)",
      "aliases": ["dollar index"],
@@ -150,6 +150,42 @@ GLOSSARY = [
     {"term": "turbulence", "name": "Turbulence (Kritzman–Li)",
      "aliases": ["mahalanobis", "financial turbulence"],
      "definition": "Mahalanobis distance of today's returns from their historical mean and covariance: how unusual the day is."},
+    # ── Allocation Lab (formulas of templates/partials/stock/_sa_calc.html, function stats) and common words, 23 Dec 2026 ──
+    {"term": "volatility", "name": "Volatility",
+     "aliases": ["standard deviation", "annual volatility", "vol", "realised volatility"],
+     "definition": "Standard deviation of the daily returns × √252, over the period chosen in the Allocation Lab. The volatility "
+                   "expected by the options market is another figure: the VIX."},
+    {"term": "sharpe_ratio", "name": "Sharpe ratio",
+     "aliases": ["sharpe", "risk-adjusted return"],
+     "definition": "(Average daily return × 252 − risk-free rate) / volatility. The risk-free rate is that of the currency in which "
+                   "the portfolio is measured.",
+     "reading": "It describes the past period chosen, not the next one."},
+    {"term": "sortino_ratio", "name": "Sortino ratio",
+     "aliases": ["sortino", "downside deviation"],
+     "definition": "(Average daily return × 252 − risk-free rate) / downside deviation. The downside deviation counts only the days "
+                   "below the daily risk-free rate: √(average of min(0, return − rate)²) × √252."},
+    {"term": "max_drawdown", "name": "Maximum drawdown",
+     "aliases": ["drawdown", "worst fall", "peak to trough"],
+     "definition": "The largest fall from a previous peak over the period: the minimum of (value / highest value so far − 1)."},
+    {"term": "correlation", "name": "Correlation",
+     "aliases": ["correlations", "correlated"],
+     "definition": "How far two series of returns move together, from −1 (opposite) to +1 (together); 0 = no linear link. The risk "
+                   "clusters preset (HRP) of the Allocation Lab groups the holdings by it."},
+    {"term": "market_cap", "name": "Market capitalisation",
+     "aliases": ["market cap", "market value", "equity value"],
+     "definition": "Share price × number of shares. SAINHE adds net debt to it to get the enterprise value used by the reverse DCF."},
+    {"term": "inflation", "name": "Inflation (expected by the market)",
+     "aliases": ["breakeven", "breakeven inflation", "cpi"],
+     "definition": "SAINHE publishes no consumer price index. It shows the 10-year breakeven: the yield of the US 10-year Treasury "
+                   "minus the yield of the inflation-protected bond (TIPS) of the same length (macro.us_breakeven_10y)."},
+    {"term": "etf", "name": "Exchange-traded fund (ETF)",
+     "aliases": ["etfs", "index fund", "tracker"],
+     "definition": "A fund that trades like a share and usually follows an index. The sector figures of SAINHE are those of ETFs, one "
+                   "per sector and region, named with each figure."},
+    {"term": "golden_cross", "name": "Golden cross",
+     "aliases": ["death cross", "50-day average"],
+     "definition": "The day the 50-day average of a price rises above its 200-day average (a death cross is the opposite). SAINHE does "
+                   "not publish it: it compares the price itself with its 200-day average."},
     # ── data ──────────────────────────────────────────────────────────────
     {"term": "as_of", "name": "as_of and stale",
      "aliases": ["freshness", "date", "stale"],

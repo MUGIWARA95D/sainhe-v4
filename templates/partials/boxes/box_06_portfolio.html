@@ -36,14 +36,14 @@
         <th data-sort="secteur" id="th-cat" class="pt-cat"></th>
         <th data-sort="ticker" id="th-ticker"></th>
         <th></th>
-        <th data-sort="close" id="th-price"></th>
+        <th data-sort="close" id="pth-price"></th>
         <th data-sort="chg_pct" class="pt-ret-parent" style="white-space:nowrap" id="th-today"><span id="pt-ret-btn" class="pt-ret-toggle"></span></th>
         <th class="pt-ret" data-sort="ret_1m" id="th-1m"></th>
         <th class="pt-ret" data-sort="ret_3m" id="th-3m"></th>
         <th class="pt-ret" data-sort="ret_1y" id="th-1y"></th>
         <th class="pt-sig-parent" style="white-space:nowrap" id="th-momentum"><span id="pt-sig-btn" class="pt-sig-toggle"></span></th>
         <th class="pt-sig" data-sort="mfi" id="th-mfi"></th>
-        <th class="pt-sig" data-sort="rvol" id="th-rvol"></th>
+        <th class="pt-sig" data-sort="rvol" id="pth-rvol"></th>
         <th class="pt-sig" data-sort="above_dma200" id="th-dma200"></th>
       </tr></thead>
       <tbody id="ptb"></tbody>
@@ -65,26 +65,26 @@
     var colHeaderMap = {
       "th-cat":      I18N.col_category||"Category",
       "th-ticker":   I18N.col_ticker  ||"Ticker",
-      "th-price":    I18N.col_price   ||"Price",
+      "pth-price":    I18N.col_price   ||"Price",
       "th-1m":       I18N.col_1m      ||"1M",
       "th-3m":       I18N.col_3m      ||"3M",
       "th-1y":       I18N.col_1y      ||"1Y",
       "th-mfi":      I18N.col_mfi     ||"MFI",
-      "th-rvol":     I18N.col_rvol    ||"RVOL",
+      "pth-rvol":     I18N.col_rvol    ||"RVOL",
       "th-dma200":   I18N.col_dma200  ||"DMA200"
     };
     var colTips = {
-      "th-price":  "Closing price in your selected display currency.",
+      "pth-price":  "Closing price in your selected display currency.",
       "th-1m":     "Total return over 1 month.",
       "th-3m":     "Total return over 3 months (default sort).",
       "th-1y":     "Total return over 1 year.",
       "th-mfi":    "Money Flow Index (14-day) — above 60 = accumulation zone, below 40 = distribution zone.",
-      "th-rvol":   "Relative Volume — today's volume vs 20-day average. Highlighted in blue above 1.20.",
+      "pth-rvol":   "Relative Volume — today's volume vs 20-day average. Highlighted in blue above 1.20.",
       "th-dma200": "200-day Moving Average position. 1 = price above it, 0 = price below it."
     };
     var colRows = {
-      "th-price":"pt-cols","th-1m":"pt-cols","th-3m":"pt-cols","th-1y":"pt-cols",
-      "th-mfi":"pt-cols","th-rvol":"pt-cols","th-dma200":"pt-cols"
+      "pth-price":"pt-cols","th-1m":"pt-cols","th-3m":"pt-cols","th-1y":"pt-cols",
+      "th-mfi":"pt-cols","pth-rvol":"pt-cols","th-dma200":"pt-cols"
     };
     var ptTbl = document.getElementById("pt-table");
     function ptTh(id){ return ptTbl ? ptTbl.querySelector('[id="'+id+'"]') : document.getElementById(id); }

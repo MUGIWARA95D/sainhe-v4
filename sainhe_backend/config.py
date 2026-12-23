@@ -97,7 +97,7 @@ CONSENSUS_PRICE_RATIO = (0.2, 5.0)
 HOME_LISTING = {"ASML": "ASML.AS", "RACE": "RACE.MI", "TSM": "2330.TW", "SHEL": "SHEL.L"}
 
 # ════════════════════════════════════════════════════════════════
-#  PORTFOLIO SAINHE — 31 tickers exacts du dashboard (box_06_portfolio)
+#  PORTFOLIO SAINHE — 34 tickers exacts du dashboard (box_06_portfolio)
 # ════════════════════════════════════════════════════════════════
 # EDGAR (SEC) ne couvre QUE les déposants US (10-K). Les ADR étrangers
 # déposent en 20-F (parsing différent), les valeurs purement étrangères /
@@ -110,7 +110,7 @@ HOME_LISTING = {"ASML": "ASML.AS", "RACE": "RACE.MI", "TSM": "2330.TW", "SHEL": 
 
 PORTFOLIO_TICKERS = [
     # ✓ US filers (10-K) — Stock Analysis complet
-    "NVDA", "AAPL", "MSFT", "ISRG", "ZTS", "XOM", "LMT", "TSLA",
+    "NVDA", "AAPL", "MSFT", "GOOGL", "ISRG", "ZTS", "XOM", "LMT", "TSLA",
     "GEV", "DE", "CTVA", "ECL", "KO", "CAT",
     # US filer récent : IPO 2026-11-19, seulement un S-1 (pas encore de 10-K) →
     # hors EDGAR_TICKERS tant que le premier 10-K n'est pas déposé
@@ -128,7 +128,7 @@ PORTFOLIO_TICKERS = [
 
 # Sous-ensemble exploitable par EDGAR (US 10-K) — sert de défaut sûr au pipeline
 EDGAR_TICKERS = [
-    "NVDA", "AAPL", "MSFT", "ISRG", "ZTS", "XOM", "LMT", "TSLA",
+    "NVDA", "AAPL", "MSFT", "GOOGL", "ISRG", "ZTS", "XOM", "LMT", "TSLA",
     "GEV", "DE", "CTVA", "ECL", "KO", "CAT",
 ]
 
@@ -195,7 +195,7 @@ COVERAGE_TICKERS = EDGAR_TICKERS + ADR_TICKERS + list(ESEF_ENTITIES) + list(YAHO
 # The listed rivals of ../config.py COMPETITORS that are not among the companies above (agreed by the owner, 23 Dec 2026).
 # Same engine, formulas and thresholds; separate lists and separate files (data/stock/rivals/): the coverage, its map,
 # its counts and its audits never change. Route of each one = where a machine can read the filing.
-RIVAL_SEC = {"AMD": "10-K", "GOOGL": "10-K", "AMAT": "10-K", "MDT": "10-K", "ELAN": "10-K", "CVX": "10-K", "RTX": "10-K",
+RIVAL_SEC = {"AMD": "10-K", "AMAT": "10-K", "MDT": "10-K", "ELAN": "10-K", "CVX": "10-K", "RTX": "10-K",
              "CNH": "10-K", "PEP": "10-K", "MP": "10-K", "NOVN.SW": "20-F", "CCJ": "40-F"}
 RIVAL_SEC_TICKER = {"NOVN.SW": "NVS"}       # name of the same company in the SEC's own ticker table
 # LEI checked on 23 Dec 2026 against GLEIF (legal name) and filings.xbrl.org. Reports indexed that day: 2021 to 2025
@@ -203,7 +203,10 @@ RIVAL_SEC_TICKER = {"NOVN.SW": "NVS"}       # name of the same company in the SE
 RIVAL_ESEF = {"RR.L": "213800EC7997ZBLZJH69", "BA.L": "8SVCSVKSGDWMW2QHOH83", "SHEL": "21380068P1DRHMJ8KU70",
               "HO.PA": "529900FNDVTQJOVVPZ19", "MC.PA": "IOG4E947OATN0KJYSD45", "VIE.PA": "969500LENY69X51OOT31",
               "BN.PA": "969500KMUQ2B6CBAF162"}
-RIVAL_LINES = {"AMD": {"dep_amort": ("OtherDepreciationAndAmortization", "AdjustmentForAmortization")}}   # lines of the filing added up
+RIVAL_LINES = {"AMD": {"dep_amort": ("OtherDepreciationAndAmortization", "AdjustmentForAmortization")},   # lines of the filing added up
+               "NOVN.SW": {"revenue": ("RevenueFromSaleOfGoods", "OtherRevenue"), "ar": ("CurrentTradeReceivables",),
+                           # Novartis 2025: « Borrowings » = 28,729 with the part due within a year (794); its own net debt, 21,947 M$, confirms the total
+                           "lt_debt": ("Borrowings", "-CurrentPortionOfLongtermBorrowings"), "st_debt": ("OtherCurrentFinancialLiabilities",)}}
 # Lines that a rival files under a tag of its own, or under a standard tag the engine does not know (checked in the 2025 report).
 # A tuple = published lines added up. Rolls-Royce files borrowings and leases as one line: the leases are in, the tag says so.
 ESEF_CUSTOM_CONCEPTS.update({
@@ -408,6 +411,19 @@ SPLIT_INTEGER_TOLERANCE = 0.01
 # CIK de repli quand la table SEC pointe vers une nouvelle entité sans historique 10-K
 # (ex. XOM → "ExxonMobil Holdings Corp" CIK 2115436, historique sous Exxon Mobil Corp 34088).
 CIK_FALLBACK = {"XOM": 34088}
+# Stakes named in a filing: read by hand, one line each, checked against the document (23 Dec 2026).
+_ANT = {"in_company": "Anthropic", "by": "Anthropic, prospectus 424B4", "as_of": "2026-11-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm"}
+NAMED_STAKES = [
+    {"holder": "Amazon", "ticker": "AMZN", "says": "14.6% of the outstanding capital stock right after the listing (1,936,452,353 shares)", **_ANT},
+    {"holder": "Alphabet (Google LLC)", "ticker": "GOOGL", "says": "13.4% of the outstanding capital stock right after the listing (1,774,959,745 shares)", **_ANT},
+    {"holder": "NVIDIA", "ticker": "NVDA", "says": "agreed to buy 120,481,927 shares, about USD 10.0 billion", **_ANT},
+    {"holder": "AMD", "ticker": "AMD", "says": "agreed to buy 30,120,481 shares, about USD 2.5 billion", **_ANT},
+    {"holder": "Microsoft", "ticker": "MSFT", "says": "agreed to buy 12,048,192 shares, about USD 1.0 billion", **_ANT},
+    {"holder": "TSMC (TSMC Partners, Ltd.)", "ticker": "TSM", "says": "agreed to buy 6,024,096 shares, about USD 500 million", **_ANT},
+    {"holder": "Microsoft", "ticker": "MSFT", "in_company": "OpenAI", "says": "approximately 24% on an as-converted basis", "by": "Microsoft, quarterly report 10-Q", "as_of": "2026-09-30",
+     "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm"},
+]
 
 # ---------------------------------------------------------------- Biais de devise (30 nov. 2026)
 # Le WACC est bâti sur le taux sans risque de la devise des COMPTES (cohérent pour chaque société).

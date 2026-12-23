@@ -19,6 +19,10 @@ for (const p of ["/", "/stock-analysis", "/learn", "/contact", "/data/facts/mani
   const r = await fetch(BASE + p);
   ok(r.status === 200, `${p} still answers 200`, `got ${r.status}`);
 }
+for (const p of ["/dashboard", "/dashboard.html"]) {       // the old name of the home page (23 Dec 2026)
+  const r = await fetch(BASE + p, { redirect: "manual" }), to = r.headers.get("location") || "";
+  ok(r.status === 301 && new URL(to, BASE).pathname === "/", `${p} leads to the top of the home page`, `${r.status} ${to}`);
+}
 const home = await (await fetch(BASE + "/")).text();
 ok(!/<meta name="robots"/.test(home), "the real pages are not marked noindex");
 ok(/rel="canonical" href="https:\/\/sainhe\.com\/"/.test(home), "the real pages keep their canonical address");

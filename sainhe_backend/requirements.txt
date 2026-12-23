@@ -1,11 +1,12 @@
+# Exact versions: those of the last successful run (23 Dec 2026). Raise them on purpose, never by surprise.
 # Dépendances du backend Stock Analysis / Portfolio Sim (job CI .github/workflows/stock-analysis.yml).
 # Séparées de ../requirements.txt pour ne pas alourdir les jobs du dashboard.
 # scipy était importé (portfolio/risk.py, montecarlo.py, hrp.py) mais absent de toute liste.
-pandas>=2.0
-openpyxl>=3.1          # ERP Damodaran (xlsx)
-numpy>=1.24
-scipy>=1.11
-requests>=2.31
-yfinance>=1.8.0          # 0.2.x cassé par Yahoo le 21 nov. 2026 (AttributeError: name)
-curl_cffi>=0.6
-defusedxml>=0.7          # instances XBRL EDGAR (edgar/instance.py)
+pandas==3.1.2
+openpyxl==3.1.5          # ERP Damodaran (xlsx)
+numpy==2.4.6
+scipy==1.17.1
+requests==2.34.2
+yfinance==1.9.0          # 0.2.x cassé par Yahoo le 21 nov. 2026 (AttributeError: name)
+curl_cffi==0.17.1
+defusedxml==0.7.1          # instances XBRL EDGAR (edgar/instance.py)

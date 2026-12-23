@@ -4,77 +4,130 @@
   "as_of": "2026-12-23",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 149.582754,
+    "prix": 149.672593,
     "EPV": {
-      "epv_ev": 197208742021.1087,
-      "epv_equity": "N/D",
-      "epv_per_share": "N/D",
-      "note": "Net debt is absent from the accounts of this year, so the value left to shareholders cannot be computed.",
+      "epv_ev": 218704545087.4864,
+      "epv_equity": 196602545087.4864,
+      "epv_per_share": 100.522611,
       "inputs": {
         "ebit_adj": 17644000000.0,
         "tax": 0.145854,
-        "wacc": 0.076419,
-        "net_debt": "N/D"
+        "wacc": 0.068908,
+        "net_debt": 22102000000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": "N/D",
-      "central": "N/D",
-      "plus_100bps": "N/D"
+      "minus_100bps": 119.505224,
+      "central": 100.522611,
+      "plus_100bps": 86.351308
     },
     "RE_valuation": {
-      "re_value_equity": 190349588952.10736,
-      "re_value_per_share": 97.325483,
+      "re_value_equity": 324824867824.89417,
+      "re_value_per_share": 166.082509,
       "inputs": {
         "B0": 46130000000.0,
-        "RE": 10595067438.856907,
+        "RE": 10595067725.915863,
         "ke": 0.073465,
-        "g": 0.0,
-        "g_sgr": "N/D",
+        "g": 0.040641,
+        "g_sgr": 0.040641,
         "g_cap": 0.05011
       }
     },
     "consensus": {
       "available": true,
-      "target_mean": 152.40157,
-      "target_median": 152.90146,
-      "target_high": 180.308818,
-      "target_low": 122.056173,
+      "target_mean": 152.40861,
+      "target_median": 152.908524,
+      "target_high": 180.317167,
+      "target_low": 122.061822,
       "n_analysts": 22,
       "warning_few_analysts": false,
       "dispersion": 0.382231
     },
     "reverse_dcf": {
-      "implied_g": "N/D",
+      "implied_g": 0.015678,
       "flag_unrealistic": false,
-      "note": "The reverse DCF needs a positive free cash flow (this year or in the median of the last years), a share count and a known net debt."
+      "inputs": {
+        "ev": 314832285614.6539,
+        "stakes": 0.0,
+        "fcf_adj": 16500000000.0,
+        "wacc": 0.068908,
+        "fcf_basis": "last_year",
+        "fcf_years": [
+          2025
+        ]
+      }
     },
     "SGR": {
-      "sgr": "N/D",
-      "rr": "N/D",
-      "note": "Sustainable growth needs two fiscal years of accounts: only one could be read."
+      "sgr": 0.040641,
+      "rr": 0.184001,
+      "roic": 0.220872,
+      "status": "ok",
+      "nm_reason": "N/D",
+      "invested_capital_share_of_assets": 0.614985
     },
-    "flag_growth_unfinanceable": "N/D"
+    "flag_growth_unfinanceable": false
   },
   "bloc_B_flags": [],
   "bloc_C_dupont": {
     "available": true,
     "fy": 2025,
-    "RNOA": 0.411876,
-    "FLEV": -0.21589,
-    "NBC": -0.098117,
-    "SPREAD": 0.509993,
-    "leverage_gain": -0.110102,
-    "ROE_dupont": 0.301774,
+    "RNOA": 0.219524,
+    "FLEV": 0.479124,
+    "NBC": 0.044211,
+    "SPREAD": 0.175314,
+    "leverage_gain": 0.083997,
+    "ROE_dupont": 0.303521,
     "ROE_direct": 0.303143,
-    "coherence_gap": -0.0014,
-    "net_cash_position": true
+    "coherence_gap": 0.0004,
+    "net_cash_position": false
   },
   "bloc_D_trends": {
-    "roic_10y": {},
-    "invested_capital_share_10y": {},
-    "rnoa_10y": {},
-    "gross_margin_10y": {},
+    "roic_10y": {
+      "2017": 0.0764,
+      "2018": 0.0783,
+      "2019": 0.1012,
+      "2020": 0.1,
+      "2021": 0.1112,
+      "2022": 0.0859,
+      "2023": 0.1586,
+      "2024": 0.2047,
+      "2025": 0.2209
+    },
+    "invested_capital_share_10y": {
+      "2017": 0.705145,
+      "2018": 0.669751,
+      "2019": 0.606116,
+      "2020": 0.649439,
+      "2021": 0.64073,
+      "2022": 0.664095,
+      "2023": 0.579169,
+      "2024": 0.60819,
+      "2025": 0.614985
+    },
+    "rnoa_10y": {
+      "2017": 0.0764,
+      "2018": 0.0782,
+      "2019": 0.1011,
+      "2020": 0.0999,
+      "2021": 0.111,
+      "2022": 0.0858,
+      "2023": 0.1583,
+      "2024": 0.2045,
+      "2025": 0.2195
+    },
+    "gross_margin_10y": {
+      "2016": 0.6456,
+      "2017": 0.6859,
+      "2018": 0.6852,
+      "2019": 0.7037,
+      "2020": 0.697,
+      "2021": 0.7331,
+      "2022": 0.7335,
+      "2023": 0.7327,
+      "2024": 0.752,
+      "2025": 0.7583
+    },
     "fcf_adj_10y": {
       "2016": 8942000000.0,
       "2017": 10684000000.0,
@@ -105,31 +158,42 @@
       "2024": 15690000000.0,
       "2025": 17097000000.0
     },
-    "revenue_10y": {}
+    "revenue_10y": {
+      "2016": 49436000000.0,
+      "2017": 43404000000.0,
+      "2018": 46099000000.0,
+      "2019": 48677000000.0,
+      "2020": 49898000000.0,
+      "2021": 43974000000.0,
+      "2022": 43461000000.0,
+      "2023": 46660000000.0,
+      "2024": 51722000000.0,
+      "2025": 56674000000.0
+    }
   },
   "bloc_E_health": {
-    "net_debt_ebitda": "N/D",
+    "net_debt_ebitda": 1.188599,
     "interest_coverage": 15.423077,
     "lt_debt_payback": {
-      "years": "N/D",
-      "passes": "N/D",
+      "years": 1.99764,
+      "passes": true,
       "label": "source secondaire"
     },
     "current_ratio": 1.116651,
     "quick_ratio": 0.886832,
-    "de_ratio": 0.031997,
+    "de_ratio": 0.727011,
     "ccc": {
-      "dso": "N/D",
+      "dso": 57.557346,
       "dio": 167.032995,
       "dpo": 118.726914,
-      "ccc": "N/D"
+      "ccc": 105.863426
     },
     "ocf_ni": 1.368993,
-    "accruals_pct_rev": "N/D",
+    "accruals_pct_rev": -0.091047,
     "retained_earnings_test": {
       "ratio": 2.890608,
       "retained_5y": 34180000000.0,
-      "delta_mcap": 98800979059.32144,
+      "delta_mcap": 98800988982.1813,
       "passes": true,
       "window": [
         2020,
@@ -146,8 +210,57 @@
     "note": "Number and dates of the filings only: what was bought or sold is not read from the forms."
   },
   "bloc_H_sensitivity": {
-    "matrix": "N/D",
-    "note": "The table needs revenue, equity and a share count: one of them is absent from the last fiscal year."
+    "margin_axis": [
+      0.1439,
+      0.1502,
+      0.1659,
+      0.2085,
+      0.2639
+    ],
+    "g_axis": [
+      0.0,
+      0.0125,
+      0.0251,
+      0.0376,
+      0.0501
+    ],
+    "matrix": [
+      [
+        56.76,
+        61.89,
+        69.69,
+        82.92,
+        110.36
+      ],
+      [
+        59.24,
+        64.76,
+        73.14,
+        87.37,
+        116.86
+      ],
+      [
+        65.43,
+        71.91,
+        81.74,
+        98.44,
+        133.05
+      ],
+      [
+        82.24,
+        91.32,
+        105.1,
+        128.5,
+        177.0
+      ],
+      [
+        104.11,
+        116.57,
+        135.49,
+        167.62,
+        234.22
+      ]
+    ]
   },
   "bloc_I_macro": {
     "leading_indicator": {
@@ -165,12 +278,12 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.076419,
+      "wacc": 0.068908,
       "ke": 0.073465,
-      "kd": 0.775068,
+      "kd": 0.034112,
       "tax_rate": 0.145854,
-      "E": 292554578157.43823,
-      "D": 1476000000.0,
+      "E": 292730285614.6539,
+      "D": 33537000000.0,
       "rf": 0.05011,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
@@ -199,21 +312,27 @@
     "reformulation": {
       "OA": 99514000000.0,
       "FA": 11435000000.0,
-      "OO": 62924000000.0,
-      "FO": 1476000000.0,
-      "NOA": 36590000000.0,
-      "NFO": -9959000000.0,
+      "OO": 30863000000.0,
+      "FO": 33537000000.0,
+      "NOA": 68651000000.0,
+      "NFO": 22102000000.0,
       "equity_check": 419000000.0
     },
     "net_debt_detail": {
       "fy": 2025,
-      "lt_debt": "N/D",
-      "st_debt": 1476000000.0,
+      "lt_debt": 27935000000.0,
+      "st_debt": 5602000000.0,
       "finance_leases": 0.0,
       "cash": 11435000000.0,
       "st_investments": "N/D",
       "st_investments_deducted": false,
-      "net_debt": "N/D"
+      "net_debt": 22102000000.0
+    },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false
     },
     "tax_detail": {
       "rate": 0.145854,
@@ -527,21 +646,55 @@
         "2025": 7818000000.0
       },
       "st_debt": {
-        "2017": 1051000000.0,
-        "2018": 3891000000.0,
-        "2019": 2721000000.0,
-        "2020": 3248000000.0,
-        "2021": 3520000000.0,
-        "2022": 3104000000.0,
-        "2023": 2815000000.0,
-        "2024": 3998000000.0,
-        "2025": 1476000000.0
+        "2017": 5308000000.0,
+        "2018": 9678000000.0,
+        "2019": 7031000000.0,
+        "2020": 9785000000.0,
+        "2021": 6295000000.0,
+        "2022": 5931000000.0,
+        "2023": 6175000000.0,
+        "2024": 8232000000.0,
+        "2025": 5602000000.0
       },
       "dep_amort": {
         "2021": 1208000000.0,
         "2022": 1163000000.0,
         "2024": 885000000.0,
         "2025": 951000000.0
+      },
+      "revenue": {
+        "2016": 49436000000.0,
+        "2017": 43404000000.0,
+        "2018": 46099000000.0,
+        "2019": 48677000000.0,
+        "2020": 49898000000.0,
+        "2021": 43974000000.0,
+        "2022": 43461000000.0,
+        "2023": 46660000000.0,
+        "2024": 51722000000.0,
+        "2025": 56674000000.0
+      },
+      "ar": {
+        "2017": 8600000000.0,
+        "2018": 8727000000.0,
+        "2019": 8301000000.0,
+        "2020": 8217000000.0,
+        "2021": 8005000000.0,
+        "2022": 8066000000.0,
+        "2023": 7107000000.0,
+        "2024": 7423000000.0,
+        "2025": 8937000000.0
+      },
+      "lt_debt": {
+        "2017": 23224000000.0,
+        "2018": 22470000000.0,
+        "2019": 20353000000.0,
+        "2020": 26259000000.0,
+        "2021": 22902000000.0,
+        "2022": 20244000000.0,
+        "2023": 18436000000.0,
+        "2024": 21366000000.0,
+        "2025": 27935000000.0
       },
       "shares_diluted": {
         "2016": 2397142857.142857,
@@ -818,13 +971,13 @@
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1114448/000111444826000004/"
       },
       "st_debt": {
-        "value": 1476000000.0,
+        "value": 5602000000.0,
         "fiscal_year": 2025,
         "end_date": "2025-12-31",
         "accession": "0001114448-26-000004",
         "filing_form": "20-F",
-        "xbrl_tag": "ShorttermBorrowings+CurrentPortionOfLongtermBorrowings",
-        "unit": "",
+        "xbrl_tag": "OtherCurrentFinancialLiabilities",
+        "unit": "USD",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1114448/000111444826000004/"
       },
       "dep_amort": {
@@ -835,6 +988,36 @@
         "filing_form": "20-F",
         "xbrl_tag": "DepreciationPropertyPlantAndEquipment",
         "unit": "",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1114448/000111444826000004/"
+      },
+      "revenue": {
+        "value": 56674000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0001114448-26-000004",
+        "filing_form": "20-F",
+        "xbrl_tag": "RevenueFromSaleOfGoods+OtherRevenue",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1114448/000111444826000004/"
+      },
+      "ar": {
+        "value": 8937000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0001114448-26-000004",
+        "filing_form": "20-F",
+        "xbrl_tag": "CurrentTradeReceivables",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1114448/000111444826000004/"
+      },
+      "lt_debt": {
+        "value": 27935000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0001114448-26-000004",
+        "filing_form": "20-F",
+        "xbrl_tag": "Borrowings-CurrentPortionOfLongtermBorrowings",
+        "unit": "USD",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1114448/000111444826000004/"
       },
       "shares_diluted": {
@@ -855,9 +1038,9 @@
     "listing_currency": "CHF",
     "reporting_currency": "USD",
     "price_listing": 129.6,
-    "price_in_reporting_currency": 149.58275413513184,
+    "price_in_reporting_currency": 149.67259311676025,
     "price_date": "2026-12-22",
-    "fx_listing_to_reporting": 1.1541879177093506,
+    "fx_listing_to_reporting": 1.1548811197280884,
     "adr_ratio": 1.0,
     "quote_ticker": "NOVN.SW",
     "fiscal_year_end": "2025-12-31",
@@ -870,15 +1053,7 @@
     "reason": "foreign private issuers file no 10-Q"
   },
   "missing_reasons": {
-    "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth needs two fiscal years of accounts: only one could be read.",
-    "bloc_A_verdict.SGR.sgr": "Sustainable growth needs two fiscal years of accounts: only one could be read.",
-    "bloc_A_verdict.SGR.rr": "Sustainable growth needs two fiscal years of accounts: only one could be read.",
-    "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth needs two fiscal years of accounts: only one could be read.",
-    "bloc_E_health.lt_debt_payback.years": "The debt payback time needs long-term debt: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
-    "bloc_E_health.lt_debt_payback.passes": "The debt payback time needs long-term debt: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
-    "bloc_E_health.ccc.dso": "Days of sales outstanding needs accounts receivable and revenue: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
-    "bloc_E_health.ccc.ccc": "The cash conversion cycle needs accounts receivable and revenue: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
-    "bloc_H_sensitivity.matrix": "The table needs revenue, equity and a share count: one of them is absent from the last fiscal year.",
+    "bloc_A_verdict.SGR.nm_reason": "Not applicable: sustainable growth is meaningful for this fiscal year.",
     "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
     "bloc_I_macro.geographic_exposure.us_pct": "Head office: Switzerland. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
     "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: Switzerland. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
@@ -887,6 +1062,20 @@
     "drill_down.net_debt_detail.st_investments": "Short-term investments are not filed for fiscal year 2025 under the lines SAINHE reads: nothing is deducted from the debt."
   },
   "rival_checks": [
+    {
+      "field": "revenue",
+      "fiscal_end": "2025-12-31",
+      "xbrl": 56674000000.0,
+      "xbrl_tag": "RevenueFromSaleOfGoods+OtherRevenue",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1114448/000111444826000004/",
+      "second_source": "yfinance income_stmt",
+      "second_source_row": "Gross Profit + Cost Of Revenue",
+      "second_source_period": "2025-12-31",
+      "second_value": 56674000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
     {
       "field": "net_income",
       "fiscal_end": "2025-12-31",
@@ -930,6 +1119,19 @@
       "status": "ok"
     },
     {
+      "field": "total_debt",
+      "fiscal_end": "2025-12-31",
+      "xbrl": 33537000000.0,
+      "xbrl_tag": "Borrowings-CurrentPortionOfLongtermBorrowings + OtherCurrentFinancialLiabilities",
+      "second_source": "yfinance balance_sheet",
+      "second_source_row": "Long Term Debt + Current Debt",
+      "second_source_period": "2025-12-31",
+      "second_value": 33456000000.0,
+      "gap_pct": 0.24,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
       "check": "assets = liabilities + equity",
       "year": "2023",
       "lhs": 99945000000.0,
@@ -939,6 +1141,17 @@
       "status": "ok",
       "note": "gap up to the tolerance = minority interests and mezzanine items",
       "field": "assets = liabilities + equity"
+    },
+    {
+      "check": "gross profit = revenue − cost of revenue",
+      "year": "2023",
+      "lhs": 34188000000.0,
+      "rhs": 34188000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 2.0,
+      "status": "ok",
+      "note": "",
+      "field": "gross profit = revenue − cost of revenue"
     },
     {
       "check": "cash ≤ current assets ≤ total assets",
@@ -963,6 +1176,17 @@
       "field": "assets = liabilities + equity"
     },
     {
+      "check": "gross profit = revenue − cost of revenue",
+      "year": "2024",
+      "lhs": 38895000000.0,
+      "rhs": 38895000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 2.0,
+      "status": "ok",
+      "note": "",
+      "field": "gross profit = revenue − cost of revenue"
+    },
+    {
       "check": "cash ≤ current assets ≤ total assets",
       "year": "2024",
       "lhs": 11459000000.0,
@@ -983,6 +1207,17 @@
       "status": "ok",
       "note": "gap up to the tolerance = minority interests and mezzanine items",
       "field": "assets = liabilities + equity"
+    },
+    {
+      "check": "gross profit = revenue − cost of revenue",
+      "year": "2025",
+      "lhs": 42975000000.0,
+      "rhs": 42975000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 2.0,
+      "status": "ok",
+      "note": "",
+      "field": "gross profit = revenue − cost of revenue"
     },
     {
       "check": "cash ≤ current assets ≤ total assets",

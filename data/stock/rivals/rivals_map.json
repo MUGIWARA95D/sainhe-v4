@@ -21,16 +21,16 @@
     "currency_rate_gap": 0.01
   },
   "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security.",
-  "seconds": 1049,
+  "seconds": 6,
   "rows": [
     {
       "ticker": "AMD",
       "price": 475.64,
-      "epv_per_share": 21.042746,
+      "epv_per_share": 21.715118,
       "re_per_share": 23.144749,
-      "epv_vs_price_pct": -0.9558,
+      "epv_vs_price_pct": -0.9543,
       "no_growth_multiple": 8.66,
-      "implied_growth": 0.108094,
+      "implied_growth": 0.108083,
       "sgr": -0.003305,
       "implied_minus_sustainable_pts": "N/D",
       "roic_years_above_wacc": "3/7",
@@ -52,24 +52,26 @@
       "sgr_nm_reason": "negative_net_reinvestment",
       "sgr_rr": -0.059583,
       "rdcf": {
-        "ev": 770817040000.0,
+        "ev": 769717040000.0,
         "fcf_adj": 5097000000.0,
         "market_cap": 778147040000.0,
         "net_debt": -7330000000.0,
+        "stakes": 1100000000.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 3127438590.0,
         "net_debt": -7330000000.0,
-        "shares": 1636000014.3995593
+        "stakes": 1100000000.0,
+        "shares": 1636000004.7949853
       },
       "common_rate": {
         "wacc": 0.115421,
         "no_growth_multiple": 8.66,
-        "epv_per_share": 21.04274,
-        "epv_vs_price_pct": -0.9558,
-        "implied_growth": 0.108094,
+        "epv_per_share": 21.715112,
+        "epv_vs_price_pct": -0.9543,
+        "implied_growth": 0.108083,
         "implied_minus_sustainable_pts": "N/D"
       },
       "flags": [
@@ -106,7 +108,7 @@
       "status": "ok",
       "status_note": null,
       "as_of": "2026-12-23",
-      "implied_minus_risk_free": 0.057984,
+      "implied_minus_risk_free": 0.057973,
       "price_listing": 475.64,
       "listing_currency": "USD",
       "price_date": "2026-12-22",
@@ -301,274 +303,6 @@
       }
     },
     {
-      "ticker": "GOOGL",
-      "price": 289.92,
-      "epv_per_share": "N/D",
-      "re_per_share": 176.055646,
-      "epv_vs_price_pct": "N/D",
-      "no_growth_multiple": "N/D",
-      "implied_growth": "N/D",
-      "sgr": "N/D",
-      "implied_minus_sustainable_pts": "N/D",
-      "roic_years_above_wacc": "N/D",
-      "roic_by_year": {
-        "2016": "N/D",
-        "2017": "N/D",
-        "2018": "N/D",
-        "2019": "N/D",
-        "2020": "N/D",
-        "2021": "N/D",
-        "2022": "N/D",
-        "2023": "N/D",
-        "2024": "N/D",
-        "2025": "N/D"
-      },
-      "roic_nm_years": [],
-      "wacc": "N/D",
-      "rf": 0.05011,
-      "rf_currency": "USD",
-      "rf_proxy": false,
-      "sgr_status": "N/D",
-      "sgr_nm_reason": null,
-      "sgr_rr": "N/D",
-      "rdcf": {},
-      "epv_inputs": {},
-      "common_rate": "N/D",
-      "flags": [
-        {
-          "id": "sbc_15pct_fcf",
-          "severity": "medium"
-        }
-      ],
-      "n_flags": 1,
-      "currency": "USD",
-      "source": "SEC EDGAR 10-K",
-      "fiscal_year_end": "2025-12-31",
-      "stale_financials": false,
-      "name": "Alphabet",
-      "rival_of": [
-        "MSFT"
-      ],
-      "status": "ok",
-      "status_note": null,
-      "as_of": "2026-12-23",
-      "implied_minus_risk_free": "N/D",
-      "price_listing": 289.92,
-      "listing_currency": "USD",
-      "price_date": "2026-12-22",
-      "quote_ticker": "GOOGL",
-      "adr_ratio": 1.0,
-      "accounts": {
-        "revenue": 402836000000.0,
-        "net_income": 132170000000.0,
-        "operating_margin": 0.320326,
-        "net_margin": 0.328099,
-        "total_debt": "N/D",
-        "cash": 30708000000.0,
-        "net_debt": "N/D",
-        "net_debt_ebitda": "N/D",
-        "equity": 415265000000.0,
-        "leases_in_debt": false
-      },
-      "checks": [
-        {
-          "field": "revenue",
-          "fiscal_end": "2025-12-31",
-          "xbrl": 402836000000.0,
-          "xbrl_tag": "Revenues",
-          "filing_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/",
-          "second_source": "yfinance income_stmt",
-          "second_source_row": "Gross Profit + Cost Of Revenue",
-          "second_source_period": "2025-12-31",
-          "second_value": 402836000000.0,
-          "gap_pct": 0.0,
-          "tolerance_pct": 3.0,
-          "status": "ok"
-        },
-        {
-          "field": "net_income",
-          "fiscal_end": "2025-12-31",
-          "xbrl": 132170000000.0,
-          "xbrl_tag": "NetIncomeLoss",
-          "filing_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/",
-          "second_source": "yfinance income_stmt",
-          "second_source_row": "Net Income Common Stockholders",
-          "second_source_period": "2025-12-31",
-          "second_value": 132170000000.0,
-          "gap_pct": 0.0,
-          "tolerance_pct": 3.0,
-          "status": "ok"
-        },
-        {
-          "field": "total_assets",
-          "fiscal_end": "2025-12-31",
-          "xbrl": 595281000000.0,
-          "xbrl_tag": "Assets",
-          "filing_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/",
-          "second_source": "yfinance balance_sheet",
-          "second_source_row": "Total Assets",
-          "second_source_period": "2025-12-31",
-          "second_value": 595281000000.0,
-          "gap_pct": 0.0,
-          "tolerance_pct": 3.0,
-          "status": "ok"
-        },
-        {
-          "field": "cash",
-          "fiscal_end": "2025-12-31",
-          "xbrl": 30708000000.0,
-          "xbrl_tag": "CashAndCashEquivalentsAtCarryingValue",
-          "filing_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/",
-          "second_source": "yfinance balance_sheet",
-          "second_source_row": "Cash And Cash Equivalents",
-          "second_source_period": "2025-12-31",
-          "second_value": 30708000000.0,
-          "gap_pct": 0.0,
-          "tolerance_pct": 3.0,
-          "status": "ok"
-        },
-        {
-          "field": "total_debt",
-          "fiscal_end": "2025-12-31",
-          "xbrl": 48543000000.0,
-          "xbrl_tag": "LongTermDebtNoncurrent + CommercialPaper+LongTermDebtCurrent",
-          "second_source": "yfinance balance_sheet",
-          "second_source_row": "Long Term Debt + Current Debt",
-          "second_source_period": "2025-12-31",
-          "second_value": 46547000000.0,
-          "gap_pct": 4.29,
-          "tolerance_pct": 3.0,
-          "status": "gap"
-        },
-        {
-          "check": "assets = liabilities + equity",
-          "year": "2023",
-          "lhs": 402392000000.0,
-          "rhs": 402392000000.0,
-          "gap_pct": 0.0,
-          "tolerance_pct": 10.0,
-          "status": "ok",
-          "note": "gap up to the tolerance = minority interests and mezzanine items",
-          "field": "assets = liabilities + equity"
-        },
-        {
-          "check": "net income ≈ diluted EPS × diluted shares",
-          "year": "2023",
-          "lhs": 73787600000.0,
-          "rhs": 73795000000.0,
-          "gap_pct": 0.01,
-          "tolerance_pct": 5.0,
-          "status": "ok",
-          "note": "",
-          "field": "net income ≈ diluted EPS × diluted shares"
-        },
-        {
-          "check": "cash ≤ current assets ≤ total assets",
-          "year": "2023",
-          "lhs": 24048000000.0,
-          "rhs": 402392000000.0,
-          "gap_pct": 0.0,
-          "tolerance_pct": 0.0,
-          "status": "ok",
-          "note": "",
-          "field": "cash ≤ current assets ≤ total assets"
-        },
-        {
-          "check": "assets = liabilities + equity",
-          "year": "2024",
-          "lhs": 450256000000.0,
-          "rhs": 450256000000.0,
-          "gap_pct": 0.0,
-          "tolerance_pct": 10.0,
-          "status": "ok",
-          "note": "gap up to the tolerance = minority interests and mezzanine items",
-          "field": "assets = liabilities + equity"
-        },
-        {
-          "check": "net income ≈ diluted EPS × diluted shares",
-          "year": "2024",
-          "lhs": 100073879999.99998,
-          "rhs": 100118000000.0,
-          "gap_pct": 0.04,
-          "tolerance_pct": 5.0,
-          "status": "ok",
-          "note": "",
-          "field": "net income ≈ diluted EPS × diluted shares"
-        },
-        {
-          "check": "cash ≤ current assets ≤ total assets",
-          "year": "2024",
-          "lhs": 23466000000.0,
-          "rhs": 450256000000.0,
-          "gap_pct": 0.0,
-          "tolerance_pct": 0.0,
-          "status": "ok",
-          "note": "",
-          "field": "cash ≤ current assets ≤ total assets"
-        },
-        {
-          "check": "assets = liabilities + equity",
-          "year": "2025",
-          "lhs": 595281000000.0,
-          "rhs": 595281000000.0,
-          "gap_pct": 0.0,
-          "tolerance_pct": 10.0,
-          "status": "ok",
-          "note": "gap up to the tolerance = minority interests and mezzanine items",
-          "field": "assets = liabilities + equity"
-        },
-        {
-          "check": "net income ≈ diluted EPS × diluted shares",
-          "year": "2025",
-          "lhs": 132206300000.0,
-          "rhs": 132170000000.0,
-          "gap_pct": 0.03,
-          "tolerance_pct": 5.0,
-          "status": "ok",
-          "note": "",
-          "field": "net income ≈ diluted EPS × diluted shares"
-        },
-        {
-          "check": "cash ≤ current assets ≤ total assets",
-          "year": "2025",
-          "lhs": 30708000000.0,
-          "rhs": 595281000000.0,
-          "gap_pct": 0.0,
-          "tolerance_pct": 0.0,
-          "status": "ok",
-          "note": "",
-          "field": "cash ≤ current assets ≤ total assets"
-        }
-      ],
-      "filing_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/",
-      "reasons": {
-        "implied_growth": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-        "implied_minus_risk_free": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-        "implied_minus_sustainable_pts": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-        "sgr": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-        "roic_years_above_wacc": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-        "roic_by_year": {
-          "2016": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-          "2017": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-          "2018": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-          "2019": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-          "2020": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-          "2021": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-          "2022": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-          "2023": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-          "2024": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-          "2025": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)"
-        },
-        "epv_per_share": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-        "epv_vs_price_pct": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-        "accounts.net_debt": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-        "accounts.net_debt_ebitda": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-        "wacc": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-        "no_growth_multiple": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)",
-        "accounts.total_debt": "not shown, two sources disagree: total debt is 48,543,000,000 in the filing and 46,547,000,000 at Yahoo Finance (4.29% apart, year ended 2025-12-31)"
-      }
-    },
-    {
       "ticker": "AMAT",
       "price": 299.945,
       "epv_per_share": 113.293619,
@@ -603,12 +337,14 @@
         "fcf_adj": 5477000000.0,
         "market_cap": 239656055000.0,
         "net_debt": -1607000000.0,
+        "stakes": 0.0,
         "fiscal_year": 2026,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 9694517148.0,
         "net_debt": -1607000000.0,
+        "stakes": 0.0,
         "shares": 798999997.552699
       },
       "common_rate": {
@@ -795,11 +531,11 @@
     {
       "ticker": "MDT",
       "price": 93.1,
-      "epv_per_share": 45.72559,
-      "re_per_share": 48.868128,
-      "epv_vs_price_pct": -0.5089,
+      "epv_per_share": 46.264374,
+      "re_per_share": 48.868133,
+      "epv_vs_price_pct": -0.5031,
       "no_growth_multiple": 15.23,
-      "implied_growth": 0.028794,
+      "implied_growth": 0.028635,
       "sgr": -0.009472,
       "implied_minus_sustainable_pts": "N/D",
       "roic_years_above_wacc": "5/10",
@@ -824,24 +560,26 @@
       "sgr_nm_reason": "negative_net_reinvestment",
       "sgr_rr": -0.126718,
       "rdcf": {
-        "ev": 138663110000.0,
+        "ev": 138047110000.0,
         "fcf_adj": 4969000000.0,
         "market_cap": 119922110000.0,
         "net_debt": 18741000000.0,
+        "stakes": 616000000.0,
         "fiscal_year": 2026,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 5097929633.0,
         "net_debt": 18741000000.0,
-        "shares": 1288100010.4384105
+        "stakes": 694000000.0,
+        "shares": 1288100002.8485007
       },
       "common_rate": {
         "wacc": 0.065661,
         "no_growth_multiple": 15.23,
-        "epv_per_share": 45.7256,
-        "epv_vs_price_pct": -0.5089,
-        "implied_growth": 0.028794,
+        "epv_per_share": 46.264379,
+        "epv_vs_price_pct": -0.5031,
+        "implied_growth": 0.028635,
         "implied_minus_sustainable_pts": "N/D"
       },
       "flags": [
@@ -866,7 +604,7 @@
       "status": "ok",
       "status_note": null,
       "as_of": "2026-12-23",
-      "implied_minus_risk_free": -0.021316,
+      "implied_minus_risk_free": -0.021475,
       "price_listing": 93.1,
       "listing_currency": "USD",
       "price_date": "2026-12-22",
@@ -1092,12 +830,14 @@
         "fcf_adj": 216000000.0,
         "market_cap": 13328340000.0,
         "net_debt": null,
+        "stakes": 0.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": null,
         "net_debt": null,
+        "stakes": 0.0,
         "shares": null
       },
       "common_rate": {
@@ -1373,7 +1113,7 @@
       "ticker": "CVX",
       "price": 208.29,
       "epv_per_share": "N/D",
-      "re_per_share": 86.85555,
+      "re_per_share": 86.855533,
       "epv_vs_price_pct": "N/D",
       "no_growth_multiple": "N/D",
       "implied_growth": "N/D",
@@ -1935,12 +1675,14 @@
         "fcf_adj": null,
         "market_cap": 14886900000.0,
         "net_debt": null,
+        "stakes": 0.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": null,
         "net_debt": null,
+        "stakes": 0.0,
         "shares": null
       },
       "common_rate": {
@@ -2124,9 +1866,9 @@
     {
       "ticker": "PEP",
       "price": 139.21,
-      "epv_per_share": 91.486856,
-      "re_per_share": 104.236783,
-      "epv_vs_price_pct": -0.3428,
+      "epv_per_share": 92.971229,
+      "re_per_share": 104.236819,
+      "epv_vs_price_pct": -0.3322,
       "no_growth_multiple": 16.35,
       "implied_growth": 0.028254,
       "sgr": 0.013254,
@@ -2157,19 +1899,21 @@
         "fcf_adj": 7384000000.0,
         "market_cap": 191135330000.0,
         "net_debt": 39652000000.0,
+        "stakes": 0.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 10106389902.0,
         "net_debt": 39652000000.0,
-        "shares": 1372999992.5975206
+        "stakes": 2038000000.0,
+        "shares": 1372999994.8929682
       },
       "common_rate": {
         "wacc": 0.061153,
         "no_growth_multiple": 16.35,
-        "epv_per_share": 91.487261,
-        "epv_vs_price_pct": -0.3428,
+        "epv_per_share": 92.971601,
+        "epv_vs_price_pct": -0.3321,
         "implied_growth": 0.028254,
         "implied_minus_sustainable_pts": 0.015
       },
@@ -2439,18 +2183,20 @@
         "fcf_adj": null,
         "market_cap": 6946275324.99,
         "net_debt": -167270000.0,
+        "stakes": 0.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": -125522594.232,
         "net_debt": -167270000.0,
-        "shares": 170126745.0285877
+        "stakes": 0.0,
+        "shares": 170126756.80475557
       },
       "common_rate": {
         "wacc": 0.094073,
         "no_growth_multiple": 10.63,
-        "epv_per_share": -6.85983,
+        "epv_per_share": -6.859829,
         "epv_vs_price_pct": -1.168,
         "implied_growth": "N/D",
         "implied_minus_sustainable_pts": "N/D"
@@ -2679,44 +2425,56 @@
     },
     {
       "ticker": "NOVN.SW",
-      "price": 149.582754,
-      "epv_per_share": "N/D",
-      "re_per_share": 97.325483,
-      "epv_vs_price_pct": "N/D",
-      "no_growth_multiple": 13.09,
-      "implied_growth": "N/D",
-      "sgr": "N/D",
-      "implied_minus_sustainable_pts": "N/D",
-      "roic_years_above_wacc": "N/D",
-      "roic_by_year": {},
+      "price": 149.672593,
+      "epv_per_share": 100.522611,
+      "re_per_share": 166.082509,
+      "epv_vs_price_pct": -0.3284,
+      "no_growth_multiple": 14.51,
+      "implied_growth": 0.015678,
+      "sgr": 0.040641,
+      "implied_minus_sustainable_pts": -0.024963,
+      "roic_years_above_wacc": "9/9",
+      "roic_by_year": {
+        "2017": 0.0764,
+        "2018": 0.0783,
+        "2019": 0.1012,
+        "2020": 0.1,
+        "2021": 0.1112,
+        "2022": 0.0859,
+        "2023": 0.1586,
+        "2024": 0.2047,
+        "2025": 0.2209
+      },
       "roic_nm_years": [],
-      "wacc": 0.076419,
+      "wacc": 0.068908,
       "rf": 0.05011,
       "rf_currency": "USD",
       "rf_proxy": false,
-      "sgr_status": "N/D",
-      "sgr_nm_reason": null,
-      "sgr_rr": "N/D",
+      "sgr_status": "ok",
+      "sgr_nm_reason": "N/D",
+      "sgr_rr": 0.184001,
       "rdcf": {
-        "ev": null,
-        "fcf_adj": null,
-        "market_cap": 292554578157.43823,
-        "net_debt": null,
+        "ev": 314832285614.6539,
+        "fcf_adj": 16500000000.0,
+        "market_cap": 292730285614.6539,
+        "net_debt": 22102000000.0,
+        "stakes": 0.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 15070552024.0,
-        "net_debt": null,
-        "shares": null
+        "net_debt": 22102000000.0,
+        "stakes": 0.0,
+        "shares": 1955804202.9716716
       },
       "common_rate": {
-        "wacc": 0.076419,
-        "no_growth_multiple": 13.09,
-        "epv_per_share": "N/D",
-        "epv_vs_price_pct": "N/D",
-        "implied_growth": "N/D",
-        "implied_minus_sustainable_pts": "N/D"
+        "wacc": 0.068908,
+        "no_growth_multiple": 14.51,
+        "epv_per_share": 100.52305,
+        "epv_vs_price_pct": -0.3284,
+        "implied_growth": 0.015678,
+        "implied_minus_sustainable_pts": -0.024963
       },
       "flags": [],
       "n_flags": 0,
@@ -2731,25 +2489,39 @@
       "status": "ok",
       "status_note": null,
       "as_of": "2026-12-23",
-      "implied_minus_risk_free": "N/D",
+      "implied_minus_risk_free": -0.034432,
       "price_listing": 129.6,
       "listing_currency": "CHF",
       "price_date": "2026-12-22",
       "quote_ticker": "NOVN.SW",
       "adr_ratio": 1.0,
       "accounts": {
-        "revenue": "N/D",
+        "revenue": 56674000000.0,
         "net_income": 13984000000.0,
-        "operating_margin": "N/D",
-        "net_margin": "N/D",
-        "total_debt": "N/D",
+        "operating_margin": 0.311324,
+        "net_margin": 0.246745,
+        "total_debt": 33537000000.0,
         "cash": 11435000000.0,
-        "net_debt": "N/D",
-        "net_debt_ebitda": "N/D",
+        "net_debt": 22102000000.0,
+        "net_debt_ebitda": 1.188599,
         "equity": 46130000000.0,
-        "leases_in_debt": null
+        "leases_in_debt": false
       },
       "checks": [
+        {
+          "field": "revenue",
+          "fiscal_end": "2025-12-31",
+          "xbrl": 56674000000.0,
+          "xbrl_tag": "RevenueFromSaleOfGoods+OtherRevenue",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/1114448/000111444826000004/",
+          "second_source": "yfinance income_stmt",
+          "second_source_row": "Gross Profit + Cost Of Revenue",
+          "second_source_period": "2025-12-31",
+          "second_value": 56674000000.0,
+          "gap_pct": 0.0,
+          "tolerance_pct": 3.0,
+          "status": "ok"
+        },
         {
           "field": "net_income",
           "fiscal_end": "2025-12-31",
@@ -2793,6 +2565,19 @@
           "status": "ok"
         },
         {
+          "field": "total_debt",
+          "fiscal_end": "2025-12-31",
+          "xbrl": 33537000000.0,
+          "xbrl_tag": "Borrowings-CurrentPortionOfLongtermBorrowings + OtherCurrentFinancialLiabilities",
+          "second_source": "yfinance balance_sheet",
+          "second_source_row": "Long Term Debt + Current Debt",
+          "second_source_period": "2025-12-31",
+          "second_value": 33456000000.0,
+          "gap_pct": 0.24,
+          "tolerance_pct": 3.0,
+          "status": "ok"
+        },
+        {
           "check": "assets = liabilities + equity",
           "year": "2023",
           "lhs": 99945000000.0,
@@ -2802,6 +2587,17 @@
           "status": "ok",
           "note": "gap up to the tolerance = minority interests and mezzanine items",
           "field": "assets = liabilities + equity"
+        },
+        {
+          "check": "gross profit = revenue − cost of revenue",
+          "year": "2023",
+          "lhs": 34188000000.0,
+          "rhs": 34188000000.0,
+          "gap_pct": 0.0,
+          "tolerance_pct": 2.0,
+          "status": "ok",
+          "note": "",
+          "field": "gross profit = revenue − cost of revenue"
         },
         {
           "check": "cash ≤ current assets ≤ total assets",
@@ -2826,6 +2622,17 @@
           "field": "assets = liabilities + equity"
         },
         {
+          "check": "gross profit = revenue − cost of revenue",
+          "year": "2024",
+          "lhs": 38895000000.0,
+          "rhs": 38895000000.0,
+          "gap_pct": 0.0,
+          "tolerance_pct": 2.0,
+          "status": "ok",
+          "note": "",
+          "field": "gross profit = revenue − cost of revenue"
+        },
+        {
           "check": "cash ≤ current assets ≤ total assets",
           "year": "2024",
           "lhs": 11459000000.0,
@@ -2848,6 +2655,17 @@
           "field": "assets = liabilities + equity"
         },
         {
+          "check": "gross profit = revenue − cost of revenue",
+          "year": "2025",
+          "lhs": 42975000000.0,
+          "rhs": 42975000000.0,
+          "gap_pct": 0.0,
+          "tolerance_pct": 2.0,
+          "status": "ok",
+          "note": "",
+          "field": "gross profit = revenue − cost of revenue"
+        },
+        {
           "check": "cash ≤ current assets ≤ total assets",
           "year": "2025",
           "lhs": 11435000000.0,
@@ -2859,22 +2677,8 @@
           "field": "cash ≤ current assets ≤ total assets"
         }
       ],
-      "filing_url": null,
-      "reasons": {
-        "implied_growth": "long-term debt not found in the tagged part of the report for fiscal 2025",
-        "implied_minus_risk_free": "long-term debt not found in the tagged part of the report for fiscal 2025",
-        "sgr": "long-term debt not found in the tagged part of the report for fiscal 2025",
-        "implied_minus_sustainable_pts": "long-term debt not found in the tagged part of the report for fiscal 2025",
-        "epv_per_share": "long-term debt not found in the tagged part of the report for fiscal 2025",
-        "epv_vs_price_pct": "long-term debt not found in the tagged part of the report for fiscal 2025",
-        "roic_years_above_wacc": "long-term debt not found in the tagged part of the report for fiscal 2025",
-        "accounts.revenue": "revenue not found in the tagged part of the report for fiscal 2025",
-        "accounts.operating_margin": "revenue not found in the tagged part of the report for fiscal 2025",
-        "accounts.net_margin": "revenue not found in the tagged part of the report for fiscal 2025",
-        "accounts.total_debt": "long-term debt not found in the tagged part of the report for fiscal 2025",
-        "accounts.net_debt": "long-term debt not found in the tagged part of the report for fiscal 2025",
-        "accounts.net_debt_ebitda": "long-term debt not found in the tagged part of the report for fiscal 2025"
-      }
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1114448/000111444826000004/",
+      "reasons": {}
     },
     {
       "ticker": "CCJ",
@@ -2908,12 +2712,14 @@
         "fcf_adj": 1065751000.0,
         "market_cap": 41862677311.40513,
         "net_debt": -118512000.0,
+        "stakes": 0.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 468852671.154,
         "net_debt": -118512000.0,
+        "stakes": 0.0,
         "shares": 436723698.0733984
       },
       "common_rate": {
@@ -3135,12 +2941,14 @@
         "fcf_adj": 33161999000000.0,
         "market_cap": 1198736568950400.0,
         "net_debt": -105449916000000.0,
+        "stakes": 0.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 39834399805161.0,
         "net_debt": -105449916000000.0,
+        "stakes": 0.0,
         "shares": 6630180138.010502
       },
       "common_rate": {
@@ -3322,12 +3130,14 @@
         "fcf_adj": 5930000000.0,
         "market_cap": 1132400508994.0,
         "net_debt": 45644000000.0,
+        "stakes": 0.0,
         "fiscal_year": 2026,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 34916870937.0,
         "net_debt": 45644000000.0,
+        "stakes": 0.0,
         "shares": 259367959.05082884
       },
       "common_rate": {
@@ -3513,12 +3323,14 @@
         "fcf_adj": 39865000000.0,
         "market_cap": 477587348666.0,
         "net_debt": 456334000000.0,
+        "stakes": 0.0,
         "fiscal_year": 2026,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 15861428126.0,
         "net_debt": 456334000000.0,
+        "stakes": 0.0,
         "shares": 287442928.37333983
       },
       "common_rate": {
@@ -3710,12 +3522,14 @@
         "fcf_adj": 236702000000.0,
         "market_cap": 5522829801354.0,
         "net_debt": 901330000000.0,
+        "stakes": 0.0,
         "fiscal_year": 2026,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 413565985894.0,
         "net_debt": 901330000000.0,
+        "stakes": 0.0,
         "shares": 901098026.054469
       },
       "common_rate": {
@@ -3899,12 +3713,14 @@
         "fcf_adj": 39737450000.0,
         "market_cap": 440973459593.25397,
         "net_debt": -19457135000.0,
+        "stakes": 0.0,
         "fiscal_year": 2025,
         "fcf_basis": "median_5y"
       },
       "epv_inputs": {
         "nopat": 34127346334.758,
         "net_debt": -19457135000.0,
+        "stakes": 0.0,
         "shares": 9117197560.613686
       },
       "common_rate": {
@@ -4103,12 +3919,14 @@
         "fcf_adj": 7988000000.0,
         "market_cap": 112907604840.9,
         "net_debt": -9849000000.0,
+        "stakes": 0.0,
         "fiscal_year": 2026,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 3950104752.0,
         "net_debt": -9849000000.0,
+        "stakes": 0.0,
         "shares": 850848569.7486823
       },
       "common_rate": {
@@ -4297,12 +4115,14 @@
         "fcf_adj": null,
         "market_cap": 43372710000.0,
         "net_debt": 1880000000.0,
+        "stakes": 0.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 287707777.0,
         "net_debt": 1880000000.0,
+        "stakes": 0.0,
         "shares": 910999942.5273538
       },
       "common_rate": {
@@ -4483,12 +4303,14 @@
         "fcf_adj": 3443000000.0,
         "market_cap": 54465591106.079994,
         "net_debt": null,
+        "stakes": 0.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": null,
         "net_debt": null,
+        "stakes": 0.0,
         "shares": null
       },
       "common_rate": {
@@ -4684,12 +4506,14 @@
         "fcf_adj": 3840000000.0,
         "market_cap": 124794984090.25166,
         "net_debt": -1972000000.0,
+        "stakes": 0.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 3759947104.0000005,
         "net_debt": -1972000000.0,
+        "stakes": 0.0,
         "shares": 8448076520.366837
       },
       "common_rate": {
@@ -4946,12 +4770,14 @@
         "fcf_adj": 2338000000.0,
         "market_cap": 64771058823.5294,
         "net_debt": 3847000000.0,
+        "stakes": 0.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 2446218450.0,
         "net_debt": 3847000000.0,
+        "stakes": 0.0,
         "shares": 3032353017.1328673
       },
       "common_rate": {
@@ -5176,12 +5002,14 @@
         "fcf_adj": 23916000000.0,
         "market_cap": 289169307519.31433,
         "net_debt": 45427000000.0,
+        "stakes": 0.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 20963254413.0,
         "net_debt": 45427000000.0,
+        "stakes": 0.0,
         "shares": 5945666666.471212
       },
       "common_rate": {
@@ -5403,12 +5231,14 @@
         "fcf_adj": 2565100000.0,
         "market_cap": 57732146371.46371,
         "net_debt": 1683000000.0,
+        "stakes": 0.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 1662285781.1999998,
         "net_debt": 1683000000.0,
+        "stakes": 0.0,
         "shares": 205965560.01506785
       },
       "common_rate": {
@@ -5599,12 +5429,14 @@
         "fcf_adj": 14205000000.0,
         "market_cap": 182423696910.0,
         "net_debt": 6842000000.0,
+        "stakes": 0.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 11491502643.0,
         "net_debt": 6842000000.0,
+        "stakes": 0.0,
         "shares": 496391011.2465513
       },
       "common_rate": {
@@ -5634,8 +5466,8 @@
       "rival_of": [
         "RMS.PA"
       ],
-      "status": "kept",
-      "status_note": "figures of 2026-12-23: on 2026-12-23, the time given to the rivals was over before its turn",
+      "status": "ok",
+      "status_note": null,
       "as_of": "2026-12-23",
       "implied_minus_risk_free": -0.036238,
       "price_listing": 367.5,
@@ -5966,8 +5798,8 @@
       "rival_of": [
         "ECL"
       ],
-      "status": "kept",
-      "status_note": "figures of 2026-12-23: on 2026-12-23, the time given to the rivals was over before its turn",
+      "status": "ok",
+      "status_note": null,
       "as_of": "2026-12-23",
       "implied_minus_risk_free": "N/D",
       "price_listing": 35.62,
@@ -6297,12 +6129,14 @@
         "fcf_adj": 2615000000.0,
         "market_cap": 42392246656.76,
         "net_debt": 6910000000.0,
+        "stakes": 0.0,
         "fiscal_year": 2025,
         "fcf_basis": "last_year"
       },
       "epv_inputs": {
         "nopat": 2080955520.0,
         "net_debt": 6910000000.0,
+        "stakes": 0.0,
         "shares": 640172853.8170813
       },
       "common_rate": {
@@ -6336,8 +6170,8 @@
       "rival_of": [
         "NESN.SW"
       ],
-      "status": "kept",
-      "status_note": "figures of 2026-12-23: on 2026-12-23, the time given to the rivals was over before its turn",
+      "status": "ok",
+      "status_note": null,
       "as_of": "2026-12-23",
       "implied_minus_risk_free": -0.040537,
       "price_listing": 66.22,

@@ -2,7 +2,10 @@
 box_01_macro.py — Santé macro : VIX, Yield Curve, ERP, DXY + Global Liquidity Strip.
 """
 
+import json
 import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
 
 from config import VIX_THRESHOLDS, ERP_THRESHOLDS
 
@@ -96,23 +99,23 @@ def _yc_text(spread):
             f"~70% of full inversions preceded a recession.")
 
 
+def _official_dates() -> list[dict]:
+    """The dates to come of data/calendar.json (sainhe_backend/official.py). Missing or unreadable file: no section, nothing invented."""
+    try:
+        events = json.loads((Path(__file__).resolve().parent.parent / "data/calendar.json").read_text(encoding="utf-8"))["events"]
+    except (OSError, ValueError, KeyError):
+        return []
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return [e for e in events if e["date"] >= today]
+
+
 def _cape_text(cape):
-    CAPE_MEAN = 17.0
+    """Facts of the same series (Shiller's workbook, read on 23 Dec 2026): mean 17.8 from 1881 to 2026, peaks 32.6 and 44.2."""
     if cape is None:
         return ""
-    ratio = cape / CAPE_MEAN
-    if cape <= 20:
-        return (f"{cape:.1f} — near long-run mean of {CAPE_MEAN:.0f} (Shiller/Yale, 1881–present). "
-                f"Forward 10-year real returns historically ~8–10% annualised from this level.")
-    if cape <= 25:
-        return (f"{cape:.1f} ({ratio:.1f}× long-run mean of {CAPE_MEAN:.0f}, Shiller/Yale, 1881–present). "
-                f"Modest valuation premium. 10-year forward real returns historically 4–7% from this level.")
-    if cape <= 34:
-        return (f"{cape:.1f} ({ratio:.1f}× the long-run mean of {CAPE_MEAN:.0f}, Shiller/Yale, 1881–present). "
-                f"Elevated valuation. 10-year forward real returns historically compressed to 0–4%.")
-    return (f"{cape:.1f} ({ratio:.1f}× the long-run mean of {CAPE_MEAN:.0f}, Shiller/Yale, 1881–present). "
-            f"Comparable to 1929 peak (33) and dot-com peak 2000 (44). "
-            f"Forward 10-year real returns historically near-zero or negative at this level.")
+    return (f"{cape:.1f}, {cape / 17.8:.1f} times the mean of the series since 1881 (17.8). "
+            f"Its two highest peaks: 32.6 in September 1929 and 44.2 in December 1999. "
+            f"The price is divided by ten years of earnings, corrected for inflation.")
 
 
 def _hy_text(bps, variant="US"):
@@ -540,6 +543,7 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
                 "eur_usd": eur_usd, "eur_text": eur_text,
                 "aud_usd": aud_usd, "aud_text": aud_text,
                 "ts": liq.get("ts"), "date": liq.get("date"),
+                "calendar": _official_dates(),
             },
         },
     }

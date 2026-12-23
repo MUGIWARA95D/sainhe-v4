@@ -68,7 +68,8 @@ ok('stationary and fixed blocks give close medians', Math.abs(Math.log(sb1.final
 
 const pc = C.projectCapped([0.9, 0.05, 0.05, 0.0, 0.0], 0.3);
 ok('capped projection: sums to 1, within [0, cap]', near(pc.reduce((a, b) => a + b, 0), 1, 1e-9) && pc.every(x => x >= -1e-12 && x <= 0.3 + 1e-12));
-const names = lab.holdings.slice(0, 8).map(h => C.refSeries(B, h.t, h.cur || 'USD', 'USD'));
+const names = lab.holdings.filter(h => h.t !== 'GOOGL').slice(0, 8)   // the eight of before 23 Dec 2026: with one more technology share no mix of eight reaches a beta of 0.6
+  .map(h => C.refSeries(B, h.t, h.cur || 'USD', 'USD'));
 const rows = C.aligned(names), m = C.moments(names, rows, C.refSeries(B, 'ACWI', 'USD', 'USD'));
 const eq = names.map(() => 1 / names.length);
 const wS = C.optimize(m, {mode: 'sharpe', rf: 0.04, cap: 0.3}), wV = C.optimize(m, {mode: 'minvol', cap: 0.3});

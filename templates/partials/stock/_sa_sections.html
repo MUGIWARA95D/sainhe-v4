@@ -137,6 +137,7 @@
             <p>ROIC = EBIT × (1 − effective tax rate) / (book equity + net debt); when a year's effective rate is outside 0–60% (tax credit, one-off, loss) the median of the company's normal years is used, or N/D. Goodwill is included, because it sits inside book equity, so companies built by acquisition show lower returns. R&amp;D is expensed as filed and not capitalised, so R&amp;D-heavy companies show higher returns than an economic measure would. Operating leases are excluded from debt; finance leases are included.</p>
             <h4>Net debt</h4>
             <p>Long- and short-term debt + finance leases − cash − short-term investments. Short-term investments are deducted only when reported for that year — under a US GAAP tag, a company-specific XBRL element (NVIDIA since 2026, Deere's long-term debt since 2022), or the Yahoo line for secondary-source companies; otherwise they are not deducted and the audit trail says so. Each component's tag is audited for migrations at every refresh. That can only overstate net debt, never understate it.</p>
+            <p>Holdings in other companies are counted at the amount filed for the same year as the debt. They are added to the no-growth value, because their profit is not in the operating income; where the operating income is derived from pre-tax income (Exxon Mobil, Chevron), companies held by the equity method are already in it and are not added. For implied growth, only shares of unlisted companies are taken off the enterprise value: the dividends of the others are inside the cash flow. Read in accounts filed at the SEC under US rules; not read elsewhere.</p>
             <h4>ROIC above WACC, year by year</h4>
             <p>Each past year is compared with the WACC shown, not with that year's WACC: historical WACCs are not reconstructed. When rates were lower, past spreads were wider than shown. A year is marked n/m when invested capital was below the published share of total assets: ROIC is then the artefact of a near-zero denominator.</p>
           </div>
@@ -192,6 +193,13 @@
           <span class="badge badge-gold">click any figure</span>
         </div>
         <div class="sa-body" id="sa-facts"><div class="sa-loading">Loading…</div></div>
+      </div>
+      <div class="card" style="margin-top:22px">
+        <div class="card-h">
+          <span class="card-t">Filings and holdings</span>
+          <span class="badge badge-gold">as filed at the SEC</span>
+        </div>
+        <div class="sa-body" id="sa-official"><div class="sa-loading">Loading…</div></div>
       </div>
       <div class="card" style="margin-top:22px">
         <div class="card-h">
@@ -337,6 +345,7 @@
             <ul>
               <li><strong>Implied growth</strong>: the perpetual growth g that solves EV = FCF × (1+g) / (WACC − g). FCF is adjusted for stock-based pay; when last year's FCF is negative, the median of the last five years is used if positive, and flagged.</li>
               <li><strong>EPV</strong>: value with zero growth, EBIT × (1 − t) / WACC − net debt.</li>
+              <li><strong>Holdings in other companies</strong>: added to the EPV when they are filed; the shares of unlisted ones are taken off the EV.</li>
               <li><strong>WACC</strong>: risk-free rate of the currency of the accounts (US Treasury, Bund…) + β × equity risk premium (Damodaran's monthly implied ERP, date shown in every audit trail; one mature-market premium for every currency), β measured on five years of weekly returns in USD against the MSCI World and Blume-adjusted. Detailed notes sit under the coverage table.</li>
               <li><strong>Sustainable growth</strong>: ROIC × reinvestment rate, from the accounts only.</li>
               <li><strong>Lab</strong>: daily returns rebalanced to target weights; VaR and CVaR are historical (95 %, one day); Sharpe and Sortino use the 10-year yield of the measuring currency.</li>

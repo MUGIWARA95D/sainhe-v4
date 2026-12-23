@@ -93,14 +93,14 @@ jobs:
     if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/preview' || github.ref == 'refs/heads/night')
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
 
       # Page Stock Analysis : calculs du navigateur testés contre le moteur Python, contrat
       # balisage ↔ script — AVANT toute récupération de données (rien à perdre si ça échoue)
       - name: Front tests (Stock Analysis)
         run: node tests_front/test_calc.js
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6
         with:
           python-version: "3.11"
           cache: pip
@@ -109,7 +109,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Price rules (last session, live bars, orphans)
-        run: python tests/test_fetch_prices.py
+        run: python tests/test_fetch_prices.py && python tests/test_wrong_dates.py && python tests/test_upload_guard.py
 
       - name: Download DB from Google Drive
         run: python scripts/gdrive_sync.py download
@@ -172,7 +172,7 @@ jobs:
         run: node tests_front/test_edge.mjs output
 
       - name: Deploy to Cloudflare Pages (dev preview, or preview.sainhe.pages.dev from the preview branch)
-        uses: cloudflare/wrangler-action@v4
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
@@ -200,7 +200,7 @@ jobs:
 
       - name: Deploy to Cloudflare Pages (main → sainhe.com)
         if: github.ref == 'refs/heads/dev'
-        uses: cloudflare/wrangler-action@v4
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
@@ -226,11 +226,11 @@ jobs:
       (github.event_name == 'repository_dispatch' && github.event.action == 'news')
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
         with:
           ref: dev
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6
         with:
           python-version: "3.11"
           cache: pip
@@ -272,7 +272,7 @@ jobs:
           STOCK_ANALYSIS_LIVE: "true"
 
       - name: Deploy to Cloudflare Pages (dev preview)
-        uses: cloudflare/wrangler-action@v4
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
@@ -291,7 +291,7 @@ jobs:
           GDRIVE_FILE_ID: ${{ secrets.GDRIVE_FILE_ID }}
 
       - name: Deploy to Cloudflare Pages (main → sainhe.com)
-        uses: cloudflare/wrangler-action@v4
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
@@ -318,11 +318,11 @@ jobs:
       (github.event_name == 'repository_dispatch' && github.event.action == 'fx')
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
         with:
           ref: dev
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6
         with:
           python-version: "3.11"
           cache: pip
@@ -348,7 +348,7 @@ jobs:
           STOCK_ANALYSIS_LIVE: "true"
 
       - name: Deploy to Cloudflare Pages (dev preview)
-        uses: cloudflare/wrangler-action@v4
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
@@ -367,7 +367,7 @@ jobs:
           GDRIVE_FILE_ID: ${{ secrets.GDRIVE_FILE_ID }}
 
       - name: Deploy to Cloudflare Pages (main → sainhe.com)
-        uses: cloudflare/wrangler-action@v4
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
@@ -465,11 +465,11 @@ jobs:
     if: needs.market_pause.outputs.skip != 'true'
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
         with:
           ref: dev
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6
         with:
           python-version: "3.11"
           cache: pip
@@ -516,7 +516,7 @@ jobs:
           STOCK_ANALYSIS_LIVE: "true"
 
       - name: Deploy to Cloudflare Pages (dev preview)
-        uses: cloudflare/wrangler-action@v4
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
@@ -535,7 +535,7 @@ jobs:
           GDRIVE_FILE_ID: ${{ secrets.GDRIVE_FILE_ID }}
 
       - name: Deploy to Cloudflare Pages (main → sainhe.com)
-        uses: cloudflare/wrangler-action@v4
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}

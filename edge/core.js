@@ -10,7 +10,9 @@
  *  - every response carries as_of, stale and the disclaimer; daily price series are not served.
  */
 
-export const SERVER = { name: "sainhe", title: "SAINHE — investment-analysis facts", version: "1.0.0" };
+import { norm, plain, findIndicator, findRows, scoreTerm, sections, searchSections, passage } from "./words.js";
+
+export const SERVER = { name: "sainhe", title: "SAINHE — investment-analysis facts", version: "1.1.0" };
 export const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const SITE = "https://sainhe.com";
 const CORS = {
@@ -28,10 +30,10 @@ export function assetStore(env, request) {
   return makeStore(async (path) => {
     const r = await env.ASSETS.fetch(new Request(new URL(path, request.url)));
     if (!r.ok) return null;
-    return r.json();
+    return path.endsWith(".md") ? r.text() : r.json();
   });
 }
-export function makeStore(fetchJSON, ttlMs = 60000) {
+export function makeStore(fetchJSON, ttlMs = 60000) {   // JSON files parsed, the Markdown pages (.md) as text
   return {
     async get(path) {
       const hit = MEMO.get(path);
@@ -84,18 +86,15 @@ function envelope(m, data, { dataset, as_of, stale, now, extra = {} }) {
 }
 
 // ───────────────────────────── resolution helpers ─────────────────────────────
-const norm = (s) => String(s || "").trim().toLowerCase();
 async function resolveTicker(store, q) {
   const list = (await store.get("/data/facts/companies.json")) || { companies: [], out_of_scope: {} };
   const n = norm(q);
   if (!n) throw new UserError("ticker is required", { companies: list.companies.map((c) => c.ticker) });
-  let hit = list.companies.find((c) => norm(c.ticker) === n)
-    || list.companies.find((c) => norm(c.price_listing) === n)
-    || list.companies.find((c) => norm(c.ticker).split(".")[0] === n);
+  let hit = list.companies.find((c) => norm(c.price_listing) === n);
   if (!hit) {
-    const byName = list.companies.filter((c) => norm(c.name).includes(n));
-    if (byName.length === 1) hit = byName[0];
-    else if (byName.length > 1) throw new UserError(`"${q}" matches several companies`, { candidates: byName.map((c) => `${c.ticker} (${c.name})`) });
+    const found = findRows(list.companies, q);
+    if (found.length > 1) throw new UserError(`"${q}" matches several companies`, { candidates: found.map((c) => `${c.ticker} (${c.name})`) });
+    hit = found[0];
   }
   if (!hit) {
     const oos = Object.entries(list.out_of_scope || {}).find(([k]) => norm(k) === n);
@@ -178,22 +177,17 @@ export const ops = {
     const m = await manifest(store);
     const mk = await store.get("/data/facts/market.json");
     const all = [...mk.indicators, ...mk.rates, ...mk.fx, ...mk.indices];
-    const q = norm(args.id);
-    if (!q) {
+    if (!norm(args.id)) {
       return envelope(m, { ids: { indicators: m.indicators, rates: m.rates, fx: m.fx, indices: m.indices },
         hint: "Pass one id, e.g. macro.vix, rate.USD.10y.latest, fx.EUR, index.^GSPC (short forms like vix, us_10y, EUR, ^GSPC work too)." },
         { dataset: "market", now });
     }
-    const f = all.find((x) => norm(x.id) === q)
-      || all.find((x) => ["macro.", "fx.", "index.", "rate."].some((p) => norm(x.id) === p + q))
-      || (q.includes("10y") ? all.find((x) => norm(x.id) === `rate.${q.replace(/[^a-z]/g, "").replace("y", "")}.10y.latest`) : null);
-    if (!f) {
-      const near = all.filter((x) => norm(x.id).includes(q) || norm(x.label).includes(q)).map((x) => x.id).slice(0, 15);
-      throw new UserError(`Unknown indicator "${args.id}"`, near.length ? { did_you_mean: near } : { ids: m.indicators });
-    }
+    const { fact: f, note: read_as, near, absent } = findIndicator(all, args.id);
+    if (absent) { const { error, ...way } = absent; throw new UserError(error, { ...way, ids: m.indicators }); }
+    if (!f) throw new UserError(`Unknown indicator "${args.id}"`, near.length ? { did_you_mean: near } : { ids: m.indicators, indices: m.indices, fx: m.fx });
     const related = f.id.startsWith("rate.") || ["macro.us_10y", "macro.bund_10y"].includes(f.id)
       ? mk.rates.filter((x) => x.id !== f.id).map((x) => ({ id: x.id, display: x.display, as_of: x.as_of })) : undefined;
-    return envelope(m, { fact: f, ...(related ? { related_rates: related,
+    return envelope(m, { fact: f, ...(read_as ? { read_as } : {}), ...(related ? { related_rates: related,
       note: "latest = Dashboard; at_valuation = the rate used in Stock Analysis on its valuation date. Different dates, both true." } : {}) },
     { dataset: "market", as_of: f.as_of, now });
   },
@@ -213,7 +207,10 @@ export const ops = {
     const m = await manifest(store);
     const w = await store.get("/data/facts/watchlist.json");
     let rows = w.rows;
-    if (args.ticker) rows = rows.filter((r) => norm(r.ticker) === norm(args.ticker));
+    if (args.ticker) {
+      rows = findRows(w.rows, args.ticker);
+      if (!rows.length) throw new UserError(`"${args.ticker}" is not in the watchlist.`, { watchlist: w.rows.map((r) => `${r.ticker} (${r.name})`) });
+    }
     return envelope(m, { rows, returns_unit: w.returns_unit, momentum_label_definition: w.momentum_label_definition, note: w.note },
       { dataset: "watchlist", now });
   },
@@ -221,16 +218,47 @@ export const ops = {
   async explain_term(store, args = {}, now = Date.now()) {
     const m = await manifest(store);
     const g = await store.get("/data/facts/glossary.json");
-    const q = norm(args.term);
-    if (!q) return envelope(m, { terms: g.terms.map((t) => ({ term: t.term, name: t.name })) }, { as_of: m.generated, stale: false, now });
-    const score = (t) => (norm(t.term) === q || norm(t.name) === q ? 3
-      : (t.aliases || []).some((a) => norm(a) === q) ? 2
-        : norm(t.name).includes(q) || (t.aliases || []).some((a) => norm(a).includes(q) || q.includes(norm(a))) ? 1 : 0);
-    const hits = g.terms.map((t) => [score(t), t]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]).map(([, t]) => t);
-    if (!hits.length) throw new UserError(`No glossary entry for "${args.term}"`, { terms: g.terms.map((t) => t.term) });
+    if (!norm(args.term)) return envelope(m, { terms: g.terms.map((t) => ({ term: t.term, name: t.name })) }, { as_of: m.generated, stale: false, now });
+    const hits = g.terms.map((t) => [scoreTerm(t, args.term), t]).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]).map(([, t]) => t);
+    if (!hits.length) throw new UserError(`No glossary entry for "${args.term}"`, { terms: g.terms.map((t) => t.term), hint: "The guides may mention it: search_pages." });
     return envelope(m, { term: hits[0], also: hits.slice(1, 4).map((t) => t.term) }, { as_of: m.generated, stale: false, now });
   },
+
+  async get_news(store, args = {}, now = Date.now()) {
+    const m = await manifest(store);
+    const n = await store.get("/data/news.json");
+    if (!n || !n.data) throw new UserError("The headlines are not available on this deployment.");
+    const all = n.data.par_region || {}, names = { GLOBAL: "GLOBAL", WORLD: "GLOBAL", MONDE: "GLOBAL", US: "USA", USA: "USA", EUROPE: "EU", EU: "EU", ASIA: "ASIE", ASIE: "ASIE" };
+    const key = args.region ? names[norm(args.region).toUpperCase()] : null;
+    if (args.region && !all[key]) throw new UserError(`Unknown region "${args.region}"`, { regions: Object.keys(all) });
+    const regions = {};
+    for (const [k, rows] of Object.entries(all)) if (!key || k === key) regions[k] = rows.map((r) => ({ headline: r.titre, link: r.lien, published: r.ts_pub, summary: r.resume || null }));
+    const at = String(n.as_of || "").replace(" UTC", "Z").replace(" ", "T"), age = ageHours(at, now);
+    return envelope(m, { regions, publishers: n.source, note: "Headlines and summaries are quotations of the publishers named, not statements of SAINHE." },
+      { as_of: n.as_of, stale: age === null || age > 24, now });
+  },
+
+  async search_pages(store, args = {}, now = Date.now()) {
+    const m = await manifest(store);
+    const asked = norm(args.page).replace(/^\/|\.md$/g, ""), pages = asked ? PAGES.filter((p) => p.id === asked) : PAGES;
+    if (!pages.length) throw new UserError(`Unknown page "${args.page}"`, { pages: PAGES.map((p) => p.id) });
+    const all = [];
+    for (const p of pages) for (const s of sections((await store.get(p.path)) || "")) all.push({ page: p.id, url: SITE + p.url, ...s });
+    if (!all.length) throw new UserError("The text of the pages is not available on this deployment.");
+    if (!plain(args.query)) return envelope(m, { sections: all.map((s) => ({ page: s.page, title: s.title, characters: s.text.trim().length })), hint: "Pass query to read the matching sections." }, { as_of: m.generated, stale: false, now });
+    const hits = searchSections(all, args.query);
+    if (!hits.length) throw new UserError(`No page mentions "${args.query}"`, { sections: all.filter((s) => s.level < 3).map((s) => `${s.page}: ${s.title}`) });
+    return envelope(m, { sections: hits.slice(0, 4).map((s) => ({ page: s.page, url: s.url, title: s.title, text: passage(s.text, args.query) })), also: hits.slice(4, 12).map((s) => `${s.page}: ${s.title}`) },
+      { as_of: m.generated, stale: false, now });
+  },
 };
+
+const PAGES = [
+  { id: "dashboard", path: "/dashboard.md", url: "/", what: "Dashboard: every box of the home page as text, headlines included" },
+  { id: "stock-analysis", path: "/stock-analysis.md", url: "/stock-analysis", what: "Stock Analysis: method, tables, Allocation Lab" },
+  { id: "learn", path: "/learn.md", url: "/learn", what: "Learn: plain-language guides, golden rules, fees, mind map" },
+  { id: "about", path: "/about.md", url: "/contact", what: "About: method, sources, limits, legal" },
+];
 
 // ───────────────────────────── MCP tool definitions ─────────────────────────────
 const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -241,38 +269,46 @@ export const TOOLS = [
       ticker: { type: "string", description: "Ticker or company name, e.g. ASML, 2222.SR, Nestlé" },
       sections: { type: "array", items: { type: "string", enum: ["summary", "financials", "all"] }, description: "summary (default) or all" },
       fields: { type: "array", items: { type: "string" }, description: "Optional fact keys to keep, e.g. ['valuation.implied_growth','price.valuation']" } },
-    required: ["ticker"], additionalProperties: false }, annotations: { title: "Company facts", ...RO } },
+    required: ["ticker"] }, annotations: { title: "Company facts", ...RO } },
   { name: "list_companies", title: "List companies",
     description: "The companies covered by Stock Analysis, one summary row each (price, implied growth, sustainable growth, WACC, EPV vs price, flags), plus the watchlist names outside the valuation scope and why.",
-    inputSchema: { type: "object", properties: { sector: { type: "string", description: "Optional sector filter, e.g. Energy" } }, additionalProperties: false },
+    inputSchema: { type: "object", properties: { sector: { type: "string", description: "Optional sector filter, e.g. Energy" } } },
     annotations: { title: "List companies", ...RO } },
   { name: "compare_companies", title: "Compare companies",
     description: "Side-by-side facts for 2 to 10 companies. Default metrics: price.valuation, valuation.implied_growth, valuation.sgr, valuation.roic_latest, valuation.roic_years_above_wacc, valuation.wacc, valuation.epv_vs_price, consensus.target_median. Amounts stay in each company's currency.",
     inputSchema: { type: "object", properties: {
       tickers: { type: "array", items: { type: "string" }, minItems: 2, maxItems: 10 },
       metrics: { type: "array", items: { type: "string" }, description: "Fact keys, e.g. valuation.wacc" } },
-    required: ["tickers"], additionalProperties: false }, annotations: { title: "Compare companies", ...RO } },
+    required: ["tickers"] }, annotations: { title: "Compare companies", ...RO } },
   { name: "get_indicator", title: "Market indicator",
     description: "One macro indicator, interest rate, FX rate or index level with its unit, date and source (e.g. macro.vix, macro.hy_oas_us, rate.USD.10y.latest, rate.USD.10y.at_valuation, fx.EUR, index.^GSPC). Without id, lists every id.",
-    inputSchema: { type: "object", properties: { id: { type: "string", description: "Fact id or short form (vix, us_10y, EUR, ^GSPC)" } }, additionalProperties: false },
+    inputSchema: { type: "object", properties: { id: { type: "string", description: "Fact id, short form or plain words: vix, us_10y, EUR/USD, S&P 500, US 10 year yield, Fed balance sheet" } } },
     annotations: { title: "Market indicator", ...RO } },
   { name: "list_sectors", title: "Sector ETFs",
     description: "16 sectors × 4 regions (MONDE = world, USA, EU, ASIE): the sector ETF, its returns (unit: fraction), position vs its 200-day average, alpha vs its region, plus market breadth.",
     inputSchema: { type: "object", properties: { region: { type: "string", description: "MONDE/WORLD, USA, EU/EUROPE, ASIE/ASIA" },
-      sector: { type: "string" } }, additionalProperties: false }, annotations: { title: "Sector ETFs", ...RO } },
+      sector: { type: "string" } } }, annotations: { title: "Sector ETFs", ...RO } },
   { name: "get_watchlist", title: "Watchlist",
     description: "The Dashboard watchlist: last close (with listing and date), returns, position vs the 200-day average, and the momentum label with its mechanical definition (not a recommendation).",
-    inputSchema: { type: "object", properties: { ticker: { type: "string" } }, additionalProperties: false }, annotations: { title: "Watchlist", ...RO } },
+    inputSchema: { type: "object", properties: { ticker: { type: "string", description: "Optional ticker or name, e.g. Bitcoin" } } }, annotations: { title: "Watchlist", ...RO } },
   { name: "explain_term", title: "Explain a term",
     description: "Definition and formula, as SAINHE's code computes it, of a term used on the site (implied growth, SGR, ROIC, WACC, EPV, ERP, earnings yield gap, home listing vs ADR, momentum label, N/D, n/m…). Without term, lists the glossary.",
-    inputSchema: { type: "object", properties: { term: { type: "string" } }, additionalProperties: false }, annotations: { title: "Explain a term", ...RO } },
+    inputSchema: { type: "object", properties: { term: { type: "string" } } }, annotations: { title: "Explain a term", ...RO } },
+  { name: "get_news", title: "Headlines",
+    description: "The headlines shown on the Dashboard by region (GLOBAL, USA, EU, ASIE), each with its publisher's link and time. Quotations of the press, not statements of SAINHE.",
+    inputSchema: { type: "object", properties: { region: { type: "string", description: "Optional: GLOBAL, USA, EU or ASIA" } } }, annotations: { title: "Headlines", ...RO } },
+  { name: "search_pages", title: "Search the pages",
+    description: "Text of the four pages (Dashboard, Stock Analysis, Learn guides, About), by section: the golden rules, fees, how to read a box, the Allocation Lab, method, sources, legal. Without query, lists the sections. For a figure, prefer the other tools.",
+    inputSchema: { type: "object", properties: { query: { type: "string", description: "Words to look for, e.g. fees, golden rules, Allocation Lab" },
+      page: { type: "string", enum: ["dashboard", "stock-analysis", "learn", "about"] } } }, annotations: { title: "Search the pages", ...RO } },
   { name: "get_data_freshness", title: "Data freshness",
     description: "When each dataset was last updated, whether it is stale, and the consistency report of the last build (differences of date, listing or source between pages, each explained).",
-    inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { title: "Data freshness", ...RO } },
+    inputSchema: { type: "object", properties: {} }, annotations: { title: "Data freshness", ...RO } },
 ];
+const MAX_BATCH = 20;
 const TOOL_OPS = { get_company: "get_company", list_companies: "list_companies", compare_companies: "compare_companies",
   get_indicator: "get_indicator", list_sectors: "list_sectors", get_watchlist: "get_watchlist", explain_term: "explain_term",
-  get_data_freshness: "freshness" };
+  get_news: "get_news", search_pages: "search_pages", get_data_freshness: "freshness" };
 const INSTRUCTIONS = "SAINHE publishes measurements computed from public filings and market data; it never forecasts or recommends. "
   + "Quote facts with their as_of date and source, and prefer the `display` string (units: fraction 0.061 = 6.1%, percent 4.94 = 4.94%). "
   + "One id = one value: the same concept at two dates or on two listings has two ids (rate.USD.10y.latest vs rate.USD.10y.at_valuation; "
@@ -297,11 +333,15 @@ async function mcpOne(msg, store, now) {
     case "initialize": {
       const asked = p.protocolVersion;
       return ok({ protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
-        capabilities: { tools: { listChanged: false } }, serverInfo: SERVER, instructions: INSTRUCTIONS });
+        capabilities: { tools: { listChanged: false }, resources: {} }, serverInfo: SERVER, instructions: INSTRUCTIONS });
     }
     case "ping": return ok({});
     case "tools/list": return ok({ tools: TOOLS });
-    case "resources/list": return ok({ resources: [] });
+    case "resources/list": return ok({ resources: PAGES.map((p) => ({ uri: SITE + p.path, name: p.id, description: p.what, mimeType: "text/markdown" })) });
+    case "resources/read": {
+      const page = PAGES.find((x) => SITE + x.path === p.uri), text = page && await store.get(page.path);
+      return text ? ok({ contents: [{ uri: p.uri, mimeType: "text/markdown", text }] }) : err(-32002, `Resource not found: ${p.uri}`);
+    }
     case "resources/templates/list": return ok({ resourceTemplates: [] });
     case "prompts/list": return ok({ prompts: [] });
     case "tools/call": {
@@ -362,6 +402,7 @@ export async function handleMcp(request, store, now = Date.now()) {
   }
   if (Array.isArray(body)) {
     if (!body.length) return json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid Request" } }, 400);
+    if (body.length > MAX_BATCH) return json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: `At most ${MAX_BATCH} messages in one request` } }, 400);
     const out = (await Promise.all(body.map((m) => mcpOne(m, store, now)))).filter(Boolean);
     return out.length ? json(out) : new Response(null, { status: 202, headers: CORS });
   }

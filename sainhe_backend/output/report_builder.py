@@ -157,6 +157,7 @@ def build_report(cd: CompanyData, price: float | None, yf_info: dict | None,
             "adjustments": adj,
             "reformulation": m.get("reformulation"),
             "net_debt_detail": metrics.net_debt_detail(cd, fy),
+            "stakes_detail": metrics.stakes_detail(cd, fy),
             "tax_detail": metrics.effective_tax(cd, fy),
             "three_statement_10y": {name: cd.history(name, 10) for name in cd.series},
             "source_map_per_tag": build_source_map(cd),
@@ -190,8 +191,8 @@ ROW_UNITS = {
     "sgr_status": {"unit": "text", "definition": "ok, n/m (not meaningful, reason in sgr_nm_reason) or N/D (not available)."},
     "sgr_nm_reason": {"unit": "text", "definition": "Why sustainable growth is not meaningful."},
     "sgr_rr": {"unit": "fraction", "definition": "Reinvestment rate used by the sustainable growth rate."},
-    "rdcf": {"unit": "object", "definition": "Reverse DCF inputs (ev, fcf_adj, market_cap, net_debt in the currency of the accounts), enough to recompute implied growth at any WACC."},
-    "epv_inputs": {"unit": "object", "definition": "EPV inputs: nopat and net_debt (currency of the accounts) and diluted shares, enough to recompute EPV at any WACC."},
+    "rdcf": {"unit": "object", "definition": "Reverse DCF inputs in the currency of the accounts: ev = market_cap + net_debt − stakes (shares of unlisted companies), fcf_adj, enough to recompute implied growth at any WACC."},
+    "epv_inputs": {"unit": "object", "definition": "EPV inputs in the currency of the accounts: nopat, net_debt and stakes (holdings in other companies, added), and diluted shares, enough to recompute EPV at any WACC."},
     "common_rate": {"unit": "object", "definition": "The same company with the risk-free rate of its currency replaced by the common rate (top-level common_rate): wacc, no_growth_multiple, epv_per_share, epv_vs_price_pct, implied_growth, implied_minus_sustainable_pts."},
     "missing_reasons": {"unit": "object", "definition": "Why a field of this row is empty (N/D or null), in a sentence, by field name. Absent when nothing is missing."},
     "flags": {"unit": "list", "definition": "Warnings {id, severity}; severity info < medium < high."},
@@ -294,13 +295,13 @@ def build_valuation_map(reports: list[dict]) -> dict:
                  if num(epi.get("ebit_adj")) is not None and num(epi.get("tax")) is not None else None)
         shares = (epv_blk["epv_equity"] / epv_ps
                   if num(epv_blk.get("epv_equity")) is not None and num(epv_ps) else None)
-        nd = num(epi.get("net_debt"))
+        nd, stk = num(epi.get("net_debt")), num(epi.get("stakes")) or 0.0
         # vue à taux commun : même société, taux sans risque de sa devise remplacé par le taux commun
         common = None
         if rf_common is not None:
             wc = common_rate_wacc(wd, rf_common)
             if wc is not None and wc > 0:
-                epv_c = (nopat / wc - nd) / shares if None not in (nopat, shares, nd) else None
+                epv_c = (nopat / wc - nd + stk) / shares if None not in (nopat, shares, nd) else None
                 ev, fcf = num(rdi.get("ev")), num(rdi.get("fcf_adj"))
                 g_c = (wc * ev - fcf) / (ev + fcf) if ev is not None and fcf is not None and fcf > 0 else None
                 common = {"wacc": round(wc, 6), "no_growth_multiple": round(1 / wc, 2),
@@ -331,9 +332,9 @@ def build_valuation_map(reports: list[dict]) -> dict:
             "sgr_status": sg.get("status", "N/D"), "sgr_nm_reason": sg.get("nm_reason"),
             "sgr_rr": num(sg.get("rr")) if num(sg.get("rr")) is not None else "N/D",
             "rdcf": {"ev": num(rdi.get("ev")), "fcf_adj": num(rdi.get("fcf_adj")),
-                     "market_cap": num(wd.get("E")), "net_debt": nd,
+                     "market_cap": num(wd.get("E")), "net_debt": nd, "stakes": num(rdi.get("stakes")) or 0.0,
                      "fiscal_year": r.get("fiscal_year"), "fcf_basis": rdi.get("fcf_basis", "last_year")},
-            "epv_inputs": {"nopat": nopat, "net_debt": nd, "shares": shares},
+            "epv_inputs": {"nopat": nopat, "net_debt": nd, "stakes": stk, "shares": shares},
             "common_rate": common if common is not None else "N/D",
             "flags": flags,
             "n_flags": len(flags),

@@ -68,7 +68,7 @@ async function run(C, name, w, h) {
   }
   if (!PART || PART === "3") {
   // ── the desk arrows move the card, the deck arrows go through the deck
-  await open("/"); const D = await js(`const t=()=>a("#dk-desk h4:not(.dk-sr)").map(e=>e.textContent),x=t();q('#dk-desk [data-sh="1"]').click();const y=t();const c=()=>q(".dk-deck [aria-live]").textContent,m=c();q('.dk-deck [data-mv="1"]').click();const k=c();q('.dk-deck [data-mv="-1"]').click();return{x,y,m,k,z:c()}`);
+  await open("/"); const D = await js(`const t=()=>a("#dk-desk h3:not(.dk-sr)").map(e=>e.textContent),x=t();q('#dk-desk [data-sh="1"]').click();const y=t();const c=()=>q(".dk-deck [aria-live]").textContent,m=c();q('.dk-deck [data-mv="1"]').click();const k=c();q('.dk-deck [data-mv="-1"]').click();return{x,y,m,k,z:c()}`);
   ok("the arrows of the desk and of a deck do their work", D.y[0] === D.x[1] && D.y[1] === D.x[0] && /^2 of/.test(D.k) && D.z === D.m, D);
   // ── the tour, from each page: each step lights a target that is on the screen, clear of the text
   for (const p of ["/", "/stock-analysis", "/learn", "/contact"]) {

@@ -6,27 +6,28 @@
   "bloc_A_verdict": {
     "prix": 82.76,
     "EPV": {
-      "epv_ev": 39864982147.10627,
-      "epv_equity": 33127982147.10627,
-      "epv_per_share": 74.64031,
+      "epv_ev": 39864972902.37761,
+      "epv_equity": 33127972902.37761,
+      "epv_per_share": 74.64029,
       "inputs": {
         "ebit_adj": 3631000000.0,
         "tax": 0.204464,
         "wacc": 0.072459,
-        "net_debt": 6737000000.0
+        "net_debt": 6737000000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 89.020766,
-      "central": 74.64031,
-      "plus_100bps": 63.747745
+      "minus_100bps": 89.020738,
+      "central": 74.64029,
+      "plus_100bps": 63.747729
     },
     "RE_valuation": {
-      "re_value_equity": 57252148579.98194,
-      "re_value_per_share": 128.994218,
+      "re_value_equity": 57252117787.774025,
+      "re_value_per_share": 128.994148,
       "inputs": {
         "B0": 3331000000.0,
-        "RE": 2427186910.535803,
+        "RE": 2427186840.774773,
         "ke": 0.085498,
         "g": 0.047477,
         "g_sgr": 0.047477,
@@ -48,6 +49,7 @@
       "flag_unrealistic": false,
       "inputs": {
         "ev": 43468784600.0,
+        "stakes": 0.0,
         "fcf_adj": 2200000000.0,
         "wacc": 0.072459,
         "fcf_basis": "last_year",
@@ -198,9 +200,9 @@
     "ocf_ni": 1.08642,
     "accruals_pct_rev": -0.024401,
     "retained_earnings_test": {
-      "ratio": -1.66816,
+      "ratio": -1.668159,
       "retained_5y": 11654000000.0,
-      "delta_mcap": -19440733239.830017,
+      "delta_mcap": -19440729853.637695,
       "passes": false,
       "window": [
         2020,
@@ -212,8 +214,24 @@
     "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
-    "n_insider_filings_6m": 23,
+    "n_insider_filings_6m": 27,
     "recent": [
+      {
+        "form": "4",
+        "date": "2026-12-21"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-02"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-02"
+      },
+      {
+        "form": "3",
+        "date": "2026-12-02"
+      },
       {
         "form": "4",
         "date": "2026-11-03"
@@ -269,22 +287,6 @@
       {
         "form": "4",
         "date": "2026-08-11"
-      },
-      {
-        "form": "4",
-        "date": "2026-07-14"
-      },
-      {
-        "form": "4",
-        "date": "2026-07-14"
-      },
-      {
-        "form": "4",
-        "date": "2026-07-14"
-      },
-      {
-        "form": "4",
-        "date": "2026-07-14"
       },
       {
         "form": "4",
@@ -382,8 +384,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.891389,
-      "beta_raw": 0.837894,
+      "beta": 0.89139,
+      "beta_raw": 0.837895,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -423,6 +425,12 @@
       "st_investments": "N/D",
       "st_investments_deducted": false,
       "net_debt": 6737000000.0
+    },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": true
     },
     "tax_detail": {
       "rate": 0.204464,

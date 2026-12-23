@@ -74,7 +74,7 @@ const explained = (k) => new RegExp(`\\(${k}\\)|\\b${k}\\b\\s*(?:\\(|=|—|:|is 
 const tick = await fetch(URL0 + "/data/facts/watchlist.json").then((r) => r.json()).then((d) => new Set(d.rows.map((r) => r.ticker.split(".")[0]))).catch(() => new Set());
 Object.entries(caps).filter(([k, c]) => c > 1 && !known.has(k) && !tick.has(k) && !explained(k)).sort((a, b) => b[1] - a[1]).forEach(([k, c]) => { if (new RegExp(`\\b${k[0]}${k.slice(1).toLowerCase()}\\b|\\b${k.toLowerCase()}\\b`).test(learn)) return; add("unexplained_terms", `${k} (${c}×)`); });      // a plain word set in capitals is no acronym
 // what the browser keeps must be told on the Legal page; a key nobody described here is reported
-const SAID = { sainhe_theme: /theme/i, sainhe_currency: /currency/i, sainhe_ci: /hints/i, sainhe_onboarded: /tour/i, sainhe_lab_mix: /Lab weights/i, sainhe_desk: /desk|starred|cards you/i, sm_region: /region/i, sm_tf: /period|time frame/i };
+const SAID = { sainhe_theme: /theme/i, sainhe_currency: /currency/i, sainhe_ci: /hints/i, sainhe_onboarded: /tour/i, sainhe_lab_mix: /Lab weights/i, sainhe_desk: /desk|starred|cards you/i, sm_region: /region/i, sm_tf: /period|time frame/i, sa_full_record: /full record/i, sainhe_logo_nav: /opening picture/i };
 const all4 = await Promise.all(PAGES.map((p) => fetch(URL0 + p).then((r) => r.text()).catch(() => ""))), about = (all4[PAGES.indexOf("/contact")] || "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " "), para = (about.match(/.{0,400}local storage.{0,300}/s) || [""])[0];
 for (const h of all4) for (const m of h.matchAll(/(?:local|session)Storage\.setItem\(\s*["']([^"']+)/g)) stored.add(m[1]);
 [...stored].filter((k) => !(SAID[k] || /(?!)/).test(para)).forEach((k) => add("undeclared_storage", k));

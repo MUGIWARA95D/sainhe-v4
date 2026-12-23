@@ -6,27 +6,28 @@
   "bloc_A_verdict": {
     "prix": 134.93,
     "EPV": {
-      "epv_ev": 929598160874.7148,
-      "epv_equity": 983686160874.7148,
-      "epv_per_share": 40.127526,
+      "epv_ev": 929598165855.7053,
+      "epv_equity": 1005937165855.7053,
+      "epv_per_share": 41.035211,
       "inputs": {
         "ebit_adj": 130387000000.0,
         "tax": 0.15117,
         "wacc": 0.119058,
-        "net_debt": -54088000000.0
+        "net_debt": -54088000000.0,
+        "stakes": 22251000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 43.604666,
-      "central": 40.127526,
-      "plus_100bps": 37.189233
+      "minus_100bps": 44.512352,
+      "central": 41.035211,
+      "plus_100bps": 38.096918
     },
     "RE_valuation": {
-      "re_value_equity": 1398301226995.0088,
+      "re_value_equity": 1398301239398.5986,
       "re_value_per_share": 57.040925,
       "inputs": {
         "B0": 157293000000.0,
-        "RE": 101302471260.5103,
+        "RE": 101302471361.11078,
         "ke": 0.119297,
         "g": 0.05011,
         "g_sgr": 0.256005,
@@ -44,10 +45,11 @@
       "dispersion": 0.929886
     },
     "reverse_dcf": {
-      "implied_g": 0.088842,
+      "implied_g": 0.08864,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 3253586020000.0,
+        "ev": 3231335020000.0,
+        "stakes": 22251000000.0,
         "fcf_adj": 90290000000.0,
         "wacc": 0.119058,
         "fcf_basis": "last_year",
@@ -67,6 +69,20 @@
     "flag_growth_unfinanceable": false
   },
   "bloc_B_flags": [
+    {
+      "id": "nt_filing",
+      "severity": "high",
+      "message": "NT 10-K/10-Q déposé : incapacité à filer à temps — red flag majeur",
+      "details": {
+        "triggered": true,
+        "details": [
+          {
+            "form": "NT 10-Q",
+            "date": "2026-12-04"
+          }
+        ]
+      }
+    },
     {
       "id": "beneish_inconclusive",
       "severity": "info",
@@ -206,7 +222,7 @@
     "retained_earnings_test": {
       "ratio": 14.514451,
       "retained_5y": 233827000000.0,
-      "delta_mcap": 3393870645015.717,
+      "delta_mcap": 3393870640228.2715,
       "passes": true,
       "window": [
         2021,
@@ -218,8 +234,68 @@
     "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
-    "n_insider_filings_6m": 29,
+    "n_insider_filings_6m": 44,
     "recent": [
+      {
+        "form": "4",
+        "date": "2026-12-16"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-11"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-11"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-11"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-11"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-11"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-10"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-10"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-10"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-10"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-10"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-09"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-04"
+      },
+      {
+        "form": "3",
+        "date": "2026-12-02"
+      },
+      {
+        "form": "4",
+        "date": "2026-11-23"
+      },
       {
         "form": "4",
         "date": "2026-11-06"
@@ -239,66 +315,6 @@
       {
         "form": "4",
         "date": "2026-09-18"
-      },
-      {
-        "form": "4",
-        "date": "2026-09-18"
-      },
-      {
-        "form": "4",
-        "date": "2026-09-18"
-      },
-      {
-        "form": "4",
-        "date": "2026-09-18"
-      },
-      {
-        "form": "4",
-        "date": "2026-09-18"
-      },
-      {
-        "form": "4",
-        "date": "2026-09-11"
-      },
-      {
-        "form": "4",
-        "date": "2026-09-08"
-      },
-      {
-        "form": "4",
-        "date": "2026-09-04"
-      },
-      {
-        "form": "3",
-        "date": "2026-09-03"
-      },
-      {
-        "form": "4",
-        "date": "2026-09-02"
-      },
-      {
-        "form": "4",
-        "date": "2026-09-02"
-      },
-      {
-        "form": "4",
-        "date": "2026-08-24"
-      },
-      {
-        "form": "4",
-        "date": "2026-08-12"
-      },
-      {
-        "form": "4",
-        "date": "2026-08-07"
-      },
-      {
-        "form": "3",
-        "date": "2026-07-15"
-      },
-      {
-        "form": "4",
-        "date": "2026-07-06"
       }
     ],
     "note": "Number and dates of the filings only: what was bought or sold is not read from the forms."
@@ -421,6 +437,13 @@
       "st_investments": 51951000000.0,
       "st_investments_deducted": true,
       "net_debt": -54088000000.0
+    },
+    "stakes_detail": {
+      "fy": 2026,
+      "in_epv": 22251000000.0,
+      "in_ev": 22251000000.0,
+      "equity_method_inside_ebit": false,
+      "unlisted_shares": 22251000000.0
     },
     "tax_detail": {
       "rate": 0.15117,
@@ -646,6 +669,12 @@
         "2024": 18704000000.0,
         "2025": 34621000000.0,
         "2026": 51951000000.0
+      },
+      "stake_unlisted": {
+        "2023": 288000000.0,
+        "2024": 1321000000.0,
+        "2025": 3387000000.0,
+        "2026": 22251000000.0
       },
       "ar": {
         "2017": 826000000.0,
@@ -1101,6 +1130,16 @@
         "unit": "USD",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/"
       },
+      "stake_unlisted": {
+        "value": 22251000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-01-25",
+        "accession": "0001045810-26-000021",
+        "filing_form": "10-K",
+        "xbrl_tag": "EquitySecuritiesWithoutReadilyDeterminableFairValueAmount",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/"
+      },
       "ar": {
         "value": 38466000000.0,
         "fiscal_year": 2026,
@@ -1361,20 +1400,20 @@
   },
   "ttm": {
     "available": true,
-    "period_end": "2026-07-26",
-    "quarters_after_fy": 2,
-    "accn": "0001045810-26-000075",
+    "period_end": "2026-10-25",
+    "quarters_after_fy": 3,
+    "accn": "0001045810-26-000101",
     "fy": 2026,
     "fy_end": "2026-01-25",
     "values": {
-      "revenue": 302970000000.0,
-      "ocf": 134360000000.0,
-      "capex": 7354000000.0,
-      "sbc": 7241000000.0
+      "revenue": 361808000000.0,
+      "ocf": 158863000000.0,
+      "capex": 10140000000.0,
+      "sbc": 7675000000.0
     },
-    "fcf_adj": 119765000000.0,
+    "fcf_adj": 141048000000.0,
     "sbc_deducted": true,
-    "revenue_growth_vs_fy": 0.4030416137965527
+    "revenue_growth_vs_fy": 0.675517972751438
   },
   "missing_reasons": {
     "bloc_A_verdict.SGR.nm_reason": "Not applicable: sustainable growth is meaningful for this fiscal year.",

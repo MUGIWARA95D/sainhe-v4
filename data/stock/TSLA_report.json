@@ -6,27 +6,28 @@
   "bloc_A_verdict": {
     "prix": 392.16,
     "EPV": {
-      "epv_ev": 30706351177.519417,
-      "epv_equity": 66389351177.51942,
-      "epv_per_share": 18.817843,
+      "epv_ev": 30706358242.334286,
+      "epv_equity": 66389358242.33429,
+      "epv_per_share": 18.817845,
       "inputs": {
         "ebit_adj": 4745000000.0,
         "tax": 0.26961,
         "wacc": 0.112866,
-        "net_debt": -35683000000.0
+        "net_debt": -35683000000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 19.663955,
-      "central": 18.817843,
-      "plus_100bps": 18.10946
+      "minus_100bps": 19.663958,
+      "central": 18.817845,
+      "plus_100bps": 18.109462
     },
     "RE_valuation": {
-      "re_value_equity": 12183001214.560371,
+      "re_value_equity": 12183001719.028603,
       "re_value_per_share": 3.453232,
       "inputs": {
         "B0": 82137000000.0,
-        "RE": -5232686349.198511,
+        "RE": -5232684203.367008,
         "ke": 0.113366,
         "g": 0.05011,
         "g_sgr": 0.067443,
@@ -48,6 +49,7 @@
       "flag_unrealistic": false,
       "inputs": {
         "ev": 1347857480000.0,
+        "stakes": 0.0,
         "fcf_adj": 3395000000.0,
         "wacc": 0.112866,
         "fcf_basis": "last_year",
@@ -227,8 +229,24 @@
     "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
-    "n_insider_filings_6m": 1,
+    "n_insider_filings_6m": 5,
     "recent": [
+      {
+        "form": "4",
+        "date": "2026-12-18"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-16"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-15"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-08"
+      },
       {
         "form": "4",
         "date": "2026-09-09"
@@ -321,8 +339,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.593349,
-      "beta_raw": 1.885595,
+      "beta": 1.593348,
+      "beta_raw": 1.885594,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -362,6 +380,12 @@
       "st_investments": 27546000000.0,
       "st_investments_deducted": true,
       "net_debt": -35683000000.0
+    },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false
     },
     "tax_detail": {
       "rate": 0.26961,

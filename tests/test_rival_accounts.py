@@ -47,7 +47,7 @@ ours, R = set(config.COVERAGE_TICKERS), config.RIVAL_TICKERS
 expected = {v[0] for v in val("COMPETITORS").values() if v} - ours - {"IAU", "ETH-USD"}      # a fund and a crypto-asset have no accounts
 check("the list is the rivals of COMPETITORS that have accounts", sorted(expected ^ set(R)))
 check("each rival has one route only", sorted(t for t in R if R.count(t) > 1))
-check("28 companies in the coverage, no rival among them", [len(ours)] * (len(ours) != 28) + sorted(ours & set(R)))
+check("29 companies in the coverage, no rival among them", [len(ours)] * (len(ours) != 29) + sorted(ours & set(R)))
 check("no rival in the watchlist or in the portfolio lists", sorted(set(R) & (set(config.PORTFOLIO_TICKERS) | set(config.EDGAR_TICKERS) | set(config.ADR_TICKERS))))
 
 # ---- the published files

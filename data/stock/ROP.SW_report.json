@@ -6,27 +6,28 @@
   "bloc_A_verdict": {
     "prix": 404.7,
     "EPV": {
-      "epv_ev": 483173085605.0356,
-      "epv_equity": 467013085605.0356,
-      "epv_per_share": 586.981816,
+      "epv_ev": 483172962208.05505,
+      "epv_equity": 467012962208.05505,
+      "epv_per_share": 586.981661,
       "inputs": {
         "ebit_adj": 18476000000.0,
         "tax": 0.187003,
         "wacc": 0.031088,
-        "net_debt": 16160000000.0
+        "net_debt": 16160000000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 874.960816,
-      "central": 586.981816,
-      "plus_100bps": 439.179159
+      "minus_100bps": 874.960478,
+      "central": 586.981661,
+      "plus_100bps": 439.17907
     },
     "RE_valuation": {
-      "re_value_equity": 498280773020.28,
-      "re_value_per_share": 626.281709,
+      "re_value_equity": 498280599304.28687,
+      "re_value_per_share": 626.28149,
       "inputs": {
         "B0": 33802000000.0,
-        "RE": 11840790721.507772,
+        "RE": 11840790426.766632,
         "ke": 0.030744,
         "g": 0.0058,
         "g_sgr": 0.048016,
@@ -48,6 +49,7 @@
       "flag_unrealistic": false,
       "inputs": {
         "ev": 338146457693.89996,
+        "stakes": 0.0,
         "fcf_adj": 12216000000.0,
         "wacc": 0.031088,
         "fcf_basis": "last_year",
@@ -216,7 +218,7 @@
         596.59,
         620.89,
         647.72,
-        677.5,
+        677.49,
         710.73
       ],
       [
@@ -293,6 +295,12 @@
       "st_investments": 9894000000.0,
       "st_investments_deducted": true,
       "net_debt": 16160000000.0
+    },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false
     },
     "tax_detail": {
       "rate": 0.187003,

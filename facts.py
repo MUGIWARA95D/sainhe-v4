@@ -99,7 +99,7 @@ MACRO = {
     "uk_10y": ("percent", "FRED IRLTLT01GBM156N (OECD UK 10-year gilt yield, monthly)", None),
     "us_tips_10y": ("percent", "FRED DFII10 (10-year TIPS real yield)", None),
     "us_breakeven_10y": ("percent", "FRED T10YIE (10-year breakeven inflation)", None),
-    "cape_us": ("multiple", "multpl.com, Shiller CAPE (monthly)", "cape"),
+    "cape_us": ("multiple", "Robert J. Shiller, workbook of shillerdata.com (monthly, last month built on published consumer prices)", "cape"),
     "pe_eu": ("multiple", "Yahoo Finance, VGK trailing P/E (Europe proxy)", None),
     "pe_jp": ("multiple", "Yahoo Finance, EWJ trailing P/E (Japan proxy)", None),
     "pe_em": ("multiple", "Vanguard, price/earnings ratio of its emerging markets ETF, VWO (monthly, emerging markets proxy)", None),
@@ -111,8 +111,7 @@ MACRO = {
 }
 # Why an indicator is empty: said on the Dashboard, in macro.json and in the facts. The others share the last sentence.
 MACRO_MISSING = {
-    "cape_us": "multpl.com, where this figure is read, refuses the connection. Professor Shiller's own file (shillerdata.com) is in an "
-               "old Excel format that SAINHE does not read yet.",
+    "cape_us": "No figure of the last four months is on record from Professor Shiller's own file (shillerdata.com), updated about once a month.",
     "china_m2_yoy": "No figure of the last four months is on record from the People's Bank of China, which publishes it once a month.",
     "pe_em": "No figure of the last four months is on record from Vanguard, which publishes this fund's P/E once a month.",
 }

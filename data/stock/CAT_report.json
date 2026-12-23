@@ -6,27 +6,28 @@
   "bloc_A_verdict": {
     "prix": 574.32,
     "EPV": {
-      "epv_ev": 92055063686.37314,
-      "epv_equity": 65825063686.37314,
-      "epv_per_share": 139.371297,
+      "epv_ev": 92055083625.2256,
+      "epv_equity": 65825083625.2256,
+      "epv_per_share": 139.371339,
       "inputs": {
         "ebit_adj": 11599000000.0,
         "tax": 0.239841,
         "wacc": 0.095781,
-        "net_debt": 26230000000.0
+        "net_debt": 26230000000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 162.092989,
-      "central": 139.371297,
-      "plus_100bps": 120.945609
+      "minus_100bps": 162.093041,
+      "central": 139.371339,
+      "plus_100bps": 120.945644
     },
     "RE_valuation": {
-      "re_value_equity": 145397228691.9425,
-      "re_value_per_share": 307.849309,
+      "re_value_equity": 145397287610.68954,
+      "re_value_per_share": 307.849434,
       "inputs": {
         "B0": 21318000000.0,
-        "RE": 7180700591.28475,
+        "RE": 7180701033.54346,
         "ke": 0.095781,
         "g": 0.046521,
         "g_sgr": 0.046521,
@@ -48,6 +49,7 @@
       "flag_unrealistic": false,
       "inputs": {
         "ev": 297481336000.0,
+        "stakes": 0.0,
         "fcf_adj": 8918000000.0,
         "wacc": 0.095781,
         "fcf_basis": "last_year",
@@ -198,9 +200,9 @@
     "ocf_ni": 1.321662,
     "accruals_pct_rev": -0.04227,
     "retained_earnings_test": {
-      "ratio": 5.850238,
+      "ratio": 5.850239,
       "retained_5y": 30469000000.0,
-      "delta_mcap": 178250914428.71094,
+      "delta_mcap": 178250931170.6543,
       "passes": true,
       "window": [
         2020,
@@ -212,8 +214,20 @@
     "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
-    "n_insider_filings_6m": 23,
+    "n_insider_filings_6m": 26,
     "recent": [
+      {
+        "form": "4",
+        "date": "2026-11-30"
+      },
+      {
+        "form": "4",
+        "date": "2026-11-30"
+      },
+      {
+        "form": "4",
+        "date": "2026-11-30"
+      },
       {
         "form": "4",
         "date": "2026-11-13"
@@ -281,18 +295,6 @@
       {
         "form": "4",
         "date": "2026-07-27"
-      },
-      {
-        "form": "4",
-        "date": "2026-07-27"
-      },
-      {
-        "form": "4",
-        "date": "2026-07-27"
-      },
-      {
-        "form": "4",
-        "date": "2026-07-01"
       }
     ],
     "note": "Number and dates of the filings only: what was bought or sold is not read from the forms."
@@ -382,8 +384,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.150393,
-      "beta_raw": 1.224467,
+      "beta": 1.150392,
+      "beta_raw": 1.224466,
       "mode": "all-equity: cost of debt N/D (cautious: the WACC is overstated)",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -423,6 +425,12 @@
       "st_investments": "N/D",
       "st_investments_deducted": false,
       "net_debt": 26230000000.0
+    },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false
     },
     "tax_detail": {
       "rate": 0.239841,
@@ -612,6 +620,18 @@
         "2023": 6978000000.0,
         "2024": 6889000000.0,
         "2025": 9980000000.0
+      },
+      "stake_equity_method": {
+        "2008": 66000000.0,
+        "2009": 70000000.0,
+        "2010": 135000000.0,
+        "2011": 111000000.0,
+        "2012": 256000000.0,
+        "2013": 262000000.0,
+        "2014": 248000000.0,
+        "2015": 203000000.0,
+        "2016": 192000000.0,
+        "2017": 212000000.0
       },
       "ar": {
         "2016": 5981000000.0,
@@ -1031,6 +1051,16 @@
         "xbrl_tag": "CashAndCashEquivalentsAtCarryingValue",
         "unit": "USD",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/18230/000001823026000008/"
+      },
+      "stake_equity_method": {
+        "value": 212000000.0,
+        "fiscal_year": 2017,
+        "end_date": "2017-12-31",
+        "accession": "0000018230-18-000042",
+        "filing_form": "10-K",
+        "xbrl_tag": "EquityMethodInvestments",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/18230/000001823018000042/"
       },
       "ar": {
         "value": 10920000000.0,

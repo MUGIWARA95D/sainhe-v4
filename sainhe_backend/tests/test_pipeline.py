@@ -190,6 +190,22 @@ r = valuation.reverse_dcf(cd, price=15.0, wacc_value=w["wacc"])
 exp_g = (w["wacc"] * 1725 - 165.0) / (1725.0 + 165.0)
 check("Reverse DCF implied g", r["implied_g"], exp_g, tol=1e-4)
 
+# Holdings in other companies: the same company with 100 of unlisted shares and 50 held by the equity method
+import copy
+_h = copy.deepcopy(cd)
+for _n, _v in (("stake_unlisted", 100.0), ("stake_equity_method", 50.0)):
+    _p = copy.deepcopy(_h.series["equity"][2023]); _p.value = _v; _h.series[_n] = {2023: _p}
+_eh, _rh = valuation.epv(_h, w["wacc"], 2023), valuation.reverse_dcf(_h, price=15.0, wacc_value=w["wacc"])
+check("Holdings: EPV per share + 150 / 100 shares", _eh["epv_per_share"] - e["epv_per_share"], 1.5, tol=1e-9)
+check("Holdings: EV of the reverse DCF = 1725 - 100", _rh["inputs"]["ev"], 1625.0, tol=1e-9)
+check("Holdings: net debt unchanged", _eh["inputs"]["net_debt"], e["inputs"]["net_debt"], tol=1e-9)
+_h.series["ebit"][2023].tag = "derived:pretax+interest"
+check("Holdings: equity-method profit already in a derived EBIT, not added twice", metrics.stakes_detail(_h, 2023)["in_epv"], 100.0, tol=1e-9)
+del _h.series["stake_unlisted"], _h.series["stake_equity_method"]
+check("Holdings: none filed, nothing changes", valuation.epv(_h, w["wacc"], 2023)["epv_per_share"], e["epv_per_share"], tol=1e-9)
+_h.series["stake_unlisted"] = {2023: copy.deepcopy(_p)}; _h.series["stake_unlisted"][2023].value = 5000.0
+check_true("Holdings above the enterprise value: no implied growth, and a reason", (lambda q: q["implied_g"] is None and "holdings" in q["note"])(valuation.reverse_dcf(_h, price=15.0, wacc_value=w["wacc"])))
+
 s = valuation.sgr(cd, 2023)
 check_true("SGR calculé (non-None)", s["sgr"] is not None)
 check_true("SGR : statut publié", s.get("status") in ("ok", "n/m", "N/D"))

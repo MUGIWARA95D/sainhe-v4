@@ -6,27 +6,28 @@
   "bloc_A_verdict": {
     "prix": 289.92,
     "EPV": {
-      "epv_ev": 1145494684569.4019,
-      "epv_equity": 1221294684569.4019,
-      "epv_per_share": 99.860563,
+      "epv_ev": 1145494988996.3433,
+      "epv_equity": 1285388988996.3433,
+      "epv_per_share": 105.101307,
       "inputs": {
         "ebit_adj": 129039000000.0,
         "tax": 0.167831,
         "wacc": 0.093743,
-        "net_debt": -75800000000.0
+        "net_debt": -75800000000.0,
+        "stakes": 64094000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 111.045092,
-      "central": 99.860563,
-      "plus_100bps": 90.832231
+      "minus_100bps": 116.285843,
+      "central": 105.101307,
+      "plus_100bps": 96.072971
     },
     "RE_valuation": {
-      "re_value_equity": 2153160549870.5347,
-      "re_value_per_share": 176.055646,
+      "re_value_equity": 2153161708508.4983,
+      "re_value_per_share": 176.055741,
       "inputs": {
         "B0": 415265000000.0,
-        "RE": 92756809688.22385,
+        "RE": 92756820182.7251,
         "ke": 0.094911,
         "g": 0.05011,
         "g_sgr": 0.225779,
@@ -44,10 +45,11 @@
       "dispersion": 0.510511
     },
     "reverse_dcf": {
-      "implied_g": 0.078724,
+      "implied_g": 0.078445,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 3469921600000.0,
+        "ev": 3405827600000.0,
+        "stakes": 64094000000.0,
         "fcf_adj": 48313000000.0,
         "wacc": 0.093743,
         "fcf_basis": "last_year",
@@ -202,9 +204,9 @@
     "ocf_ni": 1.246221,
     "accruals_pct_rev": -0.080785,
     "retained_earnings_test": {
-      "ratio": 6.182357,
+      "ratio": 6.182356,
       "retained_5y": 424676000000.0,
-      "delta_mcap": 2625498479556.9727,
+      "delta_mcap": 2625498211182.995,
       "passes": true,
       "window": [
         2020,
@@ -386,8 +388,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.128487,
-      "beta_raw": 1.191772,
+      "beta": 1.128486,
+      "beta_raw": 1.191771,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -419,6 +421,13 @@
       "st_investments": 96135000000.0,
       "st_investments_deducted": true,
       "net_debt": -75800000000.0
+    },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 64094000000.0,
+      "in_ev": 64094000000.0,
+      "equity_method_inside_ebit": false,
+      "unlisted_shares": 64094000000.0
     },
     "tax_detail": {
       "rate": 0.167831,
@@ -595,6 +604,28 @@
         "2023": 86868000000.0,
         "2024": 72191000000.0,
         "2025": 96135000000.0
+      },
+      "stake_unlisted": {
+        "2018": 12275000000.0,
+        "2019": 11353000000.0,
+        "2020": 18893000000.0,
+        "2021": 27571000000.0,
+        "2022": 28529000000.0,
+        "2023": 28766000000.0,
+        "2024": 35218000000.0,
+        "2025": 64094000000.0
+      },
+      "stake_equity_method": {
+        "2015": 1600000000.0,
+        "2016": 1700000000.0,
+        "2017": 1400000000.0,
+        "2018": 1300000000.0,
+        "2019": 1300000000.0,
+        "2020": 1400000000.0,
+        "2021": 1500000000.0,
+        "2022": 1500000000.0,
+        "2023": 1700000000.0,
+        "2024": 2000000000.0
       },
       "ar": {
         "2016": 14137000000.0,
@@ -1011,6 +1042,26 @@
         "unit": "USD",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/"
       },
+      "stake_unlisted": {
+        "value": 64094000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0001652044-26-000018",
+        "filing_form": "10-K",
+        "xbrl_tag": "EquitySecuritiesWithoutReadilyDeterminableFairValueAmount",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/"
+      },
+      "stake_equity_method": {
+        "value": 2000000000.0,
+        "fiscal_year": 2024,
+        "end_date": "2024-12-31",
+        "accession": "0001652044-25-000014",
+        "filing_form": "10-K",
+        "xbrl_tag": "EquityMethodInvestments",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000014/"
+      },
       "ar": {
         "value": 62886000000.0,
         "fiscal_year": 2025,
@@ -1305,175 +1356,5 @@
     "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
     "drill_down.wacc_detail.rf_proxy_reason": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
     "drill_down.wacc_detail.rf_inflation": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment."
-  },
-  "rival_checks": [
-    {
-      "field": "revenue",
-      "fiscal_end": "2025-12-31",
-      "xbrl": 402836000000.0,
-      "xbrl_tag": "Revenues",
-      "filing_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/",
-      "second_source": "yfinance income_stmt",
-      "second_source_row": "Gross Profit + Cost Of Revenue",
-      "second_source_period": "2025-12-31",
-      "second_value": 402836000000.0,
-      "gap_pct": 0.0,
-      "tolerance_pct": 3.0,
-      "status": "ok"
-    },
-    {
-      "field": "net_income",
-      "fiscal_end": "2025-12-31",
-      "xbrl": 132170000000.0,
-      "xbrl_tag": "NetIncomeLoss",
-      "filing_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/",
-      "second_source": "yfinance income_stmt",
-      "second_source_row": "Net Income Common Stockholders",
-      "second_source_period": "2025-12-31",
-      "second_value": 132170000000.0,
-      "gap_pct": 0.0,
-      "tolerance_pct": 3.0,
-      "status": "ok"
-    },
-    {
-      "field": "total_assets",
-      "fiscal_end": "2025-12-31",
-      "xbrl": 595281000000.0,
-      "xbrl_tag": "Assets",
-      "filing_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/",
-      "second_source": "yfinance balance_sheet",
-      "second_source_row": "Total Assets",
-      "second_source_period": "2025-12-31",
-      "second_value": 595281000000.0,
-      "gap_pct": 0.0,
-      "tolerance_pct": 3.0,
-      "status": "ok"
-    },
-    {
-      "field": "cash",
-      "fiscal_end": "2025-12-31",
-      "xbrl": 30708000000.0,
-      "xbrl_tag": "CashAndCashEquivalentsAtCarryingValue",
-      "filing_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/",
-      "second_source": "yfinance balance_sheet",
-      "second_source_row": "Cash And Cash Equivalents",
-      "second_source_period": "2025-12-31",
-      "second_value": 30708000000.0,
-      "gap_pct": 0.0,
-      "tolerance_pct": 3.0,
-      "status": "ok"
-    },
-    {
-      "field": "total_debt",
-      "fiscal_end": "2025-12-31",
-      "xbrl": 48543000000.0,
-      "xbrl_tag": "LongTermDebtNoncurrent + CommercialPaper+LongTermDebtCurrent",
-      "second_source": "yfinance balance_sheet",
-      "second_source_row": "Long Term Debt + Current Debt",
-      "second_source_period": "2025-12-31",
-      "second_value": 46547000000.0,
-      "gap_pct": 4.29,
-      "tolerance_pct": 3.0,
-      "status": "gap"
-    },
-    {
-      "check": "assets = liabilities + equity",
-      "year": "2023",
-      "lhs": 402392000000.0,
-      "rhs": 402392000000.0,
-      "gap_pct": 0.0,
-      "tolerance_pct": 10.0,
-      "status": "ok",
-      "note": "gap up to the tolerance = minority interests and mezzanine items",
-      "field": "assets = liabilities + equity"
-    },
-    {
-      "check": "net income ≈ diluted EPS × diluted shares",
-      "year": "2023",
-      "lhs": 73787600000.0,
-      "rhs": 73795000000.0,
-      "gap_pct": 0.01,
-      "tolerance_pct": 5.0,
-      "status": "ok",
-      "note": "",
-      "field": "net income ≈ diluted EPS × diluted shares"
-    },
-    {
-      "check": "cash ≤ current assets ≤ total assets",
-      "year": "2023",
-      "lhs": 24048000000.0,
-      "rhs": 402392000000.0,
-      "gap_pct": 0.0,
-      "tolerance_pct": 0.0,
-      "status": "ok",
-      "note": "",
-      "field": "cash ≤ current assets ≤ total assets"
-    },
-    {
-      "check": "assets = liabilities + equity",
-      "year": "2024",
-      "lhs": 450256000000.0,
-      "rhs": 450256000000.0,
-      "gap_pct": 0.0,
-      "tolerance_pct": 10.0,
-      "status": "ok",
-      "note": "gap up to the tolerance = minority interests and mezzanine items",
-      "field": "assets = liabilities + equity"
-    },
-    {
-      "check": "net income ≈ diluted EPS × diluted shares",
-      "year": "2024",
-      "lhs": 100073879999.99998,
-      "rhs": 100118000000.0,
-      "gap_pct": 0.04,
-      "tolerance_pct": 5.0,
-      "status": "ok",
-      "note": "",
-      "field": "net income ≈ diluted EPS × diluted shares"
-    },
-    {
-      "check": "cash ≤ current assets ≤ total assets",
-      "year": "2024",
-      "lhs": 23466000000.0,
-      "rhs": 450256000000.0,
-      "gap_pct": 0.0,
-      "tolerance_pct": 0.0,
-      "status": "ok",
-      "note": "",
-      "field": "cash ≤ current assets ≤ total assets"
-    },
-    {
-      "check": "assets = liabilities + equity",
-      "year": "2025",
-      "lhs": 595281000000.0,
-      "rhs": 595281000000.0,
-      "gap_pct": 0.0,
-      "tolerance_pct": 10.0,
-      "status": "ok",
-      "note": "gap up to the tolerance = minority interests and mezzanine items",
-      "field": "assets = liabilities + equity"
-    },
-    {
-      "check": "net income ≈ diluted EPS × diluted shares",
-      "year": "2025",
-      "lhs": 132206300000.0,
-      "rhs": 132170000000.0,
-      "gap_pct": 0.03,
-      "tolerance_pct": 5.0,
-      "status": "ok",
-      "note": "",
-      "field": "net income ≈ diluted EPS × diluted shares"
-    },
-    {
-      "check": "cash ≤ current assets ≤ total assets",
-      "year": "2025",
-      "lhs": 30708000000.0,
-      "rhs": 595281000000.0,
-      "gap_pct": 0.0,
-      "tolerance_pct": 0.0,
-      "status": "ok",
-      "note": "",
-      "field": "cash ≤ current assets ≤ total assets"
-    }
-  ]
+  }
 }

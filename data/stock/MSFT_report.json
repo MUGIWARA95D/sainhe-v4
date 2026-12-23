@@ -6,28 +6,29 @@
   "bloc_A_verdict": {
     "prix": 458.91,
     "EPV": {
-      "epv_ev": 1387275548817.3137,
-      "epv_equity": 1357230548817.3137,
-      "epv_per_share": 182.105266,
+      "epv_ev": 1387275652772.8083,
+      "epv_equity": 1381630652772.8083,
+      "epv_per_share": 185.37913,
       "inputs": {
         "ebit_adj": 155237000000.0,
         "tax": 0.193963,
         "wacc": 0.090196,
-        "net_debt": 30045000000.0
+        "net_debt": 30045000000.0,
+        "stakes": 24400000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 205.315444,
-      "central": 182.105266,
-      "plus_100bps": 163.52804
+      "minus_100bps": 208.589311,
+      "central": 185.37913,
+      "plus_100bps": 166.801901
     },
     "RE_valuation": {
-      "re_value_equity": 2352529416176.8687,
-      "re_value_per_share": 315.648654,
+      "re_value_equity": 2352529798316.2617,
+      "re_value_per_share": 315.648705,
       "inputs": {
         "B0": 442387000000.0,
-        "RE": 93444224450.10326,
-        "ke": 0.091108,
+        "RE": 93444227533.57013,
+        "ke": 0.091107,
         "g": 0.05011,
         "g_sgr": 0.155972,
         "g_cap": 0.05011
@@ -44,10 +45,11 @@
       "dispersion": 0.676819
     },
     "reverse_dcf": {
-      "implied_g": 0.073218,
+      "implied_g": 0.073158,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 3450301230000.0,
+        "ev": 3437901230000.0,
+        "stakes": 12400000000.0,
         "fcf_adj": 54582000000.0,
         "wacc": 0.090196,
         "fcf_basis": "last_year",
@@ -207,9 +209,9 @@
     "ocf_ni": 1.367749,
     "accruals_pct_rev": -0.148222,
     "retained_earnings_test": {
-      "ratio": 2.687559,
+      "ratio": 2.68756,
       "retained_5y": 358583000000.0,
-      "delta_mcap": 963713004150.3906,
+      "delta_mcap": 963713468505.8594,
       "passes": true,
       "window": [
         2021,
@@ -221,87 +223,87 @@
     "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
-    "n_insider_filings_6m": 50,
+    "n_insider_filings_6m": 78,
     "recent": [
       {
         "form": "4",
-        "date": "2026-11-16"
+        "date": "2026-12-15"
       },
       {
         "form": "4",
-        "date": "2026-11-12"
+        "date": "2026-12-15"
+      },
+      {
+        "form": "3",
+        "date": "2026-12-15"
       },
       {
         "form": "4",
-        "date": "2026-11-10"
+        "date": "2026-12-11"
       },
       {
         "form": "4",
-        "date": "2026-11-09"
+        "date": "2026-12-11"
       },
       {
         "form": "4",
-        "date": "2026-10-15"
+        "date": "2026-12-11"
       },
       {
         "form": "4",
-        "date": "2026-10-14"
+        "date": "2026-12-11"
       },
       {
         "form": "4",
-        "date": "2026-09-17"
+        "date": "2026-12-11"
       },
       {
         "form": "4",
-        "date": "2026-09-17"
+        "date": "2026-12-11"
       },
       {
         "form": "4",
-        "date": "2026-09-17"
+        "date": "2026-12-11"
       },
       {
         "form": "4",
-        "date": "2026-09-17"
+        "date": "2026-12-11"
       },
       {
         "form": "4",
-        "date": "2026-09-17"
+        "date": "2026-12-11"
       },
       {
         "form": "4",
-        "date": "2026-09-15"
+        "date": "2026-12-11"
       },
       {
         "form": "4",
-        "date": "2026-09-15"
+        "date": "2026-12-11"
       },
       {
         "form": "4",
-        "date": "2026-09-15"
+        "date": "2026-12-08"
       },
       {
         "form": "4",
-        "date": "2026-09-11"
+        "date": "2026-12-08"
       },
       {
         "form": "4",
-        "date": "2026-09-11"
+        "date": "2026-12-08"
       },
       {
         "form": "4",
-        "date": "2026-09-11"
+        "date": "2026-12-08"
       },
       {
         "form": "4",
-        "date": "2026-09-11"
+        "date": "2026-12-08"
       },
       {
         "form": "4",
-        "date": "2026-09-11"
-      },
-      {
-        "form": "4",
-        "date": "2026-09-11"
+        "date": "2026-12-08"
       }
     ],
     "note": "Number and dates of the filings only: what was bought or sold is not read from the forms."
@@ -376,7 +378,7 @@
   "drill_down": {
     "wacc_detail": {
       "wacc": 0.090196,
-      "ke": 0.091108,
+      "ke": 0.091107,
       "kd": 0.075718,
       "tax_rate": 0.193963,
       "E": 3420256230000.0,
@@ -424,6 +426,14 @@
       "st_investments": 55908000000.0,
       "st_investments_deducted": true,
       "net_debt": 30045000000.0
+    },
+    "stakes_detail": {
+      "fy": 2026,
+      "in_epv": 24400000000.0,
+      "in_ev": 12400000000.0,
+      "equity_method_inside_ebit": false,
+      "unlisted_shares": 12400000000.0,
+      "equity_method": 12000000000.0
     },
     "tax_detail": {
       "rate": 0.193963,
@@ -623,6 +633,22 @@
         "2024": 57228000000.0,
         "2025": 64323000000.0,
         "2026": 55908000000.0
+      },
+      "stake_unlisted": {
+        "2018": 697000000.0,
+        "2019": 1200000000.0,
+        "2020": 1400000000.0,
+        "2021": 3300000000.0,
+        "2022": 3800000000.0,
+        "2023": 4200000000.0,
+        "2024": 3900000000.0,
+        "2025": 2900000000.0,
+        "2026": 12400000000.0
+      },
+      "stake_equity_method": {
+        "2024": 6000000000.0,
+        "2025": 6000000000.0,
+        "2026": 12000000000.0
       },
       "ar": {
         "2017": 22431000000.0,
@@ -1078,6 +1104,26 @@
         "accession": "0001193125-26-323660",
         "filing_form": "10-K",
         "xbrl_tag": "ShortTermInvestments",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/"
+      },
+      "stake_unlisted": {
+        "value": 12400000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-06-30",
+        "accession": "0001193125-26-323660",
+        "filing_form": "10-K",
+        "xbrl_tag": "EquitySecuritiesWithoutReadilyDeterminableFairValueAmount",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/"
+      },
+      "stake_equity_method": {
+        "value": 12000000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-06-30",
+        "accession": "0001193125-26-323660",
+        "filing_form": "10-K",
+        "xbrl_tag": "EquityMethodInvestments",
         "unit": "USD",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/"
       },

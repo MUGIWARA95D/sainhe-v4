@@ -591,8 +591,8 @@
       ]);
     }
 
-    // ── Valuation — multpl.com / yfinance ──────────────────────────────────
-    mkSection("Valuation — multpl.com / yfinance", [
+    // ── Valuation — shillerdata.com / yfinance ──────────────────────────────────
+    mkSection("Valuation — shillerdata.com / yfinance", [
       mkCard("Shiller CAPE — US",
         L.cape_us!=null?L.cape_us.toFixed(1):"—", capeSig(L.cape_us),
         L.cape_us==null?((L.missing||{}).cape_us||null):L.cape_date?asOf2(L.cape_date):null,
@@ -608,8 +608,15 @@
         "val"),
     ]);
 
+    // ── Next official dates — given by the institutions themselves (data/calendar.json) ──
+    const now=new Date().toISOString().slice(0,10), next={};
+    (L.calendar||[]).forEach(e=>{ if(e.date>=now && !next[e.what]) next[e.what]=e; });
+    const dates=Object.values(next).sort((a,b)=>a.date<b.date?-1:1);
+    if(dates.length) mkSection("Next official dates — given by the institutions", dates.map(e=>
+      mkCard(e.what, new Date(e.date+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"}), null, e.by, null)));
+
     const ft=ls.appendChild(mk("div","liq-footer"));
-    ft.textContent="Sources: FRED API, ECB SDW, MoF Japan, ChinaBond CCDC, multpl.com, yfinance · as of "+L.date+" · China M2: PBoC · emerging markets P/E: Vanguard";
+    ft.textContent="Sources: FRED API, ECB SDW, MoF Japan, ChinaBond CCDC, shillerdata.com, yfinance · as of "+L.date+" · China M2: PBoC · emerging markets P/E: Vanguard";
   }
   }
 

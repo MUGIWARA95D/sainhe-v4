@@ -6,27 +6,28 @@
   "bloc_A_verdict": {
     "prix": 208.29,
     "EPV": {
-      "epv_ev": 192194475038.11163,
-      "epv_equity": 148780475038.11163,
-      "epv_per_share": 80.161894,
+      "epv_ev": 192194438291.9898,
+      "epv_equity": 148780438291.9898,
+      "epv_per_share": 80.161874,
       "inputs": {
         "ebit_adj": 20560000000.0,
         "tax": 0.367624,
         "wacc": 0.067648,
-        "net_debt": 43414000000.0
+        "net_debt": 43414000000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 98.124757,
-      "central": 80.161894,
-      "plus_100bps": 66.825748
+      "minus_100bps": 98.12473,
+      "central": 80.161874,
+      "plus_100bps": 66.825733
     },
     "RE_valuation": {
-      "re_value_equity": 161203901183.57782,
-      "re_value_per_share": 86.85555,
+      "re_value_equity": 161203869518.1144,
+      "re_value_per_share": 86.855533,
       "inputs": {
         "B0": 186450000000.0,
-        "RE": -1886528526.871899,
+        "RE": -1886531263.664408,
         "ke": 0.074726,
         "g": 0.0,
         "g_sgr": "N/D",
@@ -48,6 +49,7 @@
       "flag_unrealistic": false,
       "inputs": {
         "ev": 430000240000.0,
+        "stakes": 0.0,
         "fcf_adj": 16592000000.0,
         "wacc": 0.067648,
         "fcf_basis": "last_year",
@@ -394,7 +396,7 @@
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 0.620039,
-      "beta_raw": 0.432894,
+      "beta_raw": 0.432895,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -434,6 +436,13 @@
       "st_investments": 0.0,
       "st_investments_deducted": true,
       "net_debt": 43414000000.0
+    },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": true,
+      "equity_method": 43037000000.0
     },
     "tax_detail": {
       "rate": 0.367624,
@@ -623,6 +632,18 @@
         "2023": 45000000.0,
         "2024": 0.0,
         "2025": 0.0
+      },
+      "stake_equity_method": {
+        "2016": 29789000000.0,
+        "2017": 32105000000.0,
+        "2018": 35261000000.0,
+        "2019": 38402000000.0,
+        "2020": 38756000000.0,
+        "2021": 40357000000.0,
+        "2022": 44610000000.0,
+        "2023": 46113000000.0,
+        "2024": 46618000000.0,
+        "2025": 43037000000.0
       },
       "ar": {
         "2020": 9500000000.0,
@@ -1052,6 +1073,16 @@
         "accession": "0000093410-26-000078",
         "filing_form": "10-K",
         "xbrl_tag": "MarketableSecuritiesCurrent",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000078/"
+      },
+      "stake_equity_method": {
+        "value": 43037000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000093410-26-000078",
+        "filing_form": "10-K",
+        "xbrl_tag": "EquityMethodInvestments",
         "unit": "USD",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000078/"
       },
