@@ -444,6 +444,7 @@ if('IntersectionObserver' in window){
 } else bring();
 
 function draw(){
+if(!wrap.isConnected) return;   /* the reader has left Learn while the library was on its way */
 W = wrap.clientWidth || W;
 
 // ── SVG + zoom ───────────────────────────────────────────────

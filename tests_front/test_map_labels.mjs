@@ -57,6 +57,12 @@ async function look(name, w, h, theme, every) {
     // closer still: more names, never a small one
     const a = (await names()).names.length; for (let i = 0; i < 2; i++) { await js(`q('#mm-zoom-btns [title="Zoom in"]').click()`); await sleep(400); } const z = await names();
     ok(`${name}: closer (${z.names.length} names in the frame, ${a} before): still at 11 px or more, none over another`, clean(z) && z.names.length > 0, why(z));
+    // Learn left before the library has arrived (a slow line): the drawing gives up, without an error
+    await s("Page.addScriptToEvaluateOnNewDocument", { source: `const A=Node.prototype.appendChild;Node.prototype.appendChild=function(x){return x&&/d3\\.v7/.test(x.src||"")?window.__late=x:A.call(this,x)};window.__come=()=>new Promise(r=>{const f=__late.onload;__late.onload=()=>{setTimeout(r,300);f()};A.call(document.head,__late)})` });
+    await s("Page.navigate", { url: BASE + "/learn" }); for (let i = 0; i < 100 && !(await js(`return document.readyState==="complete"&&!!q("#mm-list")`).catch(() => false)); i++) await sleep(100);
+    await js(`q("#mm-svg").scrollIntoView({block:"center",behavior:"instant"})`); for (let i = 0; i < 50 && !(await js("return !!window.__late")); i++) await sleep(100);
+    await js(`window._sainheOpen(3)`); for (let i = 0; i < 50 && !(await js(`return location.pathname==="/contact"&&!q("#mm-svg")`)); i++) await sleep(100); await js("return __come()");
+    ok(`${name}: Learn left before its drawing library arrives: it arrives for nobody`, !errs.length && await js(`return !!window.d3&&location.pathname==="/contact"`), errs);
     ok(`${name}: no script error`, !errs.length, errs);
   } finally { await C.send("Target.disposeBrowserContext", { browserContextId }); }
 }
