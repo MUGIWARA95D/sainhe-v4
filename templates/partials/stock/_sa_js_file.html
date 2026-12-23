@@ -401,7 +401,7 @@ function valuationBar(row, rep){
     '<div class="sa-ff-grid" aria-hidden="true">' +
       '<div class="sa-ff-lbl sa-ff-hd"></div>' + track(label(x(P), 'Market price ' + moneyOf(P, cur), ' price')) +
       shown.map(rowHTML).join('') +
-      '<div class="sa-ff-lbl"><span class="sa-ff-you-n" id="sa-ff-you-n">Simulator</span><span>from the simulator below, live</span></div>' +
+      '<div class="sa-ff-lbl"><span class="sa-ff-you-n" id="sa-ff-you-n">Value</span><span>from the simulator below, live</span></div>' +
       track('<span class="sa-ff-dot you" id="sa-ff-you" style="left:' + x(P).toFixed(1) + '%"></span><span class="sa-ff-v you" id="sa-ff-you-v" style="left:' + x(P).toFixed(1) + '%">—</span>') +
       '<div class="sa-ff-lbl"></div><div class="sa-ff-axis">' + ticks.map(t => '<span style="left:' + x(t).toFixed(1) + '%">' + esc(num(t, step < 1 ? 1 : 0)) + '</span>').join('') + '</div>' +
     '</div>' +
