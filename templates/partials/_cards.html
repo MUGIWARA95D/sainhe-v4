@@ -62,7 +62,7 @@ window.SainheCards = function(D, kept, o){
     const k = id.slice(2), dl = a => `<dl tabindex="0">${a.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d).replace(/\bSPY\b/, m => m + SPY)}</dd>`).join("")}</dl>`;
     if(id[0] === "m"){ const x = D.macro[k]; return `<p class="dk-w">${esc(x.w)}</p>` + dl([["Source", x.s], ["Date", x.d], ...(x.t.length ? [["SAINHE’s reference marks", x.t.map(t => t[0] + " " + neg(t[1])).join(" · ")]] : [])]); }
     if(id[0] === "s") return `<p class="dk-w">One fund stands for the sector in each region.</p>` + dl(Object.entries(SEC[k].r).map(([q, f]) => [`${REG[q]} · ${f.e}`, `${f.d ? `close of ${dayOf(f.d)} · ` : ""}1 year ${pc(f.y, 1)} · ${f.a == null ? "200-day average N/D" : (f.a ? "above" : "below") + " 200-day average"} · volume: ${f.o || "N/D"}`]));
-    const c = CO[k]; return `<p class="dk-w">The growth the price assumes is the one that makes a cash-flow value equal to today’s price.</p>` + dl([["Accounts", `${c.s}, year ending ${c.fy}`], ["Cost of capital", pc(c.w)], ["Value without any growth", num(c.ep) ? `${Math.abs(c.ep * 100).toFixed(0)}% ${c.ep < 0 ? "below" : "above"} the price` : "N/D"]]);
+    const c = CO[k]; return `<p class="dk-w">The growth the price assumes is the one that makes a cash-flow value equal to today’s price.</p>` + dl([["Accounts", `${c.s}, year ending ${c.fy}`], ["Cost of capital", pc(c.w)], ["Value without any growth", num(c.ep) ? `${Math.abs(c.ep * 100).toFixed(0)}% ${c.ep < 0 ? "below" : "above"} the price` : "N/D" + (c.epw ? ": " + esc(c.epw) : "")]]);
   }
   const pinLabel = (t, on) => `${on ? "Remove" : "Keep"} ${t} ${on ? "from" : "on"} my desk`;
   function card(id, i){

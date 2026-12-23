@@ -415,11 +415,11 @@ a.ct-road-step:hover{border-color:#3F9BCB;background:rgba(143,203,235,.14)}a.ct-
             </div>
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">What an account keeps</div>
-              <div class="lrn-panel-row-val">A random internal number, the date it was created, the version of this notice you accepted, the tickers you follow and how many you added that day. Your e-mail address is used by the sign-in service to send you a code; it is not written in the database of SAINHE. No name, no password, no position, no amount.</div>
+              <div class="lrn-panel-row-val">A random internal number, the date it was created, the version of this notice you accepted, the tickers you follow, when you added each one and how many you added each day. The database also keeps the name of the sign-in service and the identifier the sign-in service gives you, so that you find your list again. Your e-mail address is used by that service to send you a code; it is not written in the database of SAINHE. The sign-in service sets a cookie in your browser to keep you signed in. No name, no password, no position, no amount.</div>
             </div>
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Who handles it</div>
-              <div class="lrn-panel-row-val">Cloudflare, for the sign-in and the database, which is placed in Europe. The night job runs on GitHub and Yahoo Finance answers it: both see a list of tickers, never who follows them. Nothing is sold, and nothing is passed to anyone else.</div>
+              <div class="lrn-panel-row-val">Cloudflare, for the sign-in and the database, which is placed in Europe. The night job runs on GitHub. It asks Yahoo Finance for the prices and accounts of each ticker, and the SEC, the American market authority, for the filings of American companies. All three see tickers, never who follows them. Nothing is sold, and nothing is passed to anyone else.</div>
             </div>
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">How long</div>
@@ -427,7 +427,7 @@ a.ct-road-step:hover{border-color:#3F9BCB;background:rgba(143,203,235,.14)}a.ct-
             </div>
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Your rights</div>
-              <div class="lrn-panel-row-val">Under the Swiss data protection act and the GDPR you can read, correct, export or erase what is kept about you, and withdraw your consent at any time. Your profile page does the export and the deletion by itself. You can also complain to the Swiss data protection commissioner (FDPIC) or to the authority of your country.</div>
+              <div class="lrn-panel-row-val">Under the Swiss data protection act and the GDPR you can read, correct, export or erase what is kept about you, and withdraw your consent at any time. {% if accounts == "draft" %}Once accounts are open, your{% else %}Your{% endif %} profile page does the export and the deletion by itself. You can also complain to the Swiss data protection commissioner (FDPIC) or to the authority of your country.</div>
             </div>
             {% endif %}
             <div class="lrn-panel-row">

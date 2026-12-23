@@ -44,6 +44,6 @@
 
   call("GET", "").then(function (r) {
     if (r.s === 200) return show(r.b);
-    $("pf-state").textContent = r.s === 503 ? "Accounts are not open yet. The whole site stays free to read without one." : r.s === 401 ? "You are not signed in. Load this page again to receive a code by e-mail." : "The account service does not answer. Try again in a few minutes.";
+    $("pf-state").textContent = r.s === 503 ? "Accounts are not open yet. Once they are, an account lets you follow a few tickers of your own, computed once a night. The whole site stays free to read without one." : r.s === 401 ? "You are not signed in. Load this page again to receive a code by e-mail." : "The account service does not answer. Try again in a few minutes.";
   });
 })();

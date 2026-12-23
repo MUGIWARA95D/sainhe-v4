@@ -65,6 +65,8 @@ for how, text, want in (("named in a docstring", '"""fetch_x.py stores the P/E."
                         ("imported", "import fetch_x as F", True), ("imported from scripts", "from scripts.fetch_x import main", True), ("run", 'subprocess.run([sys.executable, "scripts/fetch_x.py"])', True),
                         ("run by its path kept in a name", 'P = ROOT / "scripts/fetch_x.py"\nrunpy.run_path(str(P))', True), ("loaded by importlib", 'importlib.import_module("scripts.fetch_x")', True),
                         ("run through a helper of the test", 'def go(s):\n    return subprocess.run([sys.executable, s])\ngo("scripts/fetch_x.py")', True),
+                        ("run in a loop over a list", 'for f in ["scripts/fetch_x.py"]:\n    subprocess.run([sys.executable, f])', True), ("only compiled", 'subprocess.run([sys.executable, "-m", "py_compile", "scripts/fetch_x.py"])', False),
+                        ("whose history is read", 'subprocess.run(["git", "log", "scripts/fetch_x.py"])', False), ("given to a helper merely named run", 'def run(x):\n    return len(x)\nrun("scripts/fetch_x.py")', False),
                         ("only opened, from a list", 'for f in ["scripts/fetch_x.py"]:\n    open(f)', False), ("in the label of a check", 'check("scripts/fetch_x.py writes a date", 1, 1)', False),
                         ("as a key", 'd = {"fetch_x": 1}', False), ("read on the next line", 'p = ROOT / "scripts/fetch_x.py"\nt = p.read_text()', False)):
     case(f"a script {how}", loaded("fetch_x", {"tests/test_a.py": text}), want)

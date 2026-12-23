@@ -57,19 +57,21 @@ DECKS = [
 SHORT_WHY = {
     "The last annual report describes the company before its spin-off": "last annual report older than its spin-off",
     "Invested capital is close to zero in every fiscal year read": "it uses almost no capital",
+    "Sustainable growth needs total depreciation and amortisation: the filed accounts": "its filings, as read, give no total depreciation",
     "Sustainable growth needs total depreciation and amortisation": "Yahoo Finance gives no total depreciation",
 }
 
 
 def missing_growth(r):
     """Why a growth rate of the card is N/D: igw for the rate the price assumes, sgw for the one the accounts can finance;
-    row: why the years above the cost of capital are not counted."""
+    epw: why its value without growth is not given; row: why the years above the cost of capital are not counted."""
     m = r.get("missing_reasons") or {}
     short = lambda k: next((v for s, v in SHORT_WHY.items() if m[k].startswith(s)), first if len(first := m[k].split(". ")[0].rstrip(".")) <= 60 else "the reason is in its file") if m.get(k) else None
     ig = short("implied_growth") if _num(r.get("implied_growth")) is None else None
     sg = short("sgr") if r.get("sgr_status") == "N/D" else None
     row = short("roic_years_above_wacc") if r.get("roic_years_above_wacc") in (None, "N/D") else None
-    return {**({"row": row} if row else {}), **({"igw": ig} if ig else {}), **({"sgw": "same reason" if sg == ig else sg} if sg else {})}
+    ep = short("epv_per_share") if _num(r.get("epv_vs_price_pct")) is None else None
+    return {**({"epw": ep} if ep else {}), **({"row": row} if row else {}), **({"igw": ig} if ig else {}), **({"sgw": "same reason" if sg == ig else sg} if sg else {})}
 
 
 def _num(v):
