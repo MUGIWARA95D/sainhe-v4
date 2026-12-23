@@ -408,6 +408,28 @@ a.ct-road-step:hover{border-color:#3F9BCB;background:rgba(143,203,235,.14)}a.ct-
               <div class="lrn-panel-row-lbl">Third parties</div>
               <div class="lrn-panel-row-val">The pages load nothing from another company: the chart libraries (Chart.js and D3) are served by sainhe.com itself. Links to Instagram, GitHub, filings or news articles take you to sites with their own policies.</div>
             </div>
+            {% if accounts %}{# Draft for the day accounts open (23 Dec 2026): a lawyer reads it first. « In short » above changes that day. #}
+            <div class="lrn-panel-row">
+              <div class="lrn-panel-row-lbl">If you open an account{% if accounts == "draft" %} (draft, accounts are not open){% endif %}</div>
+              <div class="lrn-panel-row-val">An account serves one purpose: to show you the tickers you chose. It is optional, and the whole site can be read without one. It rests on your consent, given when you create it.</div>
+            </div>
+            <div class="lrn-panel-row">
+              <div class="lrn-panel-row-lbl">What an account keeps</div>
+              <div class="lrn-panel-row-val">A random internal number, the date it was created, the version of this notice you accepted, the tickers you follow and how many you added that day. Your e-mail address is used by the sign-in service to send you a code; it is not written in the database of SAINHE. No name, no password, no position, no amount.</div>
+            </div>
+            <div class="lrn-panel-row">
+              <div class="lrn-panel-row-lbl">Who handles it</div>
+              <div class="lrn-panel-row-val">Cloudflare, for the sign-in and the database, which is placed in Europe. The night job runs on GitHub and Yahoo Finance answers it: both see a list of tickers, never who follows them. Nothing is sold, and nothing is passed to anyone else.</div>
+            </div>
+            <div class="lrn-panel-row">
+              <div class="lrn-panel-row-lbl">How long</div>
+              <div class="lrn-panel-row-val">Until you write « delete my account » on your profile page: your lines are erased at once. The automatic backups of the database are overwritten within 30 days, and a ticker nobody follows any more is removed after 30 days. The sign-in service keeps its own record of sign-ins; write to have your address taken off the list of guests.</div>
+            </div>
+            <div class="lrn-panel-row">
+              <div class="lrn-panel-row-lbl">Your rights</div>
+              <div class="lrn-panel-row-val">Under the Swiss data protection act and the GDPR you can read, correct, export or erase what is kept about you, and withdraw your consent at any time. Your profile page does the export and the deletion by itself. You can also complain to the Swiss data protection commissioner (FDPIC) or to the authority of your country.</div>
+            </div>
+            {% endif %}
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Questions</div>
               <div class="lrn-panel-row-val">For any question about your data, write to <a href="https://www.instagram.com/hugo_wdmr" target="_blank" rel="noopener">@hugo_wdmr</a>.</div>

@@ -13,6 +13,7 @@ Run:
 
 import json
 import os
+import re
 import shutil
 import sqlite3
 import importlib
@@ -378,6 +379,12 @@ def publish_stock_data(live: bool) -> int:
 #  RENDER
 # ============================================================
 
+# Accounts are written and tested, not open (23 Dec 2026): the profile page and the privacy text that goes with it are built
+# on the night branch only. Opening them on sainhe.com = SAINHE_ACCOUNTS=open in the workflow, once the owner has set the
+# sign-in door, the database, and had the text read by a lawyer.
+ACCOUNTS = os.environ.get("SAINHE_ACCOUNTS") or ("draft" if os.environ.get("GITHUB_REF_NAME") == "night" else "")
+
+
 def _render_page(env: Environment, template_name: str, out_path: Path, ctx: dict):
     template = env.get_template(template_name)
     html     = template.render(**ctx)
@@ -477,6 +484,7 @@ def render(currency: str = DEFAULT_CURRENCY):
         "stock_analysis_live": stock_analysis_live,
         "stock_vmap"         : stock_vmap,
         "site_url"           : SITE_URL,
+        "accounts"           : ACCOUNTS,
         "site_pages"         : PAGES,          # menu panel: every page with its sections
         "build_date"         : ts_render[:10],
     }
@@ -528,6 +536,20 @@ def render(currency: str = DEFAULT_CURRENCY):
         "page_nav"        : [],
         "page_robots"     : "noindex",
     })
+
+    # ── Profile (23 Dec 2026): on the night address only, until accounts open (ACCOUNTS above) ──
+    if ACCOUNTS:
+        _render_page(env, "profile.html", OUTPUT_DIR / "profile.html", {
+            **base_ctx,
+            "current_page"    : "profile",
+            "page_index"      : 0,
+            "page_path"       : "/profile",
+            "page_title"      : f"Your profile — {SITE_NAME}",
+            "page_description": "Your own tickers, computed once a night.",
+            "page_nav"        : [],
+            "page_robots"     : "noindex",
+            "notice"          : re.search(r'NOTICE = "([\d-]+)"', (Path(__file__).resolve().parent / "edge" / "accounts.js").read_text(encoding="utf-8"))[1],
+        })
 
     # ── Facts registry (one record per number, consistency gate) → read by ai_layer and the edge API / MCP ──
     import facts

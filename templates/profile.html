@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" data-theme="light" data-page-index="0">
+{# ═══ Profile (23 Dec 2026): the account of the person signed in. Built on the night address only until accounts open
+   (render_html.py, ACCOUNTS). Everything shown comes from /api/me (edge/accounts.js). Script: static/profile.js.
+   Test: tests_front/test_profile.mjs #}
+{% include "partials/_head.html" %}
+<body>
+{% include "partials/_header.html" %}
+<main id="main">
+  <style>
+    .pf{max-width:860px;margin:32px auto 64px;padding:0 20px;display:grid;gap:18px}
+    .pf-card{background:var(--card);color:var(--p);border:1px solid var(--border-lt);border-radius:16px;padding:28px 30px;box-shadow:0 2px 14px rgba(60,40,20,.08)}
+    .pf h1,.pf h2{color:var(--h);font-family:var(--serif);font-weight:400;line-height:1.2;margin:0 0 10px}
+    .pf h1{font-size:clamp(28px,5vw,38px)}.pf h2{font-size:21px}
+    .pf p,.pf li,.pf label{font-size:15px;line-height:1.6}.pf p{margin:0 0 12px}
+    .pf [hidden]{display:none!important}
+    .pf button,.pf .pf-link{min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--h);font:600 14px/1.4 var(--sans);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+    .pf button.main{background:var(--h);color:var(--card);border-color:var(--h)}
+    .pf button:hover,.pf .pf-link:hover{border-color:var(--gold)}
+    .pf button:disabled{opacity:.55;cursor:default}
+    .pf :is(button,a,input):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+    .pf-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .pf input[type=text]{min-height:44px;flex:1 1 200px;min-width:0;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--h);font-size:16px}
+    .pf input[type=checkbox]{width:22px;height:22px;flex:none}
+    .pf-list{list-style:none;margin:16px 0 0;padding:0}
+    .pf-list li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border-lt)}
+    .pf-list b{color:var(--h);overflow-wrap:anywhere}.pf-list small{display:block;font-size:13px}
+    .pf-say{min-height:24px;font-size:14px}
+    @media(max-width:520px){.pf{margin-top:20px;padding:0 12px}.pf-card{padding:22px 18px}}
+  </style>
+  <div class="pf" id="pf" data-notice="{{ notice }}">
+    <section class="pf-card" aria-labelledby="pf-t">
+      <h1 id="pf-t">Your profile</h1>
+      <p id="pf-state" role="status">Looking for your account…</p>
+      <noscript><p>This page needs JavaScript. The rest of the site can be read without it.</p></noscript>
+      <div id="pf-new" hidden>
+        <p>You are signed in as <b id="pf-mail"></b>. Nothing is kept about you yet.</p>
+        <p>With an account, you follow up to <span data-l="tickers_per_user"></span> tickers of your own. They are fetched and computed once a night: the figures appear the next day, or the reason why there are none.</p>
+        <div class="pf-row"><input type="checkbox" id="pf-ok"><label for="pf-ok">I have read the <a href="/contact#lrn-legal-privacy">privacy notice</a>.</label></div>
+        <p></p><button type="button" class="main" id="pf-make" disabled>Create my account</button>
+      </div>
+    </section>
+    <section class="pf-card" id="pf-ticks" aria-labelledby="pf-tt" hidden>
+      <h2 id="pf-tt">Your tickers</h2>
+      <p>Write a ticker as Yahoo Finance writes it: KO, NESN.SW, BTC-USD. <span data-l="adds_per_day"></span> additions a day at most, <span data-l="tickers_per_user"></span> tickers in all.</p>
+      <form class="pf-row" id="pf-add"><label for="pf-in" class="sr-only" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">Ticker</label>
+        <input type="text" id="pf-in" maxlength="15" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ticker" required><button class="main">Follow it</button></form>
+      <ul class="pf-list" id="pf-list"></ul>
+      <p id="pf-none">You follow no ticker yet.</p>
+    </section>
+    <section class="pf-card" id="pf-data" aria-labelledby="pf-dt" hidden>
+      <h2 id="pf-dt">Your data</h2>
+      <p>What is kept: an internal number, the date of your account, your tickers and how many you added today. Your e-mail address stays with the sign-in service.</p>
+      <p><a class="pf-link" href="/api/me/export" download>Export my data</a></p>
+      <p><label for="pf-del">To erase your account, write « delete my account ». It takes effect at once and cannot be undone.</label></p>
+      <div class="pf-row"><input type="text" id="pf-del" autocomplete="off" spellcheck="false"><button type="button" id="pf-gone" disabled>Delete my account</button></div>
+    </section>
+    <p class="pf-say" id="pf-say" role="alert"></p>
+  </div>
+  <script src="/profile.js"></script>
+</main>
+{% include "partials/_footer.html" %}
+</body>
+</html>

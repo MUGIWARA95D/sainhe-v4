@@ -1,32 +1,12 @@
 /* The accounts (edge/auth.js, edge/accounts.js) against a local database and real signatures: nobody reads or changes the profile of
  * another, nothing is stored before the yes, the limits hold under ten requests at once, deleting leaves nothing.
  *   node tests_front/test_accounts.mjs            No network, no Cloudflare. Node 22.13+. */
-import { DatabaseSync } from "node:sqlite";
-import { readFileSync } from "node:fs";
+import { d1, door, good, thief, TEAM, AUD, NOW, SITE, u64, token } from "./local_accounts.mjs";
 import { handleMe, LIMITS, NOTICE } from "../edge/accounts.js";
 import { onRequest } from "../functions/api/me/[[path]].js";
 
 let fails = 0; const ok = (c, n, w = "") => { fails += !c; console.log(c ? "✓" : "✗", n, c ? "" : "→ " + JSON.stringify(w)); };
-// Cloudflare D1's interface over node:sqlite
-function d1() {
-  const db = new DatabaseSync(":memory:"); db.exec("PRAGMA foreign_keys = ON"); db.exec(readFileSync(new URL("../edge/accounts.sql", import.meta.url), "utf8"));
-  const prepare = (sql) => { let v = []; const nums = /\?\d/.test(sql), q = nums ? sql.replace(/\?(\d+)/g, ":p$1") : sql;
-    const args = () => nums ? [Object.fromEntries(v.map((x, i) => ["p" + (i + 1), x]).filter(([k]) => new RegExp(`:${k}\\b`).test(q)))] : v;
-    const st = { bind: (...x) => { v = x; return st; }, all: async () => ({ results: db.prepare(q).all(...args()).map((r) => ({ ...r })) }), _run: () => ({ meta: { changes: Number(db.prepare(q).run(...args()).changes) } }),
-      first: async (c) => { const r = db.prepare(q).get(...args()); return r ? (c ? r[c] : { ...r }) : null; }, run: async () => st._run() };
-    return st; };
-  return { raw: db, prepare, batch: async (l) => { db.exec("BEGIN"); try { const r = l.map((s) => s._run()); db.exec("COMMIT"); return r; } catch (e) { db.exec("ROLLBACK"); throw e; } } };
-}
-const TEAM = "sainhe-test.cloudflareaccess.com", AUD = "a".repeat(64), NOW = Date.parse("2026-12-23T12:00:00Z"), SITE = "https://night.sainhe.pages.dev";
-const pair = () => crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
-const good = await pair(), thief = await pair(), jwk = { ...(await crypto.subtle.exportKey("jwk", good.publicKey)), kid: "k1" };
-let asked = 0; const fetcher = async (u) => { asked++; return new Response(JSON.stringify(u === `https://${TEAM}/cdn-cgi/access/certs` ? { keys: [jwk] } : {}), { status: u.startsWith(`https://${TEAM}/`) ? 200 : 500 }); };
-const u64 = (b) => Buffer.from(b).toString("base64url");
-async function token(sub, { k = good, head = {}, ...more } = {}) {
-  const h = u64(JSON.stringify({ alg: "RS256", kid: "k1", ...head })), p = u64(JSON.stringify({ iss: `https://${TEAM}`, aud: [AUD], exp: NOW / 1000 + 600, nbf: NOW / 1000, type: "app", sub, email: `${sub}@example.test`, ...more }));
-  return `${h}.${p}.${u64(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", k.privateKey, new TextEncoder().encode(`${h}.${p}`)))}`;
-}
-let env = { ACCOUNTS_DB: d1(), ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, REGISTRATION_MODE: "invite" };
+const { fetcher } = door; let env = { ACCOUNTS_DB: d1(), ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, REGISTRATION_MODE: "invite" };
 const call = async (verb, path, { t, body, headers = {}, e = env, now = NOW } = {}) => {
   const r = await handleMe(new Request(SITE + path, { method: verb, headers: { ...(t ? { "cf-access-jwt-assertion": t } : {}), ...(verb === "GET" ? {} : { origin: SITE, "x-sainhe": "1", "content-type": "application/json" }), ...headers }, ...(body === undefined ? {} : { body: typeof body === "string" ? body : JSON.stringify(body) }) }), e, { fetcher, now });
   const text = await r.text(); let b; try { b = JSON.parse(text); } catch { b = text; } return { s: r.status, b, h: r.headers }; };
@@ -45,7 +25,7 @@ const bad = { "no token": undefined, "nonsense": "a.b.c", "signed by someone els
 for (const [n, t] of Object.entries(bad)) ok((await Promise.all(ROUTES.map(([v, p, body]) => call(v, p, { t, body })))).every((r) => r.s === 401), `refused on every address: ${n}`);
 ok((await call("GET", "/api/me", { headers: { "cf-access-authenticated-user-email": "alice@example.test" } })).s === 401, "refused: a plain e-mail header without signature");
 ok((await call("GET", "/api/me", { t: A, e: { ...env, ACCESS_TEAM_DOMAIN: "evil.com/x.cloudflareaccess.com" } })).s === 401, "refused: a door that is not Cloudflare's");
-{ const n = asked; for (let i = 0; i < 20; i++) await call("GET", "/api/me", { t: await token("x", { head: { kid: "zz" + i } }) }); ok(asked === n, "twenty unknown keys do not make twenty calls to Cloudflare", asked - n); }
+{ const n = door.asked; for (let i = 0; i < 20; i++) await call("GET", "/api/me", { t: await token("x", { head: { kid: "zz" + i } }) }); ok(door.asked === n, "twenty unknown keys do not make twenty calls to Cloudflare", door.asked - n); }
 
 // nothing before the yes
 { const r = await call("GET", "/api/me", { t: A }); ok(r.s === 200 && r.b.account === null && !rows("SELECT * FROM users").length, "looking creates nothing", r.b);
