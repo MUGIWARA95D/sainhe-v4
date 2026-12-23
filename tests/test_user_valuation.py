@@ -75,16 +75,14 @@ def path(beta):
 PATHS = {}
 class Ticker:
     def __init__(self, t, session=None):
-        self.t = t
-        if t.endswith("=X") and t not in FX: self.f = None; return
-        self.f = YAHOO.get(t) or {"info": {}, "beta": 1}
+        self.t = t; self.f = YAHOO.get(t) or {"info": {}, "beta": 1}
     info = property(lambda s: s.f["info"]); splits = property(lambda s: pd.Series(s.f.get("splits", {}), dtype=float))
     income_stmt = property(lambda s: s.f.get("income_stmt", pd.DataFrame())); balance_sheet = property(lambda s: s.f.get("balance_sheet", pd.DataFrame())); cashflow = property(lambda s: s.f.get("cashflow", pd.DataFrame()))
     def history(self, period=None, auto_adjust=True):
         if self.t in FX: return pd.DataFrame({"Close": [FX[self.t]] * len(DAYS)}, index=DAYS)
         if self.t.endswith("=X"): return pd.DataFrame({"Close": []}, index=DAYS[:0])
         b = self.f["beta"]; h = PATHS.setdefault(b, path(b)); return h[-300:] if self.f.get("young") else h
-FX = {"USDCNY=X": 7.0, "USDCAD=X": 1.25}
+FX = {"USDCNY=X": 7.0, "USDCAD=X": 1.25, "GBPUSD=X": 1.25}
 sys.modules["yfinance"] = types.SimpleNamespace(Ticker=Ticker, set_tz_cache_location=lambda p: None)
 V.start(); V.P._yf_session = lambda: None; V.yahoo_currency = lambda t: YAHOO[t].get("code", YAHOO[t]["info"].get("financialCurrency"))
 from compute import market_inputs
@@ -179,7 +177,7 @@ filing(62, ticker="TREASURY"); market("TREASURY", change={"liquid": (80, 90, 400
 ok(not none(v, "implied_growth", "roic"), "short-term investments the engine does not see: held back", v["figures"])
 
 # ---- the tags, the second source
-filing(70, ticker="UNKNOWN", drop=tuple(LINES)); market("UNKNOWN"); v = val("UNKNOWN")
+d = filing(70, ticker="UNKNOWN", drop=tuple(LINES)); fact(d, "us-gaap", "SalesOfItsOwnKind", "USD", 2025, 1000, "0000000001-26-000070", 1, "10-K"); market("UNKNOWN"); v = val("UNKNOWN")
 ok(v["level"] == "secondary" and not near(v) and "secondary source" in V.lines(v)[0]["text"] and "Yahoo" in v["source"] and v["why_secondary"], "a report whose lines are not known: Yahoo's accounts, said to be a secondary source", v)
 filing(71, ticker="WRONG", change={"ocf": (200, 210, 330)}); market("WRONG"); v = val("WRONG")
 ok(not none(v, "implied_growth") and "260" in why(v, "implied_growth") and "150" in why(v, "implied_growth") and not near(v, only=("roic", "wacc")), "two sources disagree: held back with both numbers, what does not depend on it stays", v["figures"])
