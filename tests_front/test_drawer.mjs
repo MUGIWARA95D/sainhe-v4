@@ -11,7 +11,7 @@ async function tab(path, w, h) {
   const s = (m, p = {}) => ch.send(m, p, sessionId);
   await s("Page.enable"); await s("Emulation.setFocusEmulationEnabled", { enabled: true });
   await s("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 });
-  const js = async (e) => (await s("Runtime.evaluate", { expression: `(async()=>{const q=x=>document.querySelector(x),a=x=>[...document.querySelectorAll(x)];${e}})()`, awaitPromise: true, returnByValue: true })).result.value;
+  const js = async (e) => (await s("Runtime.evaluate", { expression: `(async()=>{const q=x=>document.querySelector(x),a=x=>[...document.querySelectorAll(x)];${e}})()`, awaitPromise: true, returnByValue: true }).then((r) => { if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r; })).result.value;
   const until = async (e) => { for (let i = 0; i < 200; i++) { if (await js(`return !!(${e})`).catch(() => false)) return true; await sleep(100); } return false; };
   const key = async (k, code, shift) => { for (const type of ["keyDown", "keyUp"]) await s("Input.dispatchKeyEvent", { type, key: k, code: k, windowsVirtualKeyCode: code, modifiers: shift ? 8 : 0 }); };
   await s("Page.navigate", { url: URL0 + path }); await until(`q("#sa-rows .sa-row") || !q("#sa-sec-lab")`);
@@ -21,18 +21,19 @@ try {
   await Promise.all([
     (async () => {                                                                                        // the whole page with the Tab key
       const p = await tab("/stock-analysis#file=KO", 1440, 900); await p.until(`q("[data-srckey]")`);
-      const at = `const e=document.activeElement;return [!!e.closest("#sa-drawer"), !!e.closest("footer"), e===document.body]`;
-      await p.js(`a("main a[href], main button").filter(e=>e.offsetParent).at(-1).focus()`);
-      let trapped = false, foot = false, n = 0;
-      for (; n < 60; n++) { await p.key("Tab", 9); const [d, f, b] = await p.js(at); trapped ||= d; foot ||= f; if (b) break; }
-      ok(!trapped && n < 60, "past the end of the page, the Tab key never enters the closed panel and leaves the page", `trapped ${trapped}, ${n} stops`);
+      const at = `const e=document.activeElement;return [!!e.closest("#sa-drawer"), e===_last, e===document.body||scrollY<300]`;
+      const last = await p.js(`const L=a("a[href],button,select,input,[tabindex='0']").filter(e=>!e.disabled&&!e.closest("#sa-drawer")&&e.checkVisibility({visibilityProperty:true}));
+        for(const e of L.reverse()){e.focus();if(document.activeElement===e){window._last=e;return e.outerHTML.slice(0,80)}}`);
+      let trapped = false, back = 0, n = 0;                                                                // after its last stop the page starts again at its first
+      for (; n < 12; n++) { await p.key("Tab", 9); const [d, l] = await p.js(at); trapped ||= d; back += l; }
+      ok(last && !trapped && back === 0, "past the last link of the page, the Tab key starts again at the top, never in the closed panel", `last ${last}, trapped ${trapped}`);
       ok(await p.js(`q("#sa-dr-close").focus();return !document.activeElement.closest("#sa-drawer")`), "the closed panel cannot take the focus");
       await p.js(`window._o=q("[data-srckey]");_o.focus();_o.click()`); await sleep(400);
-      ok(await p.js(`return document.activeElement.id==="sa-dr-close"&&q("#sa-drawer").getBoundingClientRect().right<=innerWidth+1`), "opened, the panel is on screen and holds the focus");
+      ok(await p.until(`document.activeElement.id==="sa-dr-close"&&q("#sa-drawer").getBoundingClientRect().right<=innerWidth+1`), "opened, the panel is on screen and holds the focus");
       let out = 0; for (let i = 0; i < 12; i++) { await p.key("Tab", 9, i > 7); out += !(await p.js(at))[0]; }
       ok(out === 0, "the Tab key stays in the open panel, both ways", `${out} stops outside`);
       await p.key("Escape", 27); await sleep(400);
-      ok(await p.js(`return document.activeElement===_o&&getComputedStyle(q("#sa-drawer")).visibility==="hidden"`), "Escape closes it and goes back to the button that opened it");
+      ok(await p.until(`document.activeElement===_o&&getComputedStyle(q("#sa-drawer")).visibility==="hidden"`), "Escape closes it and goes back to the button that opened it");
     })(),
     (async () => {                                                                                        // nothing the reader did not say
       const p = await tab("/stock-analysis#file=TSLA", 1440, 900); await p.until(`q("#sim-out")&&q("#sim-out").textContent`);
@@ -42,7 +43,7 @@ try {
       ok(/You believe\s*5\.0%/.test(await p.js(`return q("#sim-out").textContent`)), "once moved, it is what the reader believes");
     })(),
     (async () => {                                                                                        // the Lab's two columns on a phone
-      const p = await tab("/stock-analysis", 390, 844); await p.until(`a("#sa-expo-c .sa-bar").length`);
+      const p = await tab("/stock-analysis", 390, 844); await p.until(`(q("#sa-sec-lab").scrollIntoView(), a("#sa-expo-c .sa-bar").length)`);
       const bad = await p.js(`return a("#sa-expo-s .sa-bar,#sa-expo-c .sa-bar").filter(e=>{const v=e.querySelector(".sa-bar-v").getBoundingClientRect(),c=e.parentNode.getBoundingClientRect();
         return v.right>c.right+1||v.right>innerWidth||[...e.children].some(x=>x.scrollWidth>x.clientWidth+1&&!x.matches(".sa-bar-l"))}).length+(q("#sa-expo-s").getBoundingClientRect().right>q("#sa-expo-c").getBoundingClientRect().left+1&&q("#sa-expo-s").getBoundingClientRect().bottom>q("#sa-expo-c").getBoundingClientRect().top?1:0)`);
       ok(bad === 0, "phone: sectors and currencies do not overlap, every percentage is whole", `${bad} lines`);

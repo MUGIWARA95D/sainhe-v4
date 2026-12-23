@@ -931,6 +931,7 @@ def run():
     cape = _cape_shiller()
     if cape:
         row["cape_us"], row["cape_date"] = cape
+        kept -= {"cape_us", "cape_date"}          # read again just now: no longer a figure kept from before
 
     # ── 7. Write to DB ────────────────────────────────────────────────────────
     con = sqlite3.connect(DB_PATH, timeout=30)

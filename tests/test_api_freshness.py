@@ -182,7 +182,7 @@ SILENT = {"_fred_obs": [], "_boj_obs": [], "_bundesbank_yield": [], "_ecb_obs": 
 
 
 KEPT, FIRST = {}, "2026-12-01T06:00:00+00:00"
-def fetched(before=True, already=None, **answers):
+def fetched(before=True, already=None, cape=False, **answers):
     """The row written by the real script when only `answers` spoke; the row before it was read six days ago."""
     real = datetime.now(timezone.utc); old = real - timedelta(days=6); keep = {k: getattr(fetch_macro_liquidity, k) for k in ("DB_PATH", *SILENT)}
     with tempfile.TemporaryDirectory() as d:
@@ -190,6 +190,7 @@ def fetched(before=True, already=None, **answers):
         for c in sorted({c for v, k, _ in fetch_macro_liquidity.CARRY for c in (*v, k)} | {"copper_price", "copper_gold_ratio", "jpy_usd", "pe_cn"}):
             if c not in have: con.execute(f"ALTER TABLE macro_liquidity ADD COLUMN {c}")
         if before: con.execute("INSERT INTO macro_liquidity (date, ts, hy_oas_us, hy_oas_us_date) VALUES (?,?,280,?)", (old.strftime("%Y-%m-%d"), old.isoformat(), old.strftime("%Y-%m-%d")))
+        if cape: con.execute("UPDATE macro_liquidity SET cape_us = 39.8, cape_date = ?", (old.strftime("%Y-%m-%d"),))
         if already: con.execute("UPDATE macro_liquidity SET kept_read_at = ?", (json.dumps(already),))
         con.commit(); con.close()
         try:
@@ -210,6 +211,12 @@ check("one source answered: the hour of this run", (fetched(_cnh_usd=6.7), fetch
 check("one source answered: the figure kept beside it says when it was really read", (fetched(_cnh_usd=6.7), dict(KEPT))[1], {"hy_oas_us": "old"})
 check("kept a second time: still the hour of the only real reading", (fetched(already={"hy_oas_us": FIRST}, _cnh_usd=6.7), dict(KEPT))[1], {"hy_oas_us": "first"})
 check("every source spoke for it: nothing is said to be kept", (fetched(_fred_obs=[{"value": 2.8, "date": datetime.now().strftime("%Y-%m-%d")}] * 60), dict(KEPT))[1], {})
+check("the CAPE read again this time is no longer a figure kept from before", (fetched(cape=True, _cape_shiller=(40.1, datetime.now().strftime("%Y-%m-%d"))), dict(KEPT))[1], {"hy_oas_us": "old"})
+con = sqlite3.connect(":memory:"); con.executescript(db_init.DDL); have = {r[1] for r in con.execute("PRAGMA table_info(macro_liquidity)")}      # the whole way: base → box → published file
+if "kept_read_at" not in have: con.execute("ALTER TABLE macro_liquidity ADD COLUMN kept_read_at TEXT")
+con.execute("INSERT INTO macro_liquidity (date, ts, hy_oas_us, hy_oas_us_date, kept_read_at) VALUES ('2026-12-23','2026-12-23T15:19:00Z',280,'2026-12-22',?)", (json.dumps({"hy_oas_us": "2026-12-23T11:40:00Z"}),))
+B = _build_macro_dataset(box_01_macro.render(con)["data"], "x")["data"]; con.close()
+check("a kept figure read in the base reaches the published file with its own hour", B["hy_oas_us"].get("read_at"), "2026-12-23T11:40:00Z")
 liq = {"ts": "2026-12-23T06:00:00Z", "hy_oas_us": 280, "cnh_usd": 6.7, "kept_read_at": json.dumps({"hy_oas_us": "2026-12-17T06:00:00Z"})}
 F = _build_macro_dataset({"liq": liq}, "x"); F = F.get("data") or F.get("fields") or F
 check("the page's data carries that hour, figure by figure", (F["hy_oas_us"]["read_at"], F["cnh_usd"]["read_at"]), ("2026-12-17T06:00:00Z", "2026-12-23T06:00:00Z"))
