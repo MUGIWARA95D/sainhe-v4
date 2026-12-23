@@ -170,7 +170,7 @@ ok('exchange closed that day → 0% that day, the total stands', near(C.stats(sh
 ok('presence says why a company is left out', C.presence(noFx, xp[0], 'EUR') === 'nofx' && C.presence(noFx, xp[0], 'USD') === 'ok' && C.presence(noFx, {t: 'Z', cur: 'USD'}, 'USD') === 'unlisted');
 
 console.log('3. Markup ↔ script contract');
-const html = read('templates/partials/stock/_sa_sections.html'), js = read('templates/partials/stock/_sa_js.html');
+const html = read('templates/partials/stock/_sa_sections.html'), js = read('templates/partials/stock/_sa_js.html').replace(/\{% include "([^"]+)" %\}/g, (_, f) => read('templates/' + f));
 const ids = new Set([...html.matchAll(/id="([^"]+)"/g)].map(x => x[1]).concat([...js.matchAll(/id=\\?"([a-z0-9-]+)\\?"/gi)].map(x => x[1])));
 ids.add('sa-tt');   // created by the script
 [...read('templates/partials/stock/_sa_calc.html').matchAll(/<script id="([^"]+)"/g)].forEach(x => ids.add(x[1]));   // the file the worker runs

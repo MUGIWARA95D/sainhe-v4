@@ -1,0 +1,744 @@
+/* ═════════════ 2 + 3 · COMPANY FILE, SIMULATOR, SOURCES ═════════════ */
+const FLAG_EN = {
+  altman_distress: ['Altman Z-score in the distress zone', d => 'Z = ' + num(d.z, 2) + ', below 1.81.'],
+  beneish_inconclusive: ['Earnings-manipulation screen inconclusive', d => 'Beneish M = ' + num(d.m, 2) + ' is above −1.78, but sales grew ×' + num(d.SGI, 2) + ' in a year: the model is not reliable in hyper-growth.'],
+  corporate_action_after_filing: ['Corporate action after the last annual report', d => 'Share ratio ×' + num(d.ratio, 3) + ' on ' + esc((d.dates || []).join(', ')) + ', after the fiscal year ending ' + esc(d.fy_end) + '. The accounts describe the company before the event, so valuation is suspended.'],
+  nt_filing: ['Late-filing notice', d => 'NT filing: ' + esc((d.details || []).map(x => x.form + ' ' + x.date + (x.report_filed ? ' (the ' + x.form.slice(3) + ' came on ' + x.report_filed + ')' : '')).join(', ')) + '. The company could not file on time.'],
+  restatement_2y: ['Restated accounts in the last two years', d => esc((d.details || []).map(x => x.form + ' ' + x.date).join(', ')) + '. Past figures were revised.'],
+  goodwill_30pct: ['Goodwill above 30% of assets', d => 'Goodwill = ' + pct(d.goodwill_pct_assets, 0) + ' of total assets: growth bought through acquisitions.'],
+  sbc_15pct_fcf: ['Stock-based pay above 15% of free cash flow', d => 'SBC = ' + pct(d.sbc_pct_fcf, 0) + ' of gross FCF. SAINHE deducts it from FCF before any valuation.'],
+  transitory_items: ['Transitory items', () => 'One-off items were adjusted out of EBIT and net income.'],
+  invested_capital_near_zero: ['Invested capital close to zero', d => 'Invested capital = ' + pct(d.invested_capital_share_of_assets, 0) + ' of total assets: ROIC (' + pct(d.roic, 0) + ') and sustainable growth (' + pct(d.sgr, 0) + ') are not meaningful.'],
+  sgr_not_meaningful: ['Sustainable growth not meaningful', d => esc(NM_TXT[d.reason] || '') + ' Net reinvestment rate ' + pct(d.rr, 0) + '.'],
+  growth_near_wacc: ['Implied growth close to the cost of capital', d => 'The price implies ' + pct(d.implied_g, 2) + ' a year forever for a cost of capital of ' + pct(d.wacc, 2) + '. Under one point apart, that growth follows the discount rate more than the cash flow.'],
+  fcf_basis_median: ['Free cash flow negative last year', (d, cur) => 'The reverse DCF uses the median free cash flow of fiscal years ' + esc((d.years || []).join(', ')) + ' (' + esc(big(d.fcf, cur)) + ') instead of last year\'s negative figure.'],
+  tax_rate_abnormal: ['Tax rate out of the normal range', d => 'This year\'s effective rate is ' + pct(d.raw) + ': ' +
+    (d.source === 'median' ? 'the median of the normal years ' + esc((d.years || []).join(', ')) + ' (' + pct(d.rate) + ') is used instead.'
+      : d.source === 'cash' ? 'fewer than two normal earlier years, so the tax actually paid in cash that year is used: ' + pct(d.rate) + ' of pre-tax income, from the same filing.'
+      : 'fewer than two normal earlier years (' + esc(String((d.years || []).length)) + '), so the tax rate is N/D.')],
+  secondary_field: ['Figure taken from a second source', d => esc(d.field === 'dep_amort' ? 'Depreciation and amortisation' : d.field) + ' is not tagged in the filing; it comes from Yahoo Finance for ' + esc((d.years || []).join(', ')) + ', kept only where it matches Yahoo\'s own EBITDA − EBIT.'],
+  ebit_proxy: ['Operating income not tagged this year', d => 'The ' + esc(String(d.fy)) + ' filing does not tag operating income; pre-tax income is used instead (' + esc(d.tag || '') + '). In earlier years operating income was 0–20% higher, so returns are, if anything, understated.'],
+  rf_currency_proxy: ['Risk-free rate proxy', d => d.reason === 'usd_peg' ? esc(d.currency) + ' is pegged to the US dollar: the US 10-year (' + pct(d.rf, 2) + ') is used.'
+    : d.reason === 'inflation_differential' ? 'No free 10-year government yield in ' + esc(d.currency) + ': the US 10-year adjusted for the inflation gap (Fisher) is used, ' + pct(d.rf, 2) +
+      (d.inflation ? ' — ' + esc(d.currency) + ' inflation ' + pct(d.inflation.inflation_local, 1) + ' against US ' + pct(d.inflation.inflation_us, 1) + ', mean ' + esc((d.inflation.years || []).join('–').replace(/–.*–/, '–')) + ', IMF' : '') +
+      '. An estimate, not a market yield.'
+    : 'No free 10-year government yield in ' + esc(d.currency) + ': the US 10-year (' + pct(d.rf, 2) + ') is used instead, so the discount rate is not in the currency of the accounts.'],
+  currency_rate_gap: ['Discount rate set by the reporting currency', d => 'Built on the ' + esc(d.rf_currency) + ' risk-free rate (' + pct(d.rf, 2) + ') against the common ' + esc(d.common_currency) + ' rate (' + pct(d.rf_common, 2) + '). A ' +
+    (d.gap < 0 ? 'lower rate mechanically raises EPV and lowers implied growth' : 'higher rate mechanically lowers EPV and raises implied growth') +
+    '. Compare this company with others in the same currency, or switch the map to the common rate.']
+};
+const SEV = {high: 'high', medium: 'medium', info: 'info', low: 'info'};
+function flagsListHTML(rep){
+  const m = rep.meta || {}, cur = m.reporting_currency || (ROW[rep.ticker] || {}).currency;
+  const out = (rep.bloc_B_flags || []).map(f => {
+    const tr = FLAG_EN[f.id], d = f.details || {};
+    const title = tr ? tr[0] : String(f.id || '').replace(/_/g, ' ');
+    let body = ''; try{ body = tr ? tr[1](d, cur) : ''; }catch(e){}
+    return '<div class="sa-flag ' + (SEV[f.severity] || 'info') + '"><b>' + esc(f.severity || 'info') + '</b><span><strong>' + esc(title) + '.</strong> ' + body + '</span></div>';
+  }).join('');
+  return out ? '<div class="sa-flags">' + out + '</div>' : '<p class="sa-note">No flag raised.</p>';
+}
+/* the figures left empty on this file, each with the reason written by the engine: nothing is estimated in their place */
+function missingHTML(rep){
+  const why = [...new Set(Object.entries(rep.missing_reasons || {}).filter(e => /^bloc_[AEH]/.test(e[0]) && !/^Not applicable/.test(e[1])).map(e => e[1]))];
+  return why.length ? '<details class="sa-read" id="sa-missing" style="margin-top:14px"><summary>Why some figures are empty (' + why.length + ')</summary><ul>' + why.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul></details>' : '';
+}
+let fileTok = 0, sim = null, simChart = null, trendCharts = [], SPECS = {}, curRep = null;
+
+function openFile(t, scroll, quiet){
+  if(!ROW[t]) return;
+  if(st.compare.some(c => !ROW[c]) && st.compare.indexOf(t) < 0) setCompare([], false);   // another company: the pair of the last one goes
+  selected = t; renderRival();
+  $$('#sa-pick .sa-chip').forEach(b => { const on = b.dataset.pick === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  { const pk = $('#sa-pick'), on = $('#sa-pick .sa-chip.on');   // phones: the picker is one scrolling row, keep the choice in view
+    if(pk && on && pk.scrollWidth > pk.clientWidth) pk.scrollTo({left: Math.max(0, on.offsetLeft - (pk.clientWidth - on.offsetWidth) / 2), behavior: 'smooth'}); }
+  syncSelected();
+  if(!quiet){ try{ history.replaceState(null, '', '#file=' + encodeURIComponent(t)); }catch(e){} }
+  if(scroll){ const s = $('#sa-sec-file'); if(s) s.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+  const tok = ++fileTok;
+  $('#sa-head').innerHTML = '<div class="sa-loading">Loading ' + esc(t) + '…</div>';
+  report(t).then(rep => { if(tok === fileTok) renderFile(ROW[t], rep); })
+    .catch(err => { if(tok === fileTok) $('#sa-head').innerHTML = '<div class="sa-loading">Report unavailable (' + esc(err.message) + ')</div>'; });
+}
+function cagr(obj, years){
+  const s = series(obj); if(s.length < years + 1) return null;
+  const a = s[s.length - 1 - years][1], b = s[s.length - 1][1];
+  return a > 0 && b > 0 ? Math.pow(b / a, 1 / years) - 1 : null;
+}
+
+/* — source specs: formula + inputs + XBRL facts — */
+function fact(rep, tag){ return ((rep.drill_down || {}).source_map_per_tag || {})[tag] || null; }
+function buildSpecs(row, rep){
+  const A = rep.bloc_A_verdict || {}, meta = rep.meta || {}, dd = rep.drill_down || {}, wd = dd.wacc_detail || {};
+  const cur = meta.reporting_currency || 'USD', E = A.EPV || {}, ei = E.inputs || {}, R = (A.RE_valuation || {}), ri = R.inputs || {};
+  const rd = A.reverse_dcf || {}, rdi = rd.inputs || {}, S = A.SGR || {}, H5 = rep.bloc_E_health || {}, C = A.consensus || {};
+  const f = t => fact(rep, t);
+  const adj = (dd.adjustments || {}).adjustments || [];
+  const roicL = lastOf((rep.bloc_D_trends || {}).roic_10y), fcfL = lastOf((rep.bloc_D_trends || {}).fcf_adj_10y);
+  const sh = f('shares_diluted') || f('shares_outstanding');
+  return {
+    price: {k: 'Market input', t: 'Share price', v: money(meta.price_in_reporting_currency, cur), d: [meta.price_in_reporting_currency, 'money'],
+      formula: 'Daily close on ' + (meta.price_date || rep.as_of || 'N/D') + ', converted to the currency of the accounts' + (meta.adr_ratio && meta.adr_ratio !== 1 ? '\nand to one ordinary share (ADR ratio ' + meta.adr_ratio + ')' : ''),
+      inputs: [{l: 'Listing price' + (meta.quote_ticker && meta.quote_ticker !== rep.ticker ? ' (' + meta.quote_ticker + ', main listing)' : ''), v: moneyOf(meta.price_listing, meta.listing_currency)},
+               {l: 'FX listing → accounts', v: num(meta.fx_listing_to_reporting, 4), m: meta.listing_currency && meta.listing_currency !== cur ? fxLine(meta.listing_currency, cur) : 'same currency: no conversion'},
+               {l: 'ADR ratio', v: num(meta.adr_ratio, 0)}],
+      note: 'Source: Yahoo Finance daily close (free source). Not a filed figure.'},
+    epv: {k: 'Computed', t: 'Earnings power value per share', v: money(E.epv_per_share, cur), d: [E.epv_per_share, 'money'],
+      formula: ei.stakes ? 'EPV = [EBIT_adj × (1 − t) / WACC − net debt + holdings] / diluted shares\nValue of today\'s earnings with zero growth (Greenwald), plus what it holds in other companies.'
+        : 'EPV = [EBIT_adj × (1 − t) / WACC − net debt] / diluted shares\nValue of today\'s earnings with zero growth (Greenwald).',
+      inputs: [{l: 'Adjusted EBIT', v: big(ei.ebit_adj, cur), fact: f('ebit'), m: adj.length ? adj.length + ' adjustment(s) applied' : 'no adjustment'},
+               {l: 'Effective tax rate t', v: pct(ei.tax), fact: f('tax_expense'), m: (objOf(dd.tax_detail).source === 'median' ? 'this year outside the normal range: median of the normal years ' + (objOf(dd.tax_detail).years || []).join(', ') : 'tax expense / pre-tax income')},
+               {l: 'WACC', v: pct(ei.wacc), open: 'wacc'},
+               {l: 'Net debt', v: big(ei.net_debt, cur), open: 'debt', m: 'debt + leases − cash − short-term investments'},
+               ...(ei.stakes ? [{l: 'Holdings in other companies', v: big(ei.stakes, cur), fact: f('stake_unlisted') || f('stake_equity_method'), m: 'as filed, same fiscal year as the debt'}] : []),
+               {l: 'Diluted shares', v: big(sh && sh.value), fact: sh}]},
+    re: {k: 'Computed', t: 'Residual-earnings value per share', v: money(R.re_value_per_share, cur), d: [R.re_value_per_share, 'money'],
+      formula: 'V₀ = B₀ + Σ(t=1..5) RE / (1+ke)^t + [RE × (1+g) / (ke − g)] / (1+ke)^5\nRE = adjusted net income − ke × B₀ (held constant)',
+      inputs: [{l: 'Book equity B₀', v: big(ri.B0, cur), fact: f('equity')},
+               {l: 'Residual earnings RE', v: big(ri.RE, cur), fact: f('net_income')},
+               {l: 'Cost of equity ke', v: pct(ri.ke), open: 'wacc'},
+               {l: 'Terminal growth g', v: pct(ri.g), m: 'capped at min(risk-free, ke − 2 pts); sustainable growth was ' + pct(ri.g_sgr)}]},
+    implied: {k: 'Computed', t: 'Implied perpetual growth (reverse DCF)', v: pct(rd.implied_g),
+      formula: 'Solve EV = FCF × (1 + g) / (WACC − g)\n→ g = (WACC × EV − FCF) / (EV + FCF)\nEV = price × diluted shares + net debt' + (rdi.stakes ? ' − shares of unlisted companies (' + big(rdi.stakes, cur) + ')' : ''),
+      inputs: [{l: 'Enterprise value EV', v: big(rdi.ev, cur), open: 'price'},
+               {l: 'Adjusted FCF', v: big(rdi.fcf_adj, cur), open: 'fcf'},
+               {l: 'WACC', v: pct(rdi.wacc), open: 'wacc'}],
+      note: rd.flag_unrealistic ? 'Flag: implied growth above 15% a year, forever.' : 'A growth rate, not a forecast: it is what the price already assumes.'},
+    sgr: {k: 'Computed', t: 'Sustainable growth rate', v: pct(S.sgr),
+      formula: 'SGR = ROIC × reinvestment rate\nreinvestment = (CapEx − D&A + ΔNWC) / NOPAT ; NWC = receivables + inventory − payables',
+      inputs: [{l: 'ROIC', v: pct(S.roic), open: 'roic'},
+               {l: 'Reinvestment rate', v: pct(S.rr)},
+               {l: 'CapEx', v: big((f('capex') || {}).value, cur), fact: f('capex')},
+               {l: 'D&A', v: big((f('dep_amort') || {}).value, cur), fact: f('dep_amort')}]},
+    wacc: {k: 'Computed', t: 'Cost of capital (WACC)', v: pct(wd.wacc),
+      formula: 'WACC = E/(D+E) × ke + D/(D+E) × kd × (1 − t)\nke = rf + β × ERP ; β adjusted (Blume) = 0.67 × β_raw + 0.33',
+      inputs: [{l: 'Risk-free rf', v: pct(wd.rf, 2), m: wd.rf_source || ''},
+               {l: 'β raw → adjusted', v: num(wd.beta_raw, 2) + ' → ' + num(wd.beta, 2), m: (wd.beta_source || 'N/D') + '; Blume: 0.67 × raw + 0.33'},
+               {l: 'Equity risk premium', v: pct(wd.erp, 2), m: (wd.erp_source || 'N/D') + (wd.erp_date ? ', ' + wd.erp_date : '') + ' — one mature-market premium for every currency'},
+               {l: 'Cost of equity ke', v: pct(wd.ke)},
+               {l: 'Cost of debt kd', v: pct(wd.kd), fact: f('interest_expense'), m: 'interest expense / debt'},
+               {l: 'Market value of equity E', v: big(wd.E, cur), open: 'price'},
+               {l: 'Debt D', v: big(wd.D, cur), fact: f('lt_debt')}],
+      note: 'Mode: ' + (wd.mode || 'N/D') + '.'},
+    roic: {k: 'Computed', t: 'Return on invested capital (latest)', v: roicL ? pct(roicL[1]) + ' (FY ' + roicL[0] + ')' : 'N/D',
+      formula: 'ROIC = EBIT × (1 − t) / (book equity + net debt)',
+      inputs: [{l: 'EBIT', v: big((f('ebit') || {}).value, cur), fact: f('ebit')},
+               {l: 'Book equity', v: big((f('equity') || {}).value, cur), fact: f('equity')},
+               {l: 'Years with ROIC > WACC', v: row.roic_txt}]},
+    debt: {k: 'Computed', t: 'Net debt / EBITDA', v: isNum(H5.net_debt_ebitda) ? num(H5.net_debt_ebitda, 2) + '×' : 'N/D',
+      formula: 'Net debt / (EBIT + D&A)\nInterest cover = EBIT / interest expense',
+      inputs: [{l: 'Interest cover', v: isNum(H5.interest_coverage) ? num(H5.interest_coverage, 1) + '×' : 'N/D', fact: f('interest_expense')},
+               {l: 'Cash', v: big((f('cash') || {}).value, cur), fact: f('cash')},
+               {l: 'Long-term debt', v: big((f('lt_debt') || {}).value, cur), fact: f('lt_debt')},
+               {l: 'D&A', v: big((f('dep_amort') || {}).value, cur), fact: f('dep_amort')}]},
+    fcf: {k: 'Computed', t: 'Free cash flow, adjusted', v: fcfL ? big(fcfL[1], cur) + ' (FY ' + fcfL[0] + ')' : 'N/D', d: [fcfL && fcfL[1]],
+      formula: 'FCF_adj = operating cash flow − capital expenditure − stock-based compensation\nSBC is a real cost paid in shares: SAINHE values on FCF after SBC only.',
+      inputs: [{l: 'Operating cash flow', v: big((f('ocf') || {}).value, cur), fact: f('ocf')},
+               {l: 'CapEx', v: big((f('capex') || {}).value, cur), fact: f('capex')},
+               {l: 'Stock-based compensation', v: big((f('sbc') || {}).value, cur), fact: f('sbc')}]},
+    revenue: {k: 'Filed figure', t: 'Revenue', v: big((f('revenue') || {}).value, cur), d: [(f('revenue') || {}).value], inputs: [{l: 'Revenue', v: big((f('revenue') || {}).value, cur), fact: f('revenue')}]},
+    shares: {k: 'Filed figure', t: 'Diluted shares', v: big(sh && sh.value), inputs: [{l: 'Weighted diluted shares', v: big(sh && sh.value), fact: sh}]},
+    consensus: {k: 'External context', t: 'Analyst price targets (median)', v: C.available ? money(C.target_median, cur) : 'N/D', d: [C.available ? C.target_median : null, 'money'],
+      formula: 'Median of published analyst targets, converted from the listing currency to the currency of the accounts (and to one ordinary share for ADRs).\nShown as external context only: not a SAINHE estimate.',
+      inputs: C.available ? [{l: 'Analysts', v: num(C.n_analysts)}, {l: 'Range', v: money(C.target_low, cur) + ' – ' + money(C.target_high, cur)},
+                             {l: 'Dispersion (high − low) / median', v: pct(C.dispersion, 0)}] : [],
+      note: 'Source: Yahoo Finance consensus. Sell-side targets are structurally optimistic and lag the price: they are opinions, not measurements. ' + (C.warning_few_analysts ? 'Few analysts: low reliability.' : '')}
+  };
+}
+function factHTML(fc){
+  if(!fc) return '<div class="sa-in-m">Filed figure: N/D for this year.</div>';
+  if(fc.filing_form === 'Yahoo') return '<div class="sa-in-m">Yahoo Finance line <code class="sa-mono">' + esc(String(fc.xbrl_tag || '').replace(/^yahoo:/, '')) +
+    '</code> · ' + esc(fc.unit || '') + ' · FY ' + esc(fc.fiscal_year) + ' (period end ' + esc(fc.end_date || 'N/D') + ') · secondary source, not the filing itself' +
+    (/^https:\/\//.test(fc.edgar_filing_url || '') ? '<br><a href="' + esc(fc.edgar_filing_url) + '" target="_blank" rel="noopener">Open the Yahoo page ↗</a>' : '') + '</div>';
+  const acc = String(fc.accession || '');
+  const accTxt = acc.indexOf('ESEF|') === 0 ? 'ESEF report filed ' + acc.split('|')[1].slice(0, 10) : 'accession ' + acc;
+  const url = fc.edgar_filing_url || '';
+  return '<div class="sa-in-m">XBRL tag <code class="sa-mono">' + esc(fc.xbrl_tag || 'N/D') + '</code> · ' + esc(fc.unit || '') +
+    ' · FY ' + esc(fc.fiscal_year) + ' (period end ' + esc(fc.end_date || 'N/D') + ') · ' + esc(fc.filing_form || '') + ' · ' + esc(accTxt) +
+    (/^https:\/\//.test(url) ? '<br><a href="' + esc(url) + '" target="_blank" rel="noopener">Open the filing ↗</a>' : '') + '</div>';
+}
+let drawerOpener = null, drawerState = null;
+function openDrawer(kicker, title, html, opener){
+  drawerOpener = opener || document.activeElement;
+  $('#sa-dr-kicker').textContent = kicker; $('#sa-dr-title').textContent = title; $('#sa-dr-body').innerHTML = html;
+  $('#sa-drawer').classList.add('open'); $('#sa-drawer-scrim').classList.add('open');
+  const sbw = window.innerWidth - document.documentElement.clientWidth;   // scrollbar width, kept as padding so the page does not shift
+  document.documentElement.style.setProperty('--sa-sbw', sbw > 0 ? sbw + 'px' : '0px');
+  document.documentElement.classList.add('sa-sheet-open');        // page scroll locked; mobile: full-screen sheet, site header hidden
+  $('#sa-drawer').setAttribute('aria-hidden', 'false'); $('#sa-dr-body').scrollTop = 0;
+  $('#sa-dr-close').focus();
+}
+function closeDrawer(){
+  if(!$('#sa-drawer').classList.contains('open')) return;
+  drawerState = null; document.documentElement.classList.remove('sa-sheet-open');
+  $('#sa-drawer').classList.remove('open'); $('#sa-drawer-scrim').classList.remove('open');
+  $('#sa-drawer').setAttribute('aria-hidden', 'true');
+  if(drawerOpener && drawerOpener.focus && document.contains(drawerOpener)) drawerOpener.focus();
+}
+function openSource(key){
+  const s = SPECS[key]; if(!s) return;
+  const acc = ((curRep || {}).meta || {}).reporting_currency || 'USD';
+  const wasOpen = $('#sa-drawer').classList.contains('open');
+  openDrawer(s.k + ' · ' + (selected || ''), s.t, (s.d ? curLine(acc) : '') + '<div class="sa-dr-v">' + H(s.v) + (s.d ? dualSub(s.d[0], acc, s.d[1]) : '') + '</div>' +
+    (s.formula ? '<pre class="sa-formula">' + esc(s.formula) + '</pre>' : '') +
+    (s.inputs || []).map(i => '<div class="sa-in"><div class="sa-in-h"><span>' + esc(i.l) + '</span><span>' +
+      (i.open ? '<button class="sa-src" data-srckey="' + i.open + '">' + H(i.v) + '</button>' : H(i.v)) + '</span></div>' +
+      (i.m ? '<div class="sa-in-m">' + esc(i.m) + '</div>' : '') + (i.fact !== undefined ? factHTML(i.fact) : '') + '</div>').join('') +
+    (s.note ? '<p class="sa-note" style="margin-top:10px">' + esc(s.note) + '</p>' : ''), drawerOpener && wasOpen ? drawerOpener : document.activeElement);
+  drawerState = {kind: 'source', key};
+}
+onDoc('click', e => { const b = e.target.closest && e.target.closest('[data-srckey]'); if(b){ e.preventDefault(); openSource(b.dataset.srckey); } });
+$('#sa-dr-close').addEventListener('click', closeDrawer);
+$('#sa-drawer-scrim').addEventListener('click', closeDrawer);
+onDoc('keydown', e => { if(e.key === 'Escape' && $('#sa-drawer').classList.contains('open')) closeDrawer(); });
+$('#sa-drawer').addEventListener('keydown', e => {   // focus trap (role=dialog, aria-modal)
+  if(e.key !== 'Tab' || !$('#sa-drawer').classList.contains('open')) return;
+  const f = $$('#sa-drawer button, #sa-drawer a[href], #sa-drawer [tabindex="0"]').filter(x => x.offsetParent !== null);
+  if(!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+});
+
+
+/* — simulator — */
+restyle.push(() => { if(simChart){ simChart.destroy(); simChart = null; drawSimCurve(); } });
+
+/* — ten-year trends — */
+restyle.push(() => { if(curRep && selected) renderTrends(curRep, (curRep.meta || {}).reporting_currency || 'USD'); });
+restyle.push(() => renderMap(true));
+
+/* ─── currencies: three concepts, never mixed ───────────────────────────────
+ * accountsCurrency : currency of the filing: every calculation is made in it, never converted
+ * discountCurrency : always = accountsCurrency (the WACC uses that currency's risk-free rate)
+ * displayCurrency  : the choice of the menu: every amount is SHOWN in it (22 Dec 2026), with the amount of the
+ *                    accounts in small underneath. One rate per currency, today's: a ratio never changes.
+ * Ratios and rates (ROIC, margins, growth, WACC, risk-free, tax) carry no currency and are never converted. */
+const FX = VM.fx || {};
+const displayCurrency = () => window.SAINHE_CUR || 'USD';
+const sameCur = c => displayCurrency() === c;
+/* the currency an amount of the accounts is shown in, and the factor: its own when no rate is published */
+const shownIn = c => { const k = window.fxRateTo(c); return {k: k === null ? 1 : k, c: k === null ? c : displayCurrency()}; };
+const inAcc = c => sameCur(c) ? '' : ' · in ' + esc(c);
+const inAccPre = c => sameCur(c) ? '' : 'Computed in ' + esc(c) + ', the currency of the accounts:\n';
+/* the rate a calculation used: listing price → currency of the accounts */
+function fxLine(from, to){
+  const fx = fxRate(FX, from, to);
+  if(!fx) return to + ' per ' + from + ': N/D (no rate published, nothing converted)';
+  return to + ' per ' + from + ' ' + num(fx.r, fx.r < 0.01 ? 6 : 4) + ' · ' + (fx.date || 'N/D') + ' · ' + (fx.source || 'N/D') + (fx.peg ? ' · ' + fx.peg : '');
+}
+/* the rate that only shows an amount: the site's table, the same on every page */
+function fxShown(from){
+  const to = displayCurrency(), k = window.fxRateTo(from);
+  if(k === null) return to + ' per ' + from + ': N/D (no rate published, nothing converted)';
+  const inf = [from, to].map(c => (window.SAINHE_FX_INFO || {})[c]).filter(Boolean), uniq = f => Array.from(new Set(inf.map(f))).join(' and ');
+  return to + ' per ' + from + ' ' + num(k, k < 0.01 ? 6 : 4) + ' · ' + (uniq(x => x.date) || 'N/D') + ' · ' + (uniq(x => x.source) || 'N/D');
+}
+/* header of every panel that shows amounts: which currency is shown, which one computes */
+function curLine(accountsCurrency){
+  const a = '<strong>' + esc(accountsCurrency) + '</strong>', d = '<strong>' + esc(displayCurrency()) + '</strong>';
+  return '<p class="sa-curline">' + (sameCur(accountsCurrency) ? 'Amounts in ' + a + ', the currency of the accounts and your currency: nothing converted.'
+    : window.fxRateTo(accountsCurrency) === null ? 'Amounts in ' + a + ', the currency of the accounts: no rate to ' + d + ' is published, nothing converted.'
+    : 'Amounts shown in ' + d + ', the currency you chose in the menu · computed in ' + a + ', the currency of the accounts.<span class="sa-co">' + esc(fxShown(accountsCurrency)) + '</span>') + '</p>';
+}
+/* under an amount shown in the reader's currency: the amount of the accounts, in small (only if different) */
+function dualSub(v, accountsCurrency, fmt){
+  if(!isNum(v) || sameCur(accountsCurrency) || window.fxRateTo(accountsCurrency) === null) return '';
+  return '<span class="sa-dual" tabindex="0" data-tt="' + esc(fxShown(accountsCurrency)) + '">' + esc((fmt === 'money' ? moneyOf : bigOf)(v, accountsCurrency)) + ' in the accounts</span>';
+}
+
+function buildPicker(){
+  const el = $('#sa-pick'); if(!el) return;
+  const nSec = ROWS.filter(r => r.src_kind === 'YF').length;
+  $('#sa-rival').innerHTML = '<span class="sa-rival-w" id="sa-rival-w"></span><button class="sa-chip sa-cmp-mode" id="sa-pick-cmp" aria-pressed="false" title="Pick 2 to 4 companies: side by side, same order, same scales">Compare up to 4</button>';
+  $('#sa-rival').addEventListener('click', e => {
+    if(e.target.closest('#sa-rival-go')) openRival();
+    else if(e.target.closest('#sa-pick-cmp')) setCompare(st.compare, !st.cmpMode);
+  });
+  el.innerHTML = ROWS.slice().sort((a, b) => a.ticker.localeCompare(b.ticker))
+    .map(r => '<button class="sa-chip" data-pick="' + esc(r.ticker) + '" title="' + esc(r.name) + '">' + esc(r.ticker) + '</button>').join('') +
+    '<span class="sa-note sa-universe">' + ROWS.length + ' companies: ' + (ROWS.length - nSec) + ' read from their filings, ' + nSec +
+    ' from Yahoo Finance statements (secondary source, grey on the map) — the same universe as the coverage table.</span>';
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-pick]'); if(!b) return;
+    if(st.cmpMode){ toggleCompare(b.dataset.pick, st.compare.indexOf(b.dataset.pick) < 0); syncPickChips(); }
+    else openFile(b.dataset.pick, false);
+  });
+}
+function syncPickChips(){
+  $$('#sa-pick .sa-chip[data-pick]').forEach(b => { const on = st.cmpMode ? st.compare.indexOf(b.dataset.pick) >= 0 : b.dataset.pick === selected;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+}
+
+/* freshness: severity proportional to the growth the accounts do not yet contain */
+const FRESH_GROWTH = 0.15;      // revenue growth above which 6+ months of age matter (documented in the method note)
+function freshness(rep){
+  const m = rep.meta || {}, t = rep.ttm || {}, mo = m.months_since_fiscal_year_end;
+  const rev = series((rep.bloc_D_trends || {}).revenue_10y), yoy = rev.length >= 2 && rev[rev.length - 2][1] > 0 ? rev[rev.length - 1][1] / rev[rev.length - 2][1] - 1 : null;
+  const base = 'FY end ' + (m.fiscal_year_end || 'N/D') + (isNum(mo) ? ' · ' + mo + ' months ago' : '');
+  if(m.stale_financials) return {cls: 'badge-red', text: base, tip: 'Accounts older than 15 months.'};
+  if(t.available && isNum(t.revenue_growth_vs_fy) && t.revenue_growth_vs_fy > FRESH_GROWTH * t.quarters_after_fy / 4)
+    return {cls: 'badge-gold', text: base + ' · accounts predate ' + t.quarters_after_fy + ' quarter' + (t.quarters_after_fy > 1 ? 's' : '') + ' of reported growth',
+      tip: 'Revenue over the last four quarters (to ' + t.period_end + ') is ' + pctS(t.revenue_growth_vs_fy) + ' above the last fiscal year: use the "Last four quarters" base below.'};
+  if(isNum(mo) && mo >= 6 && isNum(yoy) && yoy > FRESH_GROWTH)
+    return {cls: 'badge-gold', text: base + ' · ' + Math.floor(mo / 3) + ' quarters of growth not in the accounts',
+      tip: 'Revenue grew ' + pctS(yoy) + ' in the last fiscal year; ' + mo + ' months have passed since, with no quarterly figures used here.'};
+  return {cls: 'badge-green', text: base, tip: 'Accounts recent relative to the company\'s growth.'};
+}
+
+/* What the company filed in the last 90 days, and what it holds in others: facts of its filings, never a deduced figure */
+function renderOfficial(row){
+  const box = $('#sa-official'); if(!box) return;
+  const text = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'}), day = d => esc(text(d));
+  const a = (u, t) => /^https:\/\/www\.sec\.gov\//.test(u || '') ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + t + ' ↗</a>' : t;
+  Promise.all([getJSON('filings.json'), getJSON('stakes.json')]).then(([F, S]) => {
+    if(!curRep || curRep.ticker !== row.ticker) return;
+    const f = (F.filings || []).filter(x => x.ticker === row.ticker).slice(0, 8), h = (S.amounts || []).filter(x => x.ticker === row.ticker), n = (S.named || []).filter(x => x.ticker === row.ticker);
+    const sec = /^\d\d-[KF]$/.test((/\b\d\d-[FK]\b/.exec(String(row.source || '')) || [''])[0]);
+    box.innerHTML = '<div class="sa-dsec"><h3>Filed in the last 90 days</h3>' + (f.length
+        ? '<dl class="sa-kv">' + f.map(x => kv(text(x.date), x.form, a(x.url, esc(x.what)))).join('') + '</dl>'
+        : '<p class="sa-note">' + (sec ? 'Nothing filed at the SEC in the last 90 days.' : 'This company does not file at the SEC: its reports are on its own site and at its national authority.') + '</p>') + '</div>' +
+      '<div class="sa-dsec" style="margin-top:16px"><h3>Held in other companies</h3>' + (h.length || n.length
+        ? '<dl class="sa-kv">' + n.map(x => kv(x.in_company, '', '<span class="say">' + esc(x.says[0].toUpperCase() + x.says.slice(1)) + '</span><br>' + a(x.url, esc(x.by)) + ', ' + day(x.as_of))).join('') +
+          h.map(x => kv(x.kind[0].toUpperCase() + x.kind.slice(1), big(x.amount_usd, 'USD'), a(x.url, 'its ' + esc(x.form)) + ', on ' + day(x.as_of))).join('') + '</dl>'
+        : '<p class="sa-note">' + (sec ? 'No such amount in its latest report filed at the SEC.' : 'Not read: SAINHE reads these amounts in the accounts filed at the SEC only.') + '</p>') + '</div>' +
+      '<p class="sa-note" style="margin-top:12px">Read on ' + day(F.read_on) + '.</p>';
+  }).catch(() => { box.innerHTML = '<p class="sa-note">The list of filings could not be loaded.</p>'; });
+}
+function renderFile(row, rep){
+  curRep = rep;
+  SPECS = buildSpecs(row, rep);
+  renderHead(row, rep);
+  renderFacts(row, rep, (rep.meta || {}).reporting_currency || row.currency || 'USD');
+  renderOfficial(row);
+  initSim(rep, (rep.meta || {}).reporting_currency || 'USD');
+  renderTrends(rep, (rep.meta || {}).reporting_currency || 'USD');
+  syncPickChips();
+}
+function renderHead(row, rep){
+  const A = rep.bloc_A_verdict || {}, meta = rep.meta || {}, wd = (rep.drill_down || {}).wacc_detail || {};
+  const cur = meta.reporting_currency || row.currency || 'USD';
+  const ig = isNum((A.reverse_dcf || {}).implied_g) ? A.reverse_dcf.implied_g : null;
+  const rev5 = cagr((rep.bloc_D_trends || {}).revenue_10y, 5);
+  const idx = (rep.drill_down || {}).edgar_filings_index, fr = freshness(rep), d0 = derive(row, 0);
+  let lede;
+  if(isNum(ig)) lede = 'At <strong>' + esc(money(meta.price_in_reporting_currency, cur)) + '</strong>, the price implies free cash flow growing <strong>' +
+      esc(pct(ig)) + '</strong> a year, forever, discounted at a <strong>' + esc(pct(wd.wacc)) + '</strong> cost of capital. ' +
+      (isNum(rev5) ? 'Revenue grew ' + esc(pct(rev5)) + ' a year over the last five years' : 'Five-year revenue growth is N/D') +
+      ((A.SGR || {}).status === 'n/m' ? '; its sustainable growth rate is not meaningful this year (see flags).'
+        : isNum((A.SGR || {}).sgr) ? '; its sustainable growth rate (ROIC × reinvestment, last year) is ' + esc(pct(A.SGR.sgr)) + '.' : '.');
+  else lede = 'Implied growth is <strong>N/D</strong> for this company: ' + esc(((ROW[rep.ticker] || {}).missing_reasons || {}).implied_growth || 'the reverse DCF needs positive adjusted free cash flow and a known net debt.') + ' ' +
+      'The record below still applies; nothing is imputed.';
+  const listing = meta.listing_currency && meta.listing_currency !== cur
+    ? '<span class="badge badge-gold" tabindex="0" data-tt="' + esc('Quoted in ' + meta.listing_currency + (meta.adr_ratio && meta.adr_ratio !== 1 ? ' (1 ADR = ' + meta.adr_ratio + ' shares)' : '') +
+      ', accounts in ' + cur + '. Price converted to one ordinary share in ' + cur + ': ' + fxLine(meta.listing_currency, cur)) + '">listed in ' + esc(meta.listing_currency) +
+      (meta.adr_ratio && meta.adr_ratio !== 1 ? ' · ADR ×' + num(meta.adr_ratio, 0) : '') + '</span>' : '';
+  const peg = (FX[cur] || {}).peg ? '<span class="badge sa-badge-info">' + esc(FX[cur].peg) + '</span>' : '';
+  const price = meta.price_in_reporting_currency, mc = wd.E;
+  const key = (l, main, sub) => '<div class="sa-tile"><div class="sa-tile-l">' + l + '</div><div class="sa-tile-v">' + main + '</div>' + (sub ? '<div class="sa-tile-s">' + sub + '</div>' : '') + '</div>';
+  $('#sa-head').innerHTML =
+    '<div class="sa-head"><div class="sa-name">' + esc(row.name) + '<small>' + esc(row.ticker) + ' · ' + esc(row.sector) + '</small></div>' +
+    '<div class="sa-badges"><span class="badge badge-gold">' + esc(meta.source || row.source) + '</span>' +
+    '<span class="badge ' + fr.cls + '" tabindex="0" data-tt="' + esc(fr.tip) + '">' + esc(fr.text) + '</span>' + listing + peg +
+    '<span class="badge sa-badge-info" tabindex="0" data-tt="' + esc('Figures from the accounts are in ' + cur + ' and are never converted in a calculation. The WACC uses the ' + cur + ' risk-free rate. Amounts are shown in the currency of the menu, ' + displayCurrency() + ', with the figure of the accounts underneath.') + '">accounts in ' + esc(cur) + '</span>' +
+    '<button class="sa-btn" data-onmap="' + esc(row.ticker) + '">Show on the map ↑</button>' +
+    '<button class="sa-btn" data-sharefile="' + esc(row.ticker) + '" title="Copy a link that opens this company file">Copy link</button>' +
+    (/^https:\/\//.test(idx || '') ? '<a class="sa-btn" href="' + esc(idx) + '" target="_blank" rel="noopener">All filings ↗</a>' : '') + '</div></div>' +
+    curLine(cur) + '<p class="sa-lede" style="margin-top:12px">' + lede + '</p>' +
+    '<div class="sa-tiles sa-keys">' +
+      key('Price (' + esc((rep.meta || {}).price_date || rep.as_of || 'N/D') + ')', '<button class="sa-src" data-srckey="price">' + H(money(price, cur)) + '</button>', dualSub(price, cur, 'money')) +
+      key('Market value', '<button class="sa-src" data-srckey="price">' + H(big(mc, cur)) + '</button>', dualSub(mc, cur)) +
+      key('Implied growth, last year\'s FCF', '<button class="sa-src" data-srckey="implied">' + H(pct(ig)) + '</button>', 'nominal, in ' + esc(cur)) +
+      key('ROIC above WACC', sparkHTML(d0), 'years, vs today\'s WACC') +
+    '</div>' + valuationBar(row, rep) +
+    '<div style="margin-top:14px">' + flagsListHTML(rep) + '</div>' + missingHTML(rep);
+}
+/* "What is one share worth?" — a football field: one row per method, its range of uncertainty,
+ * the market price as a line through every row, an axis from 0, and the reader's own view from the
+ * simulator below (updated live). Never averaged: each method answers a different question.
+ * Before (22 Nov): unlabelled ticks on a bare bar — readers could not tell which tick was which. */
+let ff = null;   // {lo, hi, cur, price} of the field on screen, for the live "your view" marker
+function niceStep(span){ const r = span / 5, p = Math.pow(10, Math.floor(Math.log10(r))), m = r / p;
+  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
+function valuationBar(row, rep){
+  const A = rep.bloc_A_verdict || {}, meta = rep.meta || {}, acc = meta.reporting_currency || 'USD', {k, c: cur} = shownIn(acc), C = A.consensus || {}, x_ = v => isNum(v) ? v * k : null;
+  const P = x_(meta.price_in_reporting_currency), E = A.EPV || {}, S = A.EPV_wacc_sensitivity || {};
+  const epv = x_(E.epv_per_share), re = x_((A.RE_valuation || {}).re_value_per_share);
+  const rows = [
+    {k: 'epv', name: 'Earnings power (EPV)', sub: 'no growth · cost of capital ±1 pt', kind: 'own', v: epv,
+     lo: x_(S.plus_100bps), hi: x_(S.minus_100bps)},
+    {k: 're', name: 'Residual earnings', sub: 'book value + returns above the cost of equity', kind: 'own', v: re},
+    {k: 'consensus', name: 'Analyst targets', sub: C.available ? (C.n_analysts ? C.n_analysts + ' analysts, ' : '') + 'low – median – high' : 'none published', kind: 'ext',
+     v: C.available ? x_(C.target_median) : null, lo: C.available ? x_(C.target_low) : null, hi: C.available ? x_(C.target_high) : null}];
+  const shown = rows.filter(r => isNum(r.v));
+  if(!shown.length || !isNum(P)) return '';
+  const all = [P].concat(...shown.map(r => [r.v, r.lo, r.hi].filter(isNum)));
+  const lo = Math.min(0, Math.min.apply(null, all)), step = niceStep(Math.max.apply(null, all) - lo);
+  const hi = Math.ceil(Math.max.apply(null, all) * 1.04 / step) * step;
+  ff = {lo, hi, cur, k, price: P};
+  const x = v => ((Math.min(Math.max(v, lo), hi) - lo) / (hi - lo) * 100);
+  const vsP = v => pctS(v / P - 1, 0) + ' vs price';
+  const bare = v => moneyOf(v, cur).replace(cur + ' ', '');
+  const valTxt = (r) => moneyOf(r.v, cur) + (isNum(r.lo) && isNum(r.hi) ? ' (' + bare(r.lo) + '–' + bare(r.hi) + ')' : '') + ' · ' + vsP(r.v);
+  const label = (xp, txt, cls) => '<span class="sa-ff-v' + (cls || '') + (xp > 62 ? ' left' : '') + '" style="left:' + xp.toFixed(1) + '%">' + esc(txt) + '</span>';
+  const track = (inner) => '<div class="sa-ff-track"><span class="sa-ff-price" style="left:' + x(P).toFixed(1) + '%"></span>' + inner + '</div>';
+  const rowHTML = r => '<div class="sa-ff-lbl"><button class="sa-src" data-srckey="' + r.k + '">' + esc(r.name) + '</button><span>' + esc(r.sub) + '</span></div>' +
+    track((isNum(r.lo) && isNum(r.hi) ? '<span class="sa-ff-rng ' + r.kind + '" style="left:' + x(r.lo).toFixed(1) + '%;width:' + Math.max(0.6, x(r.hi) - x(r.lo)).toFixed(1) + '%"></span>' : '') +
+      '<span class="sa-ff-dot ' + r.kind + '" style="left:' + x(r.v).toFixed(1) + '%"></span>' + label(x(r.v), valTxt(r)));
+  const ticks = []; for(let t = lo; t <= hi + 1e-9; t += step) ticks.push(t);
+  const aria = 'What one share is worth, in ' + cur + ': market price ' + moneyOf(P, cur) + '; ' +
+    shown.map(r => r.name + ' ' + moneyOf(r.v, cur) + (isNum(r.lo) && isNum(r.hi) ? ' (range ' + moneyOf(r.lo, cur) + ' to ' + moneyOf(r.hi, cur) + ')' : '') + ', ' + vsP(r.v)).join('; ') + '.';
+  const note = isNum(epv) && isNum(re) ? (re > epv
+      ? 'Residual earnings is above the EPV: book value and the returns earned above the cost of equity are worth more than today\'s earnings capitalised without growth. The accounts themselves point to value from returns, not only from growth.'
+      : 'Residual earnings is below the EPV: today\'s earnings capitalised are worth more than book value plus abnormal earnings — returns above the cost of equity are thin relative to the earnings level.') : '';
+  const gap = Math.max.apply(null, shown.filter(r => r.kind === 'own').map(r => r.v).concat([-Infinity]));
+  const read = isNum(gap) && gap > -Infinity ? (gap < P
+      ? 'The price is above every value computed from today\'s accounts: the gap is what the market pays for growth — the simulator below shows how much.'
+      : 'At least one value computed from today\'s accounts is above the price: the market pays less than the accounts already support, before any growth.') : '';
+  return '<div class="sa-ff" role="group" aria-label="' + esc(aria) + '">' +
+    '<div class="sa-kicker" style="margin:18px 0 4px">What is one share worth? Three answers in ' + esc(cur) + ', side by side — never averaged</div>' +
+    (read ? '<p class="sa-ff-read">' + esc(read) + '</p>' : '') +
+    '<div class="sa-ff-grid" aria-hidden="true">' +
+      '<div class="sa-ff-lbl sa-ff-hd"></div>' + track(label(x(P), 'Market price ' + moneyOf(P, cur), ' price')) +
+      shown.map(rowHTML).join('') +
+      '<div class="sa-ff-lbl"><span class="sa-ff-you-n" id="sa-ff-you-n">Your view</span><span>from the simulator below, live</span></div>' +
+      track('<span class="sa-ff-dot you" id="sa-ff-you" style="left:' + x(P).toFixed(1) + '%"></span><span class="sa-ff-v you" id="sa-ff-you-v" style="left:' + x(P).toFixed(1) + '%">—</span>') +
+      '<div class="sa-ff-lbl"></div><div class="sa-ff-axis">' + ticks.map(t => '<span style="left:' + x(t).toFixed(1) + '%">' + esc(num(t, step < 1 ? 1 : 0)) + '</span>').join('') + '</div>' +
+    '</div>' +
+    '<p class="sa-ff-key"><span><i class="own"></i>computed by SAINHE from the filings</span><span><i class="ext"></i>external (sell-side analysts)</span>' +
+      '<span><i class="price"></i>market price</span><span><i class="you"></i>your view</span><span>a bar around a dot is its range</span>' +
+      '<span>per share, in ' + esc(cur) + (cur === acc ? ', the currency of the accounts' : ', converted from ' + esc(acc) + ', the currency of the accounts') + '</span></p>' +
+    (note ? '<p class="sa-note">' + note + '</p>' : '') +
+    (C.available ? '<p class="sa-note sa-caveat">Analyst targets: sell-side targets are structurally optimistic and lag the price: they are opinions, not measurements.</p>' : '') + '</div>';
+}
+/* the simulator's value at the reader's inputs, on the same scale (clamped at the edges, with an arrow) */
+function ffYou(val, name){
+  const n = $('#sa-ff-you-n'); if(n) n.textContent = name || 'Your view';
+  const d = $('#sa-ff-you'), t = $('#sa-ff-you-v'); if(!d || !t || !ff) return;
+  if(!isNum(val)){ t.textContent = 'N/D'; return; }
+  val *= ff.k;
+  const xp = (Math.min(Math.max(val, ff.lo), ff.hi) - ff.lo) / (ff.hi - ff.lo) * 100;
+  d.style.left = t.style.left = xp.toFixed(1) + '%'; t.classList.toggle('left', xp > 62);
+  t.textContent = (val > ff.hi ? '→ ' : val < ff.lo ? '← ' : '') + moneyOf(val, ff.cur) + ' · ' + pctS(val / ff.price - 1, 0) + ' vs price';
+}
+onDoc('click', e => {
+  const b = e.target.closest && e.target.closest('[data-onmap]'); if(!b) return;
+  const t = b.dataset.onmap; st.hover = t; const sec = $('#sa-sec-map'); if(sec) sec.scrollIntoView({behavior: 'smooth', block: 'start'});
+  renderMap(); hlRow(true);
+});
+onDoc('click', e => {   // ✕ of the side-by-side table in the company file (it only worked in section 01's)
+  const b = e.target.closest && e.target.closest('#sa-fcmp [data-uncmp]'); if(!b) return;
+  toggleCompare(b.dataset.uncmp, false);   // keyboard focus stays in the table, or goes back to « Compare »
+  const n = $('#sa-fcmp [data-uncmp]') || $('#sa-rival-go') || $('#sa-pick-cmp'); if(n) n.focus();
+});
+onWin('hashchange', () => {   // a #compare= link typed or followed in a tab already on this page
+  if(/^#compare=/.test(location.hash)){ if(compareFromLink()) holdInView($('#sa-fcmp-card'), 3000); return; }
+  const m = /^(?:#file=([^&]+).*)?$/.exec(location.hash); if(!m || !st.compare.length) return;   // Back: the comparison closes, the company stays
+  setCompare([], false);
+  let t = m[1]; try{ t = decodeURIComponent(t); }catch(e){} if(ROW[t] && t !== selected) openFile(t, false, true);
+  const g = $('#sa-rival-go'); if(g && document.activeElement === document.body) g.focus({preventScroll: true});
+});
+onDoc('click', e => {   // link to the comparison
+  const b = e.target.closest && e.target.closest('[data-sharecmp]'); if(!b) return;
+  keepCompareLink();
+  const done = t => { b.textContent = t; setTimeout(() => { b.textContent = 'Copy link'; }, 1800); };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(() => done('Link copied'), () => done('Link in address bar'));
+  else done('Link in address bar');
+});
+onDoc('click', e => {   // shareable link to the open company file (it already worked as #file=T, nothing showed it)
+  const b = e.target.closest && e.target.closest('[data-sharefile]'); if(!b) return;
+  const url = location.origin + location.pathname + '#file=' + encodeURIComponent(b.dataset.sharefile);
+  const done = t => { b.textContent = t; setTimeout(() => { b.textContent = 'Copy link'; }, 1800); };
+  try{ history.replaceState(null, '', '#file=' + encodeURIComponent(b.dataset.sharefile)); }catch(err){}
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done('Link copied'), () => done('Link in address bar'));
+  else done('Link in address bar');
+});
+onDoc('sainhe:currency', () => {
+  renderCompare();
+  if(curRep && selected){ SPECS = buildSpecs(ROW[selected], curRep); renderHead(ROW[selected], curRep); renderTrends(curRep, (curRep.meta || {}).reporting_currency || 'USD'); renderFacts(ROW[selected], curRep, (curRep.meta || {}).reporting_currency || 'USD'); updateSim(); }
+  if(drawerState && $('#sa-drawer').classList.contains('open')){
+    if(drawerState.kind === 'drill' && ROW[drawerState.t]) report(drawerState.t).then(rep => { if(drawerState && drawerState.kind === 'drill') $('#sa-dr-body').innerHTML = drillHTML(ROW[drawerState.t], rep); }).catch(() => {});
+    else if(drawerState.kind === 'source'){ const k = drawerState.key, b = $('#sa-dr-body'), y = b.scrollTop; openSource(k); b.scrollTop = y; }
+  }
+});
+
+function renderFacts(row, rep, cur){
+  const tile = (key, label, sub, tt, dual) => { const s = SPECS[key];
+    return '<div class="sa-tile"><div class="sa-tile-l">' + esc(label) + (tt ? window._ciHTML(tt) : '') + '</div>' +
+      '<div class="sa-tile-v"><button class="sa-src" data-srckey="' + key + '">' + H(s.v) + '</button></div>' + (dual || '') +
+      (sub ? '<div class="sa-tile-s">' + sub + '</div>' : '') + '</div>'; };
+  const H5 = rep.bloc_E_health || {}, wd = (rep.drill_down || {}).wacc_detail || {}, S = (rep.bloc_A_verdict || {}).SGR || {};
+  const sm = (rep.drill_down || {}).source_map_per_tag || {}, fcfL = lastOf((rep.bloc_D_trends || {}).fcf_adj_10y), revL = (sm.revenue || {}).value;
+  const ics = S.invested_capital_share_of_assets;
+  $('#sa-facts').innerHTML = '<div class="sa-tiles">' +
+    tile('wacc', 'Cost of capital', 'β ' + esc(num(wd.beta, 2)) + ' · risk-free ' + esc(wd.rf_currency || cur) + ' ' + esc(pct(wd.rf)) + ' · ERP ' + esc(pct(wd.erp, 2)) +
+      (isNum(wd.wacc) ? '<br>no-growth multiple ' + esc(mult(1 / wd.wacc)) + ' at a WACC of ' + esc(pct(wd.wacc, 2)) : '') +
+      (isNum(crOf(row).wacc) ? '<br>at the common ' + esc(CR.currency || '') + ' rate: WACC ' + esc(pct(crOf(row).wacc, 2)) + ', multiple ' + esc(mult(crOf(row).no_growth_multiple)) : '')) +
+    tile('roic', 'ROIC', 'ROIC > WACC: ' + esc(row.roic_txt) + (isNum(ics) && ics < 0.5 ? '<br>invested capital is ' + esc(pct(ics, 0)) +
+      ' of total assets — ROIC reflects capital structure (buybacks, net cash, expensed R&D) as well as operations' : '')) +
+    tile('sgr', 'Sustainable growth', S.status === 'n/m' ? 'n/m — computed value kept: ' + esc(pct(S.sgr)) : 'self-financed') +
+    tile('debt', 'Net debt / EBITDA', 'interest cover ' + H(isNum(H5.interest_coverage) ? num(H5.interest_coverage, 1) + '×' : 'N/D')) +
+    tile('fcf', 'FCF after stock pay', 'latest fiscal year', 'Operating cash flow − capital expenditure − stock-based compensation EXPENSE (the non-cash charge that operating cash flow adds back). Share buybacks are not deducted.', dualSub(fcfL && fcfL[1], cur)) +
+    tile('revenue', 'Revenue', 'latest fiscal year', '', dualSub(revL, cur)) +
+    tile('shares', 'Diluted shares', 'weighted average') +
+    tile('consensus', 'Analyst targets', 'external · median', '', dualSub(((rep.bloc_A_verdict || {}).consensus || {}).target_median, cur, 'money')) +
+    '</div><p class="sa-note" style="margin-top:12px">Underlined figures open their source: formula, inputs, XBRL tag and filing. Ratios and rates carry no currency.</p>';
+}
+
+/* — simulator: single stage (default) and two-stage fade — */
+function simInputs(rep){
+  const A = rep.bloc_A_verdict || {}, dd = rep.drill_down || {}, wd = dd.wacc_detail || {}, meta = rep.meta || {};
+  const rd = A.reverse_dcf || {}, rdi = rd.inputs || {}, ei = (A.EPV || {}).inputs || {}, t4 = rep.ttm || {};
+  const price = isNum(meta.price_in_reporting_currency) ? meta.price_in_reporting_currency : (isNum(A.prix) ? A.prix : null);
+  const sh = fact(rep, 'shares_diluted') || fact(rep, 'shares_outstanding');
+  const shares = isNum(wd.E) && price ? wd.E / price : (sh && isNum(sh.value) ? sh.value : null);
+  // the simulator's bridge from the business to the shares: net debt minus the shares of unlisted companies, as in the engine
+  const nd = isNum(ei.net_debt) ? ei.net_debt - (isNum(rdi.stakes) ? rdi.stakes : 0) : (isNum(rdi.ev) && isNum(wd.E) ? rdi.ev - wd.E : null);
+  const fs = series((rep.bloc_D_trends || {}).fcf_adj_10y);
+  const fcfLast = fs.length ? fs[fs.length - 1][1] : null;
+  const last5 = fs.slice(-5).map(x => x[1]);
+  return {price, shares, nd, cur: meta.reporting_currency || 'USD', asOf: rep.as_of, priceDate: meta.price_date,
+    fcf: {last: fcfLast, ttm: t4.available ? t4.fcf_adj : null, med: last5.length >= 3 ? median(last5) : null},
+    ttm: t4, n5: last5.length, wacc: isNum(wd.wacc) ? wd.wacc : rdi.wacc, sgr: (A.SGR || {}).sgr, rf: wd.rf,
+    rfCur: wd.rf_currency || meta.reporting_currency, fy: fs.length ? fs[fs.length - 1][0] : null,
+    sgrOk: (A.SGR || {}).status !== 'n/m' && isNum((A.SGR || {}).sgr),
+    hist5: cagr((rep.bloc_D_trends || {}).fcf_adj_10y, 5),            // N/D when either end is ≤ 0 or missing
+    target: (A.consensus || {}).available && isNum(A.consensus.target_median) ? A.consensus.target_median : null};
+}
+/* growth that a given price per share implies, with the same model, base and WACC as the slider */
+function impliedFor(price){
+  if(!sim || !isNum(price) || price <= 0) return null;
+  const S = sim.S, fcf = S.fcf[sim.basis], S2 = Object.assign({}, S, {price});
+  return sim.mode === 'fade' ? fadeImplied(S2, sim.gT, sim.N, sim.w, fcf) : impliedAt(S, price, fcf, sim.w);
+}
+/* "your view": kept per company for the session, and encodable in the URL */
+let pendingView = null;
+const viewKey = t => 'sa_view_' + t;
+function viewString(){
+  // percent with 3 decimals: a perpetuity is steep near WACC, one decimal would move the value by several %
+  return 'g=' + (sim.g * 100).toFixed(3) + (Math.abs(sim.w - sim.S.wacc) >= 0.00005 ? ';w=' + (sim.w * 100).toFixed(3) : '') +
+    ';m=' + sim.mode + ';b=' + sim.basis + (sim.mode === 'fade' ? ';n=' + sim.N + ';t=' + (sim.gT * 100).toFixed(3) : '');
+}
+function parseView(s){
+  const o = {}; String(s || '').split(';').forEach(kv_ => { const i = kv_.indexOf('='); if(i > 0) o[kv_.slice(0, i)] = kv_.slice(i + 1); });
+  const n = k => { const v = parseFloat(o[k]); return isFinite(v) ? v : null; };
+  return {g: n('g') !== null ? n('g') / 100 : null, w: n('w') !== null ? n('w') / 100 : null, m: o.m === 'fade' ? 'fade' : 'single',
+          b: /^(last|ttm|med)$/.test(o.b) ? o.b : null, n: n('n'), t: n('t') !== null ? n('t') / 100 : null};
+}
+function atPrice(){ const imp = curImplied(); return !isNum(imp) || (Math.abs(sim.g - imp) < 0.0005 && Math.abs(sim.w - sim.S.wacc) < 0.0005); }
+function initSim(rep, cur){
+  const S = simInputs(rep), box = $('#sa-sim');
+  const okB = b => isNum(S.fcf[b]) && S.fcf[b] > 0;
+  const ok = isNum(S.price) && isNum(S.shares) && S.shares > 0 && isNum(S.nd) && isNum(S.wacc) && (okB('last') || okB('med') || okB('ttm'));
+  if(simChart){ simChart.destroy(); simChart = null; }
+  if(!ok){
+    sim = null;
+    box.innerHTML = '<p class="sa-lede">The simulator needs a positive free cash flow, a known net debt and a share count.</p>' +
+      '<p class="sa-note" style="margin-top:8px">For ' + esc(selected) + ' at least one of them is <span class="sa-nd">N/D</span> in the filings, so there is no implied growth to explore. SAINHE does not fill the gap with an estimate.</p>';
+    return;
+  }
+  const basis = okB('last') ? 'last' : okB('ttm') ? 'ttm' : 'med';
+  sim = {S, basis, w: Math.max(0.03, S.wacc + st.dW), g: null, mode: 'single', N: 10, gT: isNum(S.rf) ? S.rf : 0.03};
+  sim.g = simImplied(S, S.fcf[basis], sim.w);
+  const fb = (b, l, why) => { const v = S.fcf[b], dis = !okB(b);
+    return '<button data-b="' + b + '"' + (b === basis ? ' class="on"' : '') + (dis ? ' disabled data-tt="' + esc(why || 'N/D or not positive') + '" tabindex="0"' : '') + '>' + l + (isNum(v) ? ' · ' + window.fxSpan(v, cur, 'b') : '') + '</button>'; };
+  const t4 = S.ttm || {};
+  box.innerHTML =
+    '<div class="sa-ctl" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:0">' +
+      '<span class="sa-seg" id="sim-mode" role="group" aria-label="Model"><button data-m="single" class="on">Single stage</button><button data-m="fade">Two-stage fade</button></span>' +
+      '<span class="sa-seg" id="sim-basis" role="group" aria-label="Cash-flow base">' + fb('last', 'Last year') +
+        fb('ttm', 'Last four quarters', t4.available ? '' : 'Not available: ' + (t4.reason || 'no quarterly filing')) + fb('med', S.n5 + '-year median') + '</span></div>' +
+    '<div class="sa-sim-out" id="sim-out"></div>' +
+    '<div class="sa-ctl"><div class="sa-ctl-h"><label for="sim-g" id="sim-g-l">Perpetual growth you believe</label><output id="sim-go" for="sim-g">—</output></div>' +
+      '<div class="sa-zone-wrap"><span class="sa-zone" id="sim-zone"></span><input type="range" class="sa-range" id="sim-g" step="0.1"></div>' +
+      '<div class="sa-pins" id="sim-pins" role="group" aria-label="Reference growth rates: choose one to set the slider"></div><p class="sa-note" id="sim-pins-nd"></p></div>' +
+    '<div class="sa-ctl" id="sim-fade" hidden>' +
+      '<div class="sa-ctl-h"><label for="sim-n">Years of fade to the terminal rate</label><output id="sim-no" for="sim-n">—</output></div><input type="range" class="sa-range" id="sim-n" min="2" max="25" step="1" value="10">' +
+      '<div class="sa-ctl-h" style="margin-top:12px"><label for="sim-gt">Terminal growth (default: ' + esc(S.rfCur) + ' risk-free)</label><output id="sim-gto" for="sim-gt">—</output></div><input type="range" class="sa-range" id="sim-gt" min="-1" step="0.1"></div>' +
+    '<div class="sa-ctl"><div class="sa-ctl-h"><label for="sim-w">Discount rate (WACC)</label><output id="sim-wo" for="sim-w">—</output></div>' +
+      '<input type="range" class="sa-range" id="sim-w" step="0.1"></div>' +
+    '<div class="sa-view" id="sim-view" role="status"></div>' +
+    '<div class="sa-curve"><canvas id="sim-curve" role="img" aria-label="Value per share for each growth rate at your discount rate, against the price"></canvas></div>' +
+    '<details class="sa-fold sa-fold-in"><summary aria-label="Notes on the simulator"><span class="sa-fold-v" aria-hidden="true"></span><span class="sa-sr">Notes on the simulator</span></summary><div class="sa-fold-b">' +
+    '<p class="sa-note sa-imposs">Above the ' + esc(S.rfCur) + ' risk-free rate (' + esc(pct(S.rf)) + ', the market\'s proxy for long-run nominal growth in that currency) a perpetual rate is not literally possible — read it as relative intensity, not a forecast. The shaded zone marks it; you can still go there.</p>' +
+    '<p class="sa-note" id="sim-foot"></p></div></details>';
+  const gR = $('#sim-g'), wR = $('#sim-w'), nR = $('#sim-n'), tR = $('#sim-gt');
+  wR.min = 3; wR.max = Math.max(16, Math.ceil(S.wacc * 100 + 3)); wR.value = (sim.w * 100).toFixed(1);
+  tR.value = (sim.gT * 100).toFixed(1);
+  gR.addEventListener('input', () => { sim.g = +gR.value / 100; updateSim(); });
+  wR.addEventListener('input', () => { sim.w = +wR.value / 100; updateSim(true); });
+  nR.addEventListener('input', () => { sim.N = +nR.value; updateSim(); });
+  tR.addEventListener('input', () => { sim.gT = +tR.value / 100; updateSim(); });
+  $('#sim-basis').addEventListener('click', e => { const b = e.target.closest('button[data-b]'); if(!b || b.disabled) return;
+    sim.basis = b.dataset.b; $$('#sim-basis button').forEach(x => x.classList.toggle('on', x === b)); sim.g = curImplied(); updateSim(); });
+  $('#sim-mode').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if(!b) return;
+    sim.mode = b.dataset.m; $$('#sim-mode button').forEach(x => x.classList.toggle('on', x === b)); $('#sim-fade').hidden = sim.mode !== 'fade';
+    $('#sim-g-l').textContent = sim.mode === 'fade' ? 'Growth in year 1 (then fading)' : 'Perpetual growth you believe';
+    sim.g = curImplied(); if(!isNum(sim.g)) sim.g = sim.gT; updateSim(true); });
+  $('#sim-pins').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if(!b) return; sim.g = +b.dataset.g; updateSim(); });
+  $('#sim-view').addEventListener('click', e => {
+    if(e.target.closest('#sim-reset')){ sim.w = S.wacc; wR.value = (S.wacc * 100).toFixed(1); sim.g = curImplied(); updateSim(true); return; }
+    const cp = e.target.closest('#sim-copy'); if(!cp) return;
+    const hs = '#file=' + encodeURIComponent(selected) + '&view=' + viewString(), url = location.origin + location.pathname + hs;
+    try{ history.replaceState(null, '', hs); }catch(err){}
+    const done = t => { cp.textContent = t; setTimeout(() => { cp.textContent = 'Copy link'; }, 1800); };
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done('Link copied'), () => done('Link in address bar'));
+    else done('Link in address bar');
+  });
+  // restore a view: from the link first, else from this session
+  let v = null;
+  if(pendingView && pendingView.t === selected){ v = pendingView.v; pendingView = null; }
+  else { try{ const raw = sessionStorage.getItem(viewKey(selected)); if(raw) v = parseView(raw); }catch(e){} }
+  if(v){
+    if(v.b && okB(v.b)){ sim.basis = v.b; $$('#sim-basis button').forEach(x => x.classList.toggle('on', x.dataset.b === v.b)); }
+    if(isNum(v.w) && v.w >= 0.03 && v.w <= 0.3){ sim.w = v.w; wR.value = (v.w * 100).toFixed(1); }
+    if(v.m === 'fade'){ sim.mode = 'fade'; $$('#sim-mode button').forEach(x => x.classList.toggle('on', x.dataset.m === 'fade')); $('#sim-fade').hidden = false;
+      $('#sim-g-l').textContent = 'Growth in year 1 (then fading)'; if(isNum(v.n) && v.n >= 2 && v.n <= 25){ sim.N = v.n; nR.value = v.n; }
+      if(isNum(v.t)){ sim.gT = v.t; tR.value = (v.t * 100).toFixed(1); } }
+    sim.g = isNum(v.g) ? v.g : curImplied();
+  }
+  updateSim(true);
+}
+function curImplied(){
+  const S = sim.S, fcf = S.fcf[sim.basis];
+  return sim.mode === 'fade' ? fadeImplied(S, sim.gT, sim.N, sim.w, fcf) : simImplied(S, fcf, sim.w);
+}
+function curValue(g){
+  const S = sim.S, fcf = S.fcf[sim.basis];
+  return sim.mode === 'fade' ? fadeValue(S, g, sim.gT, sim.N, sim.w, fcf) : simValue(S, g, sim.w, fcf);
+}
+function updateSim(rescale){
+  if(!sim) return;
+  const S = sim.S, cur = S.cur, fcf = S.fcf[sim.basis], w = sim.w, gR = $('#sim-g');
+  const gmin = -0.03, gmax = sim.mode === 'fade' ? Math.max(0.6, (curImplied() || 0) + 0.1) : Math.round((w - 0.01) * 1000) / 1000;
+  const tR = $('#sim-gt'); tR.max = ((w - 0.01) * 100).toFixed(1); if(sim.gT > w - 0.01){ sim.gT = w - 0.01; tR.value = (sim.gT * 100).toFixed(1); }
+  gR.min = (gmin * 100).toFixed(1); gR.max = (gmax * 100).toFixed(1);
+  if(!isNum(sim.g)) sim.g = 0; if(sim.g > gmax) sim.g = gmax; if(sim.g < gmin) sim.g = gmin;
+  gR.value = (sim.g * 100).toFixed(1);
+  const imp1 = simImplied(S, fcf, w), impF = fadeImplied(S, sim.gT, sim.N, w, fcf), imp = sim.mode === 'fade' ? impF : imp1;
+  const val = curValue(sim.g), gap = isNum(imp) ? sim.g - imp : null;
+  const capped = isNum(imp) && imp > gmax && sim.g === gmax;   // the price asks for more than the slider can show: that is not the reader's opinion
+  const untouched = capped && Math.abs(sim.w - S.wacc) < 0.0005;   // nothing has been chosen yet: no « view » to state
+  ffYou(val, untouched ? 'Slider at its highest rate' : '');
+  const big_ = (l, v, sub, id) => '<div><div class="sa-big-l">' + l + '</div><div class="sa-big"' + (id ? ' id="' + id + '"' : '') + '>' + v + '</div><div class="sa-tile-s">' + sub + '</div></div>';
+  const basisTxt = {last: 'FY ' + (S.fy || 'N/D') + ' FCF', ttm: 'FCF of the four quarters to ' + ((S.ttm || {}).period_end || 'N/D'), med: S.n5 + '-year median FCF'}[sim.basis];
+  $('#sim-out').innerHTML =
+    big_('The price requires', H(pct(imp1)), 'single stage: FCF growth a year, forever') +
+    (sim.mode === 'fade' ? big_('…or, with a fade', H(pct(impF)), 'in year 1, falling to ' + esc(pct(sim.gT)) + ' over ' + sim.N + ' years') : '') +
+    big_(capped ? 'The slider’s highest rate' : 'You believe', esc(pct(sim.g)), capped ? 'the slider stops one point below the cost of capital; the price requires ' + esc(pct(imp)) : isNum(gap) ? (Math.abs(gap) < 0.0005 ? 'exactly what the price requires' : esc(pts(Math.abs(gap)).replace(/^[+±]/, '')) + (gap > 0 ? ' more' : ' less') + ' than the price requires — your disagreement with the market') : '') +
+    big_('Arithmetic value at your inputs', H(money(val, cur)) + dualSub(val, cur, 'money'), (isNum(val) ? esc(pctS(val / S.price - 1, 0)) : 'N/D') + ' vs price ' + esc(money(S.price, cur)) + ' (' + esc(S.priceDate || S.asOf || 'N/D') + ')');
+  $('#sim-go').textContent = pct(sim.g); $('#sim-wo').textContent = pct(w); $('#sim-no').textContent = sim.N + ' years'; $('#sim-gto').textContent = pct(sim.gT);
+  // anchors on the growth slider — every one in the same model, base and WACC as the slider
+  const gA = impliedFor(S.target);
+  const pins = [[S.rf, 'risk-free', '', 'risk-free rate (' + S.rfCur + ')'],
+                [S.hist5, '5-yr FCF growth', '', '5-year historical FCF growth'],
+                [imp, sim.mode === 'fade' ? 'price (year 1)' : 'price', 'p-imp', 'growth the price implies'],
+                [gA, 'analyst target', 'p-an', 'growth implied by the analyst median target (' + money(S.target, cur) + '), same model inverted on the target'],
+                [S.sgrOk ? S.sgr : null, 'SGR', '', 'sustainable growth rate']];
+  const pe = $('#sim-pins'), W = pe.clientWidth || 600, lanes = [];
+  const placed = pins.filter(p => isNum(p[0])).map(p => { const raw = (p[0] - gmin) / (gmax - gmin); return {p, raw, x: Math.min(Math.max(raw, 0), 1) * W, txt: p[1] + ' ' + pct(p[0]) + (raw > 1 ? ' →' : raw < 0 ? ' ←' : '')}; })
+    .sort((a, b) => a.x - b.x);
+  placed.forEach(q => { const w_ = q.txt.length * 5.7 + 14, x0 = Math.min(Math.max(q.x - w_ / 2, 0), W - w_);
+    let lane = lanes.findIndex(r => r < x0 - 4); if(lane < 0){ lane = lanes.length; lanes.push(0); } lanes[lane] = x0 + w_; q.lane = lane; q.x0 = x0; });
+  const LH = matchMedia('(pointer:coarse)').matches ? 46 : 26;      // 44 px targets on touch screens
+  pe.style.height = (Math.max(1, lanes.length) * LH + 4) + 'px';
+  pe.innerHTML = placed.map(q => '<button type="button" class="sa-pin ' + q.p[2] + '" data-g="' + q.p[0] + '" style="left:' + q.x0.toFixed(0) + 'px;top:' + (q.lane * LH) + 'px" title="' + esc(q.p[3]) + '" aria-label="' + esc('Set growth to ' + pct(q.p[0]) + ': ' + q.p[3]) + '">' +
+    '<i style="left:' + Math.min(Math.max(q.x - q.x0, 0), 999).toFixed(0) + 'px"></i>' + esc(q.txt) + '</button>').join('');
+  const nd = [];
+  if(!isNum(S.hist5)) nd.push('5-year FCF growth N/D (free cash flow missing or not positive at one end)');
+  if(!isNum(S.target)) nd.push('analyst target N/D (no published consensus)');
+  else if(!isNum(gA)) nd.push('analyst target growth N/D in this model');
+  if(!S.sgrOk) nd.push('SGR n/m or N/D this year');
+  $('#sim-pins-nd').textContent = nd.length ? 'Not on the slider: ' + nd.join(' · ') + '. Nothing is estimated in their place.' : '';
+  // your view
+  const vEl = $('#sim-view'), here = atPrice();
+  try{ if(here || untouched) sessionStorage.removeItem(viewKey(selected)); else sessionStorage.setItem(viewKey(selected), viewString()); }catch(e){}
+  vEl.innerHTML = here
+    ? '<p class="sa-note">At the price-implied rate the value equals the price by construction. <strong>Move a slider, or pick an anchor above, to state your view</strong> — the gap with the market appears here.</p>'
+    : untouched
+    ? '<p class="sa-view-l"><strong>At the slider’s highest rate:</strong> ' + H(money(val, cur)) + ' per share · ' + H(isNum(val) ? pctS(val / S.price - 1, 0) : 'N/D') + ' vs price (' + esc(S.priceDate || S.asOf || 'N/D') + ')</p>' +
+      '<p class="sa-note">The price requires ' + esc(pct(imp)) + ' a year: more than this slider can show, because it stops one point below the cost of capital. <strong>Move a slider, or pick an anchor above, to state your view.</strong></p>'
+    : '<p class="sa-view-l"><strong>Your view:</strong> ' + H(money(val, cur)) + ' per share · ' + H(isNum(val) ? pctS(val / S.price - 1, 0) : 'N/D') + ' vs price (' + esc(S.priceDate || S.asOf || 'N/D') + ')' +
+        (isNum(gap) ? ' <span class="sa-co">expectations gap ' + esc(pts(gap)) + ' of growth a year' + (Math.abs(sim.w - S.wacc) >= 0.0005 ? ', WACC ' + esc(pts(sim.w - S.wacc)) : '') + '</span>' : '') + '</p>' +
+      '<p class="sa-note">This measures the size of the disagreement, not who is right.</p>' +
+      '<div class="sa-view-b"><button class="sa-btn" id="sim-reset">Reset to the price</button><button class="sa-btn" id="sim-copy">Copy link</button></div>';
+  const z = $('#sim-zone'); if(z){ const zl = isNum(S.rf) ? Math.min(Math.max((S.rf - gmin) / (gmax - gmin), 0), 1) * 100 : 100; z.style.left = zl.toFixed(1) + '%'; }
+  $('#sim-foot').innerHTML = '<strong>Not an estimate by SAINHE:</strong> arithmetic on your inputs — ' + esc(basisTxt) + ', ' +
+    (sim.mode === 'fade' ? 'growth falling linearly from year 1 to the terminal rate over ' + sim.N + ' years, then the terminal rate forever.' : 'Gordon formula; it explodes as growth nears the discount rate.') +
+    ' Amounts in ' + esc(shownIn(cur).c) + (shownIn(cur).c === cur ? '' : ', computed in ' + esc(cur)) + '.';
+  drawSimCurve(rescale);
+}
+function drawSimCurve(){
+  const cv = $('#sim-curve'); if(!cv || !sim) return;
+  const S = sim.S, P = pal(), w = sim.w, {k, c: dc} = shownIn(S.cur), price = S.price * k;
+  const gmin = -0.03, gmax = sim.mode === 'fade' ? Math.max(0.6, (curImplied() || 0) + 0.1) : w - 0.01, xs = [], ys = [];
+  const step = (gmax - gmin) / 200;
+  for(let g = gmin; g <= gmax + 1e-9; g += step){ xs.push(g); ys.push(curValue(g) * k); }
+  const cv0 = isNum(curValue(sim.g)) ? curValue(sim.g) * k : null, ymax = niceMax(Math.max(price * 2.6, isNum(cv0) ? cv0 * 1.15 : 0));
+  const ymin = ys[0] < 0 ? -niceMax(-ys[0]) : 0;
+  const ds = [
+    {label: 'Value per share', data: xs.map((x, i) => ({x, y: ys[i]})), borderColor: P.s1, borderWidth: 2, pointRadius: 0, tension: 0, clip: 4},
+    {label: 'Price', data: [{x: gmin, y: price}, {x: gmax, y: price}], borderColor: P.muted, borderWidth: 1.2, borderDash: [5, 4], pointRadius: 0},
+    {label: 'Your belief', data: [{x: sim.g, y: cv0}], borderColor: P.card, backgroundColor: P.s1, borderWidth: 2, pointRadius: 6, pointHoverRadius: 7, showLine: false}];
+  const zonePlugin = {id: 'saZone', beforeDatasetsDraw(ch){ if(!isNum(S.rf) || sim.mode === 'fade') return; const {ctx, chartArea: a, scales: {x}} = ch;
+    const xp = Math.max(a.left, Math.min(a.right, x.getPixelForValue(S.rf))); ctx.save(); ctx.fillStyle = alpha(pal().gold, .08); ctx.fillRect(xp, a.top, a.right - xp, a.bottom - a.top);
+    ctx.fillStyle = pal().muted; ctx.font = '10px ' + FONT; ctx.textAlign = 'left'; if(a.right - xp > 120) ctx.fillText('above ' + S.rfCur + ' risk-free: not possible forever', xp + 6, a.top + 12); ctx.restore(); }};
+  if(simChart) simChart.destroy();
+  simChart = new Chart(cv, {type: 'line', data: {datasets: ds}, options: {
+    responsive: true, maintainAspectRatio: false, animation: false, parsing: true,
+    interaction: {mode: 'nearest', axis: 'x', intersect: false},
+    scales: {
+      x: axis(P, {type: 'linear', min: gmin, max: gmax, ticks: {color: P.muted, callback: v => SAINHE_FMT.pc(v * 100, 0)}, title: {display: true, text: sim.mode === 'fade' ? 'Growth in year 1' : 'Perpetual growth', color: P.muted}}),
+      y: axis(P, {min: ymin, max: ymax, ticks: {color: P.muted, maxTicksLimit: 5, callback: v => big(v)}, title: {display: true, text: 'Value per share (' + dc + ')', color: P.muted}})
+    },
+    plugins: {legend: {display: false}, tooltip: Object.assign(tip(P), {filter: it => it.datasetIndex === 0,
+      callbacks: {title: it => 'Growth ' + pct(it[0].parsed.x), label: it => 'Value ' + moneyOf(it.parsed.y, dc) + ' (' + pctS(it.parsed.y / price - 1, 0) + ' vs price)'}})}
+  }, plugins: [zonePlugin]});
+}
+restyle.push(() => { if(simChart){ simChart.destroy(); simChart = null; drawSimCurve(); } });
+
+/* — ten years of accounts: one window for every series. One rate, today's, for every year: each growth rate stays the one of the accounts — */
+function renderTrends(rep, cur){
+  trendCharts.forEach(c => c.destroy()); trendCharts = [];
+  const D = rep.bloc_D_trends || {}, wacc = ((rep.drill_down || {}).wacc_detail || {}).wacc, P = pal();
+  $('#sa-trend-cur').textContent = sameCur(cur) ? 'in ' + cur + ', the currency of the accounts' : 'in ' + shownIn(cur).c + ', accounts in ' + cur;
+  const defs = [
+    {k: 'revenue_10y', t: 'Revenue (' + shownIn(cur).c + ')', type: 'bar', fmt: v => big(v, cur)},
+    {k: 'fcf_adj_10y', t: 'FCF after stock pay (' + shownIn(cur).c + ')', type: 'bar', fmt: v => big(v, cur)},
+    {k: 'roic_10y', t: 'ROIC vs today\'s WACC', type: 'line', fmt: v => pct(v), ref: wacc},
+    {k: 'gross_margin_10y', t: 'Gross margin', type: 'line', fmt: v => pct(v)}];
+  const years = Array.from(new Set([].concat.apply([], defs.map(d => Object.keys(D[d.k] || {}))))).sort();
+  const el = $('#sa-trends');
+  el.innerHTML = defs.map((d, i) => { const s = series(D[d.k]), l = s.length ? s[s.length - 1] : null;
+    return '<div class="sa-trend"><div class="sa-tile-l">' + esc(d.t) + '</div><div class="sa-tile-v" style="font-size:15px">' + H(l ? d.fmt(l[1]) : 'N/D') +
+      (l ? ' <span class="sa-tile-s">FY ' + esc(l[0]) + '</span>' : '') + '</div><div class="sa-trend-c"><canvas id="sa-tr-' + i + '" role="img" aria-label="' +
+      esc(d.t + ': ' + years.map(y => y + ' ' + (isNum((D[d.k] || {})[y]) ? d.fmt(D[d.k][y]) : 'N/D')).join(', ')) + '"></canvas></div></div>'; }).join('');
+  defs.forEach((d, i) => {
+    const obj = D[d.k] || {}, vals = years.map(y => isNum(obj[y]) ? obj[y] : null);
+    if(!vals.some(isNum)) return;
+    const ds = [{data: vals, label: d.t, borderColor: P.s1, backgroundColor: P.s1, borderWidth: d.type === 'line' ? 2 : 0,
+      borderRadius: 3, maxBarThickness: 14, pointRadius: d.type === 'line' ? 2.5 : 0, pointHoverRadius: 5, spanGaps: false, tension: 0}];
+    if(isNum(d.ref)) ds.push({type: 'line', data: years.map(() => d.ref), label: 'Today\'s WACC (not historical)', borderColor: P.muted, borderDash: [4, 3], borderWidth: 1.2, pointRadius: 0});
+    trendCharts.push(new Chart($('#sa-tr-' + i), {type: d.type, data: {labels: years, datasets: ds}, options: {
+      responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
+      scales: {x: axis(P, {grid: {display: false}, ticks: {color: P.muted, maxTicksLimit: 4, font: {size: 9}}}), y: axis(P, {display: false, beginAtZero: d.type === 'bar'})},
+      plugins: {legend: {display: false}, tooltip: Object.assign(tip(P), {callbacks: {label: it => it.dataset.label + '  ' + (it.raw == null ? 'N/D' : d.fmt(it.raw))}})}
+    }}));
+  });
+  $('#sa-trend-note').innerHTML = 'Same window for every series (' + esc(years[0] || 'N/D') + '–' + esc(years[years.length - 1] || 'N/D') + '; a missing year is a gap, not a zero). ' +
+    (sameCur(cur) ? '<strong>Historical series in ' + esc(cur) + ', the currency of the accounts.</strong> ' : '<strong>Amounts in ' + esc(shownIn(cur).c) + ', every year at the same rate, today\'s.</strong> The growth you read is exactly the one of the accounts, in ' + esc(cur) + ': exchange-rate moves of the past are not in it. ') +
+    'The dashed line is today\'s WACC applied to every year — past WACCs are not reconstructed, so "ROIC > WACC" compares past returns with today\'s cost of capital.';
+}
+restyle.push(() => { if(curRep && selected) renderTrends(curRep, (curRep.meta || {}).reporting_currency || 'USD'); });
+
+/* progressive disclosure: narrative + 4 key figures + simulator; the rest on demand (remembered per session) */
+(function(){
+  const btn = $('#sa-more'), body = $('#sa-more-body'); if(!btn || !body) return;
+  const set = open => { body.hidden = !open; btn.setAttribute('aria-expanded', open); btn.textContent = open ? 'Hide full record' : 'Show full record';
+    try{ sessionStorage.setItem('sa_full_record', open ? '1' : '0'); }catch(e){}
+    if(open && curRep && selected) renderTrends(curRep, (curRep.meta || {}).reporting_currency || 'USD'); };
+  let open = false; try{ open = sessionStorage.getItem('sa_full_record') === '1'; }catch(e){}
+  set(open);
+  btn.addEventListener('click', () => set(body.hidden));
+})();
+

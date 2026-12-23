@@ -1,0 +1,485 @@
+/* ═════════════ 4 · ALLOCATION LAB ═════════════ */
+let LAB = null;
+const lab = {cur: 'USD', pts: {}, swap: {}, preset: 'equal', fit: null};
+let growthChart = null, crisisChart = null, crisisSel = 'DotCom_2000';
+const CRISES = [['DotCom_2000', 'Dot-com bust 2000–02'], ['GFC_2008', 'Financial crisis 2008–09'],
+                ['COVID_2020', 'Covid crash 2020'], ['Rate_Shock_2022', 'Rate shock 2022']];
+const PRESET_TXT = {
+  equal: 'The same amount in every company. It uses no view on which is better and no past figure: the usual point of comparison for the other mixes.',
+  invvol: 'More money in the calm companies, less in the jumpy ones. It looks at how much each price moved in the past, and at nothing else.',
+  hrp: 'Groups companies that move together, then splits risk between the groups. Several companies that move alike then count as one group.',
+  minvol: 'The mix that moved the least. It looks at the movements of the past, never at the return.',
+  lowbeta: 'The mix that gave the most return per unit of wobble in the past, with its market beta held at 0.6 or less, so the result does not simply come from owning the market. Fitted to history: it flatters the past, which is why the out-of-sample check is shown with it.',
+  mine: 'The weights you saved in this browser.'};
+const PRESET_NAME = {equal: 'Equal weight', invvol: 'Inverse volatility', hrp: 'Risk clusters (HRP)', minvol: 'Lowest volatility', lowbeta: 'Best Sharpe, low market beta', mine: 'My saved mix'};
+function renderPresetDesc(){
+  const el = $('#sa-preset-desc'); if(!el) return;
+  el.innerHTML = PRESET_TXT[lab.preset] ? '<strong>' + esc(PRESET_NAME[lab.preset]) + '</strong> — ' + esc(PRESET_TXT[lab.preset]) : '<strong>Your own weights</strong> — moved by hand from a preset.';
+}
+function positions(){   // current rows → [{t, cur, name, sector, base, w}]
+  const tot = LAB.holdings.reduce((s, h) => s + (lab.pts[h.t] || 0), 0) || 1;
+  return LAB.holdings.map(h => {
+    const c = lab.swap[h.t] && LAB.competitors[h.t];
+    return {t: c ? c.t : h.t, cur: (c ? c.cur : h.cur) || 'USD', name: c ? c.name : h.name, sector: h.sector, base: h.t, w: (lab.pts[h.t] || 0) / tot};
+  });
+}
+/* market reference: MSCI ACWI where it traded for the whole window, else the S&P 500 (dot-com, early 2008) */
+const benchT = B => B.bench || (B.r.ACWI ? 'ACWI' : 'SPY');
+const benchName = B => benchT(B) === 'ACWI' ? 'MSCI ACWI (ETF)' : 'S&P 500 (ETF) — not world';
+function benchSeries(B, R){ return refSeries(B, benchT(B), 'USD', R); }
+/* risk-free of the measuring currency: the 10-year yield the valuation map uses for it
+ * (HKD is pegged to the dollar → USD) */
+function rfFor(cur){
+  const pick = c => (ROWS.find(r => r.rf_currency === c && !r.rf_proxy && isNum(r.rf)) || {}).rf;
+  const v = pick(cur === 'HKD' ? 'USD' : cur);
+  return {rf: isNum(v) ? v : pick('USD'), cur: isNum(v) ? (cur === 'HKD' ? 'USD (HKD peg)' : cur) : 'USD'};
+}
+
+/* weights {t: >=0} -> shares of the portfolio in %, summing to 100 (kept unrounded: equal weight stays exactly equal) */
+function to100(w){
+  const H = LAB.holdings, s = H.reduce((a, h) => a + Math.max(0, +w[h.t] || 0), 0), out = {};
+  H.forEach(h => { out[h.t] = s > 0 ? Math.max(0, +w[h.t] || 0) / s * 100 : 0; });
+  return out;
+}
+const allocSum = () => LAB.holdings.reduce((a, h) => a + (lab.pts[h.t] || 0), 0);
+function presetWeights(name){
+  const H = LAB.holdings; let w = {};
+  if(name !== 'minvol' && name !== 'lowbeta') lab.fit = null;
+  if(name === 'hrp') H.forEach(h => { w[h.t] = Math.max(0, +(LAB.presets.hrp || {})[h.t] || 0); });
+  else if(name === 'invvol'){
+    const pos = positions();
+    H.forEach((h, k) => { const q = pos[k], r = refSeries(LAB.M, q.t, q.cur, lab.cur); if(!r){ w[h.t] = 0; return; }
+      const a = Array.from(r).filter(isFinite), m = avg(a), sd = Math.sqrt(avg(a.map(v => (v - m) * (v - m))));
+      w[h.t] = sd > 0 ? 1 / sd : 0; });
+  } else if(name === 'mine'){ try{ w = JSON.parse(localStorage.getItem('sainhe_lab_mix') || '{}').pts || {}; }catch(e){ w = {}; }
+    const s = H.reduce((a, h) => a + Math.max(0, +w[h.t] || 0), 0);
+    if(s > 0 && s <= 100.05){ H.forEach(h => { lab.pts[h.t] = Math.max(0, +w[h.t] || 0); }); lab.preset = name;
+      $$('#sa-lab-card .sa-chip[data-preset]').forEach(b => { const on = b.dataset.preset === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      renderPresetDesc(); return; } }
+  else if(name === 'minvol' || name === 'lowbeta'){ w = optimisedWeights(name); if(!w) return; }
+  else H.forEach(h => { w[h.t] = 1; });
+  Object.assign(lab.pts, to100(w));   // each slider shows the holding's real share; the presets fill exactly 100%
+  lab.preset = name;
+  $$('#sa-lab-card .sa-chip[data-preset]').forEach(b => { const on = b.dataset.preset === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  renderPresetDesc();
+}
+/* Optimiser on the companies the user keeps (weight > 0): long-only, at most OPT_CAP per name,
+ * fitted on the days all of them have prices. In-sample by construction, so an out-of-sample
+ * check is shown next to it: fitted on the first 60% of the days, held on the last 40%. */
+const OPT_CAP = 0.2, OPT_LOWBETA = 0.6, OPT_SPLIT = 0.6;
+function optimisedWeights(name){
+  const B = LAB.M, R = lab.cur, pos = positions();
+  let picks = pos.map((q, k) => ({q, h: LAB.holdings[k]})).filter(x => x.q.w > 0);
+  if(picks.length < 2) picks = pos.map((q, k) => ({q, h: LAB.holdings[k]}));
+  const ser = picks.map(x => refSeries(B, x.q.t, x.q.cur, R));
+  const ok = picks.filter((x, k) => ser[k]), S = ser.filter(Boolean);
+  const rows = aligned(S), RF = rfFor(R), bench = benchSeries(B, R);
+  if(rows.length < 60){ lab.optNote = '<span class="sa-nd">N/D</span>: fewer than 60 days with prices for all the companies you kept.'; return null; }
+  const mode = name === 'minvol' ? 'minvol' : 'sharpe', betaCap = name === 'lowbeta' ? OPT_LOWBETA : undefined;
+  const m = moments(S, rows, bench), wv = optimize(m, {mode, rf: RF.rf, cap: Math.max(OPT_CAP, 1 / S.length), betaCap});
+  const cut = Math.floor(rows.length * OPT_SPLIT), fitRows = rows.slice(0, cut), testRows = rows.slice(cut);
+  const wFit = optimize(moments(S, fitRows, bench), {mode, rf: RF.rf, cap: Math.max(OPT_CAP, 1 / S.length), betaCap});
+  const eqW = S.map(() => 1 / S.length), tOpt = evaluate(S, testRows, wFit, RF.rf), tEq = evaluate(S, testRows, eqW, RF.rf);
+  const d = i => B.dates[i], beta = m.beta ? m.beta.reduce((s, b, i) => s + b * wv[i], 0) : null;
+  const firstIdx = S.map(sr => { for(let i = 1; i < sr.length; i++) if(isFinite(sr[i])) return i; return sr.length; });
+  lab.fit = {i0: rows[0], i1: rows[rows.length - 1], n: rows.length, oos: tOpt.sharpe, oosEq: tEq.sharpe, oosFrom: d(testRows[0]),
+    late: ok.filter((x, k) => firstIdx[k] >= rows[0] - 5 && rows[0] > 5).map(x => x.q.t)};
+  // 'Best Sharpe' without the beta cap was removed on 14 Dec 2026: on the default list it gave the very same mix
+  const label = {minvol: 'Lowest volatility', lowbeta: 'Best Sharpe with market beta ≤ ' + OPT_LOWBETA}[name];
+  lab.optNote = '<strong>' + esc(label) + '</strong> on the ' + S.length + ' companies you kept, at most ' + pct(Math.max(OPT_CAP, 1 / S.length), 0) +
+    ' each, fitted on ' + esc(d(rows[0])) + ' → ' + esc(d(rows[rows.length - 1])) + ' (' + rows.length.toLocaleString('en-US') + ' days, in ' + esc(R) + ')' +
+    (isNum(beta) ? ', beta vs ACWI ' + esc(num(beta, 2)) : '') + '. Fitted on the past, it looks better than it will. ' +
+    '<strong>Out-of-sample check:</strong> fitted on ' + esc(d(fitRows[0])) + ' → ' + esc(d(fitRows[fitRows.length - 1])) + ', then held ' +
+    esc(d(testRows[0])) + ' → ' + esc(d(testRows[testRows.length - 1])) + ': Sharpe ' + H(isNum(tOpt.sharpe) ? num(tOpt.sharpe, 2) : 'N/D') +
+    ' vs ' + H(isNum(tEq.sharpe) ? num(tEq.sharpe, 2) : 'N/D') + ' for equal weights, volatility ' + H(pct(tOpt.vol)) + ' vs ' + H(pct(tEq.vol)) +
+    '. Set a company to 0 to leave it out. Not a recommendation.';
+  const w = {}; ok.forEach((x, k) => { w[x.h.t] = wv[k]; });
+  return w;
+}
+function renderLens(){
+  const el = $('#sa-lens'); if(!el) return;
+  const list = (LAB && LAB.currencies_display) || window.SAINHE_CURRENCIES || ['USD'];
+  el.innerHTML = list.map(c => '<button data-cur="' + esc(c) + '"' + (c === lab.cur ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(c) + '</button>').join('');
+  const sy = $('#sa-lens-sync'), site = window.SAINHE_CUR || 'USD'; if(!sy) return;
+  sy.textContent = lab.cur === site ? '' : 'site currency ' + site + ' not offered here';
+  sy.classList.toggle('on', lab.cur === site);
+}
+/* one currency for the whole site: these buttons and the menu are the same setting */
+function setLens(c){
+  if(!LAB) return;
+  if(LAB.currencies_display.indexOf(c) < 0){ renderLens(); return; }
+  lab.cur = c; renderLens();
+  if(lab.preset === 'invvol') presetWeights('invvol'), syncSliders();
+  scheduleLab();
+}
+onDoc('sainhe:currency', e => setLens(e.detail));
+$('#sa-lens').addEventListener('click', e => { const b = e.target.closest('button[data-cur]'); if(b) window._sainheSetCurrency(b.dataset.cur); });
+
+function buildLab(){
+  const el = $('#sa-lab'); const P = pal();
+  const rows = LAB.holdings.map(h => { const c = LAB.competitors[h.t];
+    return '<div class="sa-row" data-t="' + esc(h.t) + '"><div class="sa-row-n"><span class="sa-tk">' + esc(h.t) + '</span><span>' + esc(h.name) + '</span></div>' +
+      '<input type="range" class="sa-range" min="0" max="100" step="0.1" aria-label="Share of the portfolio in ' + esc(h.name) + ', in %">' +
+      '<div class="sa-row-w">—</div>' +
+      '<button class="sa-swap" aria-pressed="false"' + (c ? ' title="Swap for ' + esc(c.name) + ' — ' + esc(c.market) + '"' : ' disabled title="No listed direct rival"') + ' aria-label="Swap ' + esc(h.name) + ' for its rival">⇄</button></div>'; }).join('');
+  const excl = (LAB.excluded || []).map(x => esc(x.t)).join(', ');
+  const nonCo = LAB.holdings.filter(h => !ROW[h.t]).map(h => h.t);
+  const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const rub = LAB.holdings.filter(h => h.cur === 'RUB').map(h => h.name);   // Moscow Exchange feed: no dividend adjustment
+  el.innerHTML = '<div class="sa-lab-grid">' +
+    '<div class="sa-lab-l"><div class="sa-lab-li"><div class="sa-alloc" id="sa-alloc" aria-live="polite"></div><div class="sa-rows" id="sa-rows">' + rows + '</div>' +
+      '<p class="sa-note sa-lab-foot">Each slider is a share of the portfolio. While the total is not 100%, the figures spread the gap in proportion to the weights you set. <strong>Selection bias:</strong> these companies are on the list today, partly because they did well. Replaying the last five years of a list chosen now flatters it. ⇄ swaps a holding for its direct listed rival on one common market (editorial pairing).' +
+      (nonCo.length ? ' ' + esc(andList(nonCo)) + (nonCo.length > 1 ? ' have' : ' has') + ' no machine-readable company accounts, so ' + (nonCo.length > 1 ? 'they appear' : 'it appears') + ' here but not in the Quality × Price map.' : '') +
+      (excl ? ' Not in the Lab (price history too short or no live quote): ' + excl + '.' : '') +
+      (rub.length ? ' ' + esc(andList(rub)) + ': Moscow Exchange prices in roubles, price only (dividends not included).' : '') + '</p></div></div>' +
+    '<div class="sa-lab-r sa-body">' +
+      '<div class="sa-h3"><span id="sa-lab-h">Five years, measured in <span id="sa-lab-cur">—</span></span><em id="sa-lab-period">—</em></div>' +
+      '<p class="sa-note sa-fitnote" id="sa-fit-note" hidden></p>' +
+      '<div class="sa-metrics" id="sa-metrics"></div>' +
+      '<details class="sa-fold sa-fold-in"><summary aria-label="Exchange rates used"><span class="sa-fold-v" aria-hidden="true"></span><span class="sa-sr">Exchange rates used</span></summary><div class="sa-fold-b"><p class="sa-note" id="sa-lab-fx"></p></div></details>' +
+      '<p class="sa-note" id="sa-opt-note" style="margin-top:10px"></p>' +
+      '<div class="sa-h3">Growth of 100<em id="sa-growth-em">your allocation · equal weight · MSCI ACWI</em></div>' +
+      '<div class="sa-growth"><canvas id="sa-growth" role="img" aria-label="Growth of 100 over five years for your allocation, equal weight and MSCI ACWI"></canvas></div>' +
+      '<div class="sa-h3">Where the risk comes from<em>bar = share of capital · blue = share of risk</em></div>' +
+      '<div class="sa-bars" id="sa-risk"></div>' +
+      '<div class="sa-expo">' +
+        '<div><div class="sa-h3">Sectors</div><div class="sa-bars" id="sa-expo-s"></div></div>' +
+        '<div><div class="sa-h3">Currencies</div><div class="sa-bars" id="sa-expo-c"></div></div></div>' +
+    '</div></div>';
+  $('#sa-rows').addEventListener('input', e => { const inp = e.target.closest('input[type=range]'); if(!inp) return;
+    lab.pts[inp.closest('.sa-row').dataset.t] = +inp.value; lab.preset = 'custom'; lab.optNote = ''; lab.fit = null;
+    $$('#sa-lab-card .sa-chip[data-preset]').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); renderPresetDesc(); scheduleLab(); });
+  $('#sa-alloc').addEventListener('click', e => { if(!e.target.closest('#sa-alloc-fit')) return;
+    Object.assign(lab.pts, to100(lab.pts)); lab.preset = 'custom'; lab.optNote = ''; lab.fit = null; renderPresetDesc(); scheduleLab(); });
+  $('#sa-rows').addEventListener('click', e => { const b = e.target.closest('.sa-swap'); if(!b || b.disabled) return;
+    const t = b.closest('.sa-row').dataset.t; lab.swap[t] = !lab.swap[t]; if(!lab.swap[t]) delete lab.swap[t];
+    if(lab.preset === 'invvol'){ presetWeights('invvol'); } syncSliders(); scheduleLab(); });
+}
+function syncSliders(){
+  const pos = positions();
+  $$('#sa-rows .sa-row').forEach((row, k) => { const t = row.dataset.t, sw = !!lab.swap[t], q = pos[k], h = LAB.holdings[k];
+    row.querySelector('input').value = lab.pts[t] || 0;
+    row.classList.toggle('swapped', sw);
+    row.querySelector('.sa-swap').setAttribute('aria-pressed', sw);
+    row.querySelector('.sa-tk').textContent = q.t;
+    row.querySelector('.sa-row-n span:last-child').textContent = sw ? q.name + ' · instead of ' + h.name : h.name;
+    row.querySelector('.sa-row-w').textContent = (lab.pts[t] || 0).toFixed(1) + '%'; });
+  renderAlloc();
+}
+/* the 100% budget: how much is left to place, or how far over it the sliders are */
+function renderAlloc(){
+  const el = $('#sa-alloc'); if(!el) return;
+  const s = allocSum(), gap = 100 - s, ok = Math.abs(gap) < 0.05;
+  const fill = Math.min(100, s), over = Math.max(0, Math.min(100, s - 100));
+  el.className = 'sa-alloc' + (ok ? ' ok' : gap > 0 ? ' under' : ' over');
+  el.innerHTML = '<div class="sa-alloc-h"><span class="sa-alloc-t">' +
+    (ok ? '<strong>100% allocated</strong>' : gap > 0 ? '<strong>' + gap.toFixed(1) + '% left to allocate</strong>' : '<strong>' + (-gap).toFixed(1) + '% over 100%</strong>') +
+    '<span class="sa-alloc-s">total ' + s.toFixed(1) + '%</span></span>' +
+    (ok ? '' : '<button class="sa-btn" id="sa-alloc-fit" title="Keep the proportions, bring the total to 100%">Scale to 100%</button>') + '</div>' +
+    '<div class="sa-alloc-bar" aria-hidden="true"><span style="width:' + fill.toFixed(1) + '%"></span>' + (over > 0 ? '<i style="width:' + over.toFixed(1) + '%"></i>' : '') + '</div>';
+}
+let labRaf = 0;
+function scheduleLab(){ cancelAnimationFrame(labRaf); labRaf = requestAnimationFrame(() => { if(GEN !== window._saGen || !$('#sa-metrics')) return; syncSliders(); renderLabStats(); renderCrisis(); scheduleMC(); saveHash(); }); }
+function bars(el, items, fmt){
+  el.innerHTML = items.map(it => '<div class="sa-bar"><span class="sa-bar-l" title="' + esc(it.l) + '">' + esc(it.l) + '</span><span class="sa-bar-t">' +
+    (isNum(it.w) ? '<span class="sa-bar-w" style="width:' + Math.min(100, it.w * 100 / (it.scale || 1)).toFixed(1) + '%"></span>' : '') +
+    '<span class="sa-bar-r" style="width:' + Math.max(0, Math.min(100, it.r * 100 / (it.scale || 1))).toFixed(1) + '%"></span></span><span class="sa-bar-v">' + fmt(it) + '</span></div>').join('');
+}
+function renderLabStats(){
+  if(!LAB || GEN !== window._saGen || !$('#sa-metrics')) return;   // page left meanwhile
+  const B = LAB.M, R = lab.cur, P = pal(), pos = positions();
+  if(!(allocSum() > 0)){   // 14 Dec 2026 audit: 0% everywhere showed "return 0.0%, volatility 0.0%, beta 0.00" — no such portfolio
+    $('#sa-metrics').innerHTML = '<div class="sa-loading">Nothing allocated yet: move a slider or pick a starting mix. No figure is shown for an empty portfolio.</div>';
+    return; }
+  const port = portfolio(B, pos, R), loc = portfolio(B, pos, R, true);
+  const eqPos = pos.map(q => Object.assign({}, q, {w: 1 / pos.length})), eq = portfolio(B, eqPos, R);
+  const bench = benchSeries(B, R);
+  const RF = rfFor(R);
+  const st = stats(B, port.p, bench, RF.rf), sl = stats(B, loc.p, null), se = stats(B, eq.p, bench, RF.rf);
+  const bp = benchReturns(B, benchT(B), R);
+  const sb = stats(B, bp, bench, RF.rf);
+  // look-ahead: optimised weights exist only from the first day of their fit window
+  const F = lab.fit && lab.fit.i0 > 5 ? lab.fit : null, OO = lab.fit && isNum(lab.fit.oos) ? lab.fit : null;
+  const win = (p, b) => stats({dates: B.dates.slice(F.i0)}, p.slice(F.i0), b ? b.slice(F.i0) : null, RF.rf);
+  const H_ = F ? win(port.p, bench) : st, HL = F ? win(loc.p, null) : sl, HE = F ? win(eq.p, bench) : se, HB = F ? win(bp, bench) : sb;
+  $('#sa-lab-h').innerHTML = (F ? 'Fit window, measured in ' : 'Five years, measured in ') + '<span id="sa-lab-cur">' + esc(R) + '</span>';
+  $('#sa-lab-period').textContent = F ? B.dates[F.i0] + ' → ' + B.dates[B.dates.length - 1] + ' · five-year figures underneath' : B.dates[0] + ' → ' + B.dates[B.dates.length - 1];
+  const fn = $('#sa-fit-note');
+  fn.hidden = !F;
+  if(F) fn.innerHTML = 'The optimiser can only weigh companies on days when all of them have prices' + (F.late.length ? ': <strong>' + esc(F.late.join(', ')) + '</strong> ' + (F.late.length > 1 ? 'were' : 'was') + ' listed only from ' + esc(B.dates[F.i0]) : '') +
+    ', so the weights were fitted on ' + esc(B.dates[F.i0]) + ' → ' + esc(B.dates[F.i1]) + ' (' + F.n.toLocaleString('en-US') + ' days), not on five years. Before that date the weights did not exist yet: the line is grey, and the headline figures cover the fit window only.';
+  const five = (v, f) => F ? '<span class="sa-m-5y">5 yrs ' + H(f(v)) + ' <em>· weights fitted later</em></span>' : '';
+  const tile = (l, v, c) => '<div class="sa-m"><div class="sa-m-l">' + esc(l) + '</div><div class="sa-m-v">' + H(v) + '</div><div class="sa-m-c">' + c + '</div></div>';
+  const bn = benchT(B) === 'ACWI' ? 'ACWI' : 'S&P 500';
+  $('#sa-metrics').innerHTML =
+    tile('Return a year', pct(H_.cagr), bn + ' ' + H(pct(HB.cagr)) + ' · equal ' + H(pct(HE.cagr)) + five(st.cagr, pct)) +
+    tile('Volatility', pct(H_.vol), bn + ' ' + H(pct(HB.vol)) + five(st.vol, pct)) +
+    tile('Worst drawdown', pct(H_.mdd), bn + ' ' + H(pct(HB.mdd)) + five(st.mdd, pct)) +
+    tile('1-day loss, 95%', pct(H_.var95, 2), 'average beyond (CVaR) ' + H(pct(H_.cvar95, 2)) + five(st.var95, v => pct(v, 2))) +
+    tile('Beta vs ' + bn, isNum(H_.beta) ? num(H_.beta, 2) : 'N/D', 'both measured in ' + esc(R) + five(st.beta, v => isNum(v) ? num(v, 2) : 'N/D')) +
+    tile('Currency effect', pts(H_.vol - HL.vol), 'on volatility · ' + H(pts(isNum(H_.cagr) && isNum(HL.cagr) ? H_.cagr - HL.cagr : null)) + ' on return') +
+    /* optimised mixes: the headline is in-sample (weights chosen knowing those returns); the tile also says what the same
+       method gave on days it had not seen (14 Dec 2026: "Best Sharpe 2.11" read as skill; out of sample it was 0.02) */
+    tile(OO ? 'Sharpe ratio, in-sample' : 'Sharpe ratio', isNum(H_.sharpe) ? num(H_.sharpe, 2) : 'N/D',
+      (OO ? '<strong>Out of sample ' + H(num(OO.oos, 2)) + '</strong> (equal weight ' + H(isNum(OO.oosEq) ? num(OO.oosEq, 2) : 'N/D') + ', from ' + esc(OO.oosFrom) + ') · ' : '') +
+      bn + ' ' + H(isNum(HB.sharpe) ? num(HB.sharpe, 2) : 'N/D') + ' · risk-free ' + esc(RF.cur) + ' ' + H(pct(RF.rf)) + five(st.sharpe, v => isNum(v) ? num(v, 2) : 'N/D')) +
+    tile('Sortino ratio', isNum(H_.sortino) ? num(H_.sortino, 2) : 'N/D', 'like Sharpe, counting only falls' + five(st.sortino, v => isNum(v) ? num(v, 2) : 'N/D'));
+  // FX provenance for every conversion this panel makes
+  const curs = Array.from(new Set(pos.filter(q => q.w > 0).map(q => q.cur).concat(['USD']))).filter(c => c !== R).sort();
+  const last = c => { if(c === 'USD') return 1; const a = B.fx[c]; if(!a) return null; for(let i = a.length - 1; i >= 0; i--) if(isFinite(a[i])) return a[i]; return null; };
+  const rate = c => { const a = last(c), b = last(R); return isNum(a) && isNum(b) ? a / b : null; };
+  const prov = c => ((LAB.fx_provenance || {})[c] || {}).source || 'N/D';
+  const fxEl = $('#sa-lab-fx');
+  fxEl.innerHTML = curs.length ? 'Converted to ' + esc(R) + ' every day at that day\'s rate (latest ' + esc(B.dates[B.dates.length - 1]) + '): ' + curs.map(c => {
+      const r = rate(c); return '<span class="sa-dual" tabindex="0" data-tt="' + esc(c + ': ' + prov(c) + (R !== 'USD' ? ' · ' + R + ': ' + prov(R) : '')) + '">' + esc(R) + ' per ' + esc(c) + ' ' + (isNum(r) ? esc(num(r, r < 0.01 ? 6 : 4)) : '<span class="sa-nd">N/D</span>') + '</span>'; }).join(' · ') +
+    '. Sources: Yahoo Finance daily closes. Before Yahoo\'s history and on days it lacks, the source is the Federal Reserve H.10 series via FRED. SAR is at its official peg.' : 'No conversion: every holding is quoted in ' + esc(R) + '.';
+  const on = $('#sa-opt-note'); if(on) on.innerHTML = lab.optNote || '';
+  // growth chart
+  const step = Math.max(1, Math.floor(B.dates.length / 400)), lab_ = [], a = [], e = [], b = [];
+  const pre = [];
+  for(let i = 0; i < B.dates.length; i += step){
+    const k = Math.min(i, B.dates.length - 1); lab_.push(B.dates[k]); e.push(se.path[k]); b.push(sb.path[k]);
+    a.push(!F || k >= F.i0 ? st.path[k] : null); pre.push(F && k <= F.i0 + step ? st.path[k] : null);
+  }
+  const ds = [{label: 'Your allocation', data: a, borderColor: P.s1, backgroundColor: P.s1, borderWidth: 2.2, pointRadius: 0, tension: 0, spanGaps: false},
+              {label: 'Equal weight', data: e, borderColor: P.s3, backgroundColor: P.s3, borderWidth: 1.6, pointRadius: 0, tension: 0},
+              {label: benchName(B), data: b, borderColor: P.s2, backgroundColor: P.s2, borderWidth: 1.6, pointRadius: 0, tension: 0}];
+  if(F) ds.splice(1, 0, {label: 'Weights not yet known — fitted later', data: pre, borderColor: P.muted, backgroundColor: P.muted, borderDash: [4, 4], borderWidth: 1.6, pointRadius: 0, tension: 0, spanGaps: false});
+  $('#sa-growth-em').textContent = F ? 'grey before ' + B.dates[F.i0] + ': weights not yet known — fitted later' : 'your allocation · equal weight · ' + benchName(B);
+  $('#sa-growth').setAttribute('aria-label', 'Growth of 100 over five years for your allocation, equal weight and ' + benchName(B) + '. Your allocation ' + pct(st.total) + ', equal weight ' + pct(se.total) + ', market ' + pct(sb.total) + ' over the period.');
+  if(growthChart && growthChart.data.datasets.length !== ds.length){ growthChart.destroy(); growthChart = null; }
+  if(growthChart){ growthChart.data.labels = lab_; growthChart.data.datasets = ds; growthChart.update('none'); }
+  else growthChart = lineChart($('#sa-growth'), lab_, ds, R);
+  // risk contributions (top 8 by risk share)
+  const rc = riskContrib(pos, port.ser, port.p);
+  const items = pos.map((q, k) => ({l: q.t, w: q.w, r: rc[k]})).filter(x => x.w > 0).sort((x, y) => y.r - x.r).slice(0, 8);
+  const scale = Math.max.apply(null, items.map(x => Math.max(x.w, x.r)).concat([0.01]));
+  bars($('#sa-risk'), items.map(x => Object.assign(x, {scale})), x => pct(x.w) + ' → ' + pct(x.r));
+  // exposures
+  const agg = key => { const m = {}; pos.forEach(q => { m[q[key]] = (m[q[key]] || 0) + q.w; }); return Object.keys(m).map(k => ({l: k, r: m[k]})).filter(x => x.r > 0.0005).sort((x, y) => y.r - x.r); };
+  const es = agg('sector'), ec = agg('cur');
+  const s1 = Math.max.apply(null, es.map(x => x.r).concat([0.01])), s2 = Math.max.apply(null, ec.map(x => x.r).concat([0.01]));
+  bars($('#sa-expo-s'), es.slice(0, 8).map(x => Object.assign(x, {scale: s1})), x => pct(x.r));
+  bars($('#sa-expo-c'), ec.slice(0, 8).map(x => Object.assign(x, {scale: s2})), x => pct(x.r));
+}
+function lineChart(cv, labels, ds, R){
+  const P = pal();
+  return new Chart(cv, {type: 'line', data: {labels, datasets: ds}, options: {
+    responsive: true, maintainAspectRatio: false, animation: false,
+    interaction: {mode: 'index', intersect: false},
+    scales: {x: axis(P, {grid: {display: false}, ticks: {color: P.muted, maxTicksLimit: 6, maxRotation: 0, callback: function(v){ return String(this.getLabelForValue(v)).slice(0, 7); }}}),
+             y: axis(P, {ticks: {color: P.muted, maxTicksLimit: 5}})},
+    plugins: {legend: {display: true, position: 'top', align: 'end', labels: {color: P.p, boxWidth: 14, boxHeight: 2, usePointStyle: false}},
+      tooltip: Object.assign(tip(P), {callbacks: {label: it => it.dataset.label + '  ' + (isNum(it.raw) ? it.raw.toFixed(1) : 'N/D') + ' (' + R + ')'}})}
+  }});
+}
+restyle.push(() => { if(growthChart){ growthChart.destroy(); growthChart = null; } if(crisisChart){ crisisChart.destroy(); crisisChart = null; } if(LAB){ renderLabStats(); renderCrisis(); } });
+
+/* share / save */
+function hashState(){
+  return 'lab=' + encodeURIComponent(lab.cur) + '|' + LAB.holdings.map(h => h.t + '~' + +(lab.pts[h.t] || 0).toFixed(2)).join(',') + '|' + Object.keys(lab.swap).join(',');
+}
+let hashT = 0;
+function saveHash(){ clearTimeout(hashT); hashT = setTimeout(() => { if(/^#lab=|^#$|^$/.test(location.hash) || lab.preset === 'custom' || Object.keys(lab.swap).length){
+  try{ history.replaceState(null, '', '#' + hashState()); }catch(e){} } }, 400); }
+function readHash(){
+  let hs = location.hash; try{ hs = decodeURIComponent(hs); }catch(e){}   // browsers may store « | » as %7C
+  const m = /^#lab=([^|]*)\|([^|]*)\|?(.*)$/.exec(hs); if(!m) return false;
+  const c = decodeURIComponent(m[1]); if(LAB.currencies_display.indexOf(c) >= 0){ lab.cur = c; window._sainheSetCurrency(c, true); }   // this visit only: the reader's own choice is kept
+  m[2].split(',').forEach(x => { const i = x.lastIndexOf('~'); if(i > 0){ const t = decodeURIComponent(x.slice(0, i)); if(LAB.holdings.some(h => h.t === t)) lab.pts[t] = Math.max(0, Math.min(100, +x.slice(i + 1) || 0)); } });
+  (m[3] || '').split(',').filter(Boolean).forEach(t => { t = decodeURIComponent(t); if(LAB.competitors[t]) lab.swap[t] = true; });
+  if(allocSum() > 100.05) Object.assign(lab.pts, to100(lab.pts));   // links made before the 100% budget (relative scores)
+  lab.preset = 'custom'; lab.fit = null; return true;
+}
+$('#sa-lab-share').addEventListener('click', e => {
+  if(!LAB) return; const btn = e.currentTarget, url = location.origin + location.pathname + '#' + hashState();
+  try{ history.replaceState(null, '', '#' + hashState()); }catch(err){}
+  const done = t => { btn.textContent = t; setTimeout(() => { btn.textContent = 'Copy link'; }, 1800); };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done('Link copied'), () => done('Link in address bar'));
+  else done('Link in address bar');
+});
+$('#sa-lab-save').addEventListener('click', e => {
+  if(!LAB) return; const btn = e.currentTarget;
+  try{ localStorage.setItem('sainhe_lab_mix', JSON.stringify({pts: lab.pts, swap: lab.swap})); $('#sa-preset-mine').hidden = false; btn.textContent = 'Saved'; }
+  catch(err){ btn.textContent = 'Storage blocked'; }
+  setTimeout(() => { btn.textContent = 'Save my mix'; }, 1800);
+});
+$$('#sa-lab-card .sa-chip[data-preset]').forEach(b => b.addEventListener('click', () => {
+  if(!LAB) return;
+  if(b.dataset.preset === 'mine'){ try{ const s = JSON.parse(localStorage.getItem('sainhe_lab_mix') || '{}'); lab.swap = s.swap || {}; }catch(e){} }
+  if(!/^(minvol|lowbeta)$/.test(b.dataset.preset)){ lab.optNote = ''; lab.fit = null; }
+  presetWeights(b.dataset.preset); syncSliders(); scheduleLab();
+}));
+try{ if(localStorage.getItem('sainhe_lab_mix')) $('#sa-preset-mine').hidden = false; }catch(e){}
+
+/* ═════════════ 4b · RANGE OF OUTCOMES (Monte Carlo) ═════════════ */
+const mc = {amount: 10000, years: 5};
+const MC_PATHS = 5000, MC_BLOCK = 21, MC_SEED = 20261122, MC_TAIL_Q = 0.95;
+/* an event absent from 5,000 paths is not impossible: never print "0%" */
+function probTxt(n, N){ return n === 0 ? 'none in ' + N.toLocaleString('en-US') + ' paths' : n / N < 0.01 ? n + ' in ' + N.toLocaleString('en-US') : pct(n / N, 0); }
+let mcChart = null, mcT = 0;
+function scheduleMC(){ clearTimeout(mcT); mcT = setTimeout(renderMC, 120); }
+function fmtMoney(v, cur){ return isNum(v) ? cur + ' ' + Math.round(v).toLocaleString('en-US') : 'N/D'; }
+/* The 5,000-path runs (raw, tail-adjusted, market) take ~0.7 s: they run in a Web Worker, which is the very
+ * file of SACALC (no second copy of the arithmetic, see the end of _sa_calc.html), so the page never freezes.
+ * A newer run replaces a pending one; without Worker support they run here, as before. */
+if(window._saMCWorker) try{ window._saMCWorker.terminate(); }catch(e){}
+window._saMCWorker = undefined;
+let mcJob = 0, mcBusy = false, mcLast = null;
+function mcWorker(){
+  if(window._saMCWorker !== undefined) return window._saMCWorker;
+  const calc = document.getElementById('sa-calc'); let w = null;
+  try{ if(calc && calc.src && window.Worker) w = new Worker(calc.src); }catch(e){ w = null; }
+  window._saMCWorker = w; return w;
+}
+function mcRun(jobs, done){
+  const id = ++mcJob, sync = () => done(jobs.map(j => j ? bootstrap(j.ret, j.o) : null));
+  if(mcBusy && window._saMCWorker){ try{ window._saMCWorker.terminate(); }catch(e){} window._saMCWorker = undefined; }   // drop the stale run
+  const w = mcWorker();
+  if(!w){ sync(); return; }
+  mcBusy = true;
+  w.onmessage = e => { if(!e.data || e.data.id !== id) return; mcBusy = false;
+    if(id !== mcJob || GEN !== window._saGen) return;
+    if(e.data.err) sync(); else done(e.data.out); };
+  w.onerror = () => { mcBusy = false; window._saMCWorker = null; if(id === mcJob && GEN === window._saGen) sync(); };   // no worker from now on
+  w.postMessage({id, jobs});
+}
+function renderMC(){
+  if(!LAB || GEN !== window._saGen || !$('#sa-mc')) return;
+  const B = LAB.M, R = lab.cur, P = pal(), pos = positions(), A = mc.amount, Y = mc.years;
+  const ret = Array.from(portfolio(B, pos, R).p).slice(1).filter(isFinite);
+  const bench = benchSeries(B, R), bret = bench ? Array.from(bench).slice(1).map(v => isFinite(v) ? v : 0) : null;
+  const o = {days: Y * 252, paths: MC_PATHS, block: MC_BLOCK, step: 21, seed: MC_SEED, stationary: true};
+  const mu = avg(ret), sdP = Math.sqrt(avg(ret.map(v => (v - mu) * (v - mu))));
+  const TL = LAB.TAIL ? tailFor(LAB.TAIL, sdP, MC_TAIL_Q) : null;
+  const N = MC_PATHS, Ns = N.toLocaleString('en-US');
+  /* same weights, currency and horizon → same paths (fixed seed): the amount or the theme only redraws */
+  const key = [Y, R, N, pos.map(q => q.t + ':' + q.w.toFixed(8)).join(','), !!TL].join('|');
+  const card = $('#sa-mc-card');
+  const draw = out => {
+  const res = out[0], resT = out[1], bres = out[2], f = res.final, fT = resT ? resT.final : null;
+  mcLast = {key, out};
+  $('#sa-mc-cur').textContent = R;
+  $('#sa-mc-lede').innerHTML = 'If the next <strong>' + Y + (Y > 1 ? ' years' : ' year') + '</strong> looked like a reshuffled version of the last five, half of the ' +
+    Ns + ' paths would end above <strong>' + esc(fmtMoney(A * f.p50, R)) + '</strong>, and 9 in 10 between <strong>' +
+    esc(fmtMoney(A * f.p5, R)) + '</strong> and <strong>' + esc(fmtMoney(A * f.p95, R)) + '</strong>. ' +
+    (res.nLoss === 0 ? 'Not one of them ends below the ' + esc(fmtMoney(A, R)) + ' you put in — because the five years replayed contain no loss that long, not because it cannot happen.'
+                     : 'In <strong>' + esc(probTxt(res.nLoss, N)) + '</strong> of them you would end with less than the ' + esc(fmtMoney(A, R)) + ' you put in.') +
+    (resT ? ' With crash-sized days grafted onto the tail (<em>tail-adjusted</em>), the bad case is <strong>' + esc(fmtMoney(A * fT.p5, R)) + '</strong> and ' +
+      (resT.nLoss === 0 ? 'still none of the paths ends below your money.' : '<strong>' + esc(probTxt(resT.nLoss, N)) + '</strong> end below your money.') : '');
+  const tile = (l, v, c) => '<div class="sa-m"><div class="sa-m-l">' + esc(l) + '</div><div class="sa-m-v">' + H(v) + '</div><div class="sa-m-c">' + c + '</div></div>';
+  const tail = (fm) => resT ? '<span class="sa-m-5y">tail-adjusted ' + H(fm(resT)) + '</span>' : '';
+  const vs = fm => bres ? H(benchT(B) === 'ACWI' ? 'MSCI ACWI ' : 'S&P 500 ') + H(fm(bres)) : '';
+  const why = n => n === 0 ? '<span class="sa-m-5y"><em>absent from the five years replayed — not impossible</em></span>' : '';
+  $('#sa-mc-tiles').innerHTML =
+    tile('Middle outcome', fmtMoney(A * f.p50, R), vs(r => fmtMoney(A * r.final.p50, R)) + tail(r => fmtMoney(A * r.final.p50, R))) +
+    tile('Bad case, 1 in 20', fmtMoney(A * f.p5, R), vs(r => fmtMoney(A * r.final.p5, R)) + tail(r => fmtMoney(A * r.final.p5, R))) +
+    tile('Good case, 1 in 20', fmtMoney(A * f.p95, R), vs(r => fmtMoney(A * r.final.p95, R)) + tail(r => fmtMoney(A * r.final.p95, R))) +
+    tile('Chance to end below your money', probTxt(res.nLoss, N), vs(r => probTxt(r.nLoss, N)) + tail(r => probTxt(r.nLoss, N)) + why(res.nLoss)) +
+    tile('Typical worst fall on the way', pct(res.medianMdd, 0), vs(r => pct(r.medianMdd, 0)) + tail(r => pct(r.medianMdd, 0))) +
+    tile('Chance of a fall of 30% or more', probTxt(res.nDD30, N), vs(r => probTxt(r.nDD30, N)) + tail(r => probTxt(r.nDD30, N)) + why(res.nDD30));
+  const labels = res.bands.p50.map((_, i) => i % 12 === 0 ? 'Year ' + (i / 12) : '');
+  const mk = k => res.bands[k].map(v => A * v);
+  const ds = [
+    {label: '5th percentile', data: mk('p5'), borderColor: 'rgba(0,0,0,0)', pointRadius: 0, fill: false},
+    {label: '5–95% of paths', data: mk('p95'), borderColor: 'rgba(0,0,0,0)', backgroundColor: alpha(P.s1, .14), pointRadius: 0, fill: 0},
+    {label: '25th percentile', data: mk('p25'), borderColor: 'rgba(0,0,0,0)', pointRadius: 0, fill: false},
+    {label: '25–75% of paths', data: mk('p75'), borderColor: 'rgba(0,0,0,0)', backgroundColor: alpha(P.s1, .3), pointRadius: 0, fill: 2},
+    {label: 'Middle path (median)', data: mk('p50'), borderColor: P.s1, borderWidth: 2.2, pointRadius: 0, fill: false}];
+  if(resT) ds.push({label: 'Bad case, tail-adjusted (1 in 20)', data: resT.bands.p5.map(v => A * v), borderColor: P.s3, borderDash: [2, 3], borderWidth: 1.6, pointRadius: 0, fill: false});
+  if(bres) ds.push({label: (benchT(B) === 'ACWI' ? 'MSCI ACWI' : 'S&P 500') + ' median', data: bres.bands.p50.map(v => A * v), borderColor: P.s2, borderDash: [5, 4], borderWidth: 1.6, pointRadius: 0, fill: false});
+  $('#sa-mc').setAttribute('aria-label', 'Range of simulated values over ' + Y + ' years in ' + R + ': median ' + fmtMoney(A * f.p50, R) + ', 5th percentile ' + fmtMoney(A * f.p5, R) +
+    (resT ? ' (tail-adjusted ' + fmtMoney(A * fT.p5, R) + ')' : '') + ', 95th percentile ' + fmtMoney(A * f.p95, R) + '. The figures are also given above.');
+  if(mcChart) mcChart.destroy();
+  mcChart = new Chart($('#sa-mc'), {type: 'line', data: {labels, datasets: ds}, options: {
+    responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
+    scales: {x: axis(P, {grid: {display: false}, ticks: {color: P.muted, autoSkip: false, maxRotation: 0, callback: function(v){ return this.getLabelForValue(v); }}}),
+             y: axis(P, {ticks: {color: P.muted, maxTicksLimit: 6, callback: v => big(v)}})},
+    plugins: {legend: {display: true, position: 'top', align: 'end', labels: {color: P.p, boxWidth: 14, filter: it => !/percentile/.test(it.text)}},
+      tooltip: Object.assign(tip(P), {filter: it => !/percentile/.test(it.dataset.label), callbacks: {
+        title: it => 'Month ' + it[0].dataIndex, label: it => it.dataset.label + '  ' + fmtMoney(it.raw, R)}})}
+  }});
+  const tl = TL ? '<strong>Tail-adjusted.</strong> Every simulated day that loses more than ' + esc(pct(TL.thr, 2)) + ' is redrawn from a generalised Pareto distribution — extreme-value theory, peaks over threshold. The distribution is fitted by probability-weighted moments (Hosking &amp; Wallis, 1987) on the worst ' +
+      esc(pct(1 - MC_TAIL_Q, 0)) + ' of S&amp;P 500 days ' + esc((LAB.long_ref || {}).from || '') + ' → ' + esc((LAB.long_ref || {}).to || '') + ': ' + TL.n.toLocaleString('en-US') + ' tail days out of ' + TL.N.toLocaleString('en-US') +
+      ', threshold ' + esc(num(TL.u, 2)) + ' daily standard deviations, shape ξ = ' + esc(num(TL.xi, 3)) + ', scale ' + esc(num(TL.beta / TL.scale / TL.sdRef, 3)) + ' standard deviations. The tail is rescaled to this allocation\'s daily volatility (' + esc(pct(sdP, 2)) +
+      ' vs ' + esc(pct(TL.sdRef, 2)) + ' for the S&amp;P 500) and any day is floored at −' + esc(pct(TL.cap, 0)) + ' (twice the worst S&amp;P 500 day of that history, in volatility units). Only the tail days change: the blocks are the same ' + Ns + ' paths. ' +
+      'Assumption to keep in mind: this allocation\'s extreme days are shaped like the market\'s, in proportion to its volatility. ' : '<strong>Tail-adjusted</strong>: <span class="sa-nd">N/D</span> (long reference series unavailable). ';
+  $('#sa-mc-note').innerHTML = '<strong>Method.</strong> Stationary block bootstrap (Politis &amp; Romano, 1994): blocks of random length — on average ' + MC_BLOCK + ' trading days, geometrically distributed, wrapping around the end of the sample. They are drawn from this allocation\'s ' + res.sample.toLocaleString('en-US') +
+    ' daily returns from ' + esc(B.dates[0]) + ' to ' + esc(B.dates[B.dates.length - 1]) + ', in ' + esc(R) + ', rebalanced every day to your weights. ' + Ns + ' paths, fixed seed ' + MC_SEED + ': the same paths on every reload. Blocks keep the clustering of real markets: a bad week tends to follow a bad week. ' +
+    '<strong>Limit:</strong> a bootstrap can only reshuffle the days it was given, so it cannot produce a fall deeper than its sample allows. The last five years include the 2022 rate shock but not a 2008-style crash, so the raw tail is too thin. ' + tl +
+    (lab.fit && lab.fit.i0 > 5 ? '<strong>Look-ahead:</strong> the weights were fitted on ' + esc(B.dates[lab.fit.i0]) + ' → ' + esc(B.dates[lab.fit.i1]) + ', but the paths draw from all five years, including days before those weights existed — this spread flatters the optimised mix. ' : '') +
+    '<strong>This is a spread, not a forecast</strong> — and the crisis replay below shows real falls, which can be worse than any path here.';
+  };
+  if(mcLast && mcLast.key === key){ draw(mcLast.out); return; }
+  if(card) card.classList.add('sa-mc-busy');
+  mcRun([{ret, o}, TL ? {ret, o: Object.assign({}, o, {tail: TL})} : null, bret ? {ret: bret, o} : null], out => {
+    if(GEN !== window._saGen || !$('#sa-mc')) return;
+    if(card) card.classList.remove('sa-mc-busy');
+    draw(out);
+  });
+}
+$$('#sa-mc-card .sa-chip[data-yrs]').forEach(b => b.addEventListener('click', () => {
+  mc.years = +b.dataset.yrs; $$('#sa-mc-card .sa-chip[data-yrs]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); renderMC();
+}));
+const mcAmt = $('#sa-mc-amt');
+if(mcAmt) mcAmt.addEventListener('input', () => { const v = parseFloat(mcAmt.value); if(v > 0){ mc.amount = v; scheduleMC(); } });
+restyle.push(() => { if(LAB) renderMC(); });
+
+/* ═════════════ 5 · CRISIS REPLAY ═════════════ */
+function crisisRun(B, pos, R){
+  const why = pos.map(q => presence(B, q, R)), avail = why.map(x => x === 'ok');
+  const left = x => pos.filter((q, k) => why[k] === x && q.w > 0).map(q => q.t), none = {total: null, mdd: null, path: []};
+  const inc = pos.filter((q, k) => avail[k] && q.w > 0), wtot = pos.reduce((s, q) => s + q.w, 0) || 1;
+  const covW = inc.reduce((s, q) => s + q.w, 0) / wtot;
+  const a = portfolio(B, inc, R), eqList = pos.filter((q, k) => avail[k]);
+  const e = portfolio(B, eqList.map(q => Object.assign({}, q, {w: 1})), R);
+  return {a: inc.length ? stats(B, a.p, null) : none, e: eqList.length ? stats(B, e.p, null) : none, b: stats(B, benchReturns(B, benchT(B), R), null), nInc: inc.length, nPos: pos.filter(q => q.w > 0).length, covW,
+    missing: left('unlisted'), nofx: left('nofx'), turb: turbFor(B, inc, R)};
+}
+/* turbulence (Kritzman & Li 2010): how unusual each day's moves AND co-moves of the companies
+ * replayed were, against their mean and covariance over the Lab's five years. Memoised per set. */
+const turbMemo = {};
+function turbFor(BC, inc, R){
+  const ks = inc.map(q => q.t).sort(), key = BC.start + '|' + R + '|' + ks.join(',');
+  if(key in turbMemo) return turbMemo[key];
+  let out = null;
+  if(ks.length >= 2){
+    const sh = inc.map(q => refSeries(LAB.M, q.t, q.cur, R)), sc = inc.map(q => refSeries(BC, q.t, q.cur, R));
+    if(sh.every(Boolean) && sc.every(Boolean)){
+      const hist = aligned(sh).map(i => sh.map(s => s[i])), test = aligned(sc).map(i => sc.map(s => s[i]));
+      out = turbulence(hist, test); if(out) out.k = ks.length;
+    }
+  }
+  return (turbMemo[key] = out);
+}
+function renderCrisis(){
+  if(!LAB || GEN !== window._saGen || !$('#sa-crisis-tbl')) return;
+  const pos = positions(), R = lab.cur, P = pal(), tb = $('#sa-crisis-tbl tbody');
+  const res = {};
+  CRISES.forEach(([k]) => { if(LAB.C[k]) res[k] = crisisRun(LAB.C[k], pos, R); });
+  tb.innerHTML = CRISES.filter(([k]) => res[k]).map(([k, l]) => { const r = res[k], B = LAB.C[k];
+    const tb_ = r.turb ? '<span tabindex="0" data-tt="' + esc('Kritzman & Li (2010) turbulence on the ' + r.turb.k + ' companies replayed: ' + pct(r.turb.share, 0) + ' of the days were more unusual — in size and in how the companies moved together — than 95% of the days of the last five years (5% by construction in normal times).' + (k === 'Rate_Shock_2022' ? ' The five-year reference contains 2022 itself, so this understates it.' : '')) + '">' + esc(pct(r.turb.share, 0)) + '</span>' : NDH;
+    return '<tr data-c="' + k + '"' + (k === crisisSel ? ' class="sel"' : '') + ' tabindex="0"><td class="l">' + esc(l) + '</td><td>' + esc(B.start) + ' → ' + esc(B.end) + '</td>' +
+      '<td>' + H(pctS(r.a.total)) + '</td><td>' + H(pct(r.a.mdd)) + '</td><td>' + H(pctS(r.e.total)) + '</td><td>' + H(pctS(r.b.total)) +
+      (benchT(B) === 'SPY' ? '<span class="sa-co">S&amp;P 500, not world</span>' : '<span class="sa-co">MSCI ACWI</span>') + '</td><td>' + tb_ + '</td>' +
+      '<td class="l" title="' + esc([r.missing.length ? 'Not listed then: ' + r.missing.join(', ') : 'All holdings listed', r.nofx.length ? 'No exchange rate published for the period: ' + r.nofx.join(', ') : ''].filter(Boolean).join(' · ')) + '">' + r.nInc + '/' + r.nPos + ' holdings · ' + pct(r.covW, 0) + ' of weight' +
+      (r.missing.length ? ' <span class="sa-co">missing ' + esc(r.missing.slice(0, 4).join(', ')) + (r.missing.length > 4 ? '…' : '') + '</span>' : '') +
+      (r.nofx.length ? ' <span class="sa-co">no ' + esc(R) + ' rate for ' + esc(r.nofx.slice(0, 4).join(', ')) + (r.nofx.length > 4 ? '…' : '') + ': N/D</span>' : '') + '</td></tr>'; }).join('');
+  const pick = $('#sa-crisis-pick');
+  pick.innerHTML = '<span class="sa-kicker">Replay</span>' + CRISES.filter(([k]) => res[k]).map(([k, l]) => '<button class="sa-chip' + (k === crisisSel ? ' on' : '') + '" data-c="' + k + '" aria-pressed="' + (k === crisisSel) + '">' + esc(l) + '</button>').join('') +
+    '<span class="sa-sep" aria-hidden="true"></span><span class="sa-note">measured in ' + esc(R) + ' · S&amp;P 500 peak to trough, from one week before the peak</span>';
+  const B = LAB.C[crisisSel], r = res[crisisSel]; if(!B || !r) return;
+  const ds = [{label: 'Your allocation', data: r.a.path, borderColor: P.s1, backgroundColor: P.s1, borderWidth: 2.2, pointRadius: 0, tension: 0},
+              {label: 'Equal weight', data: r.e.path, borderColor: P.s3, backgroundColor: P.s3, borderWidth: 1.6, pointRadius: 0, tension: 0},
+              {label: benchName(B), data: r.b.path, borderColor: P.s2, backgroundColor: P.s2, borderWidth: 1.6, pointRadius: 0, tension: 0}];
+  $('#sa-crisis').setAttribute('aria-label', 'Value of 100 invested from ' + B.start + ' to ' + B.end + ': your allocation (companies listed then) ' + pctS(r.a.total) + ', equal weight ' + pctS(r.e.total) + ', ' + benchName(B) + ' ' + pctS(r.b.total) + '. The table below gives the figures.');
+  const cov = $('#sa-crisis-cov');
+  if(cov) cov.innerHTML = (r.nofx.length ? '<strong>N/D: the exchange rate to ' + esc(R) + ' is missing for this period</strong> for ' + r.nofx.length + ' of the companies listed then. No figure is shown in its place; USD needs no rate for the dollar companies. ' : '') + 'Replayed with <strong>' + r.nInc + ' of your ' + r.nPos + ' holdings</strong> (' + esc(pct(r.covW, 0)) + ' of your weight) — the companies listed on ' + esc(B.start) + '. ' +
+    'Their weights are rescaled to 100%; the others are left out, never proxied. This is not the history of your portfolio, which did not exist then: it is how today\'s choice of companies, among those already listed, went through the crisis.' +
+    (benchT(B) === 'SPY' ? ' No world ETF traded then: the market line is the S&amp;P 500.' : '');
+  if(crisisChart){ crisisChart.data.labels = B.dates; crisisChart.data.datasets = ds; crisisChart.update('none'); }
+  else { crisisChart = lineChart($('#sa-crisis'), B.dates, ds, R); crisisChart.options.scales.x.ticks.callback = function(v){ return String(this.getLabelForValue(v)).slice(0, 10); }; crisisChart.update('none'); }
+}
+$('#sa-crisis-pick').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if(b){ crisisSel = b.dataset.c; renderCrisis(); } });
+$('#sa-crisis-tbl tbody').addEventListener('click', e => { const tr = e.target.closest('tr[data-c]'); if(tr){ crisisSel = tr.dataset.c; renderCrisis(); } });
+
