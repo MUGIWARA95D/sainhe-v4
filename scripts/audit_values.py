@@ -209,8 +209,13 @@ def check(x):
     if i == "macro.copper_gold_ratio": return live(v, 0.003, lambda hg, gc: hg * 100 / gc, "HG=F", "GC=F")
     if i == "macro.gold_stocks": return live(v, 0.002, lambda g, s: g * 10 / s, "GLD", "^GSPC")
     if i == "macro.jpy_usd": return live(v, 0.0006, lambda x: x, "JPY=X")
+    if i in ("macro.pe_em", "macro.china_m2_yoy"):             # read again where the publisher writes it, with its date
+        from fetch_macro_liquidity import _china_m2, _em_pe
+        got = (_em_pe if i == "macro.pe_em" else _china_m2)()
+        if not got: return "NOSRC", "its publisher (Vanguard, PBoC) gives nothing right now"
+        return ("OK" if near(v, got[0], 0.006) else "DIFF"), f"published by its source: {got[0]} for {got[1]}"
     if i.startswith("macro.pe_") or i == "macro.sp500_pe":
-        t = {"macro.pe_eu": "VGK", "macro.pe_jp": "EWJ", "macro.pe_em": "VWO", "macro.pe_cn": "MCHI", "macro.sp500_pe": "SPY"}[i]
+        t = {"macro.pe_eu": "VGK", "macro.pe_jp": "EWJ", "macro.pe_cn": "MCHI", "macro.sp500_pe": "SPY"}[i]
         import yfinance as yf
         pe = yf.Ticker(t, session=S).info.get("trailingPE")
         return ("OK" if pe and near(v, pe, 0.03 * pe) else "DIFF"), f"Yahoo {t} trailingPE now = {pe}"

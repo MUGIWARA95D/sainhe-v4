@@ -35,12 +35,11 @@ def geographic_exposure(cd: CompanyData, yf_info: dict | None) -> dict:
             return {"us_pct": None, "non_us_pct": None,
                     "source": "yfinance country (HQ)",
                     "country": country,
-                    "note": "HQ US ; ventilation revenus géographiques non disponible "
-                            "sans parsing dimensionnel XBRL (Phase 6) — voir 10-K Item 1"}
+                    "note": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."}
         return {"us_pct": None, "non_us_pct": None,
                 "source": "yfinance country (HQ)",
                 "country": country,
-                "note": f"HQ {country} ; ventilation US/non-US indisponible en v1"}
+                "note": f"Head office: {country}. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."}
 
     return {"us_pct": None, "non_us_pct": None, "source": None,
-            "note": "Aucune source géographique disponible"}
+            "note": "Revenue by country sits in detailed tables of the annual report that SAINHE does not read."}

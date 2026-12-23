@@ -16,12 +16,6 @@
         "net_debt": -35683000000.0
       }
     },
-    "EPV_confidence_range": {
-      "low": -5.535926,
-      "high": 16.735866,
-      "fcf_p25": -998714000.0,
-      "fcf_p75": 3019250000.0
-    },
     "EPV_wacc_sensitivity": {
       "minus_100bps": 19.664949,
       "central": 18.818669,
@@ -230,7 +224,7 @@
     }
   },
   "bloc_F_peers": {
-    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+    "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
     "n_insider_filings_6m": 1,
@@ -240,7 +234,7 @@
         "date": "2026-09-09"
       }
     ],
-    "note": "détail buy/sell = Phase 6 (parsing Form 4 XML)"
+    "note": "Number and dates of the filings only: what was bought or sold is not read from the forms."
   },
   "bloc_H_sensitivity": {
     "margin_axis": [
@@ -306,7 +300,7 @@
       "non_us_pct": "N/D",
       "source": "yfinance country (HQ)",
       "country": "United States",
-      "note": "HQ US ; ventilation revenus géographiques non disponible sans parsing dimensionnel XBRL (Phase 6) — voir 10-K Item 1"
+      "note": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
     }
   },
   "drill_down": {
@@ -1341,5 +1335,13 @@
     "fcf_adj": -997000000.0,
     "sbc_deducted": true,
     "revenue_growth_vs_fy": 0.09219947905132497
+  },
+  "missing_reasons": {
+    "bloc_A_verdict.SGR.nm_reason": "Not applicable: sustainable growth is meaningful for this fiscal year.",
+    "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
+    "bloc_I_macro.geographic_exposure.us_pct": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "drill_down.wacc_detail.rf_proxy_reason": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.wacc_detail.rf_inflation": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment."
   }
 }
