@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from measure_checks import advice, avoidable_proxy, ghost_debt, growth_at_wacc, guardrails, range_outside, unpinned
+from measure_checks import advice, avoidable_proxy, ghost_debt, growth_at_wacc, guardrails, range_outside, unpinned, whole
 
 bad = 0
 
@@ -49,6 +49,9 @@ case("a definition is not advice", advice("/learn", "Debt is cheaper after tax; 
 case("a headline is the press speaking", advice("/", '{"titre": "Bulls say \\"buy now\\", a bullish call", "lien": "x"}'), False)
 case("the same words next to a headline are seen", advice("/", '{"titre": "Calm day"}<p>a bullish call</p>'), True)
 case("the disclaimer is not advice", advice("/", "SAINHE does not recommend buying or selling any security."), False)
+FILES = {"/js/index.0123456789ab.js": 'x.textContent = "a bullish call"'}
+case("advice written by a script in a file is seen", advice("/", whole('<p>ok</p><script src="/js/index.0123456789ab.js"></script>', FILES.__getitem__)), True)
+case("the page itself is still read, libraries are not", whole('<p>ok</p><script src="/d3.v7.min.js"></script>', FILES.__getitem__) == '<p>ok</p><script src="/d3.v7.min.js"></script>', True)
 case("an action fixed to a tag", unpinned({"w.yml": "uses: actions/checkout@v5"}, {}), True)
 case("an action fixed to a commit: sound", unpinned({"w.yml": "uses: actions/checkout@" + "a" * 40}, {}), False)
 case("a CDN script without integrity", unpinned({}, {"/": '<script src="https://cdn.x/chart.js@4"></script>'}), True)

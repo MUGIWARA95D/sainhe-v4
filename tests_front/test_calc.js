@@ -13,7 +13,7 @@ const ok = (name, cond, info) => { if(cond){ pass++; } else { fail++; console.lo
 const near = (a, b, tol) => typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= tol;
 
 // load the pure module exactly as the page does
-const calcSrc = read('templates/partials/stock/_sa_calc.html').match(/<script>([\s\S]*)<\/script>/)[1];
+const calcSrc = read('templates/partials/stock/_sa_calc.html').match(/<script\b[^>]*>([\s\S]*)<\/script>/)[1];
 const ctx = {window: {}}; vm.createContext(ctx); vm.runInContext(calcSrc, ctx);
 const C = ctx.window.SACALC;
 ok('SACALC loaded', !!C && typeof C.bootstrap === 'function');
@@ -173,6 +173,7 @@ console.log('3. Markup ↔ script contract');
 const html = read('templates/partials/stock/_sa_sections.html'), js = read('templates/partials/stock/_sa_js.html');
 const ids = new Set([...html.matchAll(/id="([^"]+)"/g)].map(x => x[1]).concat([...js.matchAll(/id=\\?"([a-z0-9-]+)\\?"/gi)].map(x => x[1])));
 ids.add('sa-tt');   // created by the script
+[...read('templates/partials/stock/_sa_calc.html').matchAll(/<script id="([^"]+)"/g)].forEach(x => ids.add(x[1]));   // the file the worker runs
 const looked = new Set([...js.matchAll(/\$\('#([a-z0-9-]+)['\s]/gi), ...js.matchAll(/getElementById\('([a-z0-9-]+)'\)/gi)].map(x => x[1]));
 const missing = [...looked].filter(i => !ids.has(i) && !/^(dd-cur-btn|pt-cur-label|sa-tr-)/.test(i));
 ok('every element the script looks up exists', missing.length === 0, missing.join(', '));

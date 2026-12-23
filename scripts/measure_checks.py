@@ -5,6 +5,11 @@ import re
 num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)
 
 
+def whole(html, read):
+    """A page and the script files it calls (/js/…, front_files.py), as one text: words, links and keys written by a script count as before."""
+    return html + "".join("\n" + read(u) for u in re.findall(r'<script\b[^>]*\bsrc="(/js/[^"]+)"', html))
+
+
 def ghost_debt(t, r):
     """No debt in the cost of capital, yet interest is paid: the debt is missing (Nestlé, Ferrari on 21 Dec 2026)."""
     w = r.get("drill_down", {}).get("wacc_detail", {}); cov = r.get("bloc_E_health", {}).get("interest_coverage")

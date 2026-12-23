@@ -398,16 +398,18 @@ def render(currency: str = DEFAULT_CURRENCY):
 
     # ── Write _headers (Cloudflare Pages cache policy) ───────
     # Protections (22 Dec 2026): https only for a year, no other site may show SAINHE inside its own page, and nothing on
-    # it may ask for the camera, the microphone, the location or a payment. The policy has no rule for scripts yet: the
-    # pages carry theirs inline.
+    # it may ask for the camera, the microphone, the location or a payment. Scripts (23 Dec 2026): only the files of the
+    # site run, never one written in a page (front_files.py moves them), nor a text turned into code. Styles are not limited.
     headers_content = (
         "/*\n"
         "  Strict-Transport-Security: max-age=31536000\n"
-        "  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'\n"
+        "  Content-Security-Policy: script-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'\n"
         "  X-Frame-Options: DENY\n"
         "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n\n"
         "/*.html\n"
         "  Cache-Control: no-cache, must-revalidate\n\n"
+        "/js/*\n"
+        "  Cache-Control: public, max-age=31536000, immutable\n\n"
         "/data/*.json\n"
         "  Cache-Control: no-cache, must-revalidate\n\n"
         "/*.md\n"
@@ -567,6 +569,10 @@ def render(currency: str = DEFAULT_CURRENCY):
     import ai_layer
     info = ai_layer.build(OUTPUT_DIR, ts_render, stock_analysis_live and stock_vmap is not None)
     log.info("AI layer : %s", info)
+
+    # ── Last, once nothing writes in the pages any more: their scripts become files ──
+    import front_files
+    log.info("Scripts : %s", front_files.move_scripts(OUTPUT_DIR))
 
     con.close()
     log.info("Render complet — %d pages (EN) + data layer (%d datasets + manifest)",

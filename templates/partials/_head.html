@@ -980,6 +980,8 @@ code,pre,kbd{font-variant-numeric:slashed-zero}
   (function(){
     try{document.documentElement.dataset.ci=localStorage.getItem('sainhe_ci')||'on';}
     catch(e){document.documentElement.dataset.ci='on';}
+    /* the reader's theme too: it was only set at the end of the page, after a flash of light */
+    try{document.documentElement.dataset.theme=localStorage.getItem('sainhe_theme')||'light';}catch(e){}
     window._ci=function(tip,tab,row){
       var el=document.createElement('span');
       el.className='ci'; el.dataset.tip=tip; el.textContent='i'; el.translate=false;
