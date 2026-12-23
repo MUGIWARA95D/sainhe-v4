@@ -194,15 +194,17 @@ def cover(page):
         c = [text(x) for x in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.S)]
         if not c: continue
         if m := re.search(r"shares in (Thousands|Millions|Billions)", c[0]): k = {"Thousands": 1e3, "Millions": 1e6, "Billions": 1e9}[m[1]]
-        what = "title" if c[0].startswith("Title of 12(") else "symbol" if c[0] in ("Trading Symbol", "No Trading Symbol Flag") else None
+        if c[0].endswith("[Line Items]") and now: L.append(now); now = {}      # the next line quoted starts here, whatever comes first in it
+        what = "title" if c[0].startswith(("Title of 12(", "Title of each class")) else "symbol" if c[0] in ("Trading Symbol", "No Trading Symbol Flag") else None
         if what:
-            if what in now or (what == "title" and now): L.append(now); now = {}      # a title left out must not take the next one
+            if what in now: L.append(now); now = {}
+            now[what] = ""                                    # a title left out must not take the next one
             for i, x in enumerate(x for x in c[1:] if x and not re.fullmatch(r"\[\d+\]", x)):     # several classes side by side: one column each
                 if i and i >= len(now.get("more", [])): now.setdefault("more", []).append({})
                 (now if not i else now["more"][i - 1])[what] = "" if c[0].startswith("No ") else x
         elif c[0].startswith("Entity Common Stock, Shares Outstanding"): shares += sum(float(x.replace(",", "")) for x in c[1:] if re.fullmatch(r"[\d,]+(?:\.\d+)?", x)) * k
     L.append(now); out = [y for x in L for y in (x, *x.pop("more", []))]
-    return {"lines": [{"title": x.get("title", ""), "symbol": x.get("symbol", "")} for x in out if x], "shares": shares or None}
+    return {"lines": [{"title": x.get("title", ""), "symbol": x.get("symbol", "")} for x in out if x.get("title") or "symbol" in x], "shares": shares or None}
 
 
 def quoted(ticker, cov, tickers, form):

@@ -248,6 +248,11 @@ ok(not none(v, *PRICED) and "BRL" in why(v, "wacc"), "no 10-year rate followed f
 filing(83, ticker="FALLBACK"); market("FALLBACK"); keep = market_inputs._cache["erp"]; market_inputs._cache["erp"] = {"erp": .05, "date": None, "url": None, "source": "convention 5% (Damodaran file unavailable)"}; v = val("FALLBACK"); market_inputs._cache["erp"] = keep
 ok(not none(v, *PRICED) and "premium" in why(v, "wacc"), "the risk premium did not answer: no convention in its place", v["figures"])
 src = (ROOT / "scripts/measure_site.py").read_text(encoding="utf-8"); B = eval(re.search(r'\bB = (\{"wacc".*?\})\n', src)[1]); c = V.cover('<tr><td>Title of 12(b) Security</td><td>[1]</td><td></td></tr><tr><td>Title of 12(b) Security</td><td>Common Stock</td><td>Warrants</td></tr><tr><td>Trading Symbol</td><td>AB</td><td>ABW</td></tr>'); ok([(x["title"], x["symbol"]) for x in c["lines"]] == [("Common Stock", "AB"), ("Warrants", "ABW")], "two lines side by side on a cover, a footnote is not a line", c)
+row = lambda *r: "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in r); item = ("Document Information [Line Items]", "&#160;")
+c = V.cover(row(("Trading Symbol", "AB"), ("Title of 12(b) Security", "Common Stock"), ("Security Exchange Name", "NYSE"))); ok(c["lines"] == [{"title": "Common Stock", "symbol": "AB"}], "the symbol before the title: one line, not two", c)
+c = V.cover(row(item, ("Trading Symbol", "AB"), ("Title of 12(b) Security", "American Depositary Shares"), item, ("Title of 12(b) Security", "Common Stock"), ("No Trading Symbol Flag", "true"))); ok([(x["title"], x["symbol"]) for x in c["lines"]] == [("American Depositary Shares", "AB"), ("Common Stock", "")], "two lines, the first one with its symbol first", c)
+c = V.cover(row(("Title&#160;of&#160;each&#160;class", "Common Stock"), ("Trading Symbol", "AB"))); ok(c["lines"] == [{"title": "Common Stock", "symbol": "AB"}], "« Title of each class » is the title", c)
+c = V.cover(row(item, ("Title of 12(b) Security", ""), ("Trading Symbol", "AB"), item, ("Title of 12(b) Security", "Class B Common Stock"), ("Trading Symbol", "ABB"))); ok([(x["title"], x["symbol"]) for x in c["lines"]] == [("", "AB"), ("Class B Common Stock", "ABB")], "a title left out does not take the next one", c)
 ok(V.BOUNDS == B, "the bounds are those of the audit of the site", (V.BOUNDS, B))
 
 # ---- nothing to value
