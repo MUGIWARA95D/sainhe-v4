@@ -51,5 +51,64 @@ for name, got, want in [("planted only on figures the audit finds right before",
                         ("every plant is then caught", [judge(x) for x in put], ["DIFF", "DIFF"]), ("the published figures are not touched", pool[2]["value"], 0.003884),
                         ("a close moves by 2 %", plant([{"id": "ixj", "kind": "sector_close", "value": 100.0}], 1, lambda x: "OK")[0][0]["value"], 102.0)]:
     ok = got == want; fails += not ok; print("✓" if ok else "✗", name, "" if ok else f"got {got}, want {want}")
+# 23 Dec 2026. A session that Yahoo lists without a close did not exist for the audit: a change over two sessions passed for one day's
+# (EXV1.DE +2.29 % for about +1.02 %), and right figures were called wrong (3191.HK). The whole script runs here, on a false site and a false Yahoo.
+import json, runpy, tempfile, time
+from datetime import date, timedelta
+import curl_cffi.requests as web
+
+DAYS = [d for d in (date.today() - timedelta(days=k) for k in range(70, 0, -1)) if d.weekday() < 5]      # sessions, up to yesterday's
+at = lambda d, h=8: int(datetime(d.year, d.month, d.day, h, tzinfo=timezone.utc).timestamp())
+
+
+class Reply:
+    status_code, text = 200, ""
+    def __init__(self, j): self.j = j
+    def raise_for_status(self): pass
+    def json(self): return self.j
+
+
+def audit(funds):
+    """{id: (verdict, note)}. funds: ticker → (closes of the last sessions, previous close, published close, its day as a rank from the end, returns)"""
+    bars = {}
+    for t, (last, *_, extra) in funds.items():
+        b = [(d, 30.0) for d in DAYS[:-len(last)]] + list(zip(DAYS[-len(last):], last))
+        for d, c in extra.items(): b = sorted([x for x in b if x[0] != d] + [(d, c)])
+        bars[t] = b
+    def get(url, **_):
+        if "/facts/market" in url: return Reply({k: [] for k in ("indicators", "rates", "fx", "indices")})
+        if "/facts/watchlist" in url: return Reply({"rows": []})
+        if "/facts/sectors" in url:
+            return Reply({"source": "Yahoo", "as_of": DAYS[-1].isoformat(), "sectors": [{"sector": t, "regions": {"EU": {"etf": t, "close": c, "returns": r, **({"close_date": DAYS[k].isoformat()} if k else {})}}} for t, (_, _, c, k, r, _) in funds.items()]})
+        if "/chart/" not in url: return Reply({"rates": {}})
+        t = url.split("/chart/")[1].split("?")[0]; b = [x for x in bars[t] if "range=1d" not in url or x[0] == DAYS[-1]]; five = "interval=5m" in url
+        c = [x[1] if x[1] or not five else 36.7 for x in b]                                       # a session without a daily close did trade
+        return Reply({"chart": {"result": [{"timestamp": [at(x[0]) for x in b], "indicators": {"quote": [{"close": c}], "adjclose": [{"adjclose": c}]},
+                      "meta": {"currency": "USD", "chartPreviousClose": funds[t][1], "regularMarketPrice": b[-1][1], "regularMarketTime": at(b[-1][0], 16), "currentTradingPeriod": {"regular": {"start": at(DAYS[-1]), "end": at(DAYS[-1], 16)}}}}]}})
+    class Session:
+        def __init__(self, **_): self.get = get
+    old = web.get, web.Session, sys.argv; out = Path(tempfile.mkdtemp()) / "a.json"
+    web.get, web.Session, sys.argv = get, Session, ["audit_values.py", "--site", "http://false", "--out", str(out)]
+    try: runpy.run_path(str(Path(__file__).resolve().parent.parent / "scripts/audit_values.py"), run_name="__main__")
+    except SystemExit: pass
+    finally: web.get, web.Session, sys.argv = old
+    return {r["id"].split(".", 1)[1]: (r["verdict"], r["check"]) for r in json.loads(out.read_text(encoding="utf-8"))}
+
+
+EXV1, two = [36.195, None, 37.025, 37.275], 37.025 / 36.195 - 1
+sunday = max(d for d in (date.today() - timedelta(days=k) for k in range(1, 15)) if d.weekday() == 6 and d > DAYS[0] and any(x > d for x in DAYS)); monday = min(x for x in DAYS if x > sunday); k = DAYS.index(monday) - len(DAYS)
+flat = lambda n: [30.0 + i / 10 for i in range(n)]
+R = audit({"TWO.DE": (EXV1, 37.025, 37.025, -2, {"chg_pct": two}, {}), "NODATE.DE": (EXV1, 37.025, 37.025, 0, {"chg_pct": two}, {}), "STORED.DE": (EXV1, 37.025, 37.025, -2, {"chg_pct": 37.025 / 36.65 - 1}, {}),
+           "KNOWN.DE": (EXV1[:3], 36.65, 37.025, -1, {"chg_pct": 37.025 / 36.65 - 1}, {}), "WRONG.DE": (EXV1[:3], 36.65, 37.025, -1, {"chg_pct": two}, {}),
+           "EMPTY.DE": ([36.6, 36.195, None, 37.025], 36.6, 36.65, -2, {"chg_pct": 36.65 / 36.195 - 1}, {}), "FULL.DE": ([36.195, 36.65, 37.025], 36.65, 37.025, -1, {"chg_pct": 37.025 / 36.65 - 1}, {}),
+           "SUNDAY": (flat(12), flat(12)[-2], flat(12)[k], k, {"chg_pct": flat(12)[k] / flat(12)[k - 1] - 1}, {sunday: None})})
+for name, key, want in [
+    ("empty_session: a change over two sessions is never OK", "TWO.DE.EU.chg_pct", "NOSRC"), ("empty_session: nor when the site gives no date", "NODATE.DE.EU.chg_pct", "NOSRC"),
+    ("empty_session: the right change is not called wrong either: nobody can check it", "STORED.DE.EU.chg_pct", "NOSRC"),
+    ("empty_session: with the official previous close, the right change is OK", "KNOWN.DE.EU.chg_pct", "OK"), ("empty_session: and the change over two sessions is a gap", "WRONG.DE.EU.chg_pct", "DIFF"),
+    ("empty_session: a close of the empty session itself cannot be checked, its previous close being an older one", "EMPTY.DE.EU.close", "NOSRC"), ("empty_session: nor its change", "EMPTY.DE.EU.chg_pct", "NOSRC"),
+    ("full bars: judged as before", "FULL.DE.EU.chg_pct", "OK"), ("an empty Sunday bar (dollar index) is not a session", "SUNDAY.EU.chg_pct", "OK")]:
+    ok = R[key][0] == want; fails += not ok; print("✓" if ok else "✗", name, "" if ok else f"got {R[key]}, want {want}")
+ok = DAYS[-3].isoformat() in R["TWO.DE.EU.chg_pct"][1]; fails += not ok; print("✓" if ok else "✗", "empty_session: the note names the empty day", "" if ok else R["TWO.DE.EU.chg_pct"][1])
 print(f"audit_values: {'all good' if not fails else str(fails) + ' to fix'}")
 sys.exit(1 if fails else 0)
