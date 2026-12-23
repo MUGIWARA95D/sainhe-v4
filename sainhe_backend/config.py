@@ -216,11 +216,23 @@ ESEF_CUSTOM_CONCEPTS.update({
              "dep_amort": ["ifrs-full:AdjustmentsForDepreciationAndAmortisationExpenseAndImpairmentLossReversalOfImpairmentLoss"
                            "RecognisedInProfitOrLoss"]},
     # Shell: the line « Capital expenditure » of the cash flow (18,947 M$ in 2025), without the purchases of shares in other companies
-    "SHEL": {"capex": ["ifrs-full:PurchaseOfOtherLongtermAssetsClassifiedAsInvestingActivities"]},
+    "SHEL": {"capex": ["ifrs-full:PurchaseOfOtherLongtermAssetsClassifiedAsInvestingActivities"],
+             "eps_diluted": ["ifrs-full:DilutedEarningsLossPerShareFromContinuingOperations"]},
     # Thales tags no line « income before tax »: net income of continuing operations plus its income tax, both filed
     "HO.PA": {"pretax_income": [("ifrs-full:ProfitLossFromContinuingOperations", "ifrs-full:IncomeTaxExpenseContinuingOperations")],
               "interest_expense": ["tha:InteretsFinanciersRelatifsALaDetteBrute"], "ar": ["tha:ClientsEtAutresCreancesCourantes"],
-              "inventory": ["tha:StocksEnCoursEtCoutsDExecutionDesContrats"], "ap": ["tha:FournisseursEtAutresDettesCourantes"]}})
+              "inventory": ["tha:StocksEnCoursEtCoutsDExecutionDesContrats"], "ap": ["tha:FournisseursEtAutresDettesCourantes"]},
+    # LVMH, Veolia, Danone (checked in the 2024 report): ready for their 2025 report, and to compare the debt of Yahoo with the filing
+    "MC.PA": {"ebit": ["LVM:ProfitLossFromOperatingActivitiesAfterShareOfProfitLossOfAssociatesAndJointVentures"],
+              "pretax_income": [("ifrs-full:ProfitLoss", "ifrs-full:IncomeTaxExpenseContinuingOperations")],
+              "capex": ["LVM:OperatingInvestmentsClassifiedAsInvestingActivities"]},
+    "VIE.PA": {"capex": ["veolia:InvestissementsIndustrielsNetsDeSubvention"], "lt_debt": ["veolia:DettesFinancieresNonCourantes"],
+               "st_debt": ["veolia:DettesFinancieresCourantes"]},
+    "BN.PA": {"pretax_income": ["dan:ProfitLossBeforeTaxBeforeShareOfProfitLossOfAssociatesAccountedForUsingEquityMethod"],
+              "lt_debt": ["dan:LongTermBorrowingsAndNonCurrentLeaseLiabilities"],
+              "st_debt": ["dan:CurrentBorrowingsAndCurrentPortionOfNonCurrentBorrowingsAndCurrentLeaseLiabilities"],
+              "dep_amort": ["ifrs-full:AdjustmentsForDepreciationAndAmortisationExpenseAndImpairmentLossReversalOfImpairmentLoss"
+                            "RecognisedInProfitOrLoss"]}})
 RIVAL_YAHOO = {"005930.KS": "Korea: the DART register requires an API key",
                "6506.T": "Japan: EDINET requires an API key", "5938.T": "Japan: EDINET requires an API key",
                "6301.T": "Japan: EDINET requires an API key", "1211.HK": "Hong Kong: reports published as PDF, no public XBRL feed",
@@ -238,6 +250,9 @@ RIVAL_GAPS = {
     "P911.DE": {"capex": "Yahoo Finance, the only source a program can read for Porsche AG, gives no capital expenditure for the last fiscal year"},
     "BAYN.DE": {"ebit": "Yahoo Finance, the only source a program can read for Bayer, gives no operating income as reported, only one of its "
                         "own before special charges"}}
+# Reports whose debt lines count the leases without saying so in the name of the tag (read from the filing only). Shell 2025, note 21: 75,643 M$ of debt, of which
+# 28,933 of leases; Thales: the same total as Yahoo with leases. The part without leases is only in a table of text, not in a tag.
+RIVAL_LEASES_IN_DEBT = ("SHEL", "HO.PA", "VIE.PA")
 # Gaps with the second source that were looked at in the report: {ticker: {field: cause}}. Any other gap above CROSS_CHECK_TOL holds
 # back the figures built on that field: an empty value rather than a doubtful one.
 RIVAL_GAPS_EXPLAINED = {

@@ -1,0 +1,982 @@
+{
+  "ticker": "ENR.DE",
+  "cik": 0,
+  "as_of": "2026-12-23",
+  "fiscal_year": 2026,
+  "bloc_A_verdict": {
+    "prix": 132.7,
+    "EPV": {
+      "epv_ev": 42965302540.38803,
+      "epv_equity": 52814302540.38803,
+      "epv_per_share": 62.072506,
+      "inputs": {
+        "ebit_adj": 5211000000.0,
+        "tax": 0.241968,
+        "wacc": 0.091937,
+        "net_debt": -9849000000.0
+      }
+    },
+    "EPV_wacc_sensitivity": {
+      "minus_100bps": 68.235406,
+      "central": 62.072506,
+      "plus_100bps": 57.118763
+    },
+    "RE_valuation": {
+      "re_value_equity": 40643678777.23607,
+      "re_value_per_share": 47.768405,
+      "inputs": {
+        "B0": 11206000000.0,
+        "RE": 2739976846.698648,
+        "ke": 0.093077,
+        "g": 0.0,
+        "g_sgr": "N/D",
+        "g_cap": 0.0328
+      }
+    },
+    "consensus": {
+      "available": true,
+      "target_mean": 189.13893,
+      "target_median": 192.5,
+      "target_high": 260.0,
+      "target_low": 100.0,
+      "n_analysts": 28,
+      "warning_few_analysts": false,
+      "dispersion": 0.845939
+    },
+    "reverse_dcf": {
+      "implied_g": 0.01339,
+      "flag_unrealistic": false,
+      "inputs": {
+        "ev": 103058604840.9,
+        "fcf_adj": 7988000000.0,
+        "wacc": 0.091937,
+        "fcf_basis": "last_year",
+        "fcf_years": [
+          2026
+        ]
+      }
+    },
+    "SGR": {
+      "sgr": 2.63154,
+      "rr": 0.904027,
+      "roic": 2.91091,
+      "status": "n/m",
+      "nm_reason": "invested_capital_near_zero",
+      "invested_capital_share_of_assets": 0.020678
+    },
+    "flag_growth_unfinanceable": "N/D"
+  },
+  "bloc_B_flags": [
+    {
+      "id": "invested_capital_near_zero",
+      "severity": "medium",
+      "message": "Capital investi = 2% de l'actif (< 10%) : ROIC et SGR non significatifs",
+      "details": {
+        "invested_capital_share_of_assets": 0.020678,
+        "roic": 2.91091,
+        "sgr": 2.63154
+      }
+    },
+    {
+      "id": "currency_rate_gap",
+      "severity": "medium",
+      "message": "Discount rate built on the EUR risk-free rate (3.28%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "details": {
+        "rf": 0.0328,
+        "rf_currency": "EUR",
+        "rf_common": 0.0501,
+        "common_currency": "USD",
+        "gap": -0.017299999999999996,
+        "threshold": 0.01
+      }
+    }
+  ],
+  "bloc_C_dupont": {
+    "available": true,
+    "fy": 2026,
+    "RNOA": 2.11575,
+    "FLEV": -0.878904,
+    "NBC": -0.0147,
+    "SPREAD": 2.13045,
+    "leverage_gain": -1.872461,
+    "ROE_dupont": 0.243288,
+    "ROE_direct": 0.337587,
+    "coherence_gap": -0.0943,
+    "net_cash_position": true
+  },
+  "bloc_D_trends": {
+    "roic_10y": {
+      "2024": 0.4055,
+      "2025": 0.8236,
+      "2026": 2.9109
+    },
+    "invested_capital_share_10y": {
+      "2024": 0.075481,
+      "2025": 0.035101,
+      "2026": 0.020678
+    },
+    "rnoa_10y": {
+      "2024": 0.3771,
+      "2025": 0.6929,
+      "2026": 2.1157
+    },
+    "gross_margin_10y": {
+      "2023": 0.0242,
+      "2024": 0.1307,
+      "2025": 0.1684,
+      "2026": 0.2226
+    },
+    "fcf_adj_10y": {
+      "2023": 394000000.0,
+      "2024": 1375000000.0,
+      "2025": 4097000000.0,
+      "2026": 7988000000.0
+    },
+    "roe_10y": {
+      "2023": -0.533,
+      "2024": 0.1305,
+      "2025": 0.1373,
+      "2026": 0.3376
+    },
+    "owner_earnings_10y": {
+      "2023": 107000000.0,
+      "2024": 1378000000.0,
+      "2025": 4040000000.0,
+      "2026": 8581000000.0
+    },
+    "revenue_10y": {
+      "2023": 31119000000.0,
+      "2024": 34465000000.0,
+      "2025": 39077000000.0,
+      "2026": 44243000000.0
+    }
+  },
+  "bloc_E_health": {
+    "net_debt_ebitda": -1.494991,
+    "interest_coverage": 27.282723,
+    "lt_debt_payback": {
+      "years": 0.666667,
+      "passes": true,
+      "label": "source secondaire"
+    },
+    "current_ratio": 0.894351,
+    "quick_ratio": 0.632159,
+    "de_ratio": 0.265483,
+    "ccc": {
+      "dso": 72.475307,
+      "dio": 128.150603,
+      "dpo": 69.211513,
+      "ccc": 131.414397
+    },
+    "ocf_ni": 2.632302,
+    "accruals_pct_rev": -0.13957,
+    "retained_earnings_test": {
+      "ratio": "N/D",
+      "note": "moins de 6 ans de données"
+    }
+  },
+  "bloc_F_peers": {
+    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+  },
+  "bloc_G_smart_money": {
+    "value": "N/D",
+    "note": "pas de dépôts d'initiés accessibles pour cette source"
+  },
+  "bloc_H_sensitivity": {
+    "margin_axis": [
+      0.0399,
+      0.0412,
+      0.0452,
+      0.0805,
+      0.1157
+    ],
+    "g_axis": [
+      0.0,
+      0.0082,
+      0.0164,
+      0.0246,
+      0.0328
+    ],
+    "matrix": [
+      [
+        22.31,
+        22.93,
+        23.68,
+        24.61,
+        25.79
+      ],
+      [
+        23.04,
+        23.71,
+        24.52,
+        25.52,
+        26.8
+      ],
+      [
+        25.24,
+        26.06,
+        27.05,
+        28.28,
+        29.84
+      ],
+      [
+        44.95,
+        47.1,
+        49.71,
+        52.95,
+        57.06
+      ],
+      [
+        64.66,
+        68.15,
+        72.38,
+        77.62,
+        84.29
+      ]
+    ]
+  },
+  "bloc_I_macro": {
+    "leading_indicator": {
+      "indicator": "PMI Manufacturing",
+      "value": "N/D",
+      "label": "contexte macro — indicateur avancé, pas une prédiction"
+    },
+    "geographic_exposure": {
+      "us_pct": "N/D",
+      "non_us_pct": "N/D",
+      "source": "yfinance country (HQ)",
+      "country": "Germany",
+      "note": "HQ Germany ; ventilation US/non-US indisponible en v1"
+    }
+  },
+  "drill_down": {
+    "wacc_detail": {
+      "wacc": 0.091937,
+      "ke": 0.093077,
+      "kd": 0.064202,
+      "tax_rate": 0.241968,
+      "E": 112907604840.9,
+      "D": 2975000000.0,
+      "rf": 0.0328,
+      "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
+      "rf_currency": "EUR",
+      "rf_proxy": false,
+      "rf_proxy_reason": "N/D",
+      "rf_inflation": "N/D",
+      "erp": 0.0397,
+      "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
+      "erp_date": "2026-12-01",
+      "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
+      "beta": 1.518317,
+      "beta_raw": 1.773608,
+      "mode": "complet",
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+    },
+    "adjustments": {
+      "fy": 2026,
+      "ni_brut": 3783000000.0,
+      "ni_adj": 3783000000.0,
+      "ebit_brut": 5211000000.0,
+      "ebit_adj": 5211000000.0,
+      "adjustments": [],
+      "gap_pct": 0.0,
+      "gap_flag": false
+    },
+    "reformulation": {
+      "OA": 52802000000.0,
+      "FA": 12824000000.0,
+      "OO": 50935000000.0,
+      "FO": 2975000000.0,
+      "NOA": 1867000000.0,
+      "NFO": -9849000000.0,
+      "equity_check": 510000000.0
+    },
+    "net_debt_detail": {
+      "fy": 2026,
+      "lt_debt": 2522000000.0,
+      "st_debt": 453000000.0,
+      "finance_leases": 0.0,
+      "cash": 11156000000.0,
+      "st_investments": 1668000000.0,
+      "st_investments_deducted": true,
+      "net_debt": -9849000000.0
+    },
+    "tax_detail": {
+      "rate": 0.241968,
+      "source": "year",
+      "raw": 0.241968,
+      "years": [
+        2026
+      ]
+    },
+    "three_statement_10y": {
+      "revenue": {
+        "2023": 31119000000.0,
+        "2024": 34465000000.0,
+        "2025": 39077000000.0,
+        "2026": 44243000000.0
+      },
+      "cogs": {
+        "2023": 30366000000.0,
+        "2024": 29962000000.0,
+        "2025": 32498000000.0,
+        "2026": 34395000000.0
+      },
+      "gross_profit": {
+        "2023": 753000000.0,
+        "2024": 4503000000.0,
+        "2025": 6579000000.0,
+        "2026": 9848000000.0
+      },
+      "opex": {
+        "2023": 4093000000.0,
+        "2024": 4589000000.0,
+        "2025": 5010000000.0,
+        "2026": 4742000000.0
+      },
+      "sga": {
+        "2023": 2996000000.0,
+        "2024": 3388000000.0,
+        "2025": 3492000000.0,
+        "2026": 3626000000.0
+      },
+      "rnd": {
+        "2023": 1123000000.0,
+        "2024": 1209000000.0,
+        "2025": 1210000000.0,
+        "2026": 1183000000.0
+      },
+      "ebit": {
+        "2023": -3257000000.0,
+        "2024": 2125000000.0,
+        "2025": 2149000000.0,
+        "2026": 5211000000.0
+      },
+      "interest_expense": {
+        "2023": 289000000.0,
+        "2024": 332000000.0,
+        "2025": 293000000.0,
+        "2026": 191000000.0
+      },
+      "tax_expense": {
+        "2023": 1202000000.0,
+        "2024": 487000000.0,
+        "2025": 527000000.0,
+        "2026": 1318000000.0
+      },
+      "pretax_income": {
+        "2023": -3387000000.0,
+        "2024": 1822000000.0,
+        "2025": 2213000000.0,
+        "2026": 5447000000.0
+      },
+      "net_income": {
+        "2023": -4532000000.0,
+        "2024": 1184000000.0,
+        "2025": 1414000000.0,
+        "2026": 3783000000.0
+      },
+      "cash": {
+        "2023": 4588000000.0,
+        "2024": 6363000000.0,
+        "2025": 9162000000.0,
+        "2026": 11156000000.0
+      },
+      "st_investments": {
+        "2023": 720000000.0,
+        "2024": 882000000.0,
+        "2025": 1031000000.0,
+        "2026": 1668000000.0
+      },
+      "ar": {
+        "2023": 6537000000.0,
+        "2024": 7072000000.0,
+        "2025": 7571000000.0,
+        "2026": 8785000000.0
+      },
+      "inventory": {
+        "2023": 8364000000.0,
+        "2024": 9061000000.0,
+        "2025": 9783000000.0,
+        "2026": 12076000000.0
+      },
+      "current_assets": {
+        "2023": 26567000000.0,
+        "2024": 30079000000.0,
+        "2025": 34453000000.0,
+        "2026": 41192000000.0
+      },
+      "total_assets": {
+        "2023": 47907000000.0,
+        "2024": 50874000000.0,
+        "2025": 56637000000.0,
+        "2026": 65626000000.0
+      },
+      "ppe_net": {
+        "2023": 5724000000.0,
+        "2024": 6220000000.0,
+        "2025": 7140000000.0,
+        "2026": 8248000000.0
+      },
+      "goodwill": {
+        "2023": 9982000000.0,
+        "2024": 9460000000.0,
+        "2025": 9037000000.0,
+        "2026": 9493000000.0
+      },
+      "intangibles": {
+        "2023": 3169000000.0,
+        "2024": 2810000000.0,
+        "2025": 2451000000.0,
+        "2026": 2909000000.0
+      },
+      "ap": {
+        "2023": 6658000000.0,
+        "2024": 6293000000.0,
+        "2025": 5993000000.0,
+        "2026": 6522000000.0
+      },
+      "current_liabilities": {
+        "2023": 31599000000.0,
+        "2024": 33471000000.0,
+        "2025": 38491000000.0,
+        "2026": 46058000000.0
+      },
+      "lt_debt": {
+        "2022": 1323000000.0,
+        "2023": 1900000000.0,
+        "2024": 1850000000.0,
+        "2025": 747000000.0,
+        "2026": 2522000000.0
+      },
+      "st_debt": {
+        "2022": 486000000.0,
+        "2023": 1291000000.0,
+        "2024": 160000000.0,
+        "2025": 1133000000.0,
+        "2026": 453000000.0
+      },
+      "total_liabilities": {
+        "2023": 39119000000.0,
+        "2024": 41510000000.0,
+        "2025": 45961000000.0,
+        "2026": 53910000000.0
+      },
+      "equity": {
+        "2023": 8503000000.0,
+        "2024": 9075000000.0,
+        "2025": 10301000000.0,
+        "2026": 11206000000.0
+      },
+      "minority_interest": {
+        "2023": 285000000.0,
+        "2024": 289000000.0,
+        "2025": 375000000.0,
+        "2026": 510000000.0
+      },
+      "retained_earnings": {
+        "2023": -6583000000.0,
+        "2024": -5578000000.0,
+        "2025": -3990000000.0,
+        "2026": -615000000.0
+      },
+      "shares_outstanding": {
+        "2023": 792135551.0,
+        "2024": 790195238.0,
+        "2025": 855344213.0,
+        "2026": 850848567.0
+      },
+      "ocf": {
+        "2023": 1622000000.0,
+        "2024": 2889000000.0,
+        "2025": 5821000000.0,
+        "2026": 9958000000.0
+      },
+      "capex": {
+        "2023": 1228000000.0,
+        "2024": 1514000000.0,
+        "2025": 1724000000.0,
+        "2026": 1970000000.0
+      },
+      "buybacks": {
+        "2023": 130000000.0,
+        "2024": 130000000.0,
+        "2025": 170000000.0,
+        "2026": 3043000000.0
+      },
+      "dividends_paid": {
+        "2022": 72000000.0,
+        "2026": 601000000.0
+      },
+      "dep_amort": {
+        "2023": 1515000000.0,
+        "2024": 1511000000.0,
+        "2025": 1781000000.0,
+        "2026": 1377000000.0
+      }
+    },
+    "source_map_per_tag": {
+      "revenue": {
+        "value": 44243000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Operating Revenue",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "cogs": {
+        "value": 34395000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Cost Of Revenue",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "gross_profit": {
+        "value": 9848000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Gross Profit",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "opex": {
+        "value": 4742000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Operating Expense",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "sga": {
+        "value": 3626000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Selling General And Administration",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "rnd": {
+        "value": 1183000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Research And Development",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "ebit": {
+        "value": 5211000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Total Operating Income As Reported",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "interest_expense": {
+        "value": 191000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Interest Expense",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "tax_expense": {
+        "value": 1318000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Tax Provision",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "pretax_income": {
+        "value": 5447000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Pretax Income",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "net_income": {
+        "value": 3783000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Net Income Common Stockholders",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "cash": {
+        "value": 11156000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Cash And Cash Equivalents",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "st_investments": {
+        "value": 1668000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Other Short Term Investments",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "ar": {
+        "value": 8785000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Accounts Receivable",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "inventory": {
+        "value": 12076000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Inventory",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "current_assets": {
+        "value": 41192000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Current Assets",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "total_assets": {
+        "value": 65626000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Total Assets",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "ppe_net": {
+        "value": 8248000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Net PPE",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "goodwill": {
+        "value": 9493000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Goodwill",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "intangibles": {
+        "value": 2909000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Other Intangible Assets",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "ap": {
+        "value": 6522000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Accounts Payable",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "current_liabilities": {
+        "value": 46058000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Current Liabilities",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "lt_debt": {
+        "value": 2522000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Long Term Debt And Capital Lease Obligation",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "st_debt": {
+        "value": 453000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Current Debt And Capital Lease Obligation",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "total_liabilities": {
+        "value": 53910000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Total Liabilities Net Minority Interest",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "equity": {
+        "value": 11206000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Stockholders Equity",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "minority_interest": {
+        "value": 510000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Minority Interest",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "retained_earnings": {
+        "value": -615000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Retained Earnings",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "shares_outstanding": {
+        "value": 850848567.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Ordinary Shares Number",
+        "unit": "shares",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "ocf": {
+        "value": 9958000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Operating Cash Flow",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "capex": {
+        "value": 1970000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Capital Expenditure",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "buybacks": {
+        "value": 3043000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Repurchase Of Capital Stock",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "dividends_paid": {
+        "value": 601000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Cash Dividends Paid",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      },
+      "dep_amort": {
+        "value": 1377000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-09-30",
+        "accession": "YAHOO|ENR.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Depreciation And Amortization",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/ENR.DE/financials"
+      }
+    },
+    "edgar_filings_index": "https://finance.yahoo.com/quote/ENR.DE/financials"
+  },
+  "meta": {
+    "source": "Yahoo Finance statements (secondary) — Germany: ESEF report not indexed on filings.xbrl.org",
+    "listing_currency": "EUR",
+    "reporting_currency": "EUR",
+    "price_listing": 132.7,
+    "price_in_reporting_currency": 132.7,
+    "price_date": "2026-12-22",
+    "fx_listing_to_reporting": 1.0,
+    "adr_ratio": 1.0,
+    "quote_ticker": "ENR.DE",
+    "fiscal_year_end": "2026-09-30",
+    "months_since_fiscal_year_end": 3,
+    "stale_financials": false,
+    "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
+  },
+  "ttm": {
+    "available": false,
+    "reason": "secondary source: quarterly statements not used"
+  },
+  "rival_checks": [
+    {
+      "check": "assets = liabilities + equity",
+      "year": "2024",
+      "lhs": 50874000000.0,
+      "rhs": 50874000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 10.0,
+      "status": "ok",
+      "note": "gap up to the tolerance = minority interests and mezzanine items",
+      "field": "assets = liabilities + equity"
+    },
+    {
+      "check": "gross profit = revenue − cost of revenue",
+      "year": "2024",
+      "lhs": 4503000000.0,
+      "rhs": 4503000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 2.0,
+      "status": "ok",
+      "note": "",
+      "field": "gross profit = revenue − cost of revenue"
+    },
+    {
+      "check": "cash ≤ current assets ≤ total assets",
+      "year": "2024",
+      "lhs": 6363000000.0,
+      "rhs": 50874000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 0.0,
+      "status": "ok",
+      "note": "",
+      "field": "cash ≤ current assets ≤ total assets"
+    },
+    {
+      "check": "assets = liabilities + equity",
+      "year": "2025",
+      "lhs": 56637000000.0,
+      "rhs": 56637000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 10.0,
+      "status": "ok",
+      "note": "gap up to the tolerance = minority interests and mezzanine items",
+      "field": "assets = liabilities + equity"
+    },
+    {
+      "check": "gross profit = revenue − cost of revenue",
+      "year": "2025",
+      "lhs": 6579000000.0,
+      "rhs": 6579000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 2.0,
+      "status": "ok",
+      "note": "",
+      "field": "gross profit = revenue − cost of revenue"
+    },
+    {
+      "check": "cash ≤ current assets ≤ total assets",
+      "year": "2025",
+      "lhs": 9162000000.0,
+      "rhs": 56637000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 0.0,
+      "status": "ok",
+      "note": "",
+      "field": "cash ≤ current assets ≤ total assets"
+    },
+    {
+      "check": "assets = liabilities + equity",
+      "year": "2026",
+      "lhs": 65626000000.0,
+      "rhs": 65626000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 10.0,
+      "status": "ok",
+      "note": "gap up to the tolerance = minority interests and mezzanine items",
+      "field": "assets = liabilities + equity"
+    },
+    {
+      "check": "gross profit = revenue − cost of revenue",
+      "year": "2026",
+      "lhs": 9848000000.0,
+      "rhs": 9848000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 2.0,
+      "status": "ok",
+      "note": "",
+      "field": "gross profit = revenue − cost of revenue"
+    },
+    {
+      "check": "cash ≤ current assets ≤ total assets",
+      "year": "2026",
+      "lhs": 11156000000.0,
+      "rhs": 65626000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 0.0,
+      "status": "ok",
+      "note": "",
+      "field": "cash ≤ current assets ≤ total assets"
+    }
+  ]
+}

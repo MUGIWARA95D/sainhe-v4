@@ -149,6 +149,14 @@ def reasons(report: dict, row: dict, notes: dict | None = None) -> dict:
 
 
 # ------------------------------------------------------------------ the row of a rival
+def debt_tags(report: dict) -> tuple[str, bool]:
+    """(tags of the debt lines read, are the leases counted in them?)"""
+    fy, src = report.get("fiscal_year"), report["drill_down"]["source_map_per_tag"]
+    tags = " + ".join(str(src[n].get("xbrl_tag")) for n in ("lt_debt", "st_debt") if src.get(n) and src[n].get("fiscal_year") == fy)
+    filed = "Yahoo" not in str(report["meta"].get("source"))
+    return tags, "lease" in tags.lower() or (filed and report["ticker"] in config.RIVAL_LEASES_IN_DEBT)
+
+
 def accounts(report: dict) -> dict:
     """Figures of the last fiscal year as filed, in the currency of the accounts, and the plain ratios between them."""
     fy, st, det = str(report.get("fiscal_year")), report["drill_down"]["three_statement_10y"], report["drill_down"]["net_debt_detail"]
@@ -158,13 +166,13 @@ def accounts(report: dict) -> dict:
     v = {"revenue": g("revenue"), "net_income": g("net_income"), "operating_margin": div(g("ebit"), g("revenue")),
          "net_margin": div(g("net_income"), g("revenue")), "total_debt": lt + sd if None not in (lt, sd) else None, "cash": g("cash"),
          "net_debt": num(det.get("net_debt")), "net_debt_ebitda": num(report["bloc_E_health"].get("net_debt_ebitda")), "equity": g("equity")}
-    return {k: ND if x is None else x for k, x in v.items()}
+    return {**{k: ND if x is None else x for k, x in v.items()}, "leases_in_debt": debt_tags(report)[1] if None not in (lt, sd) else None}
 
 
 def empty_row(ticker: str, who: dict, cause: str) -> dict:
     row = {"ticker": ticker, **who, "status": "not read", "status_note": cause, **{f: ND for f in FIELDS}, "sgr_status": ND, "sgr_nm_reason": None,
            "roic_by_year": {}, "roic_nm_years": [], "rf_currency": ND, "rf_proxy": False, "rdcf": {}, "epv_inputs": {}, "common_rate": ND,
-           "flags": [], "n_flags": 0, "currency": ND, "source": ND, "stale_financials": False, "accounts": {f: ND for f in ACCOUNTS}, "checks": []}
+           "flags": [], "n_flags": 0, "currency": ND, "source": ND, "stale_financials": False, "accounts": {**{f: ND for f in ACCOUNTS}, "leases_in_debt": None}, "checks": []}
     row["reasons"] = {**{f: cause for f in (*FIELDS, "roic_by_year", "source", "currency")}, **{f"accounts.{f}": cause for f in ACCOUNTS}}
     return row
 
@@ -192,8 +200,8 @@ def hold(row: dict, explained: dict) -> None:
         if f in explained:
             c["explained"] = explained[f]
             continue
-        why = (f"held back until checked: {LABEL.get(f, f.replace('_', ' '))} is {c['xbrl']:,.0f} in the filing and {c['second_value']:,.0f} "
-               f"in the second source ({c['gap_pct']:g}% apart)")
+        why = (f"not shown, two sources disagree: {LABEL.get(f, f.replace('_', ' '))} is {c['xbrl']:,.0f} in the filing and {c['second_value']:,.0f} "
+               f"at Yahoo Finance ({c['gap_pct']:g}% apart, year ended {c.get('fiscal_end')})")
         for t in BUILT_ON[f]:
             if t == "roic_by_year":
                 years = {y: why for y, v in row[t].items() if num(v) is not None}
@@ -212,26 +220,35 @@ def hold(row: dict, explained: dict) -> None:
 
 
 def debt_check(report: dict, ticker: str, session) -> list[dict]:
-    """Total debt against the balance sheet of Yahoo Finance, leases in or out as in the lines read. The other fields are in quality_check.py."""
+    """Total debt of the filing against the balance sheet of Yahoo Finance, leases in or out as in the lines of the filing (the other
+    fields are in quality_check.py). Accounts read at Yahoo because the last report is not indexed: same test on the last year that is."""
     import yfinance as yf
-    det, src = report["drill_down"]["net_debt_detail"], report["drill_down"]["source_map_per_tag"]
-    lt, sd, end = num(det.get("lt_debt")), num(det.get("st_debt")), str(report["meta"].get("fiscal_year_end"))
-    if None in (lt, sd) or lt + sd == 0:
+    end, dd = str(report["meta"].get("fiscal_year_end"))[:10], report["drill_down"]
+    if "Yahoo" in str(report["meta"].get("source")):
+        filed = dd.get("esef_debt") or {}
+        if not filed:
+            return []
+        y = max(filed, key=int)
+        total, tags, end = filed[y]["value"], filed[y]["tags"], y + end[4:]
+        leases = "lease" in tags.lower() or ticker in config.RIVAL_LEASES_IN_DEBT
+    else:
+        lt, sd, (tags, leases) = num(dd["net_debt_detail"].get("lt_debt")), num(dd["net_debt_detail"].get("st_debt")), debt_tags(report)
+        total = None if None in (lt, sd) else lt + sd
+    if not total:
         return []
-    tags = " + ".join(str((src.get(n) or {}).get("xbrl_tag")) for n in ("lt_debt", "st_debt") if src.get(n))
     b = yf.Ticker(ticker, session=session).balance_sheet
-    days = lambda c: abs((datetime.date.fromisoformat(str(c)[:10]) - datetime.date.fromisoformat(end[:10])).days)
+    days = lambda c: abs((datetime.date.fromisoformat(str(c)[:10]) - datetime.date.fromisoformat(end)).days)
     col = next((c for c in b.columns if days(c) <= 40), None)
     if col is None:
         return []
     get = lambda r: num(float(b.loc[r, col])) if r in b.index else None
-    rows = ("Long Term Debt And Capital Lease Obligation", "Current Debt And Capital Lease Obligation") if "lease" in tags.lower() else ("Long Term Debt", "Current Debt")
+    rows = ("Long Term Debt And Capital Lease Obligation", "Current Debt And Capital Lease Obligation") if leases else ("Long Term Debt", "Current Debt")
     vals = [get(r) for r in rows]
     if all(v is None for v in vals):
         return []
     other = sum(v or 0 for v in vals)
-    gap = abs(lt + sd - other) / other if other else 1.0
-    return [{"field": "total_debt", "fiscal_end": end, "xbrl": lt + sd, "xbrl_tag": tags, "second_source": "yfinance balance_sheet",
+    gap = abs(total - other) / other if other else 1.0
+    return [{"field": "total_debt", "fiscal_end": end, "xbrl": total, "xbrl_tag": tags, "second_source": "yfinance balance_sheet",
              "second_source_row": " + ".join(rows), "second_source_period": str(col)[:10], "second_value": other, "gap_pct": round(gap * 100, 2),
              "tolerance_pct": round(config.CROSS_CHECK_TOL * 100, 2), "status": "gap" if gap > config.CROSS_CHECK_TOL else "ok"}]
 
@@ -245,10 +262,10 @@ def checks(report: dict, ticker: str, session) -> list[dict]:
     else:
         issues, _, details = quality_check.cross_check(report, ticker, session)
         out += details + [i for i in issues if i["type"] == "cross_source_unavailable"]
-        try:
-            out += debt_check(report, ticker, session)
-        except Exception as e:
-            out.append({"type": "cross_source_unavailable", "detail": f"yfinance : {type(e).__name__}"})
+    try:
+        out += debt_check(report, ticker, session)
+    except Exception as e:
+        out.append({"type": "cross_source_unavailable", "detail": f"yfinance : {type(e).__name__}"})
     return out + [{**c, "field": c["check"]} for c in coherence.identity_checks(report)]
 
 

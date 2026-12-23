@@ -1,0 +1,1211 @@
+{
+  "ticker": "BN.PA",
+  "cik": 0,
+  "as_of": "2026-12-23",
+  "fiscal_year": 2025,
+  "bloc_A_verdict": {
+    "prix": 66.22,
+    "EPV": {
+      "epv_ev": 46353753613.8049,
+      "epv_equity": 39443753613.8049,
+      "epv_per_share": 61.614224,
+      "inputs": {
+        "ebit_adj": 2940000000.0,
+        "tax": 0.292192,
+        "wacc": 0.044893,
+        "net_debt": 6910000000.0
+      }
+    },
+    "EPV_wacc_sensitivity": {
+      "minus_100bps": 82.365778,
+      "central": 61.614224,
+      "plus_100bps": 48.423412
+    },
+    "RE_valuation": {
+      "re_value_equity": 35729597025.19773,
+      "re_value_per_share": 55.812421,
+      "inputs": {
+        "B0": 16917000000.0,
+        "RE": 956699533.181906,
+        "ke": 0.050854,
+        "g": 0.0,
+        "g_sgr": "N/D",
+        "g_cap": 0.030854
+      }
+    },
+    "consensus": {
+      "available": true,
+      "target_mean": 78.5,
+      "target_median": 79.0,
+      "target_high": 93.0,
+      "target_low": 60.0,
+      "n_analysts": 22,
+      "warning_few_analysts": false,
+      "dispersion": 0.420382
+    },
+    "reverse_dcf": {
+      "implied_g": -0.007737,
+      "flag_unrealistic": false,
+      "inputs": {
+        "ev": 49302246656.76,
+        "fcf_adj": 2615000000.0,
+        "wacc": 0.044893,
+        "fcf_basis": "last_year",
+        "fcf_years": [
+          2025
+        ]
+      }
+    },
+    "SGR": {
+      "sgr": -0.017039,
+      "rr": -0.195103,
+      "roic": 0.087336,
+      "status": "n/m",
+      "nm_reason": "negative_net_reinvestment",
+      "invested_capital_share_of_assets": 0.528655
+    },
+    "flag_growth_unfinanceable": "N/D"
+  },
+  "bloc_B_flags": [
+    {
+      "id": "goodwill_30pct",
+      "severity": "medium",
+      "message": "Goodwill = 38% des actifs (>30%) : acquisitions agressives",
+      "details": {
+        "goodwill_pct_assets": 0.383284
+      }
+    },
+    {
+      "id": "sgr_not_meaningful",
+      "severity": "info",
+      "message": "SGR non significatif (negative_net_reinvestment) : taux de réinvestissement -20%",
+      "details": {
+        "reason": "negative_net_reinvestment",
+        "rr": -0.195103,
+        "sgr": -0.017039
+      }
+    },
+    {
+      "id": "currency_rate_gap",
+      "severity": "medium",
+      "message": "Discount rate built on the EUR risk-free rate (3.28%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "details": {
+        "rf": 0.0328,
+        "rf_currency": "EUR",
+        "rf_common": 0.0501,
+        "common_currency": "USD",
+        "gap": -0.017299999999999996,
+        "threshold": 0.01
+      }
+    }
+  ],
+  "bloc_C_dupont": {
+    "available": true,
+    "fy": 2025,
+    "RNOA": 0.087146,
+    "FLEV": 0.408465,
+    "NBC": 0.051011,
+    "SPREAD": 0.036134,
+    "leverage_gain": 0.01476,
+    "ROE_dupont": 0.101905,
+    "ROE_direct": 0.107407,
+    "coherence_gap": -0.0055,
+    "net_cash_position": false
+  },
+  "bloc_D_trends": {
+    "roic_10y": {
+      "2022": 0.0466,
+      "2023": 0.0447,
+      "2024": 0.0934,
+      "2025": 0.0873
+    },
+    "invested_capital_share_10y": {
+      "2022": 0.584616,
+      "2023": 0.559637,
+      "2024": 0.551047,
+      "2025": 0.528655
+    },
+    "rnoa_10y": {
+      "2022": 0.0465,
+      "2023": 0.0446,
+      "2024": 0.0932,
+      "2025": 0.0871
+    },
+    "gross_margin_10y": {
+      "2022": 0.4605,
+      "2023": 0.4737,
+      "2024": 0.497,
+      "2025": 0.5062
+    },
+    "fcf_adj_10y": {
+      "2022": 2066000000.0,
+      "2023": 2534000000.0,
+      "2024": 2837000000.0,
+      "2025": 2615000000.0
+    },
+    "roe_10y": {
+      "2022": 0.0527,
+      "2023": 0.054,
+      "2024": 0.1134,
+      "2025": 0.1074
+    },
+    "owner_earnings_10y": {
+      "2022": 1076000000.0,
+      "2023": 1770000000.0,
+      "2024": 2592000000.0,
+      "2025": 2315000000.0
+    },
+    "revenue_10y": {
+      "2022": 27661000000.0,
+      "2023": 27619000000.0,
+      "2024": 27376000000.0,
+      "2025": 27283000000.0
+    }
+  },
+  "bloc_E_health": {
+    "net_debt_ebitda": 1.608847,
+    "interest_coverage": 5.903614,
+    "lt_debt_payback": {
+      "years": 4.970281,
+      "passes": false,
+      "label": "source secondaire"
+    },
+    "current_ratio": 0.904615,
+    "quick_ratio": 0.745641,
+    "de_ratio": 0.796891,
+    "ccc": {
+      "dso": 40.696771,
+      "dio": 62.987085,
+      "dpo": 146.861501,
+      "ccc": -43.177645
+    },
+    "ocf_ni": 2.079802,
+    "accruals_pct_rev": -0.071913,
+    "retained_earnings_test": {
+      "ratio": "N/D",
+      "note": "moins de 6 ans de données"
+    }
+  },
+  "bloc_F_peers": {
+    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+  },
+  "bloc_G_smart_money": {
+    "value": "N/D",
+    "note": "pas de dépôts d'initiés accessibles pour cette source"
+  },
+  "bloc_H_sensitivity": {
+    "margin_axis": [
+      0.0381,
+      0.0403,
+      0.0604,
+      0.0807,
+      0.0897
+    ],
+    "g_axis": [
+      0.0,
+      0.0077,
+      0.0154,
+      0.0231,
+      0.0309
+    ],
+    "matrix": [
+      [
+        31.93,
+        32.73,
+        33.89,
+        35.7,
+        38.89
+      ],
+      [
+        33.74,
+        34.81,
+        36.35,
+        38.74,
+        42.99
+      ],
+      [
+        50.64,
+        54.19,
+        59.28,
+        67.22,
+        81.27
+      ],
+      [
+        67.66,
+        73.7,
+        82.38,
+        95.89,
+        119.82
+      ],
+      [
+        75.14,
+        82.28,
+        92.53,
+        108.49,
+        136.76
+      ]
+    ]
+  },
+  "bloc_I_macro": {
+    "leading_indicator": {
+      "indicator": "PMI Manufacturing",
+      "value": "N/D",
+      "label": "contexte macro — indicateur avancé, pas une prédiction"
+    },
+    "geographic_exposure": {
+      "us_pct": "N/D",
+      "non_us_pct": "N/D",
+      "source": "yfinance country (HQ)",
+      "country": "France",
+      "note": "HQ France ; ventilation US/non-US indisponible en v1"
+    }
+  },
+  "drill_down": {
+    "wacc_detail": {
+      "wacc": 0.044893,
+      "ke": 0.050854,
+      "kd": 0.036941,
+      "tax_rate": 0.292192,
+      "E": 42392246656.76,
+      "D": 13481000000.0,
+      "rf": 0.0328,
+      "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
+      "rf_currency": "EUR",
+      "rf_proxy": false,
+      "rf_proxy_reason": "N/D",
+      "rf_inflation": "N/D",
+      "erp": 0.0397,
+      "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
+      "erp_date": "2026-12-01",
+      "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
+      "beta": 0.454766,
+      "beta_raw": 0.186217,
+      "mode": "complet",
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+    },
+    "adjustments": {
+      "fy": 2025,
+      "ni_brut": 1817000000.0,
+      "ni_adj": 1817000000.0,
+      "ebit_brut": 2940000000.0,
+      "ebit_adj": 2940000000.0,
+      "adjustments": [],
+      "gap_pct": 0.0,
+      "gap_flag": false
+    },
+    "reformulation": {
+      "OA": 38500000000.0,
+      "FA": 6571000000.0,
+      "OO": 14621000000.0,
+      "FO": 13481000000.0,
+      "NOA": 23879000000.0,
+      "NFO": 6910000000.0,
+      "equity_check": 52000000.0
+    },
+    "net_debt_detail": {
+      "fy": 2025,
+      "lt_debt": 9031000000.0,
+      "st_debt": 4450000000.0,
+      "finance_leases": 0.0,
+      "cash": 1983000000.0,
+      "st_investments": 4588000000.0,
+      "st_investments_deducted": true,
+      "net_debt": 6910000000.0
+    },
+    "tax_detail": {
+      "rate": 0.292192,
+      "source": "year",
+      "raw": 0.292192,
+      "years": [
+        2025
+      ]
+    },
+    "three_statement_10y": {
+      "revenue": {
+        "2022": 27661000000.0,
+        "2023": 27619000000.0,
+        "2024": 27376000000.0,
+        "2025": 27283000000.0
+      },
+      "cogs": {
+        "2022": 14922000000.0,
+        "2023": 14535000000.0,
+        "2024": 13769000000.0,
+        "2025": 13473000000.0
+      },
+      "gross_profit": {
+        "2022": 12739000000.0,
+        "2023": 13084000000.0,
+        "2024": 13607000000.0,
+        "2025": 13810000000.0
+      },
+      "opex": {
+        "2022": 9488000000.0,
+        "2023": 9595000000.0,
+        "2024": 10141000000.0,
+        "2025": 10093000000.0
+      },
+      "sga": {
+        "2022": 8931000000.0,
+        "2023": 9036000000.0,
+        "2024": 9500000000.0,
+        "2025": 9564000000.0
+      },
+      "rnd": {
+        "2022": 339000000.0,
+        "2023": 398000000.0,
+        "2024": 447000000.0,
+        "2025": 479000000.0
+      },
+      "ebit": {
+        "2022": 2143000000.0,
+        "2023": 2042000000.0,
+        "2024": 3379000000.0,
+        "2025": 2940000000.0
+      },
+      "interest_expense": {
+        "2022": 308000000.0,
+        "2023": 513000000.0,
+        "2024": 600000000.0,
+        "2025": 498000000.0
+      },
+      "tax_expense": {
+        "2022": 778000000.0,
+        "2023": 768000000.0,
+        "2024": 929000000.0,
+        "2025": 741000000.0
+      },
+      "pretax_income": {
+        "2022": 1832000000.0,
+        "2023": 1686000000.0,
+        "2024": 2999000000.0,
+        "2025": 2536000000.0
+      },
+      "net_income": {
+        "2022": 945000000.0,
+        "2023": 873000000.0,
+        "2024": 2018000000.0,
+        "2025": 1817000000.0
+      },
+      "cash": {
+        "2022": 1051000000.0,
+        "2023": 2363000000.0,
+        "2024": 1475000000.0,
+        "2025": 1983000000.0
+      },
+      "st_investments": {
+        "2022": 3631000000.0,
+        "2023": 3638000000.0,
+        "2024": 4685000000.0,
+        "2025": 4588000000.0
+      },
+      "ar": {
+        "2022": 3272000000.0,
+        "2023": 2919000000.0,
+        "2024": 2922000000.0,
+        "2025": 3042000000.0
+      },
+      "inventory": {
+        "2022": 2619000000.0,
+        "2023": 2341000000.0,
+        "2024": 2277000000.0,
+        "2025": 2325000000.0
+      },
+      "current_assets": {
+        "2022": 12153000000.0,
+        "2023": 12916000000.0,
+        "2024": 12786000000.0,
+        "2025": 13230000000.0
+      },
+      "total_assets": {
+        "2022": 45281000000.0,
+        "2023": 44486000000.0,
+        "2024": 45292000000.0,
+        "2025": 45071000000.0
+      },
+      "ppe_net": {
+        "2022": 6752000000.0,
+        "2023": 6441000000.0,
+        "2024": 6519000000.0,
+        "2025": 6445000000.0
+      },
+      "goodwill": {
+        "2022": 17938000000.0,
+        "2023": 17340000000.0,
+        "2024": 18062000000.0,
+        "2025": 17275000000.0
+      },
+      "intangibles": {
+        "2022": 6302000000.0,
+        "2023": 5754000000.0,
+        "2024": 5946000000.0,
+        "2025": 5861000000.0
+      },
+      "ap": {
+        "2022": 4899000000.0,
+        "2023": 4779000000.0,
+        "2024": 5147000000.0,
+        "2025": 5421000000.0
+      },
+      "current_liabilities": {
+        "2022": 12130000000.0,
+        "2023": 13982000000.0,
+        "2024": 13732000000.0,
+        "2025": 14625000000.0
+      },
+      "lt_debt": {
+        "2022": 10076000000.0,
+        "2023": 9759000000.0,
+        "2024": 9274000000.0,
+        "2025": 9031000000.0
+      },
+      "st_debt": {
+        "2022": 3155000000.0,
+        "2023": 4962000000.0,
+        "2024": 4049000000.0,
+        "2025": 4450000000.0
+      },
+      "total_liabilities": {
+        "2022": 27289000000.0,
+        "2023": 28264000000.0,
+        "2024": 27438000000.0,
+        "2025": 28102000000.0
+      },
+      "equity": {
+        "2022": 17923000000.0,
+        "2023": 16176000000.0,
+        "2024": 17795000000.0,
+        "2025": 16917000000.0
+      },
+      "minority_interest": {
+        "2022": 69000000.0,
+        "2023": 46000000.0,
+        "2024": 59000000.0,
+        "2025": 52000000.0
+      },
+      "retained_earnings": {
+        "2022": 17916000000.0,
+        "2023": 16845000000.0,
+        "2024": 17546000000.0,
+        "2025": 18581000000.0
+      },
+      "shares_outstanding": {
+        "2022": 639607931.0,
+        "2023": 641871882.0,
+        "2024": 644157323.0,
+        "2025": 640172858.0
+      },
+      "ocf": {
+        "2022": 2964000000.0,
+        "2023": 3442000000.0,
+        "2024": 3831000000.0,
+        "2025": 3779000000.0
+      },
+      "capex": {
+        "2022": 873000000.0,
+        "2023": 847000000.0,
+        "2024": 923000000.0,
+        "2025": 1055000000.0
+      },
+      "sbc": {
+        "2022": 25000000.0,
+        "2023": 61000000.0,
+        "2024": 71000000.0,
+        "2025": 109000000.0
+      },
+      "buybacks": {
+        "2022": 0.0,
+        "2023": 0.0,
+        "2024": 0.0,
+        "2025": 486000000.0
+      },
+      "dividends_paid": {
+        "2022": 1238000000.0,
+        "2023": 1279000000.0,
+        "2024": 1348000000.0,
+        "2025": 1379000000.0
+      },
+      "dep_amort": {
+        "2022": 1863000000.0,
+        "2023": 1611000000.0,
+        "2024": 1168000000.0,
+        "2025": 1355000000.0
+      }
+    },
+    "source_map_per_tag": {
+      "revenue": {
+        "value": 27283000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Operating Revenue",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "cogs": {
+        "value": 13473000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Cost Of Revenue",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "gross_profit": {
+        "value": 13810000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Gross Profit",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "opex": {
+        "value": 10093000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Operating Expense",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "sga": {
+        "value": 9564000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Selling General And Administration",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "rnd": {
+        "value": 479000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Research And Development",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "ebit": {
+        "value": 2940000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Total Operating Income As Reported",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "interest_expense": {
+        "value": 498000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Interest Expense",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "tax_expense": {
+        "value": 741000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Tax Provision",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "pretax_income": {
+        "value": 2536000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Pretax Income",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "net_income": {
+        "value": 1817000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Net Income Common Stockholders",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "cash": {
+        "value": 1983000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Cash And Cash Equivalents",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "st_investments": {
+        "value": 4588000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Other Short Term Investments",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "ar": {
+        "value": 3042000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Accounts Receivable",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "inventory": {
+        "value": 2325000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Inventory",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "current_assets": {
+        "value": 13230000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Current Assets",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "total_assets": {
+        "value": 45071000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Total Assets",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "ppe_net": {
+        "value": 6445000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Net PPE",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "goodwill": {
+        "value": 17275000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Goodwill",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "intangibles": {
+        "value": 5861000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Other Intangible Assets",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "ap": {
+        "value": 5421000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Accounts Payable",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "current_liabilities": {
+        "value": 14625000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Current Liabilities",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "lt_debt": {
+        "value": 9031000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Long Term Debt",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "st_debt": {
+        "value": 4450000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Current Debt",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "total_liabilities": {
+        "value": 28102000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Total Liabilities Net Minority Interest",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "equity": {
+        "value": 16917000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Stockholders Equity",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "minority_interest": {
+        "value": 52000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Minority Interest",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "retained_earnings": {
+        "value": 18581000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Retained Earnings",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "shares_outstanding": {
+        "value": 640172858.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Ordinary Shares Number",
+        "unit": "shares",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "ocf": {
+        "value": 3779000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Operating Cash Flow",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "capex": {
+        "value": 1055000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Capital Expenditure",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "sbc": {
+        "value": 109000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Stock Based Compensation",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "buybacks": {
+        "value": 486000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Repurchase Of Capital Stock",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "dividends_paid": {
+        "value": 1379000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Cash Dividends Paid",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      },
+      "dep_amort": {
+        "value": 1355000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BN.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Depreciation And Amortization",
+        "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BN.PA/financials"
+      }
+    },
+    "edgar_filings_index": "https://finance.yahoo.com/quote/BN.PA/financials",
+    "esef_overlap": {
+      "revenue": {
+        "2020": 23620000000.0,
+        "2021": 24281000000.0,
+        "2022": 27661000000.0,
+        "2023": 27619000000.0,
+        "2024": 27376000000.0
+      },
+      "net_income": {
+        "2020": 1956000000.0,
+        "2021": 1924000000.0,
+        "2022": 959000000.0,
+        "2023": 881000000.0,
+        "2024": 2021000000.0
+      },
+      "total_assets": {
+        "2020": 42776000000.0,
+        "2021": 45420000000.0,
+        "2022": 45281000000.0,
+        "2023": 44486000000.0,
+        "2024": 45292000000.0
+      },
+      "cash": {
+        "2020": 593000000.0,
+        "2021": 659000000.0,
+        "2019": 644000000.0,
+        "2022": 1051000000.0,
+        "2023": 2363000000.0,
+        "2024": 1475000000.0
+      }
+    },
+    "esef_debt": {
+      "2022": {
+        "value": 14434000000.0,
+        "tags": "dan:LongTermBorrowingsAndNonCurrentLeaseLiabilities + ShorttermBorrowings"
+      },
+      "2023": {
+        "value": 15980000000.0,
+        "tags": "dan:LongTermBorrowingsAndNonCurrentLeaseLiabilities + ShorttermBorrowings"
+      },
+      "2024": {
+        "value": 14556000000.0,
+        "tags": "dan:LongTermBorrowingsAndNonCurrentLeaseLiabilities + ShorttermBorrowings"
+      }
+    }
+  },
+  "meta": {
+    "source": "Yahoo Finance statements (secondary) — ESEF report of fiscal 2025 not indexed on filings.xbrl.org",
+    "listing_currency": "EUR",
+    "reporting_currency": "EUR",
+    "price_listing": 66.22,
+    "price_in_reporting_currency": 66.22,
+    "price_date": "2026-12-22",
+    "fx_listing_to_reporting": 1.0,
+    "adr_ratio": 1.0,
+    "quote_ticker": "BN.PA",
+    "fiscal_year_end": "2025-12-31",
+    "months_since_fiscal_year_end": 12,
+    "stale_financials": false,
+    "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
+  },
+  "ttm": {
+    "available": false,
+    "reason": "secondary source: quarterly statements not used"
+  },
+  "rival_checks": [
+    {
+      "field": "revenue",
+      "fiscal_end": "2022",
+      "xbrl": 27661000000.0,
+      "xbrl_tag": "ESEF",
+      "second_source": "Yahoo statements",
+      "second_source_row": "revenue",
+      "second_value": 27661000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "revenue",
+      "fiscal_end": "2023",
+      "xbrl": 27619000000.0,
+      "xbrl_tag": "ESEF",
+      "second_source": "Yahoo statements",
+      "second_source_row": "revenue",
+      "second_value": 27619000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "revenue",
+      "fiscal_end": "2024",
+      "xbrl": 27376000000.0,
+      "xbrl_tag": "ESEF",
+      "second_source": "Yahoo statements",
+      "second_source_row": "revenue",
+      "second_value": 27376000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "net_income",
+      "fiscal_end": "2022",
+      "xbrl": 959000000.0,
+      "xbrl_tag": "ESEF",
+      "second_source": "Yahoo statements",
+      "second_source_row": "net_income",
+      "second_value": 945000000.0,
+      "gap_pct": 1.46,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "net_income",
+      "fiscal_end": "2023",
+      "xbrl": 881000000.0,
+      "xbrl_tag": "ESEF",
+      "second_source": "Yahoo statements",
+      "second_source_row": "net_income",
+      "second_value": 873000000.0,
+      "gap_pct": 0.91,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "net_income",
+      "fiscal_end": "2024",
+      "xbrl": 2021000000.0,
+      "xbrl_tag": "ESEF",
+      "second_source": "Yahoo statements",
+      "second_source_row": "net_income",
+      "second_value": 2018000000.0,
+      "gap_pct": 0.15,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "total_assets",
+      "fiscal_end": "2022",
+      "xbrl": 45281000000.0,
+      "xbrl_tag": "ESEF",
+      "second_source": "Yahoo statements",
+      "second_source_row": "total_assets",
+      "second_value": 45281000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "total_assets",
+      "fiscal_end": "2023",
+      "xbrl": 44486000000.0,
+      "xbrl_tag": "ESEF",
+      "second_source": "Yahoo statements",
+      "second_source_row": "total_assets",
+      "second_value": 44486000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "total_assets",
+      "fiscal_end": "2024",
+      "xbrl": 45292000000.0,
+      "xbrl_tag": "ESEF",
+      "second_source": "Yahoo statements",
+      "second_source_row": "total_assets",
+      "second_value": 45292000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "cash",
+      "fiscal_end": "2022",
+      "xbrl": 1051000000.0,
+      "xbrl_tag": "ESEF",
+      "second_source": "Yahoo statements",
+      "second_source_row": "cash",
+      "second_value": 1051000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "cash",
+      "fiscal_end": "2023",
+      "xbrl": 2363000000.0,
+      "xbrl_tag": "ESEF",
+      "second_source": "Yahoo statements",
+      "second_source_row": "cash",
+      "second_value": 2363000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "cash",
+      "fiscal_end": "2024",
+      "xbrl": 1475000000.0,
+      "xbrl_tag": "ESEF",
+      "second_source": "Yahoo statements",
+      "second_source_row": "cash",
+      "second_value": 1475000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "total_debt",
+      "fiscal_end": "2024-12-31",
+      "xbrl": 14556000000.0,
+      "xbrl_tag": "dan:LongTermBorrowingsAndNonCurrentLeaseLiabilities + ShorttermBorrowings",
+      "second_source": "yfinance balance_sheet",
+      "second_source_row": "Long Term Debt And Capital Lease Obligation + Current Debt And Capital Lease Obligation",
+      "second_source_period": "2024-12-31",
+      "second_value": 14191000000.0,
+      "gap_pct": 2.57,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "check": "assets = liabilities + equity",
+      "year": "2023",
+      "lhs": 44486000000.0,
+      "rhs": 44486000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 10.0,
+      "status": "ok",
+      "note": "gap up to the tolerance = minority interests and mezzanine items",
+      "field": "assets = liabilities + equity"
+    },
+    {
+      "check": "gross profit = revenue − cost of revenue",
+      "year": "2023",
+      "lhs": 13084000000.0,
+      "rhs": 13084000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 2.0,
+      "status": "ok",
+      "note": "",
+      "field": "gross profit = revenue − cost of revenue"
+    },
+    {
+      "check": "cash ≤ current assets ≤ total assets",
+      "year": "2023",
+      "lhs": 2363000000.0,
+      "rhs": 44486000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 0.0,
+      "status": "ok",
+      "note": "",
+      "field": "cash ≤ current assets ≤ total assets"
+    },
+    {
+      "check": "assets = liabilities + equity",
+      "year": "2024",
+      "lhs": 45292000000.0,
+      "rhs": 45292000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 10.0,
+      "status": "ok",
+      "note": "gap up to the tolerance = minority interests and mezzanine items",
+      "field": "assets = liabilities + equity"
+    },
+    {
+      "check": "gross profit = revenue − cost of revenue",
+      "year": "2024",
+      "lhs": 13607000000.0,
+      "rhs": 13607000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 2.0,
+      "status": "ok",
+      "note": "",
+      "field": "gross profit = revenue − cost of revenue"
+    },
+    {
+      "check": "cash ≤ current assets ≤ total assets",
+      "year": "2024",
+      "lhs": 1475000000.0,
+      "rhs": 45292000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 0.0,
+      "status": "ok",
+      "note": "",
+      "field": "cash ≤ current assets ≤ total assets"
+    },
+    {
+      "check": "assets = liabilities + equity",
+      "year": "2025",
+      "lhs": 45071000000.0,
+      "rhs": 45071000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 10.0,
+      "status": "ok",
+      "note": "gap up to the tolerance = minority interests and mezzanine items",
+      "field": "assets = liabilities + equity"
+    },
+    {
+      "check": "gross profit = revenue − cost of revenue",
+      "year": "2025",
+      "lhs": 13810000000.0,
+      "rhs": 13810000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 2.0,
+      "status": "ok",
+      "note": "",
+      "field": "gross profit = revenue − cost of revenue"
+    },
+    {
+      "check": "cash ≤ current assets ≤ total assets",
+      "year": "2025",
+      "lhs": 1983000000.0,
+      "rhs": 45071000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 0.0,
+      "status": "ok",
+      "note": "",
+      "field": "cash ≤ current assets ≤ total assets"
+    }
+  ]
+}

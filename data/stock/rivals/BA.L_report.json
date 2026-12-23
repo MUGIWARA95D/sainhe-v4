@@ -1,0 +1,1017 @@
+{
+  "ticker": "BA.L",
+  "cik": "8SVCSVKSGDWMW2QHOH83",
+  "as_of": "2026-12-23",
+  "fiscal_year": 2025,
+  "bloc_A_verdict": {
+    "prix": 21.36,
+    "EPV": {
+      "epv_ev": 33051091110.01534,
+      "epv_equity": 29204091110.01534,
+      "epv_per_share": 9.630835,
+      "inputs": {
+        "ebit_adj": 2925000000.0,
+        "tax": 0.163686,
+        "wacc": 0.074013,
+        "net_debt": 3847000000.0
+      }
+    },
+    "EPV_wacc_sensitivity": {
+      "minus_100bps": 11.333527,
+      "central": 9.630835,
+      "plus_100bps": 8.333482
+    },
+    "RE_valuation": {
+      "re_value_equity": 27118457611.347427,
+      "re_value_per_share": 8.943041,
+      "inputs": {
+        "B0": 11784000000.0,
+        "RE": 1165982669.359761,
+        "ke": 0.076037,
+        "g": 0.0,
+        "g_sgr": "N/D",
+        "g_cap": 0.05197
+      }
+    },
+    "consensus": {
+      "available": true,
+      "target_mean": 23.09429,
+      "target_median": 23.5,
+      "target_high": 26.7,
+      "target_low": 17.0,
+      "n_analysts": 21,
+      "warning_few_analysts": false,
+      "dispersion": 0.420017
+    },
+    "reverse_dcf": {
+      "implied_g": 0.038625,
+      "flag_unrealistic": false,
+      "inputs": {
+        "ev": 68618058823.5294,
+        "fcf_adj": 2338000000.0,
+        "wacc": 0.074013,
+        "fcf_basis": "last_year",
+        "fcf_years": [
+          2025
+        ]
+      }
+    },
+    "SGR": {
+      "sgr": -0.018233,
+      "rr": -0.116506,
+      "roic": 0.156498,
+      "status": "n/m",
+      "nm_reason": "negative_net_reinvestment",
+      "invested_capital_share_of_assets": 0.414846
+    },
+    "flag_growth_unfinanceable": "N/D"
+  },
+  "bloc_B_flags": [
+    {
+      "id": "goodwill_30pct",
+      "severity": "medium",
+      "message": "Goodwill = 34% des actifs (>30%) : acquisitions agressives",
+      "details": {
+        "goodwill_pct_assets": 0.337907
+      }
+    },
+    {
+      "id": "sgr_not_meaningful",
+      "severity": "info",
+      "message": "SGR non significatif (negative_net_reinvestment) : taux de réinvestissement -12%",
+      "details": {
+        "reason": "negative_net_reinvestment",
+        "rr": -0.116506,
+        "sgr": -0.018233
+      }
+    }
+  ],
+  "bloc_C_dupont": {
+    "available": true,
+    "fy": 2025,
+    "RNOA": 0.154981,
+    "FLEV": 0.32646,
+    "NBC": 0.106088,
+    "SPREAD": 0.048893,
+    "leverage_gain": 0.015961,
+    "ROE_dupont": 0.170942,
+    "ROE_direct": 0.174983,
+    "coherence_gap": -0.004,
+    "net_cash_position": false
+  },
+  "bloc_D_trends": {
+    "roic_10y": {
+      "2020": 0.224,
+      "2021": 0.226,
+      "2022": 0.1503,
+      "2023": 0.185,
+      "2024": 0.1411,
+      "2025": 0.1565
+    },
+    "invested_capital_share_10y": {
+      "2020": 0.268798,
+      "2021": 0.35305,
+      "2022": 0.424321,
+      "2023": 0.36187,
+      "2024": 0.436527,
+      "2025": 0.414846
+    },
+    "rnoa_10y": {
+      "2020": 0.2159,
+      "2021": 0.2206,
+      "2022": 0.1482,
+      "2023": 0.1824,
+      "2024": 0.1398,
+      "2025": 0.155
+    },
+    "gross_margin_10y": {},
+    "fcf_adj_10y": {
+      "2020": 707000000.0,
+      "2021": 1839000000.0,
+      "2022": 2139000000.0,
+      "2023": 2824000000.0,
+      "2024": 2791000000.0,
+      "2025": 2338000000.0
+    },
+    "roe_10y": {
+      "2020": 0.2798,
+      "2021": 0.2364,
+      "2022": 0.1419,
+      "2023": 0.1759,
+      "2024": 0.1684,
+      "2025": 0.175
+    },
+    "owner_earnings_10y": {
+      "2020": 417000000.0,
+      "2021": 1635000000.0,
+      "2022": 1971000000.0,
+      "2023": 2863000000.0,
+      "2024": 2684000000.0,
+      "2025": 2085000000.0
+    },
+    "revenue_10y": {
+      "2020": 19277000000.0,
+      "2021": 19521000000.0,
+      "2022": 21258000000.0,
+      "2023": 23078000000.0,
+      "2024": 26312000000.0,
+      "2025": 28336000000.0
+    }
+  },
+  "bloc_E_health": {
+    "net_debt_ebitda": 0.938751,
+    "interest_coverage": 5.993852,
+    "lt_debt_payback": {
+      "years": 3.486906,
+      "passes": true,
+      "label": "source secondaire"
+    },
+    "current_ratio": 0.98732,
+    "quick_ratio": 0.874827,
+    "de_ratio": 0.618211,
+    "ccc": {
+      "dso": 40.253564,
+      "dio": "N/D",
+      "dpo": "N/D",
+      "ccc": "N/D"
+    },
+    "ocf_ni": 1.664403,
+    "accruals_pct_rev": -0.048348,
+    "retained_earnings_test": {
+      "ratio": 8.664482,
+      "retained_5y": 4191000000.0,
+      "delta_mcap": 36312844301.44399,
+      "passes": true,
+      "window": [
+        2020,
+        2025
+      ]
+    }
+  },
+  "bloc_F_peers": {
+    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+  },
+  "bloc_G_smart_money": {
+    "value": "N/D",
+    "note": "Forms 3/4/5 et 13F : obligations SEC, sans équivalent ESEF"
+  },
+  "bloc_H_sensitivity": {
+    "margin_axis": [
+      0.0859,
+      0.0861,
+      0.0912,
+      0.0942,
+      0.1159
+    ],
+    "g_axis": [
+      0.0,
+      0.013,
+      0.026,
+      0.039,
+      0.052
+    ],
+    "matrix": [
+      [
+        10.56,
+        11.58,
+        13.14,
+        15.79,
+        21.3
+      ],
+      [
+        10.59,
+        11.62,
+        13.18,
+        15.84,
+        21.38
+      ],
+      [
+        11.2,
+        12.33,
+        14.04,
+        16.94,
+        22.99
+      ],
+      [
+        11.58,
+        12.77,
+        14.56,
+        17.62,
+        23.98
+      ],
+      [
+        14.24,
+        15.83,
+        18.25,
+        22.36,
+        30.91
+      ]
+    ]
+  },
+  "bloc_I_macro": {
+    "leading_indicator": {
+      "indicator": "PMI Manufacturing",
+      "value": "N/D",
+      "label": "contexte macro — indicateur avancé, pas une prédiction"
+    },
+    "geographic_exposure": {
+      "us_pct": "N/D",
+      "non_us_pct": "N/D",
+      "source": "yfinance country (HQ)",
+      "country": "United Kingdom",
+      "note": "HQ United Kingdom ; ventilation US/non-US indisponible en v1"
+    }
+  },
+  "drill_down": {
+    "wacc_detail": {
+      "wacc": 0.074013,
+      "ke": 0.076037,
+      "kd": 0.066987,
+      "tax_rate": 0.163686,
+      "E": 64771058823.5294,
+      "D": 7285000000.0,
+      "rf": 0.05197,
+      "rf_source": "sainhe macro.json uk_10y (https://sainhe.pages.dev/data/macro.json)",
+      "rf_currency": "GBP",
+      "rf_proxy": false,
+      "rf_proxy_reason": "N/D",
+      "rf_inflation": "N/D",
+      "erp": 0.0397,
+      "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
+      "erp_date": "2026-12-01",
+      "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
+      "beta": 0.606216,
+      "beta_raw": 0.412263,
+      "mode": "complet",
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+    },
+    "adjustments": {
+      "fy": 2025,
+      "ni_brut": 2062000000.0,
+      "ni_adj": 2062000000.0,
+      "ebit_brut": 2925000000.0,
+      "ebit_adj": 2925000000.0,
+      "adjustments": [],
+      "gap_pct": 0.0,
+      "gap_flag": false
+    },
+    "reformulation": {
+      "OA": 34241000000.0,
+      "FA": 3438000000.0,
+      "OO": 18457000000.0,
+      "FO": 7285000000.0,
+      "NOA": 15784000000.0,
+      "NFO": 3847000000.0,
+      "equity_check": 153000000.0
+    },
+    "net_debt_detail": {
+      "fy": 2025,
+      "lt_debt": 7190000000.0,
+      "st_debt": 95000000.0,
+      "finance_leases": 0.0,
+      "cash": 3438000000.0,
+      "st_investments": "N/D",
+      "st_investments_deducted": false,
+      "net_debt": 3847000000.0
+    },
+    "tax_detail": {
+      "rate": 0.163686,
+      "source": "year",
+      "raw": 0.163686,
+      "years": [
+        2025
+      ]
+    },
+    "three_statement_10y": {
+      "revenue": {
+        "2020": 19277000000.0,
+        "2021": 19521000000.0,
+        "2022": 21258000000.0,
+        "2023": 23078000000.0,
+        "2024": 26312000000.0,
+        "2025": 28336000000.0
+      },
+      "ebit": {
+        "2020": 1930000000.0,
+        "2021": 2389000000.0,
+        "2022": 2384000000.0,
+        "2023": 2573000000.0,
+        "2024": 2685000000.0,
+        "2025": 2925000000.0
+      },
+      "interest_expense": {
+        "2020": 351000000.0,
+        "2021": 311000000.0,
+        "2022": 442000000.0,
+        "2023": 419000000.0,
+        "2024": 488000000.0,
+        "2025": 488000000.0
+      },
+      "tax_expense": {
+        "2020": 225000000.0,
+        "2021": 198000000.0,
+        "2022": 315000000.0,
+        "2023": 386000000.0,
+        "2024": 291000000.0,
+        "2025": 421000000.0
+      },
+      "income_taxes_paid": {
+        "2020": 251000000.0,
+        "2021": 234000000.0,
+        "2022": 365000000.0,
+        "2023": 395000000.0,
+        "2024": 175000000.0,
+        "2025": 196000000.0
+      },
+      "pretax_income": {
+        "2020": 1596000000.0,
+        "2021": 2110000000.0,
+        "2022": 1989000000.0,
+        "2023": 2326000000.0,
+        "2024": 2332000000.0,
+        "2025": 2572000000.0
+      },
+      "net_income": {
+        "2020": 1299000000.0,
+        "2021": 1758000000.0,
+        "2022": 1591000000.0,
+        "2023": 1857000000.0,
+        "2024": 1956000000.0,
+        "2025": 2062000000.0
+      },
+      "eps_diluted": {
+        "2020": 0.405,
+        "2021": 0.547,
+        "2022": 0.505,
+        "2023": 0.604,
+        "2024": 0.641,
+        "2025": 0.68
+      },
+      "cash": {
+        "2020": 2667000000.0,
+        "2021": 2917000000.0,
+        "2022": 3107000000.0,
+        "2023": 4067000000.0,
+        "2024": 3378000000.0,
+        "2025": 3438000000.0
+      },
+      "ar": {
+        "2024": 2914000000.0,
+        "2025": 3125000000.0
+      },
+      "inventory": {
+        "2020": 858000000.0,
+        "2021": 811000000.0,
+        "2022": 976000000.0,
+        "2023": 1156000000.0,
+        "2024": 1324000000.0,
+        "2025": 1384000000.0
+      },
+      "current_assets": {
+        "2020": 9406000000.0,
+        "2021": 8818000000.0,
+        "2022": 10634000000.0,
+        "2023": 11773000000.0,
+        "2024": 11753000000.0,
+        "2025": 12147000000.0
+      },
+      "total_assets": {
+        "2020": 27530000000.0,
+        "2021": 27135000000.0,
+        "2022": 31462000000.0,
+        "2023": 32064000000.0,
+        "2024": 38142000000.0,
+        "2025": 37679000000.0
+      },
+      "ppe_net": {
+        "2020": 2655000000.0,
+        "2021": 2852000000.0,
+        "2022": 3235000000.0,
+        "2023": 3635000000.0,
+        "2024": 4843000000.0,
+        "2025": 5160000000.0
+      },
+      "goodwill": {
+        "2023": 11386000000.0,
+        "2024": 13297000000.0,
+        "2025": 12732000000.0
+      },
+      "intangibles": {
+        "2023": 713000000.0,
+        "2024": 2965000000.0,
+        "2025": 2513000000.0
+      },
+      "ap": {
+        "2020": 4898000000.0,
+        "2021": 4636000000.0,
+        "2022": 4990000000.0,
+        "2023": 5436000000.0,
+        "2024": 6383000000.0,
+        "2025": 6686000000.0
+      },
+      "current_liabilities": {
+        "2020": 9383000000.0,
+        "2021": 8696000000.0,
+        "2022": 9846000000.0,
+        "2023": 10943000000.0,
+        "2024": 12342000000.0,
+        "2025": 12303000000.0
+      },
+      "lt_debt": {
+        "2020": 4957000000.0,
+        "2021": 4604000000.0,
+        "2022": 5189000000.0,
+        "2023": 4432000000.0,
+        "2024": 7713000000.0,
+        "2025": 7190000000.0
+      },
+      "total_liabilities": {
+        "2020": 22609000000.0,
+        "2021": 19467000000.0,
+        "2022": 20062000000.0,
+        "2023": 21341000000.0,
+        "2024": 26365000000.0,
+        "2025": 25742000000.0
+      },
+      "equity": {
+        "2020": 4643000000.0,
+        "2021": 7436000000.0,
+        "2022": 11215000000.0,
+        "2023": 10559000000.0,
+        "2024": 11616000000.0,
+        "2025": 11784000000.0
+      },
+      "minority_interest": {
+        "2020": 278000000.0,
+        "2021": 232000000.0,
+        "2022": 185000000.0,
+        "2023": 164000000.0,
+        "2024": 161000000.0,
+        "2025": 153000000.0
+      },
+      "retained_earnings": {
+        "2020": -2616000000.0,
+        "2021": 212000000.0,
+        "2022": 2930000000.0,
+        "2023": 2822000000.0,
+        "2024": 3836000000.0,
+        "2025": 4571000000.0
+      },
+      "ocf": {
+        "2020": 1166000000.0,
+        "2021": 2447000000.0,
+        "2022": 2839000000.0,
+        "2023": 3760000000.0,
+        "2024": 3925000000.0,
+        "2025": 3432000000.0
+      },
+      "sbc": {
+        "2020": 74000000.0,
+        "2021": 92000000.0,
+        "2022": 101000000.0,
+        "2023": 110000000.0,
+        "2024": 144000000.0,
+        "2025": 174000000.0
+      },
+      "dividends_paid": {
+        "2020": 774000000.0,
+        "2021": 979000000.0,
+        "2022": 968000000.0,
+        "2023": 945000000.0,
+        "2024": 1027000000.0,
+        "2025": 1114000000.0
+      },
+      "st_debt": {
+        "2020": 467000000.0,
+        "2021": 457000000.0,
+        "2022": 53000000.0,
+        "2023": 679000000.0,
+        "2024": 699000000.0,
+        "2025": 95000000.0
+      },
+      "shares_diluted": {
+        "2020": 3207407407.407407,
+        "2021": 3213893967.093235,
+        "2022": 3150495049.504951,
+        "2023": 3074503311.258278,
+        "2024": 3051482059.282371,
+        "2025": 3032352941.17647
+      },
+      "capex": {
+        "2020": 385000000.0,
+        "2021": 516000000.0,
+        "2022": 599000000.0,
+        "2023": 826000000.0,
+        "2024": 990000000.0,
+        "2025": 920000000.0
+      },
+      "dep_amort": {
+        "2020": 675000000.0,
+        "2021": 720000000.0,
+        "2022": 767000000.0,
+        "2023": 787000000.0,
+        "2024": 1097000000.0,
+        "2025": 1173000000.0
+      }
+    },
+    "source_map_per_tag": {
+      "revenue": {
+        "value": 28336000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "Revenue",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "ebit": {
+        "value": 2925000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "ProfitLossFromOperatingActivities",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "interest_expense": {
+        "value": 488000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "FinanceCosts",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "tax_expense": {
+        "value": 421000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "IncomeTaxExpenseContinuingOperations",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "income_taxes_paid": {
+        "value": 196000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "IncomeTaxesPaidRefundClassifiedAsOperatingActivities",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "pretax_income": {
+        "value": 2572000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "ProfitLossBeforeTax",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "net_income": {
+        "value": 2062000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "ProfitLossAttributableToOwnersOfParent",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "eps_diluted": {
+        "value": 0.68,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "DilutedEarningsLossPerShare",
+        "unit": "GBP/shares",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "cash": {
+        "value": 3438000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "CashAndCashEquivalents",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "ar": {
+        "value": 3125000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "TradeAndOtherCurrentReceivables",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "inventory": {
+        "value": 1384000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "Inventories",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "current_assets": {
+        "value": 12147000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "CurrentAssets",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "total_assets": {
+        "value": 37679000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "Assets",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "ppe_net": {
+        "value": 5160000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "PropertyPlantAndEquipment",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "goodwill": {
+        "value": 12732000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "Goodwill",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "intangibles": {
+        "value": 2513000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "IntangibleAssetsOtherThanGoodwill",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "ap": {
+        "value": 6686000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "TradeAndOtherCurrentPayables",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "current_liabilities": {
+        "value": 12303000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "CurrentLiabilities",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "lt_debt": {
+        "value": 7190000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "LongtermBorrowings",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "total_liabilities": {
+        "value": 25742000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "Liabilities",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "equity": {
+        "value": 11784000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "EquityAttributableToOwnersOfParent",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "minority_interest": {
+        "value": 153000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "NoncontrollingInterests",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "retained_earnings": {
+        "value": 4571000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "RetainedEarnings",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "ocf": {
+        "value": 3432000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "CashFlowsFromUsedInOperatingActivities",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "sbc": {
+        "value": 174000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "AdjustmentsForSharebasedPayments",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "dividends_paid": {
+        "value": 1114000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "DividendsPaid",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "st_debt": {
+        "value": 95000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "ShorttermBorrowings",
+        "unit": "",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "shares_diluted": {
+        "value": 3032352941.17647,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "derived:net_income/eps_diluted",
+        "unit": "shares",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "capex": {
+        "value": 920000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "baesystemsplc:PurchaseOfPropertyPlantAndEquipmentAndInvestmentPropertyClassifiedAsInvestingActivities",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      },
+      "dep_amort": {
+        "value": 1173000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:18:14.950425|/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "ifrs-full:AdjustmentsForDepreciationAndAmortisationExpenseAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss",
+        "unit": "GBP",
+        "edgar_filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html"
+      }
+    },
+    "edgar_filings_index": "https://filings.xbrl.org/api/entities/8SVCSVKSGDWMW2QHOH83/filings"
+  },
+  "meta": {
+    "source": "ESEF (filings.xbrl.org)",
+    "listing_currency": "GBp",
+    "reporting_currency": "GBP",
+    "price_listing": 2136.0,
+    "price_in_reporting_currency": 21.36,
+    "price_date": "2026-12-22",
+    "fx_listing_to_reporting": 1.0,
+    "adr_ratio": 1.0,
+    "quote_ticker": "BA.L",
+    "fiscal_year_end": "2025-12-31",
+    "months_since_fiscal_year_end": 12,
+    "stale_financials": false,
+    "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
+  },
+  "ttm": {
+    "available": false,
+    "reason": "European issuers publish half-year reports without tagged quarterly XBRL"
+  },
+  "rival_checks": [
+    {
+      "field": "revenue",
+      "fiscal_end": "2025-12-31",
+      "xbrl": 28336000000.0,
+      "xbrl_tag": "Revenue",
+      "filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+      "second_source": "yfinance income_stmt",
+      "second_source_row": "Gross Profit + Cost Of Revenue",
+      "second_source_period": "2025-12-31",
+      "second_value": 28336000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "net_income",
+      "fiscal_end": "2025-12-31",
+      "xbrl": 2062000000.0,
+      "xbrl_tag": "ProfitLossAttributableToOwnersOfParent",
+      "filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+      "second_source": "yfinance income_stmt",
+      "second_source_row": "Net Income Common Stockholders",
+      "second_source_period": "2025-12-31",
+      "second_value": 2062000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "total_assets",
+      "fiscal_end": "2025-12-31",
+      "xbrl": 37679000000.0,
+      "xbrl_tag": "Assets",
+      "filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+      "second_source": "yfinance balance_sheet",
+      "second_source_row": "Total Assets",
+      "second_source_period": "2025-12-31",
+      "second_value": 37679000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "cash",
+      "fiscal_end": "2025-12-31",
+      "xbrl": 3438000000.0,
+      "xbrl_tag": "CashAndCashEquivalents",
+      "filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
+      "second_source": "yfinance balance_sheet",
+      "second_source_row": "Cash And Cash Equivalents",
+      "second_source_period": "2025-12-31",
+      "second_value": 3438000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "total_debt",
+      "fiscal_end": "2025-12-31",
+      "xbrl": 7285000000.0,
+      "xbrl_tag": "LongtermBorrowings + ShorttermBorrowings",
+      "second_source": "yfinance balance_sheet",
+      "second_source_row": "Long Term Debt + Current Debt",
+      "second_source_period": "2025-12-31",
+      "second_value": 7285000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "check": "assets = liabilities + equity",
+      "year": "2023",
+      "lhs": 32064000000.0,
+      "rhs": 32064000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 10.0,
+      "status": "ok",
+      "note": "gap up to the tolerance = minority interests and mezzanine items",
+      "field": "assets = liabilities + equity"
+    },
+    {
+      "check": "cash ≤ current assets ≤ total assets",
+      "year": "2023",
+      "lhs": 4067000000.0,
+      "rhs": 32064000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 0.0,
+      "status": "ok",
+      "note": "",
+      "field": "cash ≤ current assets ≤ total assets"
+    },
+    {
+      "check": "assets = liabilities + equity",
+      "year": "2024",
+      "lhs": 38142000000.0,
+      "rhs": 38142000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 10.0,
+      "status": "ok",
+      "note": "gap up to the tolerance = minority interests and mezzanine items",
+      "field": "assets = liabilities + equity"
+    },
+    {
+      "check": "cash ≤ current assets ≤ total assets",
+      "year": "2024",
+      "lhs": 3378000000.0,
+      "rhs": 38142000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 0.0,
+      "status": "ok",
+      "note": "",
+      "field": "cash ≤ current assets ≤ total assets"
+    },
+    {
+      "check": "assets = liabilities + equity",
+      "year": "2025",
+      "lhs": 37679000000.0,
+      "rhs": 37679000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 10.0,
+      "status": "ok",
+      "note": "gap up to the tolerance = minority interests and mezzanine items",
+      "field": "assets = liabilities + equity"
+    },
+    {
+      "check": "cash ≤ current assets ≤ total assets",
+      "year": "2025",
+      "lhs": 3438000000.0,
+      "rhs": 37679000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 0.0,
+      "status": "ok",
+      "note": "",
+      "field": "cash ≤ current assets ≤ total assets"
+    }
+  ]
+}

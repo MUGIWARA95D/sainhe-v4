@@ -21,7 +21,7 @@ from edgar.edgar_client import EdgarClient
 from edgar import instance, ttm
 from compute import market_inputs
 from secondary import yahoo_statements
-from edgar.xbrl_parser import parse_companyfacts, DataPoint
+from edgar.xbrl_parser import parse_companyfacts, DataPoint, _derive_shares_and_liabilities
 from edgar.metadata_flags import metadata_flags
 from output import report_builder
 
@@ -214,6 +214,8 @@ def _add_esef_custom(esef, ticker: str, lei: str, cd) -> None:
                 if y not in series and all(vals):
                     series[y] = DataPoint(value=sum(v[0] for v in vals), fy=y, end=end, accn=accn, form="ESEF", tag="+".join(parts),
                                           unit=unit or "EUR")
+    if "eps_diluted" in spec:
+        _derive_shares_and_liabilities(cd)      # diluted shares = net income / diluted earnings per share, as for the others
     log.info("%s : éléments ESEF propres → %s", ticker, {k: sorted(cd.series.get(k, {})) for k in spec})
 
 
@@ -429,10 +431,15 @@ def _load_company(client: EdgarClient, esef, ticker: str):
             try:
                 ycd, _ = yahoo_statements.fetch(ticker, _yf_session())
                 if (ycd.years("revenue") or [0])[-1] >= (cd.years("revenue") or [0])[-1]:
+                    if ticker in config.RIVAL_ESEF and ycd.years("revenue")[-1] > cd.years("revenue")[-1]:   # the first cause, said first
+                        reason = f"ESEF report of fiscal {ycd.years('revenue')[-1]} not indexed on filings.xbrl.org"
                     log.warning("%s : %s → source secondaire Yahoo", ticker, reason)
                     # chiffres ESEF des mêmes exercices conservés : recoupement Yahoo ↔ ESEF (coherence.py)
                     ycd.esef_overlap = {f: {y: dp.value for y, dp in cd.series.get(f, {}).items()}
                                         for f in ("revenue", "net_income", "total_assets", "cash")}
+                    if ticker in config.RIVAL_ESEF:      # the debt too: Yahoo's was a third short for Veolia
+                        ycd.esef_debt = {y: {"value": dp.value + cd.value("st_debt", y), "tags": f"{dp.tag} + {cd.series['st_debt'][y].tag}"}
+                                         for y, dp in cd.series.get("lt_debt", {}).items() if cd.value("st_debt", y) is not None}
                     return ycd, {}, f"{yahoo_statements.SOURCE} — {reason}"
             except Exception as e:
                 log.warning("%s : source secondaire indisponible (%s) — ESEF conservé", ticker, e)
@@ -589,6 +596,8 @@ def run_ticker(client: EdgarClient, ticker: str, esef=None, out_dir: str | None 
             "no 10-Q after the last annual report")}
     if getattr(cd, "esef_overlap", None):
         report["drill_down"]["esef_overlap"] = cd.esef_overlap
+    if getattr(cd, "esef_debt", None):
+        report["drill_down"]["esef_debt"] = cd.esef_debt
     if source.startswith(yahoo_statements.SOURCE):
         report["bloc_G_smart_money"] = {"value": "N/D", "note": "pas de dépôts d'initiés accessibles pour cette source"}
         report["drill_down"]["edgar_filings_index"] = yahoo_statements.page_url(ticker)

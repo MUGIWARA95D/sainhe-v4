@@ -111,7 +111,7 @@ with tempfile.TemporaryDirectory() as d:
     check("no empty value without its cause (made-up accounts)", [b for r in w.values() for b in no_silent_hole(r)])
     late = rivals.run(["MP"], read=made_up, out_dir=d, budget=-1)["rows"]
     check("over time: the rival is not started and says so", None if "time" in (next(r for r in late if r["ticker"] == "MP")["status_note"] or "") else "no note")
-gap = {"field": "total_debt", "status": "gap", "xbrl": 4096.0, "second_value": 3222.0, "gap_pct": 27.1}
+gap = {"field": "total_debt", "status": "gap", "fiscal_end": "2025-12-27", "xbrl": 4096.0, "second_value": 3222.0, "gap_pct": 27.1}
 r = {**made_up("MP"), "rival_checks": [gap]}
 base = report_builder.build_valuation_map([json.loads(json.dumps(r, default=str))])["rows"][0]
 row = rivals.full_row(json.loads(json.dumps(base)), json.loads(json.dumps(r, default=str)), {"name": "x", "rival_of": []})
