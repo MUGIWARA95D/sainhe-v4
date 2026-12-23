@@ -1096,7 +1096,7 @@ function buildSpecs(row, rep){
       formula: 'Median of published analyst targets, converted from the listing currency to the currency of the accounts (and to one ordinary share for ADRs).\nShown as external context only: not a SAINHE estimate.',
       inputs: C.available ? [{l: 'Analysts', v: num(C.n_analysts)}, {l: 'Range', v: money(C.target_low, cur) + ' – ' + money(C.target_high, cur)},
                              {l: 'Dispersion (high − low) / median', v: pct(C.dispersion, 0)}] : [],
-      note: 'Source: Yahoo Finance consensus. Sell-side targets are structurally optimistic and lag the price — treat as sentiment, not truth. ' + (C.warning_few_analysts ? 'Few analysts: low reliability.' : '')}
+      note: 'Source: Yahoo Finance consensus. Sell-side targets are structurally optimistic and lag the price: they are opinions, not measurements. ' + (C.warning_few_analysts ? 'Few analysts: low reliability.' : '')}
   };
 }
 function factHTML(fc){
@@ -1355,7 +1355,7 @@ function valuationBar(row, rep){
     '<div class="sa-ff-grid" aria-hidden="true">' +
       '<div class="sa-ff-lbl sa-ff-hd"></div>' + track(label(x(P), 'Market price ' + moneyOf(P, cur), ' price')) +
       shown.map(rowHTML).join('') +
-      '<div class="sa-ff-lbl"><span class="sa-ff-you-n">Your view</span><span>from the simulator below, live</span></div>' +
+      '<div class="sa-ff-lbl"><span class="sa-ff-you-n" id="sa-ff-you-n">Your view</span><span>from the simulator below, live</span></div>' +
       track('<span class="sa-ff-dot you" id="sa-ff-you" style="left:' + x(P).toFixed(1) + '%"></span><span class="sa-ff-v you" id="sa-ff-you-v" style="left:' + x(P).toFixed(1) + '%">—</span>') +
       '<div class="sa-ff-lbl"></div><div class="sa-ff-axis">' + ticks.map(t => '<span style="left:' + x(t).toFixed(1) + '%">' + esc(num(t, step < 1 ? 1 : 0)) + '</span>').join('') + '</div>' +
     '</div>' +
@@ -1363,10 +1363,11 @@ function valuationBar(row, rep){
       '<span><i class="price"></i>market price</span><span><i class="you"></i>your view</span><span>a bar around a dot is its range</span>' +
       '<span>per share, in ' + esc(cur) + (cur === acc ? ', the currency of the accounts' : ', converted from ' + esc(acc) + ', the currency of the accounts') + '</span></p>' +
     (note ? '<p class="sa-note">' + note + '</p>' : '') +
-    (C.available ? '<p class="sa-note sa-caveat">Analyst targets: sell-side targets are structurally optimistic and lag the price — treat as sentiment, not truth.</p>' : '') + '</div>';
+    (C.available ? '<p class="sa-note sa-caveat">Analyst targets: sell-side targets are structurally optimistic and lag the price: they are opinions, not measurements.</p>' : '') + '</div>';
 }
 /* the simulator's value at the reader's inputs, on the same scale (clamped at the edges, with an arrow) */
-function ffYou(val){
+function ffYou(val, name){
+  const n = $('#sa-ff-you-n'); if(n) n.textContent = name || 'Your view';
   const d = $('#sa-ff-you'), t = $('#sa-ff-you-v'); if(!d || !t || !ff) return;
   if(!isNum(val)){ t.textContent = 'N/D'; return; }
   val *= ff.k;
@@ -1571,7 +1572,8 @@ function updateSim(rescale){
   const imp1 = simImplied(S, fcf, w), impF = fadeImplied(S, sim.gT, sim.N, w, fcf), imp = sim.mode === 'fade' ? impF : imp1;
   const val = curValue(sim.g), gap = isNum(imp) ? sim.g - imp : null;
   const capped = isNum(imp) && imp > gmax && sim.g === gmax;   // the price asks for more than the slider can show: that is not the reader's opinion
-  ffYou(val);
+  const untouched = capped && Math.abs(sim.w - S.wacc) < 0.0005;   // nothing has been chosen yet: no « view » to state
+  ffYou(val, untouched ? 'Slider at its highest rate' : '');
   const big_ = (l, v, sub, id) => '<div><div class="sa-big-l">' + l + '</div><div class="sa-big"' + (id ? ' id="' + id + '"' : '') + '>' + v + '</div><div class="sa-tile-s">' + sub + '</div></div>';
   const basisTxt = {last: 'FY ' + (S.fy || 'N/D') + ' FCF', ttm: 'FCF of the four quarters to ' + ((S.ttm || {}).period_end || 'N/D'), med: S.n5 + '-year median FCF'}[sim.basis];
   $('#sim-out').innerHTML =
@@ -1604,9 +1606,12 @@ function updateSim(rescale){
   $('#sim-pins-nd').textContent = nd.length ? 'Not on the slider: ' + nd.join(' · ') + '. Nothing is estimated in their place.' : '';
   // your view
   const vEl = $('#sim-view'), here = atPrice();
-  try{ if(here) sessionStorage.removeItem(viewKey(selected)); else sessionStorage.setItem(viewKey(selected), viewString()); }catch(e){}
+  try{ if(here || untouched) sessionStorage.removeItem(viewKey(selected)); else sessionStorage.setItem(viewKey(selected), viewString()); }catch(e){}
   vEl.innerHTML = here
     ? '<p class="sa-note">At the price-implied rate the value equals the price by construction. <strong>Move a slider, or pick an anchor above, to state your view</strong> — the gap with the market appears here.</p>'
+    : untouched
+    ? '<p class="sa-view-l"><strong>At the slider’s highest rate:</strong> ' + H(money(val, cur)) + ' per share · ' + H(isNum(val) ? pctS(val / S.price - 1, 0) : 'N/D') + ' vs price (' + esc(S.priceDate || S.asOf || 'N/D') + ')</p>' +
+      '<p class="sa-note">The price requires ' + esc(pct(imp)) + ' a year: more than this slider can show, because it stops one point below the cost of capital. <strong>Move a slider, or pick an anchor above, to state your view.</strong></p>'
     : '<p class="sa-view-l"><strong>Your view:</strong> ' + H(money(val, cur)) + ' per share · ' + H(isNum(val) ? pctS(val / S.price - 1, 0) : 'N/D') + ' vs price (' + esc(S.priceDate || S.asOf || 'N/D') + ')' +
         (isNum(gap) ? ' <span class="sa-co">expectations gap ' + esc(pts(gap)) + ' of growth a year' + (Math.abs(sim.w - S.wacc) >= 0.0005 ? ', WACC ' + esc(pts(sim.w - S.wacc)) : '') + '</span>' : '') + '</p>' +
       '<p class="sa-note">This measures the size of the disagreement, not who is right.</p>' +
