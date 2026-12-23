@@ -58,7 +58,7 @@ M = {
  "blocking_ms":       ("pages",    3, 200, "Longest time the page does not answer, milliseconds"),
  "ghost_debt":        ("method",   5, 0, "Companies with no debt in the cost of capital although they pay interest"),
  "avoidable_proxy":   ("method",   5, 0, "Stand-in rates used although the currency's own rate is published"),
- "range_outside":     ("method",   4, 0, "Published value ranges that do not hold their own central value"),
+ "range_outside":     ("method",   4, 0, "Values published as a low and a high instead of one figure or none"),
  "growth_at_wacc":    ("method",   3, 0, "Implied growth within one point of the cost of capital, not flagged"),
  "advice_tone":       ("method",   4, 0, "Words telling the reader what to buy or sell"),
  "dead_links":        ("http",     4, 0, "Links that lead nowhere"),
@@ -121,7 +121,7 @@ def facts():
     F = [f for g in ("indicators", "rates", "fx", "indices") for f in mk[g]]
     none = [f for f in F if f["value"] is None]
     put("empty_values", [f"{f['id']}: {f.get('source')}" for f in none] + [f"{r['ticker']} {k}" for r in vm["rows"] for k in ("implied_growth", "sgr", "epv_vs_price_pct", "wacc") if r.get(k) in (None, "N/D")])
-    put("empty_no_reason", [f"{f['id']}: {f.get('source')}" for f in none if not re.search(r"N/D|no free|not |since|unavail|refus", f"{f.get('source')} {f.get('note', '')} {f.get('reason', '')}", re.I)])
+    put("empty_no_reason", [f"{f['id']}: {f.get('source')}" for f in none if len(str(f.get("note") or "").split()) < 5])   # a sentence of its own, not a word found in the name of the source
     put("late_prices", [f"{r['ticker']} {r['close']['as_of']}" for r in wa["rows"] if r["ticker"] != "GAZP" and old(r["close"]["as_of"]) > 4])
     def rhythm(f):
         s = f.get("source", "").lower()
@@ -173,7 +173,7 @@ def calc():
 
 
 def engine():
-    T = [("sainhe_backend", "tests/test_pipeline.py"), ("sainhe_backend", "tests/test_crisis_fx.py"), (".", "tests/test_fetch_prices.py"), (".", "tests/test_workflow_queue.py"), (".", "tests/test_audit_values.py"), (".", "tests/test_measures_checks.py"), (".", "tests_front/test_measures.mjs")]
+    T = [("sainhe_backend", "tests/test_pipeline.py"), ("sainhe_backend", "tests/test_crisis_fx.py"), (".", "tests/test_fetch_prices.py"), (".", "tests/test_workflow_queue.py"), (".", "tests/test_audit_values.py"), (".", "tests/test_measures_checks.py"), (".", "tests/test_missing_reasons.py"), (".", "tests/test_macro_official.py"), (".", "tests_front/test_measures.mjs")]
     with ThreadPoolExecutor(3) as ex: put("engine_failures", [f for (d, f), (c, _) in zip(T, ex.map(lambda t: cmd(NODE if t[1].endswith(".mjs") else sys.executable, t[1], cwd=ROOT / t[0]), T)) if c])
 
 
@@ -230,7 +230,7 @@ def method():
         for t, r in zip([x["ticker"] for x in vm["rows"]], ex.map(lambda t: J(f"/data/stock/{t}_report.json"), [x["ticker"] for x in vm["rows"]])): R[t] = r
     put("ghost_debt", [x for t, r in R.items() for x in ghost_debt(t, r)]); put("avoidable_proxy", [x for t, r in R.items() for x in avoidable_proxy(t, r, S)])
     put("range_outside", [x for t, r in R.items() for x in range_outside(t, r)]); put("growth_at_wacc", [x for t, r in R.items() for x in growth_at_wacc(t, r)])
-    put("advice_tone", [x for p in ("/", "/stock-analysis", "/learn", "/contact") for x in advice(p, get(A.pages + p).text)])
+    put("advice_tone", [x for p in ("/", "/stock-analysis", "/learn", "/contact", "/data/decks.json") for x in advice(p, get(A.pages + p).text)])
 
 
 GROUPS["method"] = method

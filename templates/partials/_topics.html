@@ -41,6 +41,8 @@
 
   guides.forEach(w => {
     const bs = btns(w), deck = el("div", "tp-deck"); deck.setAttribute("data-no-swipe", "");
+    /* a card reached with the keyboard comes whole into the row (its button alone was in view: the browser did not scroll) */
+    deck.addEventListener("focusin", e => { if(e.target.matches(":focus-visible")) e.target.closest(".tp-card").scrollIntoView({block: "nearest", inline: "nearest"}); });
     bs.forEach((b, i) => {
       const p = panel(b), n = p.querySelectorAll(".lrn-panel-row,.lrn-ci-callout").length, c = el("article", "tp-card"), h = el("h3"), o = el("button", null, name(b));
       c.dataset.tab = b.dataset.tab; o.type = "button"; o.addEventListener("click", () => go(w, b)); h.append(o);

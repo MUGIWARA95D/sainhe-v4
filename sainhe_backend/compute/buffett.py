@@ -26,28 +26,29 @@ def retained_earnings_dollar_test(cd: CompanyData, price_history: dict[int, floa
     years = cd.years("net_income")
     w = config.RETAINED_EARNINGS_TEST_WINDOW
     if len(years) < w + 1:
-        return {"ratio": None, "note": f"moins de {w+1} ans de données"}
+        return {"ratio": None, "note": f"Needs {w + 1} fiscal years of net income: the accounts read give {len(years)}."}
     y_end, y_start = years[-1], years[-1 - w]
     retained = 0.0
     for y in years[-w:]:
         ni = cd.value("net_income", y)
         div = cd.value("dividends_paid", y) or 0.0
         if ni is None:
-            return {"ratio": None, "note": f"NI manquant {y}"}
+            return {"ratio": None, "note": f"Net income is absent from the accounts of fiscal year {y}."}
         retained += ni - div
     if not price_history or y_end not in price_history or y_start not in price_history:
-        return {"ratio": None, "note": "prix historiques indisponibles (brancher yfinance)",
+        return {"ratio": None, "note": f"No year-end share price for {y_start} or {y_end}: the change in market value cannot be measured.",
                 "retained_5y": retained}
     sh = shares_history or {}
     sh_end = sh.get(y_end) or cd.value("shares_diluted", y_end)
     sh_start = sh.get(y_start) or cd.value("shares_diluted", y_start)
     if None in (sh_end, sh_start):
-        return {"ratio": None, "note": "shares manquants", "retained_5y": retained}
+        return {"ratio": None, "note": f"The diluted share count of {y_start} or {y_end} is absent from the accounts.", "retained_5y": retained}
     delta_mcap = price_history[y_end] * sh_end - price_history[y_start] * sh_start
     ratio = delta_mcap / retained if retained > 0 else None
     return {"ratio": ratio, "retained_5y": retained, "delta_mcap": delta_mcap,
             "passes": (ratio is not None and ratio > config.RETAINED_EARNINGS_TEST_MIN),
-            "window": (y_start, y_end)}
+            "window": (y_start, y_end),
+            **({} if ratio is not None else {"note": f"Net income kept in the company from {y_start} to {y_end} is zero or negative: there is nothing to divide by."})}
 
 
 def lt_debt_payback(cd: CompanyData) -> dict:

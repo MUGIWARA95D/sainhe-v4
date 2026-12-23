@@ -306,8 +306,6 @@ RETAINED_EARNINGS_TEST_MIN = 1.0
 
 # ---------------------------------------------------------------- Valorisation
 WACC_SENSITIVITY_BPS = 0.01
-FCF_CONFIDENCE_PCTL = (25, 75)
-FCF_MIN_YEARS_FOR_PCTL = 4
 RE_HORIZON_YEARS = 5
 TERMINAL_G_KE_GAP = 0.02     # croissance perpétuelle ≤ min(Rf, ke − 2 pts) (voir valuation.terminal_g_cap)
 SENSITIVITY_NOPAT_PCTL = (10, 25, 50, 75, 90)

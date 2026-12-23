@@ -15,7 +15,7 @@ import config
 def consensus(yf_info: dict | None) -> dict:
     """yf_info = yfinance.Ticker(t).info (passé par l'appelant pour rester testable offline)."""
     if not yf_info:
-        return {"available": False, "note": "yfinance indisponible"}
+        return {"available": False, "note": "Yahoo Finance gave no answer for this company."}
     n = yf_info.get("numberOfAnalystOpinions")
     out = {
         "available": True,
@@ -90,7 +90,7 @@ def insider_activity(submissions_json: dict, lookback_days: int = 180) -> dict:
     hits = [{"form": f, "date": d} for f, d in zip(forms, dates)
             if f in ("3", "4", "5") and d >= cutoff]
     return {"n_insider_filings_6m": len(hits), "recent": hits[:20],
-            "note": "détail buy/sell = Phase 6 (parsing Form 4 XML)"}
+            "note": "Number and dates of the filings only: what was bought or sold is not read from the forms."}
 
 
 # ------------------------------------------------------------------ Macro context

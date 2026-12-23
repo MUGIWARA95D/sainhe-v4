@@ -23,7 +23,7 @@ def altman_z(cd: CompanyData, market_cap: float | None, fy: int | None = None) -
     wc = ca - cl
     mve = market_cap
     if mve is None:
-        return {"z": None, "zone": "N/D", "note": "market cap manquante (yfinance)"}
+        return {"z": None, "zone": "N/D", "note": "The market value of the company is absent: no share price or share count."}
     z = 1.2 * wc / ta + 1.4 * re / ta + 3.3 * ebit / ta + 0.6 * mve / tl + 1.0 * rev / ta
     zone = ("distress" if z < config.ALTMAN_DISTRESS
             else "safe" if z > config.ALTMAN_SAFE else "grey")

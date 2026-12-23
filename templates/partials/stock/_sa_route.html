@@ -36,9 +36,9 @@
   const root = document.getElementById("rt"), $ = s => root.querySelector(s), sel = $("select"), box = $("#rs"), {esc, pc, REG, START} = SainheCards;
   /* the site's own words for the four steps (roadmap of the Contact page) */
   const STOPS = [
-    ["Macro check", "Is the macro environment favorable? VIX regime, ERP, yield curve, global liquidity."],
+    ["Macro check", "What do the macro readings show? VIX regime, ERP, yield curve, global liquidity."],
     ["Sector health", "Is the sector in a growth or rotation phase? Relative strength, valuation vs peers."],
-    ["Volume validation", "Is there institutional buying confirmation? OBV trend, RVOL, MFI signal."],
+    ["Volume validation", "Does volume confirm the price move? OBV trend, RVOL, MFI signal."],
     ["SEC analysis", "What does the actual filing say? Revenue quality, debt structure, guidance vs reality."]];
   const MACRO = ["m:vix", "m:erp", "m:yield_curve_10y_3m", "m:global_cb_trend"], FIRST = "NVDA";
   const desk = () => SainheCards.read() || START, cap = v => v && v !== "na" ? v[0].toUpperCase() + v.slice(1) : "N/D";

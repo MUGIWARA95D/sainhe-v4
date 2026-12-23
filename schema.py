@@ -23,7 +23,7 @@ MACRO_METRICS = [
     {"key": "vix",                "path": ("vix", "valeur"),          "unit": "index",
      "thresholds": {"complacency": 15, "normal": 20, "panic": 30}},
     {"key": "erp",                "path": ("erp", "valeur"), "read_path": ("erp", "pe_read_at"), "unit": "ratio",
-     "thresholds": {"expensive": 0.01, "attractive": 0.02}},
+     "thresholds": {"lower_mark": 0.01, "upper_mark": 0.02}},
     {"key": "yield_curve_10y_3m", "path": ("yield_curve", "valeur"),  "unit": "pct_points",
      "thresholds": {"full_inversion": -0.5, "flat": 0.0, "steep": 1.0}},
     {"key": "us_10y",             "path": ("yield_curve", "us10y"),   "unit": "pct",  "thresholds": None},
@@ -73,7 +73,7 @@ MACRO_METRICS = [
      "thresholds": {"mean": 17, "elevated": 25, "extreme": 34}},
     {"key": "pe_eu", "path": ("liq", "pe_eu"), "unit": "ratio", "thresholds": None},
     {"key": "pe_jp", "path": ("liq", "pe_jp"), "unit": "ratio", "thresholds": None},
-    {"key": "pe_em", "path": ("liq", "pe_em"), "unit": "ratio", "thresholds": None},
+    {"key": "pe_em", "path": ("liq", "pe_em"), "date_path": ("liq", "pe_em_date"), "unit": "ratio", "thresholds": None},
     {"key": "pe_cn", "path": ("liq", "pe_cn"), "unit": "ratio", "thresholds": None},
 
     # Real economy & cross-asset

@@ -7,19 +7,15 @@
     "prix": 7.76,
     "EPV": {
       "value": "N/D",
-      "note": "N/D — comptes antérieurs à une opération sur titres (spin-off)"
-    },
-    "EPV_confidence_range": {
-      "value": "N/D",
-      "note": "N/D — comptes antérieurs à une opération sur titres (spin-off)"
+      "note": "The last annual report describes the company before its spin-off, today's price the company after it: the two cannot be compared. The value comes back with the first annual report filed after the spin-off."
     },
     "EPV_wacc_sensitivity": {
       "value": "N/D",
-      "note": "N/D — comptes antérieurs à une opération sur titres (spin-off)"
+      "note": "The last annual report describes the company before its spin-off, today's price the company after it: the two cannot be compared. The value comes back with the first annual report filed after the spin-off."
     },
     "RE_valuation": {
       "value": "N/D",
-      "note": "N/D — comptes antérieurs à une opération sur titres (spin-off)"
+      "note": "The last annual report describes the company before its spin-off, today's price the company after it: the two cannot be compared. The value comes back with the first annual report filed after the spin-off."
     },
     "consensus": {
       "available": true,
@@ -33,11 +29,11 @@
     },
     "reverse_dcf": {
       "value": "N/D",
-      "note": "N/D — comptes antérieurs à une opération sur titres (spin-off)"
+      "note": "The last annual report describes the company before its spin-off, today's price the company after it: the two cannot be compared. The value comes back with the first annual report filed after the spin-off."
     },
     "SGR": {
       "value": "N/D",
-      "note": "N/D — comptes antérieurs à une opération sur titres (spin-off)"
+      "note": "The last annual report describes the company before its spin-off, today's price the company after it: the two cannot be compared. The value comes back with the first annual report filed after the spin-off."
     },
     "flag_growth_unfinanceable": "N/D"
   },
@@ -190,7 +186,7 @@
     }
   },
   "bloc_F_peers": {
-    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+    "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
     "n_insider_filings_6m": 18,
@@ -268,11 +264,11 @@
         "date": "2026-08-04"
       }
     ],
-    "note": "détail buy/sell = Phase 6 (parsing Form 4 XML)"
+    "note": "Number and dates of the filings only: what was bought or sold is not read from the forms."
   },
   "bloc_H_sensitivity": {
     "value": "N/D",
-    "note": "N/D — comptes antérieurs à une opération sur titres (spin-off)"
+    "note": "The last annual report describes the company before its spin-off, today's price the company after it: the two cannot be compared. The value comes back with the first annual report filed after the spin-off."
   },
   "bloc_I_macro": {
     "leading_indicator": {
@@ -285,7 +281,7 @@
       "non_us_pct": "N/D",
       "source": "yfinance country (HQ)",
       "country": "United States",
-      "note": "HQ US ; ventilation revenus géographiques non disponible sans parsing dimensionnel XBRL (Phase 6) — voir 10-K Item 1"
+      "note": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
     }
   },
   "drill_down": {
@@ -308,7 +304,7 @@
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 0.806847,
       "beta_raw": 0.711712,
-      "mode": "fallback all-equity (prix ou shares indisponible)",
+      "mode": "all-equity: share price or share count N/D",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
     "adjustments": {
@@ -1239,5 +1235,15 @@
     "fcf_adj": -149000000.0,
     "sbc_deducted": false,
     "revenue_growth_vs_fy": 0.014424458364461712
+  },
+  "missing_reasons": {
+    "bloc_A_verdict.flag_growth_unfinanceable": "The last annual report describes the company before its spin-off, today's price the company after it: the two cannot be compared. The value comes back with the first annual report filed after the spin-off.",
+    "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
+    "bloc_I_macro.geographic_exposure.us_pct": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "drill_down.wacc_detail.E": "The last annual report describes the company before its spin-off, today's price the company after it: the two cannot be compared. The value comes back with the first annual report filed after the spin-off.",
+    "drill_down.wacc_detail.rf_proxy_reason": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.wacc_detail.rf_inflation": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "ttm.values.sbc": "Stock-based pay is not tagged for these four quarters in the quarterly reports: nothing is deducted for it."
   }
 }

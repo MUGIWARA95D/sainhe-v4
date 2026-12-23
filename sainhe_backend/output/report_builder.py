@@ -45,7 +45,6 @@ def build_report(cd: CompanyData, price: float | None, yf_info: dict | None,
     sgr_ok = sgr_.get("status") == "ok"
     re_ = valuation.residual_earnings_static(cd, w["ke"], sgr_.get("sgr") if sgr_ok else None, rf=w["rf"])
     cons = external.consensus(yf_info)
-    conf = valuation.confidence_range(cd, w["wacc"])
     wsens = valuation.wacc_sensitivity(cd, w["wacc"])
     flags = scores.all_flags(cd, edgar_meta, mcap)
     if adj["gap_flag"]:
@@ -108,7 +107,7 @@ def build_report(cd: CompanyData, price: float | None, yf_info: dict | None,
         "fiscal_year": fy,
         "bloc_A_verdict": {
             "prix": price,
-            "EPV": epv_, "EPV_confidence_range": conf, "EPV_wacc_sensitivity": wsens,
+            "EPV": epv_, "EPV_wacc_sensitivity": wsens,
             "RE_valuation": re_,
             "consensus": cons,
             "reverse_dcf": rdcf,
@@ -143,10 +142,10 @@ def build_report(cd: CompanyData, price: float | None, yf_info: dict | None,
             "retained_earnings_test": buffett.retained_earnings_dollar_test(cd, price_history),
         },
         "bloc_F_peers": peer_block or {
-            "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"},
+            "note": "Filled in only when the whole list of companies is read together."},
         "bloc_G_smart_money": external.insider_activity(
             edgar_meta.get("_submissions_raw", {})) if "_submissions_raw" in edgar_meta else
-            {"note": "submissions non fournies"},
+            {"note": "The list of filings of this company was not read."},
         "bloc_H_sensitivity": valuation.sensitivity_matrix(cd, w["ke"], sgr_.get("sgr"), rf=w["rf"]),
         "bloc_I_macro": {
             "leading_indicator": external.macro_context(gics_sector, macro_signals,
@@ -194,6 +193,7 @@ ROW_UNITS = {
     "rdcf": {"unit": "object", "definition": "Reverse DCF inputs (ev, fcf_adj, market_cap, net_debt in the currency of the accounts), enough to recompute implied growth at any WACC."},
     "epv_inputs": {"unit": "object", "definition": "EPV inputs: nopat and net_debt (currency of the accounts) and diluted shares, enough to recompute EPV at any WACC."},
     "common_rate": {"unit": "object", "definition": "The same company with the risk-free rate of its currency replaced by the common rate (top-level common_rate): wacc, no_growth_multiple, epv_per_share, epv_vs_price_pct, implied_growth, implied_minus_sustainable_pts."},
+    "missing_reasons": {"unit": "object", "definition": "Why a field of this row is empty (N/D or null), in a sentence, by field name. Absent when nothing is missing."},
     "flags": {"unit": "list", "definition": "Warnings {id, severity}; severity info < medium < high."},
     "n_flags": {"unit": "count", "definition": "Number of flags."},
     "consensus_median": {"unit": "per_share", "definition": "Median analyst target price (external, Yahoo Finance), in the listing currency."},
