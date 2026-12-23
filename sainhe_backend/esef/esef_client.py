@@ -92,6 +92,7 @@ class EsefClient:
         self._db = sqlite3.connect(cache_path)
         self._db.execute("CREATE TABLE IF NOT EXISTS esef_cache ("
                          " key TEXT PRIMARY KEY, fetched_at REAL, payload TEXT)")
+        self._docs: dict[str, dict] = {}      # raw reports of the company being read: custom_facts() asks for the same files
 
     def _cached(self, key: str, max_age_days: float | None):
         """Payload en cache s'il est assez récent (max_age_days=None : sans expiration)."""
@@ -141,11 +142,12 @@ class EsefClient:
     def companyfacts(self, lei: str, name: str = "") -> dict:
         """Structure companyfacts (namespace ifrs-full) fusionnant tous les rapports annuels."""
         merged: dict[str, dict[str, list]] = {}
+        self._docs.clear()
         for a in self.filings(lei):
             key = f"esef_facts:{a['json_url']}"
             facts = self._cached(key, max_age_days=None)     # rapport publié = immuable
             if facts is None:
-                doc = self._fetch(API + a["json_url"], api=False)
+                doc = self._docs[a["json_url"]] = self._fetch(API + a["json_url"], api=False)
                 accn = f"ESEF|{a.get('date_added', '')}|{a.get('viewer_url', '')}"
                 facts = convert_xbrl_json(doc, accn)
                 # On ne garde que la version convertie (≈ 50 Ko au lieu de ≈ 4 Mo)
@@ -164,7 +166,7 @@ class EsefClient:
             key = f"esef_custom:{a['json_url']}:{'|'.join(sorted(wanted))}"
             facts = self._cached(key, max_age_days=None)
             if facts is None:
-                doc = self._fetch(API + a["json_url"], api=False)
+                doc = self._docs.get(a["json_url"]) or self._fetch(API + a["json_url"], api=False)
                 facts = custom_facts_from_doc(doc, wanted, f"ESEF|{a.get('date_added', '')}|{a.get('viewer_url', '')}")
                 self._store(key, facts)
             for concept, by_end in facts.items():
@@ -173,18 +175,19 @@ class EsefClient:
 
 
 def custom_facts_from_doc(doc: dict, concepts: set[str], accn: str) -> dict[str, dict[str, list]]:
-    """Faits d'éléments propres à la société (hors ifrs-full), sans dimension, sur un exercice entier :
-    {concept: {fin: [valeur, unité, accn]}}."""
+    """Faits d'éléments propres à la société (hors ifrs-full), sans dimension, sur un exercice entier ou à une
+    date (postes du bilan : dettes de Rolls-Royce) : {concept: {fin: [valeur, unité, accn]}}."""
     out: dict[str, dict[str, list]] = {}
     for fact in doc.get("facts", {}).values():
         dims = fact.get("dimensions", {})
         concept, period = dims.get("concept", ""), dims.get("period", "")
-        if concept not in concepts or set(dims) - _KEEP_DIMS or "/" not in period:
+        if concept not in concepts or set(dims) - _KEEP_DIMS or not period:
             continue
-        start_s, end_s = period.split("/")
-        days = (dt.date.fromisoformat(end_s[:10]) - dt.date.fromisoformat(start_s[:10])).days
-        if not 350 <= days <= 380:          # exercice entier seulement (pas de semestre)
-            continue
+        end_s = period.split("/")[-1]
+        if "/" in period:
+            days = (dt.date.fromisoformat(end_s[:10]) - dt.date.fromisoformat(period[:10])).days
+            if not 350 <= days <= 380:          # exercice entier seulement (pas de semestre)
+                continue
         try:
             val = float(fact.get("value"))
         except (TypeError, ValueError):

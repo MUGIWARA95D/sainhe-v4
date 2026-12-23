@@ -307,7 +307,7 @@ def parse_companyfacts(
             for y, dp in _extract_series(node, allowed, tag, currency).items():
                 merged.setdefault(y, dp)
         # Déposants IFRS (20-F à la SEC, ESEF en Europe) : compléter avec ifrs-full
-        if ifrs and allowed & {"20-F", "ESEF"}:
+        if ifrs and allowed & {"20-F", "40-F", "ESEF"}:
             for tag in IFRS_TAG_MAP.get(internal_name, []):
                 node = ifrs.get(tag)
                 if not node:
@@ -318,9 +318,22 @@ def parse_companyfacts(
             cd.series[internal_name] = merged
     _compose_debt(cd)
     _compose_da(cd)
+    _add_own_lines(cd, gaap, allowed, currency)
     _derive_ebit(cd)
     _derive_shares_and_liabilities(cd)
     return cd
+
+
+def _add_own_lines(cd: "CompanyData", gaap: dict, allowed: frozenset[str], currency: str) -> None:
+    """Direct rivals: total not tagged as such, but given by lines of the statement that add up (config.RIVAL_LINES). AMD's cash flow
+    has two lines of depreciation and amortisation (750 + 2,254 M$ in 2025); the notes used otherwise round one of them (2,300)."""
+    import config
+    for name, tags in getattr(config, "RIVAL_LINES", {}).get(cd.ticker, {}).items():
+        parts = [_extract_series(gaap.get(t) or {}, allowed, t, currency) for t in tags]
+        for y in set.intersection(*(set(p) for p in parts)):
+            ref = parts[0][y]
+            cd.series.setdefault(name, {})[y] = DataPoint(value=sum(p[y].value for p in parts), fy=y, end=ref.end, accn=ref.accn,
+                                                          form=ref.form, tag="+".join(tags), unit=ref.unit)
 
 
 def _derive_shares_and_liabilities(cd: "CompanyData") -> None:
@@ -377,6 +390,7 @@ def _compose_debt(cd: "CompanyData") -> None:
     Avant ce correctif : un seul tag par année → la dette d'Apple ignorait ses 2,0 G$ de
     commercial paper (dette nette 43,265 G$ au lieu de 45,262 G$).
     """
+    import config
     s = cd.series
     comp = {k: s.pop(k, {}) for k in ("_debt_current", "_st_borrowings", "_commercial_paper",
                                        "_other_st_borrowings", "_ltd_current", "_borrowings_total")}
@@ -391,7 +405,11 @@ def _compose_debt(cd: "CompanyData") -> None:
             parts.append(comp["_st_borrowings"][y])
         else:
             parts += [comp[k][y] for k in ("_commercial_paper", "_other_st_borrowings") if y in comp[k]]
-        if y in comp["_ltd_current"]:
+        # A rival whose « short-term debt » line and « current part of long-term debt » note are one amount under two tags (AMD 2025:
+        # 874 M$ each, 3,222 M$ of debt in all): counted once. The companies of the coverage keep the reading they were checked with.
+        same = bool(parts) and cd.ticker in config.RIVAL_TICKERS and y in comp["_ltd_current"] \
+            and comp["_ltd_current"][y].value == parts[0].value
+        if y in comp["_ltd_current"] and not same:
             parts.append(comp["_ltd_current"][y])
         if parts:
             ref = parts[0]

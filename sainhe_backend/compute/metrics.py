@@ -63,6 +63,8 @@ def _debt_component(cd: CompanyData, name: str, fy: int | None):
       propre à la société (ex. DE `de:` non exposé par l'API SEC). Avant : traité comme 0
       → dette nette sous-estimée sans avertissement.
     """
+    if name in getattr(cd, "unread_debt", ()):      # direct rivals (pipeline._unread_debt): not found is not « none »
+        return None
     if not cd.series.get(name):
         return 0.0
     return cd.value(name, fy)

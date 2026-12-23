@@ -15,6 +15,7 @@ from __future__ import annotations
 import logging
 import math
 
+import config
 from edgar.xbrl_parser import CompanyData, DataPoint
 
 log = logging.getLogger("sainhe.secondary.yahoo")
@@ -79,7 +80,9 @@ def page_url(ticker: str) -> str:
 def company_from_frames(ticker: str, frames: dict, currency: str) -> CompanyData:
     """frames = {"income"|"balance"|"cashflow": DataFrame lignes × dates de clôture}."""
     cd = CompanyData(ticker=ticker, cik=0)
+    own = getattr(config, "YAHOO_ROWS", {}).get(ticker, {})
     for name, (stmt, rows, absolute) in YF_MAP.items():
+        rows = own.get(name, rows)
         df = frames.get(stmt)
         if df is None or getattr(df, "empty", True):
             continue
