@@ -167,7 +167,7 @@ async function run(name, w, h, touch, pairs) {
   } finally { await Ch.close?.(); }
 }
 const KO = ["KO", "PEP", "PepsiCo", "soft drinks"], RACE = ["RACE", "P911.DE", "Porsche AG", "luxury sports cars"];
-await run("desktop", 1440, 900, false, [KO, ["AAPL", "005930.KS", "Samsung Electronics", "smartphones"], ["ROP.SW", "NOVN.SW", "Novartis", "pharmaceuticals"], RACE]);
-await run("phone", 390, 844, true, [KO, ["AAPL", "005930.KS", "Samsung Electronics", "smartphones"], RACE]);
+if (process.env.ONLY !== "phone") await run("desktop", 1440, 900, false, [KO, ["AAPL", "005930.KS", "Samsung Electronics", "smartphones"], ["ROP.SW", "NOVN.SW", "Novartis", "pharmaceuticals"], RACE]);
+if (process.env.ONLY !== "desktop") await run("phone", 390, 844, true, [KO, ["AAPL", "005930.KS", "Samsung Electronics", "smartphones"], RACE]);
 console.log(`rival: ${fails ? fails + " to fix" : "all good"}`);
 process.exit(fails ? 1 : 0);

@@ -1250,7 +1250,7 @@ function renderOfficial(row){
         ? '<dl class="sa-kv">' + f.map(x => kv(text(x.date), x.form, a(x.url, esc(x.what)))).join('') + '</dl>'
         : '<p class="sa-note">' + (sec ? 'Nothing filed at the SEC in the last 90 days.' : 'This company does not file at the SEC: its reports are on its own site and at its national authority.') + '</p>') + '</div>' +
       '<div class="sa-dsec" style="margin-top:16px"><h3>Held in other companies</h3>' + (h.length || n.length
-        ? '<dl class="sa-kv">' + n.map(x => kv(x.in_company, x.says, a(x.url, esc(x.by)) + ', ' + day(x.as_of))).join('') +
+        ? '<dl class="sa-kv">' + n.map(x => kv(x.in_company, '', '<span class="say">' + esc(x.says[0].toUpperCase() + x.says.slice(1)) + '</span><br>' + a(x.url, esc(x.by)) + ', ' + day(x.as_of))).join('') +
           h.map(x => kv(x.kind[0].toUpperCase() + x.kind.slice(1), big(x.amount_usd, 'USD'), a(x.url, 'its ' + esc(x.form)) + ', on ' + day(x.as_of))).join('') + '</dl>'
         : '<p class="sa-note">' + (sec ? 'No such amount in its latest report filed at the SEC.' : 'Not read: SAINHE reads these amounts in the accounts filed at the SEC only.') + '</p>') + '</div>' +
       '<p class="sa-note" style="margin-top:12px">Read on ' + day(F.read_on) + '.</p>';

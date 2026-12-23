@@ -55,7 +55,7 @@ async function run(name, w, h, touch) {
     ok(errs.length === 0, "no script error", errs.join(" | "));
   } finally { Ch.close?.(); }
 }
-await run("desktop", 1440, 900, false);
-await run("phone", 390, 844, true);
+if (process.env.ONLY !== "phone") await run("desktop", 1440, 900, false);
+if (process.env.ONLY !== "desktop") await run("phone", 390, 844, true);
 console.log(`stock links: ${fails ? fails + " to fix" : "all good"}`);
 process.exit(fails ? 1 : 0);
