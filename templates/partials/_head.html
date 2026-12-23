@@ -62,7 +62,6 @@
   }
   </script>
 
-  <script src="/chart.umd.min.js"></script>
   <style>{% raw %}
 /* ═══════════════════ DESIGN TOKENS ═══════════════════ */
 :root {
@@ -1046,7 +1045,7 @@ code,pre,kbd{font-variant-numeric:slashed-zero}
   window.addEventListener('storage', function(e){ if(e.key === 'sainhe_currency' && e.newValue) _sainheSetCurrency(e.newValue, true); });   /* another tab */
   </script>
 
-  <!-- miniChart — shared sparkline helper (used by box_02, box_03, box_06) -->
+  <!-- miniChart — shared sparkline helper (used by box_02, box_04, box_06). Chart.js itself is called inside <main> by the two pages that draw charts -->
   <script>
   function miniChart(cv, data, color, fill){
     if(!cv || !data || !data.length) return null;

@@ -46,7 +46,8 @@
   {% include "partials/stock/_sa_style.html" %}
   {% include "partials/stock/_sa_route.html" %}
   {% include "partials/stock/_sa_sections.html" %}
-  {# scripts inside <main>: the swipe engine swaps <main> and re-runs only what it contains #}
+  {# scripts inside <main>: the swipe engine swaps <main> and re-runs only what it contains. The chart library first: the page script needs it #}
+  <script src="/chart.umd.min.js"></script>
   {% include "partials/stock/_sa_calc.html" %}{% include "partials/stock/_sa_js.html" %}
   <script>
   /* header anchors: highlight the section in view (each whole band is watched, like Learn) */

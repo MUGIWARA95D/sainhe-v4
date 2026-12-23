@@ -44,13 +44,14 @@ async function size([name, w, h]) {
     ok(`${name} ${p}: no error`, !t.said.length, t.said); await t.close(); }));
   const same = (r, p) => r.path === p && r.n === direct[p].n && r.seen === direct[p].seen && !r.blank.length;
   const trip = async (label, from, rest, steps) => { const t = await tab(w, h); await t.open(from); await sleep(rest); const out = [];
-    for (const [how, arg, p] of steps) { if (how === "back") { await t.js("history.back()"); await sleep(300); } else await t[how](arg); const there = await t.arrive(p), r = await t.charts(); if (!there || !same(r, p)) out.push([how, p, r, direct[p]]); }
+    for (const [how, arg, p] of steps) { let to = p; if (how === "back") { await t.js("history.back()"); await sleep(400); to = await t.js("return location.pathname"); } else await t[how](arg);      // the site keeps three steps at most: back leads where the address says
+      const there = await t.arrive(to), r = await t.charts(); if (!there || !same(r, to)) out.push([how, to, r, direct[to]]); }
     ok(`${name}, ${label}: every chart drawn at each stop`, !out.length, out); ok(`${name}, ${label}: no error`, !t.said.length, t.said); await t.close(); };
   await Promise.all([
-    trip("from Contact, back to Home, forward again, then the back button", "/contact", 2600, [["swipe", -1, "/learn"], ["swipe", -1, "/stock-analysis"], ["swipe", -1, "/"], ["swipe", 1, "/stock-analysis"], ["swipe", 1, "/learn"], ["swipe", 1, "/contact"], ["back", 0, "/learn"], ["back", 0, "/"]].slice(0, 7)),
-    trip("from Contact by the link to Home, at once", "/contact", 0, [["link", "/", "/"], ["back", 0, "/contact"], ["link", "/stock-analysis", "/stock-analysis"]]),
-    trip("from Contact by the link to Stock Analysis, at once", "/contact", 0, [["link", "/stock-analysis", "/stock-analysis"], ["link", "/", "/"], ["back", 0, "/stock-analysis"]]),
-    trip("from Learn by swipe, at once", "/learn", 0, [["swipe", -1, "/stock-analysis"], ["back", 0, "/learn"], ["link", "/", "/"]])]);
+    trip("from Contact, back to Home, forward again, then the back button", "/contact", 2600, [["swipe", -1, "/learn"], ["swipe", -1, "/stock-analysis"], ["swipe", -1, "/"], ["swipe", 1, "/stock-analysis"], ["swipe", 1, "/learn"], ["swipe", 1, "/contact"], ["back"], ["back"]]),
+    trip("from Contact by the link to Home, at once", "/contact", 0, [["link", "/", "/"], ["back"], ["link", "/stock-analysis", "/stock-analysis"]]),
+    trip("from Contact by the link to Stock Analysis, at once", "/contact", 0, [["link", "/stock-analysis", "/stock-analysis"], ["link", "/", "/"], ["back"]]),
+    trip("from Learn by swipe, at once", "/learn", 0, [["swipe", -1, "/stock-analysis"], ["back"], ["link", "/", "/"]])]);
 }
 try { for (const z of [["computer", 1440, 900], ["phone", 390, 844]]) await size(z); } finally { await C.close(); }
 console.log(bad ? `chart library: ${bad} failed` : "chart library: all passed"); process.exit(bad ? 1 : 0);

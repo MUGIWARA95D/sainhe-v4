@@ -70,7 +70,7 @@
         if (metaEl) { try { meta = JSON.parse(metaEl.textContent); } catch(e) {} }
         cache[index] = { dom: main, meta: meta };
         /* its scripts too: they used to come inside the page. D3 waits for the page to be opened, as before. */
-        if (main) codeOf(main).forEach(function(s) { if (s.src && !isD3(s.src)) load(s.src); });
+        if (main) codeOf(main).forEach(function(s) { if (s.src && !isD3(s.src) && !isHere(s.src)) load(s.src); });
         return cache[index];
       })
       .catch(function() { return null; });
@@ -131,6 +131,9 @@
     });
   }
   function isD3(src) { return /\/d3\.v7\.min\.js$/.test(src); }      /* the whole name: a file named by its hash may contain "d3" */
+  /* a library stays from page to page: it runs once. Chart.js is called by Dashboard and Stock Analysis only (23 Dec 2026): from Learn or
+     Contact it comes with their scripts, and before them. */
+  function isHere(src) { return isD3(src) ? !!window.d3 : /\/chart\.umd\.min\.js$/.test(src) && !!window.Chart; }
 
   var loaded = {};      /* file → promise: in the browser's cache */
   function load(src) {
@@ -141,13 +144,13 @@
   var turn = 0;         /* number of the last swap: the scripts of a page the reader has left do not run in the next one */
   function reRunScripts(container, onDrawn) {      /* onDrawn: the page can be shown, only a library still has to come */
     var mine = ++turn, list = codeOf(container), i = 0;
-    list.forEach(function(s) { if (s.src && !(isD3(s.src) && window.d3)) load(s.src); });
+    list.forEach(function(s) { if (s.src && !isHere(s.src)) load(s.src); });
     return new Promise(function(done) {
       function next() {
         if (mine !== turn) return;
         var old = list[i++];
         if (!old) { window._sainheNames(); done(); return; }
-        if (isD3(old.src) && window.d3) { old.remove(); next(); return; }
+        if (isHere(old.src)) { old.remove(); next(); return; }
         if (isD3(old.src)) onDrawn();
         (old.src ? load(old.src) : Promise.resolve()).then(function() {
           if (mine !== turn) return;
