@@ -248,8 +248,11 @@ filing(99, ticker="CEF"); SEC["submissions:99"]["filings"]["recent"]["form"] = [
 # ---- Yahoo's accounts alone
 market("SUR.PA", cur="CNY", fin="CNY"); v = val("SUR.PA")
 ok(v["level"] == "secondary" and not near(v) and v["filing"]["url"].startswith("https://finance.yahoo.com/") and "secondary source" in V.lines(v)[0]["text"], "a company outside the SEC: the same figures, marked secondary source", near(v))
-market("ODDSUM.PA", cur="EUR", fin="EUR"); d = YAHOO["ODDSUM.PA"]["income_stmt"]; d.loc["Cost Of Revenue"] = 100; d.loc["Gross Profit"] = 250; v = val("ODDSUM.PA")
-ok(v["accounts"]["revenue"]["value"] is None and "do not add up" in v["accounts"]["revenue"]["reason"] and not none(v, "roic", "sgr", "epv_vs_price_pct"), "revenue less its cost is not the gross profit at Yahoo Finance, and nothing else to compare with: withdrawn", v)
+def no_total(t): YAHOO[t]["income_stmt"] = YAHOO[t]["income_stmt"].rename(index={"Total Revenue": "Operating Revenue"}); return YAHOO[t]["income_stmt"]      # what Yahoo Finance gives since December 2026
+market("WHOLE.PA", cur="CNY", fin="CNY"); d = no_total("WHOLE.PA"); d.loc["Cost Of Revenue"] = 300; d.loc["Gross Profit"] = 400; v = val("WHOLE.PA")
+ok(v["accounts"]["revenue"]["value"] == 700 and not near(v), "no total revenue at Yahoo Finance: its gross profit plus its cost of revenue, not the operating revenue, which is another number", v["accounts"])
+market("PART.PA", cur="CNY", fin="CNY"); no_total("PART.PA"); v = val("PART.PA")
+ok(v["accounts"]["revenue"]["value"] is None and "operating revenue" in v["accounts"]["revenue"]["reason"] and not near(v), "the operating revenue alone: not shown as the revenue, the figures do not use it", v["accounts"])
 market("TWO.PA", cur="CNY", fin="CNY"); YAHOO["TWO.PA"]["code"] = "USD"; v = val("TWO.PA"); ok(v["level"] == "none" and "CNY" in v["reason"] and "USD" in v["reason"], "two currencies given for the same accounts: nothing", v)
 market("ADR8.PA", cap=16000); v = val("ADR8.PA"); ok(not none(v, *PRICED), "a receipt of several shares outside the SEC: nothing built on the price", v["figures"])
 market("PENCE.L", cur="GBp", fin="GBP", price=2000.0); v = val("PENCE.L"); ok(not near(v), "a price in pence, accounts in pounds", near(v))

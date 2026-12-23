@@ -15,6 +15,7 @@ figure is empty and says why.
 The process is apart because the engine's « config » is not the one of the site. Nothing here writes or says the name of a company.
 """
 import contextlib
+import dataclasses
 import datetime
 import html
 import json
@@ -247,7 +248,6 @@ def raw_facts(client, cik, rep):
 
 # the same line under the other name the taxonomy allows: taken for the years without the usual one
 ALIAS = {"RevenueFromContractWithCustomerExcludingAssessedTax": "RevenueFromContractWithCustomerIncludingAssessedTax", "WeightedAverageNumberOfDilutedSharesOutstanding": "WeightedAverageNumberOfShareOutstandingBasicAndDiluted", "EarningsPerShareDiluted": "EarningsPerShareBasicAndDiluted"}
-ODD = "the lines of Yahoo Finance do not add up for that year: its revenue less its cost of revenue is not its gross profit"
 YEARLY = ("NetIncomeLoss", "ProfitLoss", "NetCashProvidedByUsedInOperatingActivities", "Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "OperatingIncomeLoss", "Revenue", "ProfitLossAttributableToOwnersOfParent", "ProfitLossBeforeTax", "CashFlowsFromUsedInOperatingActivities")
 
 
@@ -352,6 +352,9 @@ def yahoo_accounts(ticker, why):
         C.YAHOO_ROWS[ticker] = {"ebit": ["Total Operating Income As Reported"]}      # as for the rivals: the line of the company's own report
         try: cd, _ = Y.fetch(ticker, P._yf_session())
         except ValueError: raise NoAccounts("Yahoo Finance gives no accounts for it")
+        G, K, S = (cd.series.get(n) or {} for n in ("gross_profit", "cogs", "revenue"))      # since December 2026 Yahoo gives no total; the operating revenue is another number (Novo Nordisk 2025: 729 bn against 309 in the 20-F)
+        for y in S:
+            if S[y].tag == "yahoo:Operating Revenue" and y in G and y in K and K[y].tag == "yahoo:Cost Of Revenue": S[y] = dataclasses.replace(S[y], value=G[y].value + K[y].value, tag="yahoo:Gross Profit + Cost Of Revenue")
         end = cd.latest("revenue").end
         for n in [n for n, s in cd.series.items() if s[max(s)].end > end]: cd.series.pop(n)
         settle_debt(cd, ticker, end)
@@ -472,9 +475,6 @@ def figures(ticker, client, info, load, level, unit=(1.0, None), cov=None, page=
     c = next((c for c in r["rival_checks"] if str(c.get("check", "")).startswith("assets =") and str(c.get("year")) == y and c["status"] == "gap"), None)
     if c: drop(f"its assets and the sum of its liabilities and shareholders' equity are {c['gap_pct']:g}% apart: another kind of capital stands between them", "implied_growth", "roic", "sgr", "epv_vs_price_pct")
 
-    odd = level == "secondary" and any(c.get("check") == "gross profit = revenue − cost of revenue" and str(c.get("year")) == y and c["status"] == "gap" for c in r["rival_checks"])
-    if odd: drop(ODD, "roic", "sgr", "epv_vs_price_pct")      # nothing else to compare with
-
     # the cost of capital and the number of shares
     PRICED = ("implied_growth", "epv_vs_price_pct")
     bad = capital_cost(r, unit[1], again); E, fx, cap = num(wd.get("E")), num(m.get("fx_listing_to_reporting")), num(info.get("marketCap")); n = num((r["drill_down"]["three_statement_10y"].get("shares_diluted") or {}).get(y))
@@ -495,7 +495,7 @@ def figures(ticker, client, info, load, level, unit=(1.0, None), cov=None, page=
 
     st, cur = r["drill_down"]["three_statement_10y"], m["reporting_currency"]; a = row["accounts"]
     A = {k: [num(a[k]), why_.get(f"accounts.{k}")] for k in ("revenue", "net_income", "total_debt")}; A["shares_diluted"] = [n, R._why(r, ("shares_diluted",), fy, {})]
-    if odd: A["revenue"] = [None, ODD]
+    if (r["drill_down"]["source_map_per_tag"].get("revenue") or {}).get("xbrl_tag") == "yahoo:Operating Revenue": A["revenue"] = [None, "Yahoo Finance gives its operating revenue only, which is not always its whole revenue"]
     if (c := next((c for c in r["rival_checks"] if c.get("field") == "shares_diluted" and c["status"] == "gap"), None)): A["shares_diluted"] = [None, f"not shown, two sources disagree: {c['xbrl']:,.0f} in the filing and {c['second_value']:,.0f} at Yahoo Finance"]
     full = lambda x: {"value": x[0], "reason": None if x[0] is not None else x[1] or "no line for it in the accounts read", "fiscal_year": fy, "currency": cur, "filing": page["url"]}
     notes = []
