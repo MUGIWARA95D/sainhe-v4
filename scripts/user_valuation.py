@@ -546,7 +546,7 @@ def figures(ticker, client, info, load, level, unit=(1.0, None), cov=None, page=
     if not bad and level == "secondary":
         e = next((c for c in r["rival_checks"] if str(c.get("check", "")).startswith("net income") and str(c.get("year")) == y), None)
         if e and abs(e["lhs"] - e["rhs"]) > .05 * abs(e["rhs"]) + .005 * (n or 0): bad = "its net income, its earnings per share and its number of shares do not agree: one of them is in another unit"
-    silent = bool(bad) and "today" in bad                     # every reason of a silent source says « today », no other does
+    silent = bool(bad) and ("today" in bad or not (cap or unit[1]))      # every reason of a silent source says « today »; without a market value the count could not be settled
     if bad: drop(bad, "wacc", *PRICED); F["wacc"] = [None, bad]
     elif F["wacc"][0] is None: drop(f"it needs the cost of capital: {F['wacc'][1]}", *PRICED)
     for k, (lo, hi) in BOUNDS.items():
@@ -593,7 +593,10 @@ def same_company(ticker, cik, name):
         except (OSError, ValueError, StopIteration): continue
         if cik and number == cik: return t
         if name and words(short) & words(name):
-            if t not in NAMED: NAMED[t] = (yf.Ticker(t, session=P._yf_session()).info or {}).get("longName")
+            if t not in NAMED:
+                i = yf.Ticker(t, session=P._yf_session()).info or {}
+                if not i.get("quoteType"): raise Again(TOMORROW)      # silent: a second value for a company of the site is worse than waiting
+                NAMED[t] = i.get("longName")
             if NAMED[t] and NAMED[t].lower() == name.lower(): return t
     return None
 
@@ -603,7 +606,6 @@ def sister(ticker, t):
     v = site(t)
     if v:
         v["price"]["line"] = t; e = v["figures"]["epv_vs_price_pct"]; e["value"], e["reason"] = None, f"SAINHE compares it with the price of {t}, not of this line"
-        for a in v["accounts"].values(): a["reason"] = a["reason"] or None
         v["notes"].append(f"another line of a company SAINHE follows as {t}: the figures of the company, one value for all its lines")
     return v
 
@@ -621,9 +623,10 @@ def site(ticker):
         words = {"roic": R.NM_REASON["invested_capital_near_zero"] if y in row["roic_nm_years"] else why.get("roic_years_above_wacc"), "sgr": R.NM_REASON.get(row.get("sgr_nm_reason")) or why.get("sgr")}
         st = r["drill_down"]["three_statement_10y"]; at = lambda n: (st.get(n) or {}).get(y); nd = r["drill_down"]["net_debt_detail"]; D = [num(nd.get(k)) for k in ("lt_debt", "st_debt")]
         A = {"revenue": at("revenue"), "net_income": at("net_income"), "total_debt": sum(D) if None not in D else None, "shares_diluted": at("shares_diluted")}
+        if "accounts" in row: A = {k: row["accounts"].get(k) for k in ("revenue", "net_income", "total_debt")} | {"shares_diluted": None}; why.setdefault("accounts.shares_diluted", "no second source gives the number of its shares")      # a rival: what the site withholds is withheld here
         return {"level": "secondary" if sec else "filing", "label": OURS if folder.name == "stock" else LABEL, "as_of": r["as_of"], "source": m["source"].split(" — ")[0], "why_secondary": m["source"].split(" — ")[-1] if sec else None, "fiscal_year": r["fiscal_year"], "fiscal_year_end": m["fiscal_year_end"], "currency": m["reporting_currency"],
                 "filing": {"url": url}, "price": {"value": num(m["price_listing"]), "listing_currency": m["listing_currency"], "date": m["price_date"], "shares_per_unit": m["adr_ratio"]}, "figures": {k: full(x, words.get(k) or why.get(k)) for k, x in F.items()},
-                "accounts": {k: full(x, None) for k, x in A.items()}, "checked": [], "gaps": [], "inputs": {}, "notes": [] if folder.name == "stock" else ["read like the companies of the Stock Analysis page of SAINHE, as a direct rival"]}
+                "accounts": {k: full(x, why.get(f"accounts.{k}")) for k, x in A.items()}, "checked": [], "gaps": [], "inputs": {}, "notes": [] if folder.name == "stock" else ["read like the companies of the Stock Analysis page of SAINHE, as a direct rival"]}
     return None
 
 

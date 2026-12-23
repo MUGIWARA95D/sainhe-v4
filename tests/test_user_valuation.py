@@ -172,7 +172,7 @@ v = two("BOTH5", 114, LINE_ONLY, titles=(("Ordinary shares", None), ("American D
 v = two("TENFOLD", 115, LINE_ONLY, titles=(("Ordinary shares", None),)); ok(not none(v, *PRICED) and "two sources disagree" in why(v, "wacc") and "changed" not in why(v, "wacc"), "a market value ten times apart: said as it is, without inventing a cause", v["figures"]["wacc"])
 v = two("NOTES", 116, "<p>x</p>", titles=(("Ordinary Shares of 25c each", ""), ("4.875% Notes due 2028", "NOTES 28"), ("5.000% Notes due 2034", "NOTES 34")), n=1); ok(v["level"] == "filing" and "does not name" in why(v, "wacc"), "« XYZ 28 » is the symbol of a note, not of the share XYZ", v.get("reason") or v["figures"]["wacc"])
 filing(117, ticker="NOCAP"); market("NOCAP"); YAHOO["NOCAP"]["info"].pop("marketCap"); v = val("NOCAP"); ok(not near(v), "no market value at Yahoo Finance, a common stock by its title, the same shares on the cover: confirmed", near(v))
-filing(118, ticker="NOCAP4", all_shares=400); market("NOCAP4"); YAHOO["NOCAP4"]["info"].pop("marketCap"); v = val("NOCAP4"); ok(not none(v, *PRICED) and "cover" in why(v, "wacc") and "400" in why(v, "wacc"), "four times more shares on the cover: not confirmed", v["figures"]["wacc"])
+filing(118, ticker="NOCAP4", all_shares=400); market("NOCAP4"); YAHOO["NOCAP4"]["info"].pop("marketCap"); v = val("NOCAP4"); ok(not none(v, *PRICED) and "cover" in why(v, "wacc") and "400" in why(v, "wacc") and v.get("silent"), "four times more shares on the cover: not confirmed", v["figures"]["wacc"])
 filing(119, ticker="NOCAP5", titles=()); market("NOCAP5"); YAHOO["NOCAP5"]["info"].pop("marketCap"); v = val("NOCAP5"); ok(not none(v, *PRICED) and v.get("silent"), "no market value and no title on the cover: nothing built on the price", v["figures"]["wacc"])
 filing(35, "20-F", ticker="UNNAMED", titles=(("Class A ordinary shares, par value CHF 0.10 per share", ""),)); market("UNNAMED"); v = val("UNNAMED")
 ok(not near(v), "a single line on the cover, an ordinary share without its symbol: this one", near(v))
@@ -307,7 +307,9 @@ market("OLD.PA", years=(2022, 2023, 2024)); v = val("OLD.PA"); ok(v["level"] == 
 # ---- a company of the site: the figures of the site
 row = next(r for r in json.loads((ROOT / "data/stock/valuation_map.json").read_text(encoding="utf-8"))["rows"] if r["ticker"] == "KO"); v = val("KO")
 ok(num(v, "wacc") == row["wacc"] and num(v, "implied_growth") == row["implied_growth"] and num(v, "roic") == row["roic_by_year"][str(row["rdcf"]["fiscal_year"])] and v["filing"]["url"].startswith("https://www.sec.gov/"), "a company of the site shows the figures of the site", v)
-ok("not reviewed" not in json.dumps([v["label"], V.lines(v)]) and "Stock Analysis" in V.lines(v)[0]["text"], "and does not say « not reviewed » of a company that is", V.lines(v)[0]); ok("not reviewed" in V.lines(val("AMD"))[0]["text"], "a rival is read by the engine alone: it says so", V.lines(ALL["AMD"])[0])
+ok("not reviewed" not in json.dumps([v["label"], V.lines(v)]) and "Stock Analysis" in V.lines(v)[0]["text"], "and does not say « not reviewed » of a company that is", V.lines(v)[0]); RIV = json.loads((ROOT / "data/stock/rivals/rivals_map.json").read_text(encoding="utf-8"))["rows"]
+diff = [(r["ticker"], k) for r in RIV for k in ("revenue", "net_income", "total_debt") if V.site(r["ticker"])["accounts"][k]["value"] != V.num(r["accounts"][k])]; ok(not diff, "an account the site withholds for a rival is not given here", diff)
+ok("not reviewed" in V.lines(val("AMD"))[0]["text"], "a rival is read by the engine alone: it says so", V.lines(ALL["AMD"])[0])
 
 # ---- a source that does not answer today is not a figure that does not exist
 def again(t):
