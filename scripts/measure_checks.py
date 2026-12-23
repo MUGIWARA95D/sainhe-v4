@@ -18,11 +18,14 @@ def avoidable_proxy(t, r, series):
 
 
 def range_outside(t, r):
-    """A published range that does not hold its own central value, or whose low is above its high."""
-    a = r.get("bloc_A_verdict", {}); c, z = a.get("EPV", {}).get("epv_per_share"), a.get("EPV_confidence_range") or {}
-    lo, hi = z.get("low"), z.get("high")
-    if not (num(c) and num(lo) and num(hi)): return []
-    return [f"{t}: central {c:.2f} for {lo:.2f}–{hi:.2f}"] if lo > hi or not lo - 1e-6 <= c <= hi + 1e-6 else []
+    """A value published as a low and a high (owner, 23 Dec 2026: one figure or none, never a range), under any name, filled or empty.
+    The WACC sensitivity and the analysts' own targets carry other keys: they are not ranges of ours."""
+    def look(o, path):
+        if isinstance(o, list): return [x for v in o for x in look(v, path)]
+        if not isinstance(o, dict): return []
+        here = [f"{t}: {'.'.join(path)} {o['low']}–{o['high']}"] if "low" in o and "high" in o else []
+        return here + [x for k, v in o.items() for x in ([f"{t}: {k} is back"] if re.search(r"confidence_?range", k, re.I) else look(v, path + [k]))]
+    return look(r, [])
 
 
 def growth_at_wacc(t, r):

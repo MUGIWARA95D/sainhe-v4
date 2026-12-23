@@ -58,7 +58,7 @@ M = {
  "blocking_ms":       ("pages",    3, 200, "Longest time the page does not answer, milliseconds"),
  "ghost_debt":        ("method",   5, 0, "Companies with no debt in the cost of capital although they pay interest"),
  "avoidable_proxy":   ("method",   5, 0, "Stand-in rates used although the currency's own rate is published"),
- "range_outside":     ("method",   4, 0, "Published value ranges that do not hold their own central value"),
+ "range_outside":     ("method",   4, 0, "Values published as a low and a high instead of one figure or none"),
  "growth_at_wacc":    ("method",   3, 0, "Implied growth within one point of the cost of capital, not flagged"),
  "advice_tone":       ("method",   4, 0, "Words telling the reader what to buy or sell"),
  "dead_links":        ("http",     4, 0, "Links that lead nowhere"),

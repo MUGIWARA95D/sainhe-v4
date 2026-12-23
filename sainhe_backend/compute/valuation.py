@@ -1,5 +1,5 @@
 """WACC + Valorisation intrinsèque (.txt Couche 3 : WACC, EPV, Reverse DCF, SGR,
-RE Valuation statique, plage de confiance, sensibilité WACC, sensitivity matrix).
+RE Valuation statique, sensibilité WACC, sensitivity matrix).
 Aucune prédiction : seuls Reverse DCF (implied), SGR (data-driven) et plages historiques.
 """
 from __future__ import annotations
@@ -205,24 +205,7 @@ def terminal_g_cap(ke: float, rf: float | None = None) -> float:
     return max(0.0, min(rf, ke - config.TERMINAL_G_KE_GAP))
 
 
-# ------------------------------------------------------------------ Plage de confiance + sensibilité
-def confidence_range(cd: CompanyData, wacc_value: float) -> dict:
-    """EPV recalculé au FCF p25 / p75 historique 5-10Y. Fallback <4 ans : growth 0% = EPV central.
-    Implémentation : on scale l'EBIT ajusté par le ratio FCF_pctl / FCF_actuel (proxy stable)."""
-    hist = [v for v in (metrics.derive(cd, y).get("fcf_adj")
-            for y in cd.years("ocf")[-10:]) if v is not None]
-    base = epv(cd, wacc_value)
-    if len(hist) < config.FCF_MIN_YEARS_FOR_PCTL or not base["epv_per_share"]:
-        return {"low": base["epv_per_share"], "high": base["epv_per_share"],
-                "fallback": "moins de 4 ans de FCF → plage = EPV central (growth 0%)"}
-    cur = hist[-1] or 1.0
-    qs = statistics.quantiles(hist, n=4)  # [p25, p50, p75]
-    p25, p75 = qs[0], qs[2]
-    return {"low": base["epv_per_share"] * (p25 / cur) if cur else None,
-            "high": base["epv_per_share"] * (p75 / cur) if cur else None,
-            "fcf_p25": p25, "fcf_p75": p75}
-
-
+# ------------------------------------------------------------------ Sensibilité au WACC
 def wacc_sensitivity(cd: CompanyData, wacc_value: float) -> dict:
     """EPV à WACC ±100bps (.txt Sensibilité WACC)."""
     bp = config.WACC_SENSITIVITY_BPS

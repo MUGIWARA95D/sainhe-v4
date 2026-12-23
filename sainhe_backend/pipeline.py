@@ -528,7 +528,7 @@ def run_ticker(client: EdgarClient, ticker: str, esef=None) -> dict:
     if ca and not ca["integer"]:
         va = report["bloc_A_verdict"]
         note = "N/D — comptes antérieurs à une opération sur titres (spin-off)"
-        for k in ("EPV", "EPV_confidence_range", "EPV_wacc_sensitivity", "RE_valuation", "reverse_dcf", "SGR"):
+        for k in ("EPV", "EPV_wacc_sensitivity", "RE_valuation", "reverse_dcf", "SGR"):
             va[k] = {"value": "N/D", "note": note}
         va["prix"] = price
         report["bloc_H_sensitivity"] = {"value": "N/D", "note": note}

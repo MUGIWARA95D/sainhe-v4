@@ -45,7 +45,6 @@ def build_report(cd: CompanyData, price: float | None, yf_info: dict | None,
     sgr_ok = sgr_.get("status") == "ok"
     re_ = valuation.residual_earnings_static(cd, w["ke"], sgr_.get("sgr") if sgr_ok else None, rf=w["rf"])
     cons = external.consensus(yf_info)
-    conf = valuation.confidence_range(cd, w["wacc"])
     wsens = valuation.wacc_sensitivity(cd, w["wacc"])
     flags = scores.all_flags(cd, edgar_meta, mcap)
     if adj["gap_flag"]:
@@ -108,7 +107,7 @@ def build_report(cd: CompanyData, price: float | None, yf_info: dict | None,
         "fiscal_year": fy,
         "bloc_A_verdict": {
             "prix": price,
-            "EPV": epv_, "EPV_confidence_range": conf, "EPV_wacc_sensitivity": wsens,
+            "EPV": epv_, "EPV_wacc_sensitivity": wsens,
             "RE_valuation": re_,
             "consensus": cons,
             "reverse_dcf": rdcf,
