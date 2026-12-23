@@ -166,7 +166,7 @@ function factHTML(fc){
 let drawerOpener = null, drawerState = null;
 /* the open panel is one step of the history: the browser's Back closes it instead of leaving the page (full screen on a phone) */
 const drawerStep = () => !!(history.state || {}).dr;
-onWin('popstate', () => { if(!drawerStep()) shutDrawer(); });
+onWin('popstate', () => { if(!drawerStep() && $('#sa-drawer')) shutDrawer(); });   // the page may already be another one
 function openDrawer(kicker, title, html, opener){
   if(!drawerStep()) try{ history.pushState(Object.assign({}, history.state, {dr: 1}), ''); }catch(e){}
   drawerOpener = opener || document.activeElement;
