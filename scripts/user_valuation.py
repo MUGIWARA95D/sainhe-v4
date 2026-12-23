@@ -346,6 +346,19 @@ def yahoo_currency(ticker):
     return max(pts, key=lambda x: x["asOfDate"])["currencyCode"] if pts else None
 
 
+def rents_out(cd, ticker):
+    """Where Yahoo Finance gives a line of debt with the rents only, the engine added it to one without them: a number nobody publishes.
+    The whole less the rents when it gives both, the lines as they are when they make the whole, unknown otherwise."""
+    L, S = (cd.series.setdefault(n, {}) for n in ("lt_debt", "st_debt"))
+    for y in {y for s in (L, S) for y, p in s.items() if "Capital Lease" in p.tag}:
+        p = next(s[y] for s in (L, S) if y in s and "Capital Lease" in s[y].tag); b = sheet(ticker, "balance_sheet", p.end) or {}; whole, rents = b.get("Total Debt"), b.get("Capital Lease Obligations")
+        pure = S[y].value if y in S and "Capital Lease" not in S[y].tag else 0.0; lines = sum(s[y].value for s in (L, S) if y in s)
+        if None not in (whole, rents) and whole - rents - pure >= 0: L[y] = dataclasses.replace(p, value=whole - rents - pure, tag="yahoo:Total Debt less Capital Lease Obligations"); S[y] = dataclasses.replace(p, value=pure, tag="yahoo:Current Debt" if pure else L[y].tag)
+        elif whole is None or gap(lines, whole) > C.CROSS_CHECK_TOL: L.pop(y, None); S.pop(y, None)
+    for n in ("lt_debt", "st_debt"):
+        if not cd.series[n]: cd.series.pop(n)
+
+
 def yahoo_accounts(ticker, why):
     def load(client, esef, t):
         from secondary import yahoo_statements as Y
@@ -357,7 +370,7 @@ def yahoo_accounts(ticker, why):
             if S[y].tag == "yahoo:Operating Revenue" and y in G and y in K and K[y].tag == "yahoo:Cost Of Revenue": S[y] = dataclasses.replace(S[y], value=G[y].value + K[y].value, tag="yahoo:Gross Profit + Cost Of Revenue")
         end = cd.latest("revenue").end
         for n in [n for n, s in cd.series.items() if s[max(s)].end > end]: cd.series.pop(n)
-        settle_debt(cd, ticker, end)
+        rents_out(cd, ticker); settle_debt(cd, ticker, end)
         return cd, {}, f"{Y.SOURCE} — {why}"
     return load
 
@@ -497,6 +510,8 @@ def figures(ticker, client, info, load, level, unit=(1.0, None), cov=None, page=
     A = {k: [num(a[k]), why_.get(f"accounts.{k}")] for k in ("revenue", "net_income", "total_debt")}; A["shares_diluted"] = [n, R._why(r, ("shares_diluted",), fy, {})]
     if (r["drill_down"]["source_map_per_tag"].get("revenue") or {}).get("xbrl_tag") == "yahoo:Operating Revenue": A["revenue"] = [None, "Yahoo Finance gives its operating revenue only, which is not always its whole revenue"]
     if (c := next((c for c in r["rival_checks"] if c.get("field") == "shares_diluted" and c["status"] == "gap"), None)): A["shares_diluted"] = [None, f"not shown, two sources disagree: {c['xbrl']:,.0f} in the filing and {c['second_value']:,.0f} at Yahoo Finance"]
+    seen_ = [same_shares(n, x, r) for x in (cov["shares"] if cov else None, cap / num(info["currentPrice"]) if cap and num(info.get("currentPrice")) else None) if x]
+    if A["shares_diluted"][0] is not None and not any(gap(n, x) <= SHARES_TOL for x in seen_): A["shares_diluted"] = [None, f"not shown: {n:,.0f} in the accounts, {seen_[0]:,.0f} {'on the cover of the report' if cov and cov['shares'] else 'in the market value'}" if seen_ else "no second source gives the number of its shares"]
     full = lambda x: {"value": x[0], "reason": None if x[0] is not None else x[1] or "no line for it in the accounts read", "fiscal_year": fy, "currency": cur, "filing": page["url"]}
     notes = []
     if (r["bloc_A_verdict"].get("reverse_dcf") or {}).get("inputs", {}).get("fcf_basis") == "median_5y" and F["implied_growth"][0] is not None: notes.append("the free cash flow of the last year is negative: the growth is read on the middle one of the last years")

@@ -133,8 +133,11 @@ filing(21, "40-F", "CAD", 1.25, ifrs=True, ticker="MAPLE", titles=(("Common Shar
 ok(not near(v) and v["currency"] == "CAD", "a 40-F in IFRS, in Canadian dollars", near(v))
 
 # ---- the shares
-filing(30, ticker="CLASSES"); market("CLASSES", cap=5200); v = val("CLASSES")
+filing(30, ticker="CLASSES"); market("CLASSES", cap=5200, drop=("shares", "eps")); v = val("CLASSES")
 ok(not none(v, *PRICED) and "2,000" in why(v, "wacc") and "5,200" in why(v, "wacc") and not near(v, only=("roic",)), "the shares of one class only: market value 2,000 against 5,200, the return on capital stays", v["figures"])
+ok(v["accounts"]["shares_diluted"]["value"] == 100, "the cover of the report counts the same shares: the number of the accounts stays", v["accounts"])
+filing(24, ticker="AVERAGE", change={"shares": (400, 400, 400)}, all_shares=100); market("AVERAGE", drop=("shares", "eps")); v = val("AVERAGE")
+ok(v["accounts"]["shares_diluted"]["value"] is None and "400" in v["accounts"]["shares_diluted"]["reason"] and not none(v, *PRICED) and not near(v, only=("roic", "sgr")), "four times the shares of the cover and of the market: the number is not shown", v["accounts"]["shares_diluted"])
 filing(31, ticker="SPLIT"); market("SPLIT", price=5.0); YAHOO["SPLIT"]["splits"] = {pd.Timestamp("2026-06-01"): 4.0}; v = val("SPLIT")
 ok(not near(v), "a split after the report: the shares follow", near(v))
 
@@ -251,6 +254,13 @@ ok(v["level"] == "secondary" and not near(v) and v["filing"]["url"].startswith("
 def no_total(t): YAHOO[t]["income_stmt"] = YAHOO[t]["income_stmt"].rename(index={"Total Revenue": "Operating Revenue"}); return YAHOO[t]["income_stmt"]      # what Yahoo Finance gives since December 2026
 market("WHOLE.PA", cur="CNY", fin="CNY"); d = no_total("WHOLE.PA"); d.loc["Cost Of Revenue"] = 300; d.loc["Gross Profit"] = 400; v = val("WHOLE.PA")
 ok(v["accounts"]["revenue"]["value"] == 700 and not near(v), "no total revenue at Yahoo Finance: its gross profit plus its cost of revenue, not the operating revenue, which is another number", v["accounts"])
+def rents(t, total, leases, **rows):
+    market(t, cur="CNY", fin="CNY", drop=("ltd",), change={"debt": (total,) * 3}); b = YAHOO[t]["balance_sheet"]; b.loc["Long Term Debt And Capital Lease Obligation"] = 210
+    if leases: b.loc["Capital Lease Obligations"] = leases
+    return val(t)
+v = rents("RENTS.PA", 280, 80); ok(v["accounts"]["total_debt"]["value"] == 200 and not near(v), "long rents in the debt of Yahoo Finance and short ones out of it: all of them out", v["accounts"]["total_debt"])
+v = rents("RENTS2.PA", 260, None); ok(v["accounts"]["total_debt"]["value"] == 260, "rents never told apart: the whole debt, as Yahoo Finance gives it", v["accounts"]["total_debt"])
+v = rents("RENTS3.PA", 300, None); ok(v["accounts"]["total_debt"]["value"] is None and not none(v, *HAND), "the parts do not make the whole: the debt is unknown", v["accounts"]["total_debt"])
 market("PART.PA", cur="CNY", fin="CNY"); no_total("PART.PA"); v = val("PART.PA")
 ok(v["accounts"]["revenue"]["value"] is None and "operating revenue" in v["accounts"]["revenue"]["reason"] and not near(v), "the operating revenue alone: not shown as the revenue, the figures do not use it", v["accounts"])
 market("TWO.PA", cur="CNY", fin="CNY"); YAHOO["TWO.PA"]["code"] = "USD"; v = val("TWO.PA"); ok(v["level"] == "none" and "CNY" in v["reason"] and "USD" in v["reason"], "two currencies given for the same accounts: nothing", v)
