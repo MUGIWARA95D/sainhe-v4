@@ -475,8 +475,9 @@ def _fill_secondary_fields(cd, ticker: str) -> None:
                         "EBITDA − EBIT non passé) → N/D", ticker, f)
 
 
-def run_ticker(client: EdgarClient, ticker: str, esef=None, out_dir: str | None = None) -> dict:
-    cd, subs, source = _load_company(client, esef, ticker)
+def run_ticker(client: EdgarClient, ticker: str, esef=None, out_dir: str | None = None, load=None, save: bool = True) -> dict:
+    """load: another way to read the accounts, same answer as _load_company; save=False: nothing on disk (scripts/user_valuation.py)."""
+    cd, subs, source = (load or _load_company)(client, esef, ticker)
     _fill_secondary_fields(cd, ticker)
     cd.unread_debt = _unread_debt(cd, ticker)
     meta = metadata_flags(subs)
@@ -606,6 +607,8 @@ def run_ticker(client: EdgarClient, ticker: str, esef=None, out_dir: str | None 
                                         "note": "Insider filings (Forms 3, 4 and 5) exist only at the US regulator, where this company does not file its accounts."}
         report["drill_down"]["edgar_filings_index"] = (
             f"https://filings.xbrl.org/api/entities/{config.ALL_ESEF_ENTITIES[ticker]}/filings")
+    if not save:
+        return report
     out_dir = out_dir or OUT_DIR
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, f"{ticker}_report.json")

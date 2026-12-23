@@ -9,6 +9,7 @@ says « 3 of 12: ready », never which ticker.
 
 States: ready · na with the reason (unknown to Yahoo, no recent price) · pending again when the source did not answer.
 Formulas: those of the Portfolio Lab (templates/partials/stock/_sa_calc.html), in the currency of the listing.
+The valuation (user_valuation.py) needs EDGAR_CONTACT_EMAIL, the contact address the SEC asks for; without it: N/D, asked again.
 """
 import json
 import logging
@@ -23,6 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+import user_valuation
 
 MAX_TICKERS, ORPHAN_DAYS, YEARS, LAB_MIN, TD, STALE_DAYS = 150, 30, 5, 400, 252, 10
 SHAPE = re.compile(r"[A-Z0-9^][A-Z0-9.^=-]{0,14}")
@@ -104,21 +106,23 @@ def one(ticker, source, rates, today):
     f = measure(rows, cur, rates); return "ready", None, {**f, "lines": lines(f)}
 
 
-def run(db, source=yahoo, rates=None, now=None, say=print):
+def run(db, source=yahoo, rates=None, now=None, say=print, value=None):
+    """value(ticker, valuation of last time) → valuation (user_valuation.Engine); without it: prices only."""
     now = now or datetime.now(timezone.utc); stamp = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
     db.q("DELETE FROM tickers WHERE orphan_since IS NOT NULL AND orphan_since < ? AND ticker NOT IN (SELECT ticker FROM follows)", stamp(now - timedelta(days=ORPHAN_DAYS)))
     # the oldest first: if the night is cut short, tomorrow starts with those left out
-    todo = [r["ticker"] for r in db.q("SELECT ticker FROM tickers WHERE orphan_since IS NULL ORDER BY COALESCE(updated_at, ''), asked_at LIMIT ?", MAX_TICKERS)]
+    todo = [(r["ticker"], r["result"]) for r in db.q("SELECT ticker, result FROM tickers WHERE orphan_since IS NULL ORDER BY COALESCE(updated_at, ''), asked_at LIMIT ?", MAX_TICKERS)]
     count = {"ready": 0, "na": 0, "pending": 0, "error": 0}
-    for i, t in enumerate(todo, 1):
+    for i, (t, old) in enumerate(todo, 1):
         try:
             state, reason, result = one(t, source, rates or {}, now.date())
+            if value and result: result["valuation"] = v = value(t, json.loads(old or "{}").get("valuation")); result["lines"] += user_valuation.lines(v)
             if state == "pending": db.q("UPDATE tickers SET reason = ? WHERE ticker = ? AND state <> 'ready'", reason, t)      # figures already there stay, with their own date
             else: db.q("UPDATE tickers SET state = ?, reason = ?, result = ?, updated_at = ? WHERE ticker = ?", state, reason, json.dumps(result, ensure_ascii=False, allow_nan=False) if result else None, stamp(now), t)
             count[state] += 1; say(f"{i} of {len(todo)}: {state}")
         except Exception as e:                              # its message may hold the ticker: only its kind is said
             count["error"] += 1; say(f"{i} of {len(todo)}: error ({type(e).__name__})")
-    say("user tickers: " + ", ".join(f"{v} {k}" for k, v in count.items())); return count
+    say("user tickers: " + ", ".join(f"{v} {k}" for k, v in count.items()) + (f"; {value.said()}" if value else "")); return count
 
 
 def site_rates():
@@ -134,4 +138,5 @@ if __name__ == "__main__":
     if "--local" in sys.argv: base = Local(sys.argv[sys.argv.index("--local") + 1])
     elif os.environ.get("ACCOUNTS_D1") and os.environ.get("CLOUDFLARE_D1_TOKEN"): base = Remote(os.environ["ACCOUNTS_D1"], os.environ["CLOUDFLARE_D1_TOKEN"])
     else: sys.exit(print("user tickers: accounts are not open, nothing to do"))
-    c = run(base, rates=site_rates()); sys.exit(1 if c["error"] and not c["ready"] else 0)
+    with user_valuation.Engine() as value: c = run(base, rates=site_rates(), value=value)
+    sys.exit(1 if c["error"] and not c["ready"] else 0)
