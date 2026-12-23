@@ -5,6 +5,9 @@ import pandas as pd
 import requests
 ROOT = Path(__file__).resolve().parent.parent; sys.path[:0] = [str(ROOT / "scripts")]
 os.environ["EDGAR_CONTACT_EMAIL"] = ""                    # a fixture that is missing must fail, never go to the network
+# the engine's own cache may already be there: what counts is that this test leaves both folders as it found them
+on_disk = lambda: {f.relative_to(ROOT).as_posix(): (f.stat().st_size, f.stat().st_mtime_ns) for d in ("data", "sainhe_backend/cache", "sainhe_backend/data") for f in (ROOT / d).rglob("*") if f.is_file() and "__pycache__" not in f.parts}
+START = on_disk()
 import user_valuation as V
 bad = 0
 def ok(c, n, why=""):
@@ -313,8 +316,7 @@ ok(got["MUTE"] is before and "tomorrow" in got["SLOW"]["reason"] and "tomorrow" 
 ok(not re.search("FUND|MUTE|SLOW|CRASH|ODD", E.said()) and "KeyError" in E.said(), "what is said names no ticker", E.said())
 p = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts/user_valuation.py"), "--serve"], input='"a b"\n', capture_output=True, text=True, encoding="utf-8", timeout=90, env={**os.environ, "HTTPS_PROXY": "http://127.0.0.1:9", "HTTP_PROXY": "http://127.0.0.1:9"})
 ok(p.stderr == "" and len(p.stdout.splitlines()) == 1 and "a b" not in p.stdout, "the real process answers one line and nothing else, even without network", (p.stdout, p.stderr))
-clean = subprocess.run(["git", "status", "--porcelain", "--ignored", "--", "data", "sainhe_backend"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
-ok(not (w := [x for x in clean if "__pycache__" not in x and ("data/" in x or "cache" in x)]), "nothing is written in data/ nor in the cache of the repository", w)
+now = on_disk(); ok(now == START, "nothing is written in data/ nor in the cache of the repository", sorted(set(now.items()) ^ set(START.items()))[:4])
 
 # ---- the night job
 import sqlite3
