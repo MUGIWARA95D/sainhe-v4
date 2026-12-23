@@ -46,7 +46,7 @@ async function look(name, w, h, theme, every) {
       ok(`${name}: ${f}: its button says it is open`, (await js(`return a("[data-branch][aria-pressed=true]").map(b=>b.dataset.branch).join()`)) === f);
       if (every) { // a name that found no room: a tap on its dot
         const D = await dots(`${JSON.stringify(inside.map((x) => x[0]))}.includes(d.label)&&d.type!=="Category"`), wrong = [];
-        for (const [l, x, y] of D) { await tap([x, y]); const t = await js(`const t=q("#mm-tip .mm-tip-label"),v=t&&q("#mm-tip").checkVisibility()?t.textContent:"nothing";q(".mm-tip-close")?.click();return v`); if (t !== l) wrong.push(`${l} → ${t}`); }
+        for (const [l, x, y] of D) { await tap([x, y]); const t = await js(`const t=q("#mm-tip .mm-tip-label"),b=q("#mm-tip").getBoundingClientRect(),v=!t||!q("#mm-tip").checkVisibility()?"nothing":b.top<0||b.bottom>innerHeight||!q("#mm-tip").contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))?"a card out of the screen":t.textContent;q(".mm-tip-close")?.click();return v`); if (t !== l) wrong.push(`${l} → ${t}`); }
         ok(`${name}: ${f}: a tap on each of its ${D.length} dots gives its name`, D.length === inside.length && !wrong.length, wrong.slice(0, 5));
       }
     }

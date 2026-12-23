@@ -7,7 +7,7 @@
              transform .98s cubic-bezier(.2,.6,.2,1),
              filter .82s ease-out;
   will-change:opacity,transform,filter}
-.anim-in{opacity:1;transform:none;filter:none}
+.anim-in{opacity:1;transform:none;filter:none;will-change:auto}   /* kept, it held the fixed cards inside their section: on a phone the card of an idea of the map opened below the screen */
 @media(prefers-reduced-motion:reduce){
   .anim-init,.anim-in{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
 }
