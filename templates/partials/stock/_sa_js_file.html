@@ -401,12 +401,12 @@ function valuationBar(row, rep){
     '<div class="sa-ff-grid" aria-hidden="true">' +
       '<div class="sa-ff-lbl sa-ff-hd"></div>' + track(label(x(P), 'Market price ' + moneyOf(P, cur), ' price')) +
       shown.map(rowHTML).join('') +
-      '<div class="sa-ff-lbl"><span class="sa-ff-you-n" id="sa-ff-you-n">Your view</span><span>from the simulator below, live</span></div>' +
+      '<div class="sa-ff-lbl"><span class="sa-ff-you-n" id="sa-ff-you-n">Simulator</span><span>from the simulator below, live</span></div>' +
       track('<span class="sa-ff-dot you" id="sa-ff-you" style="left:' + x(P).toFixed(1) + '%"></span><span class="sa-ff-v you" id="sa-ff-you-v" style="left:' + x(P).toFixed(1) + '%">—</span>') +
       '<div class="sa-ff-lbl"></div><div class="sa-ff-axis">' + ticks.map(t => '<span style="left:' + x(t).toFixed(1) + '%">' + esc(num(t, step < 1 ? 1 : 0)) + '</span>').join('') + '</div>' +
     '</div>' +
     '<p class="sa-ff-key"><span><i class="own"></i>computed by SAINHE from the filings</span><span><i class="ext"></i>external (sell-side analysts)</span>' +
-      '<span><i class="price"></i>market price</span><span><i class="you"></i>your view</span><span>a bar around a dot is its range</span>' +
+      '<span><i class="price"></i>market price</span><span><i class="you"></i>the simulator’s value</span><span>a bar around a dot is its range</span>' +
       '<span>per share, in ' + esc(cur) + (cur === acc ? ', the currency of the accounts' : ', converted from ' + esc(acc) + ', the currency of the accounts') + '</span></p>' +
     (note ? '<p class="sa-note">' + note + '</p>' : '') +
     (C.available ? '<p class="sa-note sa-caveat">Analyst targets: sell-side targets are structurally optimistic and lag the price: they are opinions, not measurements.</p>' : '') + '</div>';
@@ -538,7 +538,7 @@ function initSim(rep, cur){
     return;
   }
   const basis = okB('last') ? 'last' : okB('ttm') ? 'ttm' : 'med';
-  sim = {S, basis, w: Math.max(0.03, S.wacc + st.dW), g: null, mode: 'single', N: 10, gT: isNum(S.rf) ? S.rf : 0.03};
+  sim = {S, basis, w: Math.max(0.03, S.wacc + st.dW), g: null, own: false, mode: 'single', N: 10, gT: isNum(S.rf) ? S.rf : 0.03};
   sim.g = simImplied(S, S.fcf[basis], sim.w);
   const fb = (b, l, why) => { const v = S.fcf[b], dis = !okB(b);
     return '<button data-b="' + b + '"' + (b === basis ? ' class="on"' : '') + (dis ? ' disabled data-tt="' + esc(why || 'N/D or not positive') + '" tabindex="0"' : '') + '>' + l + (isNum(v) ? ' · ' + window.fxSpan(v, cur, 'b') : '') + '</button>'; };
@@ -565,19 +565,19 @@ function initSim(rep, cur){
   const gR = $('#sim-g'), wR = $('#sim-w'), nR = $('#sim-n'), tR = $('#sim-gt');
   wR.min = 3; wR.max = Math.max(16, Math.ceil(S.wacc * 100 + 3)); wR.value = (sim.w * 100).toFixed(1);
   tR.value = (sim.gT * 100).toFixed(1);
-  gR.addEventListener('input', () => { sim.g = +gR.value / 100; updateSim(); });
-  wR.addEventListener('input', () => { sim.w = +wR.value / 100; updateSim(true); });
-  nR.addEventListener('input', () => { sim.N = +nR.value; updateSim(); });
-  tR.addEventListener('input', () => { sim.gT = +tR.value / 100; updateSim(); });
+  gR.addEventListener('input', () => { sim.g = +gR.value / 100; sim.own = true; updateSim(); });
+  wR.addEventListener('input', () => { sim.w = +wR.value / 100; sim.own = true; updateSim(true); });
+  nR.addEventListener('input', () => { sim.N = +nR.value; sim.own = true; updateSim(); });
+  tR.addEventListener('input', () => { sim.gT = +tR.value / 100; sim.own = true; updateSim(); });
   $('#sim-basis').addEventListener('click', e => { const b = e.target.closest('button[data-b]'); if(!b || b.disabled) return;
-    sim.basis = b.dataset.b; $$('#sim-basis button').forEach(x => x.classList.toggle('on', x === b)); sim.g = curImplied(); updateSim(); });
+    sim.basis = b.dataset.b; $$('#sim-basis button').forEach(x => x.classList.toggle('on', x === b)); sim.g = curImplied(); sim.own = false; updateSim(); });
   $('#sim-mode').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if(!b) return;
     sim.mode = b.dataset.m; $$('#sim-mode button').forEach(x => x.classList.toggle('on', x === b)); $('#sim-fade').hidden = sim.mode !== 'fade';
     $('#sim-g-l').textContent = sim.mode === 'fade' ? 'Growth in year 1 (then fading)' : 'Perpetual growth you believe';
-    sim.g = curImplied(); if(!isNum(sim.g)) sim.g = sim.gT; updateSim(true); });
-  $('#sim-pins').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if(!b) return; sim.g = +b.dataset.g; updateSim(); });
+    sim.g = curImplied(); if(!isNum(sim.g)) sim.g = sim.gT; sim.own = false; updateSim(true); });
+  $('#sim-pins').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if(!b) return; sim.g = +b.dataset.g; sim.own = true; updateSim(); });
   $('#sim-view').addEventListener('click', e => {
-    if(e.target.closest('#sim-reset')){ sim.w = S.wacc; wR.value = (S.wacc * 100).toFixed(1); sim.g = curImplied(); updateSim(true); return; }
+    if(e.target.closest('#sim-reset')){ sim.w = S.wacc; wR.value = (S.wacc * 100).toFixed(1); sim.g = curImplied(); sim.own = false; updateSim(true); return; }
     const cp = e.target.closest('#sim-copy'); if(!cp) return;
     const hs = '#file=' + encodeURIComponent(selected) + '&view=' + viewString(), url = location.origin + location.pathname + hs;
     try{ history.replaceState(null, '', hs); }catch(err){}
@@ -595,7 +595,7 @@ function initSim(rep, cur){
     if(v.m === 'fade'){ sim.mode = 'fade'; $$('#sim-mode button').forEach(x => x.classList.toggle('on', x.dataset.m === 'fade')); $('#sim-fade').hidden = false;
       $('#sim-g-l').textContent = 'Growth in year 1 (then fading)'; if(isNum(v.n) && v.n >= 2 && v.n <= 25){ sim.N = v.n; nR.value = v.n; }
       if(isNum(v.t)){ sim.gT = v.t; tR.value = (v.t * 100).toFixed(1); } }
-    sim.g = isNum(v.g) ? v.g : curImplied();
+    sim.g = isNum(v.g) ? v.g : curImplied(); sim.own = isNum(v.g);
   }
   updateSim(true);
 }
@@ -618,14 +618,14 @@ function updateSim(rescale){
   const imp1 = simImplied(S, fcf, w), impF = fadeImplied(S, sim.gT, sim.N, w, fcf), imp = sim.mode === 'fade' ? impF : imp1;
   const val = curValue(sim.g), gap = isNum(imp) ? sim.g - imp : null;
   const capped = isNum(imp) && imp > gmax && sim.g === gmax;   // the price asks for more than the slider can show: that is not the reader's opinion
-  const untouched = capped && Math.abs(sim.w - S.wacc) < 0.0005;   // nothing has been chosen yet: no « view » to state
-  ffYou(val, untouched ? 'Slider at its highest rate' : '');
+  const untouched = !sim.own;                                  // nothing has been chosen yet: no « view » to state
+  ffYou(val, untouched ? (capped ? 'Slider at its highest rate' : 'Slider at the price’s rate') : '');
   const big_ = (l, v, sub, id) => '<div><div class="sa-big-l">' + l + '</div><div class="sa-big"' + (id ? ' id="' + id + '"' : '') + '>' + v + '</div><div class="sa-tile-s">' + sub + '</div></div>';
   const basisTxt = {last: 'FY ' + (S.fy || 'N/D') + ' FCF', ttm: 'FCF of the four quarters to ' + ((S.ttm || {}).period_end || 'N/D'), med: S.n5 + '-year median FCF'}[sim.basis];
   $('#sim-out').innerHTML =
     big_('The price requires', H(pct(imp1)), 'single stage: FCF growth a year, forever') +
     (sim.mode === 'fade' ? big_('…or, with a fade', H(pct(impF)), 'in year 1, falling to ' + esc(pct(sim.gT)) + ' over ' + sim.N + ' years') : '') +
-    big_(capped ? 'The slider’s highest rate' : 'You believe', esc(pct(sim.g)), capped ? 'the slider stops one point below the cost of capital; the price requires ' + esc(pct(imp)) : isNum(gap) ? (Math.abs(gap) < 0.0005 ? 'exactly what the price requires' : esc(pts(Math.abs(gap)).replace(/^[+±]/, '')) + (gap > 0 ? ' more' : ' less') + ' than the price requires — your disagreement with the market') : '') +
+    big_(capped ? 'The slider’s highest rate' : untouched ? 'The slider starts at' : 'You believe', esc(pct(sim.g)), capped ? 'the slider stops one point below the cost of capital; the price requires ' + esc(pct(imp)) : isNum(gap) ? (Math.abs(gap) < 0.0005 ? 'exactly what the price requires' : esc(pts(Math.abs(gap)).replace(/^[+±]/, '')) + (gap > 0 ? ' more' : ' less') + ' than the price requires — your disagreement with the market') : '') +
     big_('Arithmetic value at your inputs', H(money(val, cur)) + dualSub(val, cur, 'money'), (isNum(val) ? esc(pctS(val / S.price - 1, 0)) : 'N/D') + ' vs price ' + esc(money(S.price, cur)) + ' (' + esc(S.priceDate || S.asOf || 'N/D') + ')');
   $('#sim-go').textContent = pct(sim.g); $('#sim-wo').textContent = pct(w); $('#sim-no').textContent = sim.N + ' years'; $('#sim-gto').textContent = pct(sim.gT);
   // anchors on the growth slider — every one in the same model, base and WACC as the slider
@@ -656,8 +656,8 @@ function updateSim(rescale){
   vEl.innerHTML = here
     ? '<p class="sa-note">At the price-implied rate the value equals the price by construction. <strong>Move a slider, or pick an anchor above, to state your view</strong> — the gap with the market appears here.</p>'
     : untouched
-    ? '<p class="sa-view-l"><strong>At the slider’s highest rate:</strong> ' + H(money(val, cur)) + ' per share · ' + H(isNum(val) ? pctS(val / S.price - 1, 0) : 'N/D') + ' vs price (' + esc(S.priceDate || S.asOf || 'N/D') + ')</p>' +
-      '<p class="sa-note">The price requires ' + esc(pct(imp)) + ' a year: more than this slider can show, because it stops one point below the cost of capital. <strong>Move a slider, or pick an anchor above, to state your view.</strong></p>'
+    ? '<p class="sa-view-l"><strong>At the slider’s ' + (capped ? 'highest' : 'starting') + ' rate:</strong> ' + H(money(val, cur)) + ' per share · ' + H(isNum(val) ? pctS(val / S.price - 1, 0) : 'N/D') + ' vs price (' + esc(S.priceDate || S.asOf || 'N/D') + ')</p>' +
+      '<p class="sa-note">' + (capped ? 'The price requires ' + esc(pct(imp)) + ' a year: more than this slider can show, because it stops one point below the cost of capital. ' : '') + '<strong>Move a slider, or pick an anchor above, to state your view.</strong></p>'
     : '<p class="sa-view-l"><strong>Your view:</strong> ' + H(money(val, cur)) + ' per share · ' + H(isNum(val) ? pctS(val / S.price - 1, 0) : 'N/D') + ' vs price (' + esc(S.priceDate || S.asOf || 'N/D') + ')' +
         (isNum(gap) ? ' <span class="sa-co">expectations gap ' + esc(pts(gap)) + ' of growth a year' + (Math.abs(sim.w - S.wacc) >= 0.0005 ? ', WACC ' + esc(pts(sim.w - S.wacc)) : '') + '</span>' : '') + '</p>' +
       '<p class="sa-note">This measures the size of the disagreement, not who is right.</p>' +

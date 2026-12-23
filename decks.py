@@ -53,6 +53,22 @@ DECKS = [
 ]
 
 
+# The engine's reasons (missing_reasons of valuation_map.json) in the few words a card can hold; another reason keeps its first sentence.
+SHORT_WHY = {
+    "The last annual report describes the company before its spin-off": "last annual report older than its spin-off",
+    "Sustainable growth needs total depreciation and amortisation": "its accounts give no total depreciation",
+}
+
+
+def missing_growth(r):
+    """Why a growth rate of the card is N/D: igw for the rate the price assumes, sgw for the one the accounts can finance."""
+    m = r.get("missing_reasons") or {}
+    short = lambda k: next((v for s, v in SHORT_WHY.items() if m[k].startswith(s)), m[k].split(". ")[0].rstrip(".")) if m.get(k) else None
+    ig = short("implied_growth") if _num(r.get("implied_growth")) is None else None
+    sg = short("sgr") if r.get("sgr_status") == "N/D" else None
+    return {**({"igw": ig} if ig else {}), **({"sgw": "same reason" if sg == ig else sg} if sg else {})}
+
+
 def _num(v):
     return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
@@ -107,6 +123,7 @@ def build(out: Path) -> dict:
         "ig": _num(r.get("implied_growth")), "sg": _num(r.get("sgr")) if r.get("sgr_status") == "ok" else None,
         "sgn": "not meaningful" if r.get("sgr_status") == "n/m" else "N/D",
         **({"sgw": SGR_WHY[r["sgr_nm_reason"]]} if r.get("sgr_status") == "n/m" and r.get("sgr_nm_reason") in SGR_WHY else {}),
+        **missing_growth(r),
         "ro": str(r.get("roic_years_above_wacc") or "N/D"),
         "w": _num(r.get("wacc")), "ep": _num(r.get("epv_vs_price_pct")), "s": r.get("source") or "N/D",
         "fy": r.get("fiscal_year_end") or "N/D"} for r in vmap.get("rows", [])]

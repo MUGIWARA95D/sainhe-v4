@@ -14,6 +14,11 @@ const unit = map.rows.filter((r) => by[r.ticker]?.c !== r.currency).map((r) => r
 ok(map.rows.length > 0 && !unit.length, `each card has the currency of the valuation map (${map.rows.length} companies)`, unit.join());
 ok(map.rows.filter((r) => r.sgr_status === "ok").every((r) => by[r.ticker].sg === r.sgr && !by[r.ticker].sgw), "the other figures did not move");
 
+const bare = map.rows.filter((r) => r.sgr_status === "N/D" || typeof r.implied_growth !== "number"), pf = await (await fetch(URL0 + "/data/facts/watchlist.json")).json(), none = pf.rows.filter((r) => r.close.value === null);
+const why = (r) => [typeof r.implied_growth !== "number" && by[r.ticker].igw, r.sgr_status === "N/D" && by[r.ticker].sgw].filter((x) => x !== false);
+ok(bare.every((r) => why(r).every(Boolean) && why(r)[0].length > 20), `${bare.length} cards with an N/D growth: each has its reason`, bare.filter((r) => !why(r).every(Boolean)).map((r) => r.ticker).join());
+ok(map.rows.filter((r) => !bare.includes(r)).every((r) => !by[r.ticker].igw), "no reason where no figure is missing");
+
 const Ch = await openChrome();
 for (const [name, w, h] of [["desktop", 1440, 900], ["phone", 390, 844], ["small phone", 360, 780]]) {
   console.log(`── ${name}`);
@@ -21,12 +26,20 @@ for (const [name, w, h] of [["desktop", 1440, 900], ["phone", 390, 844], ["small
   await s("Page.enable"); await s("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 600 });
   const js = async (e) => { const r = await s("Runtime.evaluate", { expression: `(async()=>{const z=ms=>new Promise(r=>setTimeout(r,ms)),q=x=>document.querySelector(x),until=async f=>{for(let i=0;i<100;i++){try{const v=f();if(v)return v}catch(e){}await z(100)}return null};${e}})()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
   const go = async (u) => { await s("Page.navigate", { url: "about:blank" }); await s("Page.navigate", { url: URL0 + u }); await new Promise((r) => setTimeout(r, 1500)); };
-  await s("Page.addScriptToEvaluateOnNewDocument", { source: `try{localStorage.sainhe_onboarded="1";localStorage.sainhe_desk=${JSON.stringify(JSON.stringify(nm.slice(0, 3).map((r) => "c:" + r.ticker)))}}catch(e){}` });
+  await s("Page.addScriptToEvaluateOnNewDocument", { source: `try{localStorage.sainhe_onboarded="1";localStorage.sainhe_desk=${JSON.stringify(JSON.stringify([...nm.slice(0, 3), ...bare].map((r) => "c:" + r.ticker)))}}catch(e){}` });
   await go("/");
   for (const r of nm.slice(0, 3)) {
     const c = await js(`const c=await until(()=>q('.dk-card[data-id="c:${r.ticker}"]'));if(!c)return null;const f=c.querySelector(".dk-f"),ft=f.querySelector(".dk-foot").getBoundingClientRect(),last=[...f.children].filter(x=>!x.matches(".dk-foot,.dk-pin")).at(-1).getBoundingClientRect();return{front:f.innerText,back:c.querySelector(".dk-b").textContent,room:ft.top-last.bottom,wide:f.scrollWidth-f.clientWidth}`);
     ok(c && /not meaningful/.test(c.front) && c.front.includes(by[r.ticker].sgw), `${r.ticker}: the card says why the figure has no meaning`, c && c.front.slice(0, 200));
     ok(c && c.room >= 0 && c.wide <= 0, `${r.ticker}: its words fit on the card`, JSON.stringify(c && [c.room, c.wide]));
+  }
+  for (const r of bare) {
+    const c = await js(`const c=await until(()=>q('.dk-card[data-id="c:${r.ticker}"] .dk-f'));return c&&[c.innerText,c.scrollHeight-c.clientHeight]`);
+    ok(c && why(r).every((x) => c[0].includes("N/D: " + x)) && c[1] <= 1, `${r.ticker}: the card says why the figure is missing, and its words fit`, JSON.stringify(c));
+  }
+  for (const r of none) {
+    const c = await js(`const c=await until(()=>[...document.querySelectorAll("#pt-table tbody tr")].find(x=>x.innerText.includes("${r.ticker}")));return c&&c.innerText`);
+    ok(c && /No close read yet/.test(c), `${r.ticker}: its line of the watchlist says why it has no price`, c);
   }
   await go("/stock-analysis");
   const cut = await js(`await until(()=>q(".dk-card"));await z(1500);return [...document.querySelectorAll(".dk-card .dk-f")].filter(f=>f.scrollHeight>f.clientHeight+1).map(f=>f.querySelector("h3").textContent)`);

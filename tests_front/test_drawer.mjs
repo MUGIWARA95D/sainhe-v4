@@ -35,15 +35,19 @@ try {
       await p.key("Escape", 27); await sleep(400);
       ok(await p.until(`document.activeElement===_o&&getComputedStyle(q("#sa-drawer")).visibility==="hidden"`), "Escape closes it and goes back to the button that opened it");
     })(),
-    (async () => {                                                                                        // nothing the reader did not say
-      const p = await tab("/stock-analysis#file=TSLA", 1440, 900); await p.until(`q("#sim-out")&&q("#sim-out").textContent`);
-      const [out, g, max] = await p.js(`return [q("#sim-out").textContent, +q("#sim-g").value, +q("#sim-g").max]`), need = +/The price requires\s*([\d.]+)%/.exec(out)?.[1];
-      ok(need > max ? g === max && !/You believe/.test(out) && /highest rate/.test(out) : /You believe/.test(out), "a rate the slider cannot reach is not given as the reader's belief", out.slice(0, 200));
-      const view = await p.js(`return q("#sim-view").textContent+" | "+(q("#sa-ff-you-n")?.textContent||"")`);
-      ok(need > max ? !/Your view|disagreement/.test(view) && /highest rate/.test(view) : true, "nothing is called « your view » before the reader touches a slider", view.slice(0, 220));
-      await p.js(`const r=q("#sim-g");r.value=5;r.dispatchEvent(new Event("input",{bubbles:true}))`);
-      ok(/You believe\s*5\.0%/.test(await p.js(`return q("#sim-out").textContent`)), "once moved, it is what the reader believes");
-      ok(/Your view:/.test(await p.js(`return q("#sim-view").textContent`)), "once moved, « Your view » is there");
+    ...["TSLA", "KO"].map(async (co) => {                                                                 // nothing the reader did not say
+      const p = await tab("/stock-analysis#file=" + co, 1440, 900); await p.until(`q("#sim-out")&&q("#sim-out").textContent`);
+      const said = () => p.js(`return q("#sim-out").textContent+" | "+q("#sim-view").textContent+" | "+(q("#sa-ff-you-n")?.textContent||"")`), mine = /You believe|Your view|disagreement/;
+      const single = await said(); await p.js(`q('#sim-mode [data-m="fade"]').click()`); const fade = await said();
+      ok(!mine.test(single) && /highest rate|starts at/.test(single), `${co}: nothing is called the reader's view before a slider moves`, single.slice(0, 260));
+      ok(!mine.test(fade), `${co}, two-stage fade: the same`, fade.slice(0, 260));
+      await p.js(`q('#sim-mode [data-m="single"]').click();const r=q("#sim-g");r.value=2;r.dispatchEvent(new Event("input",{bubbles:true}))`); const moved = await said();
+      ok(/You believe\s*2\.0%/.test(moved) && /Your view:/.test(moved), `${co}: once moved, it is what the reader believes`, moved.slice(0, 200));
+      await p.js(`q("#sim-reset").click()`); ok(!mine.test(await said()), `${co}: reset to the price, it no longer is`);
+    }),
+    (async () => {                                                                                        // a view shared by a link is a view
+      const p = await tab("/stock-analysis#file=KO&view=g=3.000;m=single;b=last", 1440, 900); await p.until(`q("#sim-out")&&q("#sim-out").textContent`);
+      ok(/You believe\s*3\.0%/.test(await p.js(`return q("#sim-out").textContent`)), "a link that carries a view shows it as a view");
     })(),
     (async () => {                                                                                        // the Lab's two columns on a phone
       const p = await tab("/stock-analysis", 390, 844); await p.until(`(q("#sa-sec-lab").scrollIntoView(), a("#sa-expo-c .sa-bar").length)`);
