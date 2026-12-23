@@ -1,36 +1,36 @@
 {
   "ticker": "LDO.MI",
   "cik": 0,
-  "as_of": "2026-12-22",
+  "as_of": "2026-12-23",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 59.62,
+    "prix": 60.49,
     "EPV": {
-      "epv_ev": 23874727411.082466,
-      "epv_equity": 23231727411.082466,
-      "epv_per_share": 40.278875,
+      "epv_ev": 23655580888.85418,
+      "epv_equity": 23012580888.85418,
+      "epv_per_share": 39.887015,
       "inputs": {
         "ebit_adj": 1710000000.0,
         "tax": 0.191025,
-        "wacc": 0.057942,
+        "wacc": 0.058479,
         "net_debt": 643000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 48.913011,
-      "central": 40.278875,
-      "plus_100bps": 34.186362
+      "minus_100bps": 48.344649,
+      "central": 39.887015,
+      "plus_100bps": 33.899531
     },
     "RE_valuation": {
-      "re_value_equity": 28355469980.55057,
-      "re_value_per_share": 49.162355,
+      "re_value_equity": 28148740469.83368,
+      "re_value_per_share": 48.789366,
       "inputs": {
         "B0": 9560000000.0,
-        "RE": 629149022.772959,
-        "ke": 0.062223,
-        "g": 0.0325,
+        "RE": 624047435.889403,
+        "ke": 0.062757,
+        "g": 0.033,
         "g_sgr": 0.115456,
-        "g_cap": 0.0325
+        "g_cap": 0.033
       }
     },
     "consensus": {
@@ -44,12 +44,12 @@
       "dispersion": 0.300087
     },
     "reverse_dcf": {
-      "implied_g": 0.036229,
+      "implied_g": 0.037062,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 35030146640.0,
+        "ev": 35542353024.770004,
         "fcf_adj": 734000000.0,
-        "wacc": 0.057942,
+        "wacc": 0.058479,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -70,13 +70,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.25%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.30%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.0325,
+        "rf": 0.033,
         "rf_currency": "EUR",
-        "rf_common": 0.0501,
+        "rf_common": 0.05011,
         "common_currency": "USD",
-        "gap": -0.017599999999999998,
+        "gap": -0.01711,
         "threshold": 0.01
       }
     }
@@ -185,46 +185,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0081,
-      0.0163,
-      0.0244,
-      0.0325
+      0.0083,
+      0.0165,
+      0.0248,
+      0.033
     ],
     "matrix": [
       [
-        29.36,
-        30.87,
-        32.91,
-        35.82,
-        40.34
+        29.1,
+        30.59,
+        32.6,
+        35.49,
+        39.99
       ],
       [
-        30.07,
-        31.66,
-        33.81,
-        36.89,
-        41.65
+        29.8,
+        31.37,
+        33.5,
+        36.56,
+        41.3
       ],
       [
-        31.79,
-        33.58,
-        36.01,
-        39.48,
-        44.85
+        31.51,
+        33.28,
+        35.68,
+        39.13,
+        44.49
       ],
       [
-        35.32,
-        37.53,
-        40.52,
-        44.8,
-        51.42
+        35.01,
+        37.2,
+        40.16,
+        44.42,
+        51.04
       ],
       [
-        41.77,
-        44.75,
-        48.77,
-        54.52,
-        63.41
+        41.41,
+        44.35,
+        48.35,
+        54.08,
+        63.0
       ]
     ]
   },
@@ -244,13 +244,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.057942,
-      "ke": 0.062223,
+      "wacc": 0.058479,
+      "ke": 0.062757,
       "kd": 0.024736,
       "tax_rate": 0.191025,
-      "E": 34387146640.0,
+      "E": 34899353024.770004,
       "D": 3881000000.0,
-      "rf": 0.0325,
+      "rf": 0.033,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "EUR",
       "rf_proxy": false,
@@ -260,10 +260,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.748688,
-      "beta_raw": 0.624907,
+      "beta": 0.749535,
+      "beta_raw": 0.626172,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -356,18 +356,6 @@
         "2023": 658000000.0,
         "2024": 1074000000.0,
         "2025": 1224000000.0
-      },
-      "eps_diluted": {
-        "2022": 1.611,
-        "2023": 1.144,
-        "2024": 1.865,
-        "2025": 2.122
-      },
-      "shares_diluted": {
-        "2022": 575307000.0,
-        "2023": 575307000.0,
-        "2024": 575777000.0,
-        "2025": 576772000.0
       },
       "cash": {
         "2022": 1511000000.0,
@@ -501,7 +489,7 @@
         "end_date": "2025-12-31",
         "accession": "YAHOO|LDO.MI",
         "filing_form": "Yahoo",
-        "xbrl_tag": "yahoo:Total Revenue",
+        "xbrl_tag": "yahoo:Operating Revenue",
         "unit": "EUR",
         "edgar_filing_url": "https://finance.yahoo.com/quote/LDO.MI/financials"
       },
@@ -583,26 +571,6 @@
         "filing_form": "Yahoo",
         "xbrl_tag": "yahoo:Net Income Common Stockholders",
         "unit": "EUR",
-        "edgar_filing_url": "https://finance.yahoo.com/quote/LDO.MI/financials"
-      },
-      "eps_diluted": {
-        "value": 2.122,
-        "fiscal_year": 2025,
-        "end_date": "2025-12-31",
-        "accession": "YAHOO|LDO.MI",
-        "filing_form": "Yahoo",
-        "xbrl_tag": "yahoo:Diluted EPS",
-        "unit": "EUR/shares",
-        "edgar_filing_url": "https://finance.yahoo.com/quote/LDO.MI/financials"
-      },
-      "shares_diluted": {
-        "value": 576772000.0,
-        "fiscal_year": 2025,
-        "end_date": "2025-12-31",
-        "accession": "YAHOO|LDO.MI",
-        "filing_form": "Yahoo",
-        "xbrl_tag": "yahoo:Diluted Average Shares",
-        "unit": "shares",
         "edgar_filing_url": "https://finance.yahoo.com/quote/LDO.MI/financials"
       },
       "cash": {
@@ -853,9 +821,9 @@
     "source": "Yahoo Finance statements (secondary) — ESEF 2024 incomplete (ebit, ocf, capex, pretax_income not tagged)",
     "listing_currency": "EUR",
     "reporting_currency": "EUR",
-    "price_listing": 59.62,
-    "price_in_reporting_currency": 59.62,
-    "price_date": "2026-12-21",
+    "price_listing": 60.49,
+    "price_in_reporting_currency": 60.49,
+    "price_date": "2026-12-22",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "LDO.MI",

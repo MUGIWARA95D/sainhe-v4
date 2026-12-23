@@ -4,52 +4,52 @@
   "as_of": "2026-12-23",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 48.72421,
+    "prix": 48.635304,
     "EPV": {
-      "epv_ev": 319409025359.1828,
-      "epv_equity": 273982025359.1828,
-      "epv_per_share": 46.08096,
+      "epv_ev": 319421995329.99286,
+      "epv_equity": 273994995329.99286,
+      "epv_per_share": 46.083141,
       "inputs": {
         "ebit_adj": 34427000000.0,
         "tax": 0.391081,
-        "wacc": 0.065631,
+        "wacc": 0.065629,
         "net_debt": 45427000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 55.737613,
-      "central": 46.08096,
-      "plus_100bps": 38.977916
+      "minus_100bps": 55.740649,
+      "central": 46.083141,
+      "plus_100bps": 38.979559
     },
     "RE_valuation": {
-      "re_value_equity": 244508649884.71414,
-      "re_value_per_share": 41.123841,
+      "re_value_equity": 244475079943.55826,
+      "re_value_per_share": 41.118195,
       "inputs": {
         "B0": 174392000000.0,
-        "RE": 5115036562.442015,
-        "ke": 0.07295,
+        "RE": 5113289654.069658,
+        "ke": 0.07296,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.0501
+        "g_cap": 0.05011
       }
     },
     "consensus": {
       "available": true,
-      "target_mean": 55.647407,
-      "target_median": 55.112283,
-      "target_high": 64.193998,
-      "target_low": 49.532003,
+      "target_mean": 55.64741,
+      "target_median": 55.112279,
+      "target_high": 64.193999,
+      "target_low": 49.532001,
       "n_analysts": 16,
       "warning_few_analysts": false,
       "dispersion": 0.26348
     },
     "reverse_dcf": {
-      "implied_g": -0.005351,
+      "implied_g": -0.005458,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 335124911983.39166,
+        "ev": 334596307519.31433,
         "fcf_adj": 23916000000.0,
-        "wacc": 0.065631,
+        "wacc": 0.065629,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -171,9 +171,9 @@
     "ocf_ni": 2.403039,
     "accruals_pct_rev": -0.09377,
     "retained_earnings_test": {
-      "ratio": 1.092073,
+      "ratio": 1.092074,
       "retained_5y": 74794000000.0,
-      "delta_mcap": 81680496892.49063,
+      "delta_mcap": 81680568345.27066,
       "passes": true,
       "window": [
         2020,
@@ -182,11 +182,11 @@
     }
   },
   "bloc_F_peers": {
-    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+    "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
     "value": "N/D",
-    "note": "Forms 3/4/5 et 13F : obligations SEC, sans équivalent ESEF"
+    "note": "Insider filings (Forms 3, 4 and 5) exist only at the US regulator, where this company does not file its accounts."
   },
   "bloc_H_sensitivity": {
     "margin_axis": [
@@ -199,45 +199,45 @@
     "g_axis": [
       0.0,
       0.0125,
-      0.025,
+      0.0251,
       0.0376,
       0.0501
     ],
     "matrix": [
       [
         32.68,
-        33.21,
-        34.01,
-        35.37,
-        38.23
+        33.2,
+        34.0,
+        35.36,
+        38.22
       ],
       [
-        37.42,
+        37.41,
         38.68,
-        40.61,
-        43.9,
-        50.8
+        40.6,
+        43.89,
+        50.78
       ],
       [
-        45.98,
+        45.97,
         48.58,
-        52.55,
-        59.32,
-        73.52
+        52.54,
+        59.31,
+        73.51
       ],
       [
         53.8,
-        57.63,
-        63.46,
-        73.42,
-        94.29
+        57.62,
+        63.45,
+        73.41,
+        94.28
       ],
       [
-        78.03,
-        85.65,
-        97.25,
-        117.06,
-        158.6
+        78.02,
+        85.63,
+        97.23,
+        117.05,
+        158.58
       ]
     ]
   },
@@ -252,18 +252,18 @@
       "non_us_pct": "N/D",
       "source": "yfinance country (HQ)",
       "country": "United Kingdom",
-      "note": "HQ United Kingdom ; ventilation US/non-US indisponible en v1"
+      "note": "Head office: United Kingdom. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
     }
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.065631,
-      "ke": 0.07295,
+      "wacc": 0.065629,
+      "ke": 0.07296,
       "kd": 0.061751,
       "tax_rate": 0.391081,
-      "E": 289697911983.39166,
+      "E": 289169307519.31433,
       "D": 75643000000.0,
-      "rf": 0.0501,
+      "rf": 0.05011,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
       "rf_proxy": false,
@@ -273,8 +273,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.575576,
-      "beta_raw": 0.366532,
+      "beta": 0.575577,
+      "beta_raw": 0.366533,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -842,9 +842,9 @@
     "listing_currency": "GBp",
     "reporting_currency": "USD",
     "price_listing": 3811.5,
-    "price_in_reporting_currency": 48.72421012222767,
+    "price_in_reporting_currency": 48.63530428647995,
     "price_date": "2026-12-22",
-    "fx_listing_to_reporting": 1.278347373008728,
+    "fx_listing_to_reporting": 1.276014804840088,
     "adr_ratio": 1.0,
     "quote_ticker": "SHEL.L",
     "fiscal_year_end": "2025-12-31",
@@ -855,6 +855,19 @@
   "ttm": {
     "available": false,
     "reason": "European issuers publish half-year reports without tagged quarterly XBRL"
+  },
+  "missing_reasons": {
+    "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth is not meaningful for fiscal year 2025: net reinvestment is negative.",
+    "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth is not meaningful for fiscal year 2025: net reinvestment is negative.",
+    "bloc_E_health.ccc.dio": "Days of inventory needs cost of goods sold: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "bloc_E_health.ccc.dpo": "Days of payables needs cost of goods sold: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "bloc_E_health.ccc.ccc": "The cash conversion cycle needs cost of goods sold: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
+    "bloc_I_macro.geographic_exposure.us_pct": "Head office: United Kingdom. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: United Kingdom. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "drill_down.wacc_detail.rf_proxy_reason": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.wacc_detail.rf_inflation": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.net_debt_detail.st_investments": "Short-term investments are not filed for fiscal year 2025 under the lines SAINHE reads: nothing is deducted from the debt."
   },
   "rival_checks": [
     {

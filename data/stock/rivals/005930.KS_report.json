@@ -4,29 +4,29 @@
   "as_of": "2026-12-23",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 178900.0,
+    "prix": 180800.0,
     "EPV": {
-      "epv_ev": 531017487315297.3,
-      "epv_equity": 636467403315297.2,
-      "epv_per_share": 95995.491837,
+      "epv_ev": 530956942155490.94,
+      "epv_equity": 636406858155491.0,
+      "epv_per_share": 95986.360085,
       "inputs": {
         "ebit_adj": 43601051000000.0,
         "tax": 0.086389,
-        "wacc": 0.075015,
+        "wacc": 0.075024,
         "net_debt": -105449916000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 108314.294702,
-      "central": 95995.491837,
-      "plus_100bps": 86574.712143
+      "minus_100bps": 108302.138016,
+      "central": 95986.360085,
+      "plus_100bps": 86567.602213
     },
     "RE_valuation": {
-      "re_value_equity": 709648382504520.5,
-      "re_value_per_share": 107033.047026,
+      "re_value_equity": 709647556770274.8,
+      "re_value_per_share": 107032.922485,
       "inputs": {
         "B0": 424313255000000.0,
-        "RE": 12081633245719.39,
+        "RE": 12081613422822.29,
         "ke": 0.075839,
         "g": 0.03902,
         "g_sgr": 0.040594,
@@ -44,12 +44,12 @@
       "dispersion": 1.129291
     },
     "reverse_dcf": {
-      "implied_g": 0.043009,
+      "implied_g": 0.043376,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 1080689310688200.0,
+        "ev": 1093286652950400.0,
         "fcf_adj": 33161999000000.0,
-        "wacc": 0.075015,
+        "wacc": 0.075024,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -74,9 +74,9 @@
       "details": {
         "rf": 0.03902,
         "rf_currency": "KRW",
-        "rf_common": 0.0501,
+        "rf_common": 0.05011,
         "common_currency": "USD",
-        "gap": -0.01108,
+        "gap": -0.011090000000000003,
         "threshold": 0.01
       }
     }
@@ -159,19 +159,19 @@
     "accruals_pct_rev": -0.123062,
     "retained_earnings_test": {
       "ratio": "N/D",
-      "note": "moins de 6 ans de données"
+      "note": "Needs 6 fiscal years of net income: the accounts read give 4."
     }
   },
   "bloc_F_peers": {
-    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+    "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
     "value": "N/D",
-    "note": "pas de dépôts d'initiés accessibles pour cette source"
+    "note": "Insider filings (Forms 3, 4 and 5) exist only at the US regulator, where this company does not file its accounts."
   },
   "bloc_H_sensitivity": {
     "matrix": "N/D",
-    "note": "données insuffisantes"
+    "note": "The table needs three fiscal years with an after-tax operating margin: the accounts read give 2."
   },
   "bloc_I_macro": {
     "leading_indicator": {
@@ -184,16 +184,16 @@
       "non_us_pct": "N/D",
       "source": "yfinance country (HQ)",
       "country": "South Korea",
-      "note": "HQ South Korea ; ventilation US/non-US indisponible en v1"
+      "note": "Head office: South Korea. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
     }
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.075015,
+      "wacc": 0.075024,
       "ke": 0.075839,
       "kd": 0.029699,
       "tax_rate": 0.086389,
-      "E": 1186139226688200.0,
+      "E": 1198736568950400.0,
       "D": 20397198000000.0,
       "rf": 0.03902,
       "rf_source": "FRED IRLTLT01KRM156N (OECD long-term yield, 2026-11-01)",
@@ -205,8 +205,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.927421,
-      "beta_raw": 0.891673,
+      "beta": 0.927422,
+      "beta_raw": 0.891674,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -799,9 +799,9 @@
     "source": "Yahoo Finance statements (secondary) — Korea: the DART register requires an API key",
     "listing_currency": "KRW",
     "reporting_currency": "KRW",
-    "price_listing": 178900.0,
-    "price_in_reporting_currency": 178900.0,
-    "price_date": "2026-12-22",
+    "price_listing": 180800.0,
+    "price_in_reporting_currency": 180800.0,
+    "price_date": "2026-12-23",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "005930.KS",
@@ -813,6 +813,16 @@
   "ttm": {
     "available": false,
     "reason": "secondary source: quarterly statements not used"
+  },
+  "missing_reasons": {
+    "bloc_A_verdict.SGR.nm_reason": "Not applicable: sustainable growth is meaningful for this fiscal year.",
+    "bloc_E_health.retained_earnings_test.ratio": "Needs 6 fiscal years of net income: the accounts read give 4.",
+    "bloc_H_sensitivity.matrix": "The table needs three fiscal years with an after-tax operating margin: the accounts read give 2.",
+    "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
+    "bloc_I_macro.geographic_exposure.us_pct": "Head office: South Korea. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: South Korea. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "drill_down.wacc_detail.rf_proxy_reason": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.wacc_detail.rf_inflation": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment."
   },
   "rival_checks": [
     {

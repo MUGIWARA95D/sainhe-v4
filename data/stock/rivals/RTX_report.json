@@ -1,0 +1,1555 @@
+{
+  "ticker": "RTX",
+  "cik": 101829,
+  "as_of": "2026-12-23",
+  "fiscal_year": 2025,
+  "bloc_A_verdict": {
+    "prix": 206.84,
+    "EPV": {
+      "epv_ev": 95323515767.59515,
+      "epv_equity": 65604515767.59515,
+      "epv_per_share": 48.366644,
+      "inputs": {
+        "ebit_adj": 9300000000.0,
+        "tax": 0.190542,
+        "wacc": 0.078973,
+        "net_debt": 29719000000.0
+      }
+    },
+    "EPV_wacc_sensitivity": {
+      "minus_100bps": 58.555714,
+      "central": 48.366644,
+      "plus_100bps": 40.467953
+    },
+    "RE_valuation": {
+      "re_value_equity": 85244563068.06313,
+      "re_value_per_share": 62.846183,
+      "inputs": {
+        "B0": 65245000000.0,
+        "RE": 1579421064.85666,
+        "ke": 0.078973,
+        "g": 0.0,
+        "g_sgr": "N/D",
+        "g_cap": 0.05011
+      }
+    },
+    "consensus": {
+      "available": true,
+      "target_mean": 227.83333,
+      "target_median": 233.0,
+      "target_high": 250.0,
+      "target_low": 200.0,
+      "n_analysts": 24,
+      "warning_few_analysts": false,
+      "dispersion": 0.219459
+    },
+    "reverse_dcf": {
+      "implied_g": 0.053769,
+      "flag_unrealistic": false,
+      "inputs": {
+        "ev": 310276776000.0,
+        "fcf_adj": 7421000000.0,
+        "wacc": 0.078973,
+        "fcf_basis": "last_year",
+        "fcf_years": [
+          2025
+        ]
+      }
+    },
+    "SGR": {
+      "sgr": -0.004507,
+      "rr": -0.056855,
+      "roic": 0.079272,
+      "status": "n/m",
+      "nm_reason": "negative_net_reinvestment",
+      "invested_capital_share_of_assets": 0.555089
+    },
+    "flag_growth_unfinanceable": "N/D"
+  },
+  "bloc_B_flags": [
+    {
+      "id": "goodwill_30pct",
+      "severity": "medium",
+      "message": "Goodwill = 31% des actifs (>30%) : acquisitions agressives",
+      "details": {
+        "goodwill_pct_assets": 0.311803
+      }
+    },
+    {
+      "id": "sgr_not_meaningful",
+      "severity": "info",
+      "message": "SGR non significatif (negative_net_reinvestment) : taux de réinvestissement -6%",
+      "details": {
+        "reason": "negative_net_reinvestment",
+        "rr": -0.056855,
+        "sgr": -0.004507
+      }
+    }
+  ],
+  "bloc_C_dupont": {
+    "available": true,
+    "fy": 2025,
+    "RNOA": 0.077722,
+    "FLEV": 0.455499,
+    "NBC": 0.0,
+    "SPREAD": 0.077722,
+    "leverage_gain": 0.035402,
+    "ROE_dupont": 0.113125,
+    "ROE_direct": 0.10318,
+    "coherence_gap": 0.0099,
+    "net_cash_position": false
+  },
+  "bloc_D_trends": {
+    "roic_10y": {
+      "2016": 0.1414,
+      "2017": 0.1072,
+      "2018": 0.0201,
+      "2019": 0.0551,
+      "2020": -0.0135,
+      "2021": 0.0435,
+      "2022": 0.0491,
+      "2023": 0.0326,
+      "2024": 0.0557,
+      "2025": 0.0793
+    },
+    "invested_capital_share_10y": {
+      "2016": 0.494092,
+      "2017": 0.496389,
+      "2018": 0.598237,
+      "2019": 0.573642,
+      "2020": 0.581568,
+      "2021": 0.593269,
+      "2022": 0.61406,
+      "2023": 0.594882,
+      "2024": 0.583645,
+      "2025": 0.555089
+    },
+    "rnoa_10y": {
+      "2016": 0.1356,
+      "2017": 0.103,
+      "2018": 0.0196,
+      "2019": 0.0534,
+      "2020": -0.0133,
+      "2021": 0.0428,
+      "2022": 0.0484,
+      "2023": 0.032,
+      "2024": 0.0546,
+      "2025": 0.0777
+    },
+    "gross_margin_10y": {
+      "2016": 0.47025,
+      "2017": 0.481475
+    },
+    "fcf_adj_10y": {
+      "2016": 4561000000.0,
+      "2017": 3425000000.0,
+      "2018": 1034000000.0,
+      "2019": 3685000000.0,
+      "2020": 2209000000.0,
+      "2021": 4566000000.0,
+      "2022": 4460000000.0,
+      "2023": 5043000000.0,
+      "2024": 4097000000.0,
+      "2025": 7421000000.0
+    },
+    "roe_10y": {
+      "2016": 0.1833,
+      "2017": 0.1537,
+      "2018": 0.137,
+      "2019": 0.1325,
+      "2020": -0.0488,
+      "2021": 0.0529,
+      "2022": 0.0716,
+      "2023": 0.0534,
+      "2024": 0.0794,
+      "2025": 0.1032
+    },
+    "owner_earnings_10y": {
+      "2016": 4298000000.0,
+      "2017": 3299000000.0,
+      "2018": 605000000.0,
+      "2019": 2845000000.0,
+      "2020": -152000000.0,
+      "2021": 2143000000.0,
+      "2022": 2640000000.0,
+      "2023": 3247000000.0,
+      "2024": 2358000000.0,
+      "2025": 5670000000.0
+    },
+    "revenue_10y": {
+      "2016": 57244000000.0,
+      "2017": 59837000000.0,
+      "2018": 34701000000.0,
+      "2019": 45349000000.0,
+      "2020": 56587000000.0,
+      "2021": 64388000000.0,
+      "2022": 67074000000.0,
+      "2023": 68920000000.0,
+      "2024": 80738000000.0,
+      "2025": 88603000000.0
+    }
+  },
+  "bloc_E_health": {
+    "net_debt_ebitda": 2.172759,
+    "interest_coverage": "N/D",
+    "lt_debt_payback": {
+      "years": 5.093286,
+      "passes": false,
+      "label": "source secondaire"
+    },
+    "current_ratio": 1.026334,
+    "quick_ratio": 0.798993,
+    "de_ratio": 0.580949,
+    "ccc": {
+      "dso": 60.56076,
+      "dio": "N/D",
+      "dpo": "N/D",
+      "ccc": "N/D"
+    },
+    "ocf_ni": 1.569667,
+    "accruals_pct_rev": -0.043283,
+    "retained_earnings_test": {
+      "ratio": 20.902978,
+      "retained_5y": 7647000000.0,
+      "delta_mcap": 159845074029.54102,
+      "passes": true,
+      "window": [
+        2020,
+        2025
+      ]
+    }
+  },
+  "bloc_F_peers": {
+    "note": "Filled in only when the whole list of companies is read together."
+  },
+  "bloc_G_smart_money": {
+    "n_insider_filings_6m": 9,
+    "recent": [
+      {
+        "form": "4",
+        "date": "2026-11-17"
+      },
+      {
+        "form": "4",
+        "date": "2026-11-03"
+      },
+      {
+        "form": "4",
+        "date": "2026-10-05"
+      },
+      {
+        "form": "4",
+        "date": "2026-10-05"
+      },
+      {
+        "form": "4",
+        "date": "2026-08-19"
+      },
+      {
+        "form": "4",
+        "date": "2026-07-28"
+      },
+      {
+        "form": "4",
+        "date": "2026-07-28"
+      },
+      {
+        "form": "4",
+        "date": "2026-07-28"
+      },
+      {
+        "form": "4",
+        "date": "2026-07-06"
+      }
+    ],
+    "note": "Number and dates of the filings only: what was bought or sold is not read from the forms."
+  },
+  "bloc_H_sensitivity": {
+    "margin_axis": [
+      -0.0157,
+      0.0457,
+      0.0685,
+      0.0858,
+      0.1082
+    ],
+    "g_axis": [
+      0.0,
+      0.0125,
+      0.0251,
+      0.0376,
+      0.0501
+    ],
+    "matrix": [
+      [
+        -12.97,
+        -21.47,
+        -33.91,
+        -53.89,
+        -91.21
+      ],
+      [
+        37.83,
+        36.4,
+        34.3,
+        30.94,
+        24.67
+      ],
+      [
+        56.66,
+        57.85,
+        59.59,
+        62.39,
+        67.62
+      ],
+      [
+        70.99,
+        74.17,
+        78.84,
+        86.32,
+        100.31
+      ],
+      [
+        89.53,
+        95.29,
+        103.73,
+        117.28,
+        142.6
+      ]
+    ]
+  },
+  "bloc_I_macro": {
+    "leading_indicator": {
+      "indicator": "PMI Manufacturing",
+      "value": "N/D",
+      "label": "contexte macro — indicateur avancé, pas une prédiction"
+    },
+    "geographic_exposure": {
+      "us_pct": "N/D",
+      "non_us_pct": "N/D",
+      "source": "yfinance country (HQ)",
+      "country": "United States",
+      "note": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
+    }
+  },
+  "drill_down": {
+    "wacc_detail": {
+      "wacc": 0.078973,
+      "ke": 0.078973,
+      "kd": "N/D",
+      "tax_rate": 0.190542,
+      "E": 280557776000.0,
+      "D": 37904000000.0,
+      "rf": 0.05011,
+      "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
+      "rf_currency": "USD",
+      "rf_proxy": false,
+      "rf_proxy_reason": "N/D",
+      "rf_inflation": "N/D",
+      "erp": 0.0397,
+      "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
+      "erp_date": "2026-12-01",
+      "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
+      "beta": 0.727022,
+      "beta_raw": 0.59257,
+      "mode": "all-equity: cost of debt N/D (cautious: the WACC is overstated)",
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+    },
+    "adjustments": {
+      "fy": 2025,
+      "ni_brut": 6732000000.0,
+      "ni_adj": 6732000000.0,
+      "ebit_brut": 9300000000.0,
+      "ebit_adj": 9300000000.0,
+      "adjustments": [],
+      "gap_pct": 0.0,
+      "gap_flag": false
+    },
+    "reformulation": {
+      "OA": 162894000000.0,
+      "FA": 8185000000.0,
+      "OO": 66037000000.0,
+      "FO": 37904000000.0,
+      "NOA": 96857000000.0,
+      "NFO": 29719000000.0,
+      "equity_check": 1893000000.0
+    },
+    "net_debt_detail": {
+      "fy": 2025,
+      "lt_debt": 34288000000.0,
+      "st_debt": 3616000000.0,
+      "finance_leases": 0.0,
+      "cash": 7435000000.0,
+      "st_investments": 750000000.0,
+      "st_investments_deducted": true,
+      "net_debt": 29719000000.0
+    },
+    "tax_detail": {
+      "rate": 0.190542,
+      "source": "year",
+      "raw": 0.190542,
+      "years": [
+        2025
+      ]
+    },
+    "three_statement_10y": {
+      "revenue": {
+        "2016": 57244000000.0,
+        "2017": 59837000000.0,
+        "2018": 34701000000.0,
+        "2019": 45349000000.0,
+        "2020": 56587000000.0,
+        "2021": 64388000000.0,
+        "2022": 67074000000.0,
+        "2023": 68920000000.0,
+        "2024": 80738000000.0,
+        "2025": 88603000000.0
+      },
+      "cogs": {
+        "2008": 32833000000.0,
+        "2009": 28905000000.0,
+        "2010": 27513000000.0,
+        "2011": 29252000000.0,
+        "2012": 31094000000.0,
+        "2013": 30051000000.0,
+        "2014": 30367000000.0,
+        "2015": 29771000000.0,
+        "2016": 30325000000.0,
+        "2017": 31027000000.0
+      },
+      "sga": {
+        "2016": 5958000000.0,
+        "2017": 6429000000.0,
+        "2018": 2864000000.0,
+        "2019": 3711000000.0,
+        "2020": 5540000000.0,
+        "2021": 5046000000.0,
+        "2022": 5573000000.0,
+        "2023": 5809000000.0,
+        "2024": 5806000000.0,
+        "2025": 6095000000.0
+      },
+      "rnd": {
+        "2016": 2376000000.0,
+        "2017": 2427000000.0,
+        "2018": 1878000000.0,
+        "2019": 2452000000.0,
+        "2020": 2582000000.0,
+        "2021": 2732000000.0,
+        "2022": 2711000000.0,
+        "2023": 2805000000.0,
+        "2024": 2934000000.0,
+        "2025": 2807000000.0
+      },
+      "ebit": {
+        "2016": 8221000000.0,
+        "2017": 8138000000.0,
+        "2018": 2877000000.0,
+        "2019": 4914000000.0,
+        "2020": -1889000000.0,
+        "2021": 5136000000.0,
+        "2022": 5504000000.0,
+        "2023": 3561000000.0,
+        "2024": 6538000000.0,
+        "2025": 9300000000.0
+      },
+      "dep_amort": {
+        "2016": 1962000000.0,
+        "2017": 2140000000.0,
+        "2018": 1896000000.0,
+        "2019": 2708000000.0,
+        "2020": 4156000000.0,
+        "2021": 4557000000.0,
+        "2022": 4108000000.0,
+        "2023": 4211000000.0,
+        "2024": 4364000000.0,
+        "2025": 4378000000.0
+      },
+      "interest_expense": {
+        "2015": 824000000.0,
+        "2016": 1039000000.0,
+        "2017": 909000000.0,
+        "2018": 1032000000.0,
+        "2019": 1591000000.0,
+        "2020": 1366000000.0,
+        "2021": 1322000000.0,
+        "2022": 1276000000.0,
+        "2023": 1505000000.0,
+        "2024": 1862000000.0
+      },
+      "tax_expense": {
+        "2016": 1697000000.0,
+        "2017": 2843000000.0,
+        "2018": 1098000000.0,
+        "2019": 421000000.0,
+        "2020": 575000000.0,
+        "2021": 964000000.0,
+        "2022": 790000000.0,
+        "2023": 456000000.0,
+        "2024": 1181000000.0,
+        "2025": 1664000000.0
+      },
+      "income_taxes_paid": {
+        "2016": 4096000000.0,
+        "2017": 1326000000.0,
+        "2018": 1714000000.0,
+        "2019": 1768000000.0,
+        "2020": 1716000000.0,
+        "2021": 1124000000.0,
+        "2022": 2400000000.0,
+        "2023": 1527000000.0,
+        "2024": 1176000000.0,
+        "2025": 1607000000.0
+      },
+      "pretax_income": {
+        "2016": 7133000000.0,
+        "2017": 7763000000.0,
+        "2018": 2504000000.0,
+        "2019": 4152000000.0,
+        "2020": -2353000000.0,
+        "2021": 5109000000.0,
+        "2022": 6117000000.0,
+        "2023": 3836000000.0,
+        "2024": 6194000000.0,
+        "2025": 8733000000.0
+      },
+      "net_income": {
+        "2016": 5055000000.0,
+        "2017": 4552000000.0,
+        "2018": 5269000000.0,
+        "2019": 5537000000.0,
+        "2020": -3519000000.0,
+        "2021": 3864000000.0,
+        "2022": 5197000000.0,
+        "2023": 3195000000.0,
+        "2024": 4774000000.0,
+        "2025": 6732000000.0
+      },
+      "eps_diluted": {
+        "2016": 6.12,
+        "2017": 5.7,
+        "2018": 6.5,
+        "2019": 6.41,
+        "2020": -2.59,
+        "2021": 2.56,
+        "2022": 3.5,
+        "2023": 2.23,
+        "2024": 3.55,
+        "2025": 4.96
+      },
+      "shares_diluted": {
+        "2016": 826100000.0,
+        "2017": 799100000.0,
+        "2018": 810100000.0,
+        "2019": 863900000.0,
+        "2020": 1357800000.0,
+        "2021": 1508500000.0,
+        "2022": 1485900000.0,
+        "2023": 1435400000.0,
+        "2024": 1343600000.0,
+        "2025": 1356400000.0
+      },
+      "shares_outstanding": {
+        "2016": 836432010.0,
+        "2017": 805861740.0,
+        "2018": 799778295.0,
+        "2019": 861748797.0,
+        "2020": 865308981.0,
+        "2021": 1519478134.0,
+        "2022": 1492330987.0,
+        "2023": 1464954584.0,
+        "2024": 1332122758.0,
+        "2025": 1342287676.0
+      },
+      "cash": {
+        "2016": 7157000000.0,
+        "2017": 8985000000.0,
+        "2018": 3693000000.0,
+        "2019": 4937000000.0,
+        "2020": 8802000000.0,
+        "2021": 7832000000.0,
+        "2022": 6220000000.0,
+        "2023": 6587000000.0,
+        "2024": 5578000000.0,
+        "2025": 7435000000.0
+      },
+      "st_investments": {
+        "2019": 0.0,
+        "2020": 881000000.0,
+        "2021": 965000000.0,
+        "2022": 774000000.0,
+        "2023": 745000000.0,
+        "2024": 786000000.0,
+        "2025": 750000000.0
+      },
+      "ar": {
+        "2016": 11481000000.0,
+        "2017": 12595000000.0,
+        "2018": 14271000000.0,
+        "2019": 8743000000.0,
+        "2020": 9254000000.0,
+        "2021": 9661000000.0,
+        "2022": 9108000000.0,
+        "2023": 10838000000.0,
+        "2024": 10976000000.0,
+        "2025": 14701000000.0
+      },
+      "inventory": {
+        "2016": 8704000000.0,
+        "2017": 9881000000.0,
+        "2018": 10083000000.0,
+        "2019": 9047000000.0,
+        "2020": 9411000000.0,
+        "2021": 9178000000.0,
+        "2022": 10617000000.0,
+        "2023": 11777000000.0,
+        "2024": 12768000000.0,
+        "2025": 13364000000.0
+      },
+      "current_assets": {
+        "2016": 28550000000.0,
+        "2017": 32858000000.0,
+        "2018": 35503000000.0,
+        "2019": 61577000000.0,
+        "2020": 43376000000.0,
+        "2021": 42050000000.0,
+        "2022": 42443000000.0,
+        "2023": 48417000000.0,
+        "2024": 51133000000.0,
+        "2025": 60332000000.0
+      },
+      "total_assets": {
+        "2016": 89706000000.0,
+        "2017": 96920000000.0,
+        "2018": 134211000000.0,
+        "2019": 139615000000.0,
+        "2020": 162153000000.0,
+        "2021": 161404000000.0,
+        "2022": 158864000000.0,
+        "2023": 161869000000.0,
+        "2024": 162861000000.0,
+        "2025": 171079000000.0
+      },
+      "ppe_net": {
+        "2016": 9158000000.0,
+        "2017": 10186000000.0,
+        "2018": 12297000000.0,
+        "2019": 10322000000.0,
+        "2020": 14962000000.0,
+        "2021": 14972000000.0,
+        "2022": 15170000000.0,
+        "2023": 15748000000.0,
+        "2024": 16089000000.0,
+        "2025": 16868000000.0
+      },
+      "rou_asset": {
+        "2018": 0.0,
+        "2019": 1252000000.0,
+        "2020": 1880000000.0,
+        "2021": 1958000000.0,
+        "2022": 1829000000.0,
+        "2023": 1638000000.0,
+        "2024": 1864000000.0,
+        "2025": 1887000000.0
+      },
+      "operating_lease_liab": {
+        "2019": 1338000000.0,
+        "2020": 1998000000.0,
+        "2021": 2068000000.0,
+        "2022": 1942000000.0,
+        "2023": 1760000000.0,
+        "2024": 1999000000.0,
+        "2025": 2052000000.0
+      },
+      "finance_lease_liab": {
+        "2019": 84000000.0
+      },
+      "goodwill": {
+        "2016": 27059000000.0,
+        "2017": 27910000000.0,
+        "2018": 48112000000.0,
+        "2019": 36609000000.0,
+        "2020": 54285000000.0,
+        "2021": 54436000000.0,
+        "2022": 53840000000.0,
+        "2023": 53699000000.0,
+        "2024": 52789000000.0,
+        "2025": 53343000000.0
+      },
+      "intangibles": {
+        "2016": 15684000000.0,
+        "2017": 15883000000.0,
+        "2018": 26424000000.0,
+        "2019": 24473000000.0,
+        "2020": 40539000000.0,
+        "2021": 38516000000.0,
+        "2022": 36823000000.0,
+        "2023": 35399000000.0,
+        "2024": 33443000000.0,
+        "2025": 31845000000.0
+      },
+      "ap": {
+        "2016": 7483000000.0,
+        "2017": 9579000000.0,
+        "2018": 11080000000.0,
+        "2019": 7816000000.0,
+        "2020": 8639000000.0,
+        "2021": 8751000000.0,
+        "2022": 9896000000.0,
+        "2023": 10698000000.0,
+        "2024": 12897000000.0,
+        "2025": 15895000000.0
+      },
+      "current_liabilities": {
+        "2016": 21906000000.0,
+        "2017": 24391000000.0,
+        "2018": 31368000000.0,
+        "2019": 46594000000.0,
+        "2020": 35848000000.0,
+        "2021": 35449000000.0,
+        "2022": 39114000000.0,
+        "2023": 46761000000.0,
+        "2024": 51499000000.0,
+        "2025": 58784000000.0
+      },
+      "lt_debt": {
+        "2016": 21697000000.0,
+        "2017": 24989000000.0,
+        "2018": 41192000000.0,
+        "2019": 37701000000.0,
+        "2020": 31026000000.0,
+        "2021": 31327000000.0,
+        "2022": 30694000000.0,
+        "2023": 42355000000.0,
+        "2024": 38726000000.0,
+        "2025": 34288000000.0
+      },
+      "total_liabilities": {
+        "2016": 60241000000.0,
+        "2017": 65368000000.0,
+        "2018": 93492000000.0,
+        "2019": 95289000000.0,
+        "2020": 88269000000.0,
+        "2021": 86705000000.0,
+        "2022": 84650000000.0,
+        "2023": 100424000000.0,
+        "2024": 100903000000.0,
+        "2025": 103941000000.0
+      },
+      "equity": {
+        "2016": 27579000000.0,
+        "2017": 29610000000.0,
+        "2018": 38446000000.0,
+        "2019": 41774000000.0,
+        "2020": 72163000000.0,
+        "2021": 73068000000.0,
+        "2022": 72632000000.0,
+        "2023": 59798000000.0,
+        "2024": 60156000000.0,
+        "2025": 65245000000.0
+      },
+      "minority_interest": {
+        "2016": 1590000000.0,
+        "2017": 1811000000.0,
+        "2018": 2164000000.0,
+        "2019": 2457000000.0,
+        "2020": 1689000000.0,
+        "2021": 1596000000.0,
+        "2022": 1546000000.0,
+        "2023": 1612000000.0,
+        "2024": 1767000000.0,
+        "2025": 1857000000.0
+      },
+      "retained_earnings": {
+        "2016": 52873000000.0,
+        "2017": 55242000000.0,
+        "2018": 57823000000.0,
+        "2019": 61594000000.0,
+        "2020": 49423000000.0,
+        "2021": 50265000000.0,
+        "2022": 52269000000.0,
+        "2023": 52154000000.0,
+        "2024": 53589000000.0,
+        "2025": 56718000000.0
+      },
+      "ocf": {
+        "2016": 6412000000.0,
+        "2017": 5631000000.0,
+        "2018": 2670000000.0,
+        "2019": 5821000000.0,
+        "2020": 4334000000.0,
+        "2021": 7142000000.0,
+        "2022": 7168000000.0,
+        "2023": 7883000000.0,
+        "2024": 7159000000.0,
+        "2025": 10567000000.0
+      },
+      "capex": {
+        "2016": 1699000000.0,
+        "2017": 2014000000.0,
+        "2018": 1467000000.0,
+        "2019": 1868000000.0,
+        "2020": 1795000000.0,
+        "2021": 2134000000.0,
+        "2022": 2288000000.0,
+        "2023": 2415000000.0,
+        "2024": 2625000000.0,
+        "2025": 2627000000.0
+      },
+      "sbc": {
+        "2016": 152000000.0,
+        "2017": 192000000.0,
+        "2018": 169000000.0,
+        "2019": 268000000.0,
+        "2020": 330000000.0,
+        "2021": 442000000.0,
+        "2022": 420000000.0,
+        "2023": 425000000.0,
+        "2024": 437000000.0,
+        "2025": 519000000.0
+      },
+      "buybacks": {
+        "2016": 2254000000.0,
+        "2017": 1453000000.0,
+        "2018": 325000000.0,
+        "2019": 151000000.0,
+        "2020": 47000000.0,
+        "2021": 2327000000.0,
+        "2022": 2803000000.0,
+        "2023": 12870000000.0,
+        "2024": 444000000.0,
+        "2025": 50000000.0
+      },
+      "dividends_paid": {
+        "2016": 2069000000.0,
+        "2017": 2074000000.0,
+        "2018": 2170000000.0,
+        "2019": 2442000000.0,
+        "2020": 2732000000.0,
+        "2021": 2957000000.0,
+        "2022": 3128000000.0,
+        "2023": 3239000000.0,
+        "2024": 3217000000.0,
+        "2025": 3574000000.0
+      },
+      "debt_issued": {
+        "2016": 6469000000.0,
+        "2017": 4954000000.0,
+        "2018": 13337000000.0,
+        "2019": -19000000.0,
+        "2020": 2004000000.0,
+        "2021": 4062000000.0,
+        "2022": 1000000.0,
+        "2023": 12914000000.0,
+        "2024": 0.0,
+        "2025": 0.0
+      },
+      "debt_repaid": {
+        "2016": 2452000000.0,
+        "2017": 1604000000.0,
+        "2018": 2520000000.0,
+        "2019": 2693000000.0,
+        "2020": 16082000000.0,
+        "2021": 4254000000.0,
+        "2022": 3000000.0,
+        "2023": 578000000.0,
+        "2024": 2500000000.0,
+        "2025": 3429000000.0
+      },
+      "goodwill_impairment": {
+        "2018": 0.0,
+        "2019": 0.0,
+        "2020": 3183000000.0,
+        "2021": 0.0,
+        "2022": 0.0
+      },
+      "restructuring": {
+        "2010": 443000000.0,
+        "2011": 336000000.0,
+        "2012": 614000000.0,
+        "2015": 396000000.0,
+        "2016": 290000000.0,
+        "2017": 253000000.0,
+        "2018": 307000000.0,
+        "2019": 425000000.0,
+        "2020": 777000000.0,
+        "2021": 143000000.0
+      },
+      "acquisition_costs": {
+        "2017": 39000000.0,
+        "2018": 112000000.0,
+        "2019": 40000000.0
+      },
+      "st_debt": {
+        "2016": 2204000000.0,
+        "2017": 2496000000.0,
+        "2018": 4345000000.0,
+        "2019": 5551000000.0,
+        "2020": 797000000.0,
+        "2021": 158000000.0,
+        "2022": 1220000000.0,
+        "2023": 1472000000.0,
+        "2024": 2535000000.0,
+        "2025": 3616000000.0
+      }
+    },
+    "source_map_per_tag": {
+      "revenue": {
+        "value": 88603000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "cogs": {
+        "value": 31027000000.0,
+        "fiscal_year": 2017,
+        "end_date": "2017-12-31",
+        "accession": "0000101829-18-000005",
+        "filing_form": "10-K",
+        "xbrl_tag": "CostOfGoodsSold",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182918000005/"
+      },
+      "sga": {
+        "value": 6095000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "SellingGeneralAndAdministrativeExpense",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "rnd": {
+        "value": 2807000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "ResearchAndDevelopmentExpense",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "ebit": {
+        "value": 9300000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "OperatingIncomeLoss",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "dep_amort": {
+        "value": 4378000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "DepreciationDepletionAndAmortization",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "interest_expense": {
+        "value": 1862000000.0,
+        "fiscal_year": 2024,
+        "end_date": "2024-12-31",
+        "accession": "0000101829-25-000005",
+        "filing_form": "10-K",
+        "xbrl_tag": "InterestExpense",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182925000005/"
+      },
+      "tax_expense": {
+        "value": 1664000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "IncomeTaxExpenseBenefit",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "income_taxes_paid": {
+        "value": 1607000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "IncomeTaxesPaidNet",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "pretax_income": {
+        "value": 8733000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "net_income": {
+        "value": 6732000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "NetIncomeLoss",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "eps_diluted": {
+        "value": 4.96,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "EarningsPerShareDiluted",
+        "unit": "USD/shares",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "shares_diluted": {
+        "value": 1356400000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+        "unit": "shares",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "shares_outstanding": {
+        "value": 1342287676.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "EntityCommonStockSharesOutstanding",
+        "unit": "shares",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "cash": {
+        "value": 7435000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "CashAndCashEquivalentsAtCarryingValue",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "st_investments": {
+        "value": 750000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "MarketableSecuritiesCurrent",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "ar": {
+        "value": 14701000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "ReceivablesNetCurrent",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "inventory": {
+        "value": 13364000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "InventoryNet",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "current_assets": {
+        "value": 60332000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "AssetsCurrent",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "total_assets": {
+        "value": 171079000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "Assets",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "ppe_net": {
+        "value": 16868000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "PropertyPlantAndEquipmentNet",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "rou_asset": {
+        "value": 1887000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "OperatingLeaseRightOfUseAsset",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "operating_lease_liab": {
+        "value": 2052000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "OperatingLeaseLiability",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "finance_lease_liab": {
+        "value": 84000000.0,
+        "fiscal_year": 2019,
+        "end_date": "2019-12-31",
+        "accession": "0000101829-20-000013",
+        "filing_form": "10-K",
+        "xbrl_tag": "FinanceLeaseLiability",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182920000013/"
+      },
+      "goodwill": {
+        "value": 53343000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "Goodwill",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "intangibles": {
+        "value": 31845000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "IntangibleAssetsNetExcludingGoodwill",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "ap": {
+        "value": 15895000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "AccountsPayableCurrent",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "current_liabilities": {
+        "value": 58784000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "LiabilitiesCurrent",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "lt_debt": {
+        "value": 34288000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "LongTermDebtAndCapitalLeaseObligations",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "total_liabilities": {
+        "value": 103941000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "Liabilities",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "equity": {
+        "value": 65245000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "StockholdersEquity",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "minority_interest": {
+        "value": 1857000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "MinorityInterest",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "retained_earnings": {
+        "value": 56718000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "RetainedEarningsAccumulatedDeficit",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "ocf": {
+        "value": 10567000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "NetCashProvidedByUsedInOperatingActivities",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "capex": {
+        "value": 2627000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "sbc": {
+        "value": 519000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "ShareBasedCompensation",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "buybacks": {
+        "value": 50000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "PaymentsForRepurchaseOfCommonStock",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "dividends_paid": {
+        "value": 3574000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "PaymentsOfDividendsCommonStock",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "debt_issued": {
+        "value": 0.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "ProceedsFromIssuanceOfLongTermDebt",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "debt_repaid": {
+        "value": 3429000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "RepaymentsOfLongTermDebt",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      },
+      "goodwill_impairment": {
+        "value": 0.0,
+        "fiscal_year": 2022,
+        "end_date": "2022-12-31",
+        "accession": "0000101829-23-000009",
+        "filing_form": "10-K",
+        "xbrl_tag": "GoodwillImpairmentLoss",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182923000009/"
+      },
+      "restructuring": {
+        "value": 143000000.0,
+        "fiscal_year": 2021,
+        "end_date": "2021-12-31",
+        "accession": "0000101829-22-000005",
+        "filing_form": "10-K",
+        "xbrl_tag": "RestructuringCharges",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182922000005/"
+      },
+      "acquisition_costs": {
+        "value": 40000000.0,
+        "fiscal_year": 2019,
+        "end_date": "2019-12-31",
+        "accession": "0000101829-20-000013",
+        "filing_form": "10-K",
+        "xbrl_tag": "BusinessCombinationAcquisitionRelatedCosts",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182920000013/"
+      },
+      "st_debt": {
+        "value": 3616000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "0000101829-26-000006",
+        "filing_form": "10-K",
+        "xbrl_tag": "ShortTermBorrowings+LongTermDebtAndCapitalLeaseObligationsCurrent",
+        "unit": "",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/"
+      }
+    },
+    "edgar_filings_index": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000101829&type=10-K&dateb=&owner=include&count=40"
+  },
+  "meta": {
+    "source": "SEC EDGAR 10-K",
+    "listing_currency": "USD",
+    "reporting_currency": "USD",
+    "price_listing": 206.84,
+    "price_in_reporting_currency": 206.84,
+    "price_date": "2026-12-22",
+    "fx_listing_to_reporting": 1.0,
+    "adr_ratio": 1.0,
+    "quote_ticker": "RTX",
+    "fiscal_year_end": "2025-12-31",
+    "months_since_fiscal_year_end": 12,
+    "stale_financials": false,
+    "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
+  },
+  "ttm": {
+    "available": true,
+    "period_end": "2026-09-30",
+    "quarters_after_fy": 3,
+    "accn": "0000101829-26-000031",
+    "fy": 2025,
+    "fy_end": "2025-12-31",
+    "values": {
+      "revenue": 95987000000.0,
+      "ocf": 12435000000.0,
+      "capex": 2934000000.0,
+      "sbc": 637000000.0
+    },
+    "fcf_adj": 8864000000.0,
+    "sbc_deducted": true,
+    "revenue_growth_vs_fy": 0.08333803595815037
+  },
+  "missing_reasons": {
+    "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth is not meaningful for fiscal year 2025: net reinvestment is negative.",
+    "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth is not meaningful for fiscal year 2025: net reinvestment is negative.",
+    "bloc_E_health.interest_coverage": "Interest coverage needs interest expense: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "bloc_E_health.ccc.dio": "Days of inventory needs cost of goods sold: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "bloc_E_health.ccc.dpo": "Days of payables needs cost of goods sold: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "bloc_E_health.ccc.ccc": "The cash conversion cycle needs cost of goods sold: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
+    "bloc_I_macro.geographic_exposure.us_pct": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "drill_down.wacc_detail.kd": "The cost of debt needs interest expense: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "drill_down.wacc_detail.rf_proxy_reason": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.wacc_detail.rf_inflation": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment."
+  },
+  "rival_checks": [
+    {
+      "field": "revenue",
+      "fiscal_end": "2025-12-31",
+      "xbrl": 88603000000.0,
+      "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/",
+      "second_source": "yfinance income_stmt",
+      "second_source_row": "Gross Profit + Cost Of Revenue",
+      "second_source_period": "2025-12-31",
+      "second_value": 88603000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "net_income",
+      "fiscal_end": "2025-12-31",
+      "xbrl": 6732000000.0,
+      "xbrl_tag": "NetIncomeLoss",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/",
+      "second_source": "yfinance income_stmt",
+      "second_source_row": "Net Income Common Stockholders",
+      "second_source_period": "2025-12-31",
+      "second_value": 6732000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "total_assets",
+      "fiscal_end": "2025-12-31",
+      "xbrl": 171079000000.0,
+      "xbrl_tag": "Assets",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/",
+      "second_source": "yfinance balance_sheet",
+      "second_source_row": "Total Assets",
+      "second_source_period": "2025-12-31",
+      "second_value": 171079000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "cash",
+      "fiscal_end": "2025-12-31",
+      "xbrl": 7435000000.0,
+      "xbrl_tag": "CashAndCashEquivalentsAtCarryingValue",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/",
+      "second_source": "yfinance balance_sheet",
+      "second_source_row": "Cash And Cash Equivalents",
+      "second_source_period": "2025-12-31",
+      "second_value": 7435000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
+    {
+      "field": "total_debt",
+      "fiscal_end": "2025-12-31",
+      "xbrl": 37904000000.0,
+      "xbrl_tag": "LongTermDebtAndCapitalLeaseObligations + ShortTermBorrowings+LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "second_source": "yfinance balance_sheet",
+      "second_source_row": "Long Term Debt And Capital Lease Obligation + Current Debt And Capital Lease Obligation",
+      "second_source_period": "2025-12-31",
+      "second_value": 39506000000.0,
+      "gap_pct": 4.06,
+      "tolerance_pct": 3.0,
+      "status": "gap"
+    },
+    {
+      "check": "assets = liabilities + equity",
+      "year": "2023",
+      "lhs": 161834000000.0,
+      "rhs": 161869000000.0,
+      "gap_pct": 0.02,
+      "tolerance_pct": 10.0,
+      "status": "ok",
+      "note": "gap up to the tolerance = minority interests and mezzanine items",
+      "field": "assets = liabilities + equity"
+    },
+    {
+      "check": "net income ≈ diluted EPS × diluted shares",
+      "year": "2023",
+      "lhs": 3200942000.0,
+      "rhs": 3195000000.0,
+      "gap_pct": 0.19,
+      "tolerance_pct": 5.0,
+      "status": "ok",
+      "note": "",
+      "field": "net income ≈ diluted EPS × diluted shares"
+    },
+    {
+      "check": "cash ≤ current assets ≤ total assets",
+      "year": "2023",
+      "lhs": 6587000000.0,
+      "rhs": 161869000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 0.0,
+      "status": "ok",
+      "note": "",
+      "field": "cash ≤ current assets ≤ total assets"
+    },
+    {
+      "check": "assets = liabilities + equity",
+      "year": "2024",
+      "lhs": 162826000000.0,
+      "rhs": 162861000000.0,
+      "gap_pct": 0.02,
+      "tolerance_pct": 10.0,
+      "status": "ok",
+      "note": "gap up to the tolerance = minority interests and mezzanine items",
+      "field": "assets = liabilities + equity"
+    },
+    {
+      "check": "net income ≈ diluted EPS × diluted shares",
+      "year": "2024",
+      "lhs": 4769780000.0,
+      "rhs": 4774000000.0,
+      "gap_pct": 0.09,
+      "tolerance_pct": 5.0,
+      "status": "ok",
+      "note": "",
+      "field": "net income ≈ diluted EPS × diluted shares"
+    },
+    {
+      "check": "cash ≤ current assets ≤ total assets",
+      "year": "2024",
+      "lhs": 5578000000.0,
+      "rhs": 162861000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 0.0,
+      "status": "ok",
+      "note": "",
+      "field": "cash ≤ current assets ≤ total assets"
+    },
+    {
+      "check": "assets = liabilities + equity",
+      "year": "2025",
+      "lhs": 171043000000.0,
+      "rhs": 171079000000.0,
+      "gap_pct": 0.02,
+      "tolerance_pct": 10.0,
+      "status": "ok",
+      "note": "gap up to the tolerance = minority interests and mezzanine items",
+      "field": "assets = liabilities + equity"
+    },
+    {
+      "check": "net income ≈ diluted EPS × diluted shares",
+      "year": "2025",
+      "lhs": 6727744000.0,
+      "rhs": 6732000000.0,
+      "gap_pct": 0.06,
+      "tolerance_pct": 5.0,
+      "status": "ok",
+      "note": "",
+      "field": "net income ≈ diluted EPS × diluted shares"
+    },
+    {
+      "check": "cash ≤ current assets ≤ total assets",
+      "year": "2025",
+      "lhs": 7435000000.0,
+      "rhs": 171079000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 0.0,
+      "status": "ok",
+      "note": "",
+      "field": "cash ≤ current assets ≤ total assets"
+    }
+  ]
+}

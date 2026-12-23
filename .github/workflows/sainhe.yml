@@ -256,6 +256,13 @@ jobs:
       - name: Fetch News
         run: python scripts/fetch_news.py
 
+      # Closes that Yahoo gave late (empty bars, weekends of Bitcoin and Riyadh): asked again for the tickers that miss
+      # one, 25 at most, about two minutes. It can fail without stopping the news (23 Dec 2026).
+      - name: Ask again for the missing closes
+        run: python scripts/fetch_prices.py --missing
+        continue-on-error: true
+        timeout-minutes: 8
+
       - name: Calculate indicators
         run: python scripts/calc.py
 

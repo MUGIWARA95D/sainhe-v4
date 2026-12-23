@@ -1,32 +1,32 @@
 {
   "ticker": "ROP.SW",
   "cik": 0,
-  "as_of": "2026-12-22",
+  "as_of": "2026-12-23",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 403.8,
+    "prix": 404.7,
     "EPV": {
-      "epv_ev": 483206947000.0642,
-      "epv_equity": 467046947000.0642,
-      "epv_per_share": 581.62758,
+      "epv_ev": 483173085605.0356,
+      "epv_equity": 467013085605.0356,
+      "epv_per_share": 586.981816,
       "inputs": {
         "ebit_adj": 18476000000.0,
         "tax": 0.187003,
-        "wacc": 0.031086,
+        "wacc": 0.031088,
         "net_debt": 16160000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 867.008529,
-      "central": 581.62758,
-      "plus_100bps": 435.165715
+      "minus_100bps": 874.960816,
+      "central": 586.981816,
+      "plus_100bps": 439.179159
     },
     "RE_valuation": {
-      "re_value_equity": 498280526128.9646,
-      "re_value_per_share": 620.523694,
+      "re_value_equity": 498280773020.28,
+      "re_value_per_share": 626.281709,
       "inputs": {
         "B0": 33802000000.0,
-        "RE": 11840790302.611174,
+        "RE": 11840790721.507772,
         "ke": 0.030744,
         "g": 0.0058,
         "g_sgr": 0.048016,
@@ -44,12 +44,12 @@
       "dispersion": 0.61485
     },
     "reverse_dcf": {
-      "implied_g": -0.004634,
+      "implied_g": -0.004863,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 340411400000.0,
+        "ev": 338146457693.89996,
         "fcf_adj": 12216000000.0,
-        "wacc": 0.031086,
+        "wacc": 0.031088,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -74,9 +74,9 @@
       "details": {
         "rf": 0.0058,
         "rf_currency": "CHF",
-        "rf_common": 0.0501,
+        "rf_common": 0.05011,
         "common_currency": "USD",
-        "gap": -0.0443,
+        "gap": -0.04431,
         "threshold": 0.01
       }
     }
@@ -192,39 +192,39 @@
     ],
     "matrix": [
       [
-        362.47,
-        376.52,
-        392.03,
-        409.25,
-        428.47
+        365.84,
+        380.01,
+        395.67,
+        413.05,
+        432.44
       ],
       [
-        429.9,
-        446.9,
-        465.68,
-        486.52,
-        509.79
+        433.89,
+        451.05,
+        470.0,
+        491.04,
+        514.52
       ],
       [
-        569.26,
-        592.38,
-        617.9,
-        646.23,
-        677.85
+        574.54,
+        597.87,
+        623.64,
+        652.23,
+        684.14
       ],
       [
-        591.11,
-        615.18,
-        641.76,
-        671.27,
-        704.2
+        596.59,
+        620.89,
+        647.72,
+        677.5,
+        710.73
       ],
       [
-        625.78,
-        651.38,
-        679.64,
-        711.01,
-        746.02
+        631.59,
+        657.42,
+        685.95,
+        717.6,
+        752.94
       ]
     ]
   },
@@ -244,11 +244,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.031086,
+      "wacc": 0.031088,
       "ke": 0.030744,
       "kd": 0.042546,
       "tax_rate": 0.187003,
-      "E": 324251400000.0,
+      "E": 321986457693.89996,
       "D": 31636000000.0,
       "rf": 0.0058,
       "rf_source": "FRED IRLTLT01CHM156N (OECD long-term yield, 2026-11-01)",
@@ -368,18 +368,6 @@
         "2023": 11498000000.0,
         "2024": 8277000000.0,
         "2025": 12880000000.0
-      },
-      "eps_diluted": {
-        "2022": 15.37,
-        "2023": 14.31,
-        "2024": 10.31,
-        "2025": 16.04
-      },
-      "shares_diluted": {
-        "2022": 808000000.0,
-        "2023": 804000000.0,
-        "2024": 802000000.0,
-        "2025": 803000000.0
       },
       "cash": {
         "2022": 4991000000.0,
@@ -531,7 +519,7 @@
         "end_date": "2025-12-31",
         "accession": "YAHOO|ROP.SW",
         "filing_form": "Yahoo",
-        "xbrl_tag": "yahoo:Total Revenue",
+        "xbrl_tag": "yahoo:Operating Revenue",
         "unit": "CHF",
         "edgar_filing_url": "https://finance.yahoo.com/quote/ROP.SW/financials"
       },
@@ -633,26 +621,6 @@
         "filing_form": "Yahoo",
         "xbrl_tag": "yahoo:Net Income Common Stockholders",
         "unit": "CHF",
-        "edgar_filing_url": "https://finance.yahoo.com/quote/ROP.SW/financials"
-      },
-      "eps_diluted": {
-        "value": 16.04,
-        "fiscal_year": 2025,
-        "end_date": "2025-12-31",
-        "accession": "YAHOO|ROP.SW",
-        "filing_form": "Yahoo",
-        "xbrl_tag": "yahoo:Diluted EPS",
-        "unit": "CHF/shares",
-        "edgar_filing_url": "https://finance.yahoo.com/quote/ROP.SW/financials"
-      },
-      "shares_diluted": {
-        "value": 803000000.0,
-        "fiscal_year": 2025,
-        "end_date": "2025-12-31",
-        "accession": "YAHOO|ROP.SW",
-        "filing_form": "Yahoo",
-        "xbrl_tag": "yahoo:Diluted Average Shares",
-        "unit": "shares",
         "edgar_filing_url": "https://finance.yahoo.com/quote/ROP.SW/financials"
       },
       "cash": {
@@ -902,9 +870,9 @@
     "source": "Yahoo Finance statements (secondary) — Switzerland: no ESEF, no SEC filing",
     "listing_currency": "CHF",
     "reporting_currency": "CHF",
-    "price_listing": 403.8,
-    "price_in_reporting_currency": 403.8,
-    "price_date": "2026-12-21",
+    "price_listing": 404.7,
+    "price_in_reporting_currency": 404.7,
+    "price_date": "2026-12-22",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "ROP.SW",

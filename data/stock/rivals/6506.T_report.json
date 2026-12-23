@@ -4,33 +4,33 @@
   "as_of": "2026-12-23",
   "fiscal_year": 2026,
   "bloc_A_verdict": {
-    "prix": 4394.0,
+    "prix": 4366.0,
     "EPV": {
-      "epv_ev": 492326079447.06555,
-      "epv_equity": 446682079447.06555,
-      "epv_per_share": 1722.194527,
+      "epv_ev": 491890659370.4099,
+      "epv_equity": 446246659370.4099,
+      "epv_per_share": 1720.515753,
       "inputs": {
         "ebit_adj": 47307000000.0,
         "tax": 0.261909,
-        "wacc": 0.070922,
+        "wacc": 0.070985,
         "net_debt": 45644000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 2033.768143,
-      "central": 1722.194527,
-      "plus_100bps": 1487.626596
+      "minus_100bps": 2031.493349,
+      "central": 1720.515753,
+      "plus_100bps": 1486.336955
     },
     "RE_valuation": {
-      "re_value_equity": 465011149589.0217,
-      "re_value_per_share": 1792.86274,
+      "re_value_equity": 464398020140.98315,
+      "re_value_per_share": 1790.498803,
       "inputs": {
         "B0": 483542000000.0,
-        "RE": -1404325829.735527,
-        "ke": 0.075783,
+        "RE": -1452706129.166847,
+        "ke": 0.075883,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.02744
+        "g_cap": 0.02754
       }
     },
     "consensus": {
@@ -44,12 +44,12 @@
       "dispersion": 0.470257
     },
     "reverse_dcf": {
-      "implied_g": 0.065591,
+      "implied_g": 0.065621,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 1185306811846.0,
+        "ev": 1178044508994.0,
         "fcf_adj": 5930000000.0,
-        "wacc": 0.070922,
+        "wacc": 0.070985,
         "fcf_basis": "last_year",
         "fcf_years": [
           2026
@@ -80,13 +80,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the JPY risk-free rate (2.74%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the JPY risk-free rate (2.75%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.02744,
+        "rf": 0.02754,
         "rf_currency": "JPY",
-        "rf_common": 0.0501,
+        "rf_common": 0.05011,
         "common_currency": "USD",
-        "gap": -0.02266,
+        "gap": -0.022570000000000003,
         "threshold": 0.01
       }
     }
@@ -175,15 +175,15 @@
     "accruals_pct_rev": -0.031229,
     "retained_earnings_test": {
       "ratio": "N/D",
-      "note": "moins de 6 ans de données"
+      "note": "Needs 6 fiscal years of net income: the accounts read give 4."
     }
   },
   "bloc_F_peers": {
-    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+    "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
     "value": "N/D",
-    "note": "pas de dépôts d'initiés accessibles pour cette source"
+    "note": "Insider filings (Forms 3, 4 and 5) exist only at the US regulator, where this company does not file its accounts."
   },
   "bloc_H_sensitivity": {
     "margin_axis": [
@@ -196,45 +196,45 @@
     "g_axis": [
       0.0,
       0.0069,
-      0.0137,
-      0.0206,
-      0.0274
+      0.0138,
+      0.0207,
+      0.0275
     ],
     "matrix": [
       [
-        1718.6,
-        1707.77,
-        1694.55,
-        1678.05,
-        1656.85
+        1716.34,
+        1705.32,
+        1691.85,
+        1675.03,
+        1653.42
       ],
       [
-        1776.42,
-        1769.89,
-        1761.92,
-        1751.96,
-        1739.18
+        1774.08,
+        1767.36,
+        1759.15,
+        1748.9,
+        1735.72
       ],
       [
-        2131.13,
-        2150.96,
-        2175.17,
-        2205.4,
-        2244.21
+        2128.32,
+        2147.98,
+        2172.0,
+        2202.01,
+        2240.57
       ],
       [
-        2441.8,
-        2484.72,
-        2537.12,
-        2602.55,
-        2686.54
+        2438.59,
+        2481.35,
+        2533.6,
+        2598.88,
+        2682.75
       ],
       [
-        2585.03,
-        2638.58,
-        2703.98,
-        2785.63,
-        2890.46
+        2581.62,
+        2635.04,
+        2700.3,
+        2781.84,
+        2886.6
       ]
     ]
   },
@@ -249,18 +249,18 @@
       "non_us_pct": "N/D",
       "source": "yfinance country (HQ)",
       "country": "Japan",
-      "note": "HQ Japan ; ventilation US/non-US indisponible en v1"
+      "note": "Head office: Japan. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
     }
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.070922,
-      "ke": 0.075783,
+      "wacc": 0.070985,
+      "ke": 0.075883,
       "kd": 0.027874,
       "tax_rate": 0.261909,
-      "E": 1139662811846.0,
+      "E": 1132400508994.0,
       "D": 110029000000.0,
-      "rf": 0.02744,
+      "rf": 0.02754,
       "rf_source": "sainhe macro.json jgb_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "JPY",
       "rf_proxy": false,
@@ -270,8 +270,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.217711,
-      "beta_raw": 1.324942,
+      "beta": 1.217712,
+      "beta_raw": 1.324944,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -850,9 +850,9 @@
     "source": "Yahoo Finance statements (secondary) — Japan: EDINET requires an API key",
     "listing_currency": "JPY",
     "reporting_currency": "JPY",
-    "price_listing": 4394.0,
-    "price_in_reporting_currency": 4394.0,
-    "price_date": "2026-12-22",
+    "price_listing": 4366.0,
+    "price_in_reporting_currency": 4366.0,
+    "price_date": "2026-12-23",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "6506.T",
@@ -864,6 +864,16 @@
   "ttm": {
     "available": false,
     "reason": "secondary source: quarterly statements not used"
+  },
+  "missing_reasons": {
+    "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth is not meaningful for fiscal year 2026: the company reinvests more than its after-tax operating profit.",
+    "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth is not meaningful for fiscal year 2026: the company reinvests more than its after-tax operating profit.",
+    "bloc_E_health.retained_earnings_test.ratio": "Needs 6 fiscal years of net income: the accounts read give 4.",
+    "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
+    "bloc_I_macro.geographic_exposure.us_pct": "Head office: Japan. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: Japan. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "drill_down.wacc_detail.rf_proxy_reason": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.wacc_detail.rf_inflation": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment."
   },
   "rival_checks": [
     {

@@ -6,31 +6,31 @@
   "bloc_A_verdict": {
     "prix": 47.61,
     "EPV": {
-      "epv_ev": 4504706720.093922,
-      "epv_equity": 2624706720.093922,
-      "epv_per_share": 2.881127,
+      "epv_ev": 4493315388.132645,
+      "epv_equity": 2613315388.132645,
+      "epv_per_share": 2.868623,
       "inputs": {
         "ebit_adj": 413000000.0,
         "tax": 0.303371,
-        "wacc": 0.063868,
+        "wacc": 0.06403,
         "net_debt": 1880000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 3.799069,
-      "central": 2.881127,
-      "plus_100bps": 2.21172
+      "minus_100bps": 3.781499,
+      "central": 2.868623,
+      "plus_100bps": 2.202369
     },
     "RE_valuation": {
-      "re_value_equity": 5657890714.414068,
-      "re_value_per_share": 6.210637,
+      "re_value_equity": 5643074775.523779,
+      "re_value_per_share": 6.194374,
       "inputs": {
         "B0": 22991000000.0,
-        "RE": -1320380770.709389,
-        "ke": 0.076177,
+        "RE": -1324979035.220254,
+        "ke": 0.076377,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.0328
+        "g_cap": 0.033
       }
     },
     "consensus": {
@@ -46,12 +46,13 @@
     "reverse_dcf": {
       "implied_g": "N/D",
       "flag_unrealistic": false,
-      "note": "FCF ajusté ≤ 0 (y compris en médiane) ou inputs manquants (dont dette nette)"
+      "note": "The reverse DCF needs a positive free cash flow (this year or in the median of the last years), a share count and a known net debt."
     },
     "SGR": {
       "sgr": "N/D",
       "rr": "N/D",
-      "note": "inputs manquants"
+      "roic": 0.011568,
+      "note": "Absent from the accounts of fiscal year 2025: capital expenditure."
     },
     "flag_growth_unfinanceable": "N/D"
   },
@@ -59,13 +60,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.28%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.30%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.0328,
+        "rf": 0.033,
         "rf_currency": "EUR",
-        "rf_common": 0.0501,
+        "rf_common": 0.05011,
         "common_currency": "USD",
-        "gap": -0.017299999999999996,
+        "gap": -0.01711,
         "threshold": 0.01
       }
     }
@@ -154,15 +155,15 @@
     "accruals_pct_rev": -0.087758,
     "retained_earnings_test": {
       "ratio": "N/D",
-      "note": "moins de 6 ans de données"
+      "note": "Needs 6 fiscal years of net income: the accounts read give 4."
     }
   },
   "bloc_F_peers": {
-    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+    "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
     "value": "N/D",
-    "note": "pas de dépôts d'initiés accessibles pour cette source"
+    "note": "Insider filings (Forms 3, 4 and 5) exist only at the US regulator, where this company does not file its accounts."
   },
   "bloc_H_sensitivity": {
     "margin_axis": [
@@ -174,46 +175,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0082,
-      0.0164,
-      0.0246,
-      0.0328
+      0.0083,
+      0.0165,
+      0.0248,
+      0.033
     ],
     "matrix": [
       [
-        -19.06,
-        -23.04,
-        -28.12,
+        -19.01,
+        -23.0,
+        -28.09,
         -34.81,
-        -44.03
+        -44.08
       ],
       [
-        4.15,
-        2.25,
-        -0.17,
-        -3.35,
-        -7.74
+        4.13,
+        2.23,
+        -0.2,
+        -3.4,
+        -7.82
       ],
       [
-        58.12,
-        61.07,
-        64.84,
-        69.81,
-        76.65
+        57.97,
+        60.92,
+        64.68,
+        69.65,
+        76.51
       ],
       [
-        65.82,
-        69.47,
-        74.13,
-        80.26,
-        88.7
+        65.65,
+        69.3,
+        73.95,
+        80.09,
+        88.56
       ],
       [
-        66.11,
-        69.78,
-        74.47,
-        80.64,
-        89.15
+        65.93,
+        69.61,
+        74.29,
+        80.47,
+        89.0
       ]
     ]
   },
@@ -228,18 +229,18 @@
       "non_us_pct": "N/D",
       "source": "yfinance country (HQ)",
       "country": "Germany",
-      "note": "HQ Germany ; ventilation US/non-US indisponible en v1"
+      "note": "Head office: Germany. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
     }
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.063868,
-      "ke": 0.076177,
+      "wacc": 0.06403,
+      "ke": 0.076377,
       "kd": 0.016565,
       "tax_rate": 0.303371,
       "E": 43372710000.0,
       "D": 10202000000.0,
-      "rf": 0.0328,
+      "rf": 0.033,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "EUR",
       "rf_proxy": false,
@@ -827,6 +828,18 @@
   "ttm": {
     "available": false,
     "reason": "secondary source: quarterly statements not used"
+  },
+  "missing_reasons": {
+    "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth needs capital expenditure: the Yahoo Finance statements used for this company do not give it for fiscal year 2025.",
+    "bloc_A_verdict.SGR.sgr": "Sustainable growth needs capital expenditure: the Yahoo Finance statements used for this company do not give it for fiscal year 2025.",
+    "bloc_A_verdict.SGR.rr": "Sustainable growth needs capital expenditure: the Yahoo Finance statements used for this company do not give it for fiscal year 2025.",
+    "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth needs capital expenditure: the Yahoo Finance statements used for this company do not give it for fiscal year 2025.",
+    "bloc_E_health.retained_earnings_test.ratio": "Needs 6 fiscal years of net income: the accounts read give 4.",
+    "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
+    "bloc_I_macro.geographic_exposure.us_pct": "Head office: Germany. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: Germany. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "drill_down.wacc_detail.rf_proxy_reason": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.wacc_detail.rf_inflation": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment."
   },
   "rival_checks": [
     {

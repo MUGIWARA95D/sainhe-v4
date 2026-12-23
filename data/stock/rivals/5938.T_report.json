@@ -4,33 +4,33 @@
   "as_of": "2026-12-23",
   "fiscal_year": 2026,
   "bloc_A_verdict": {
-    "prix": 1675.0,
+    "prix": 1661.5,
     "EPV": {
-      "epv_ev": 455903711114.74835,
-      "epv_equity": -430288885.251648,
-      "epv_per_share": -1.496951,
+      "epv_ev": 456386330134.8821,
+      "epv_equity": 52330134.88208,
+      "epv_per_share": 0.182054,
       "inputs": {
         "ebit_adj": 28403000000.0,
         "tax": 0.441558,
-        "wacc": 0.034791,
+        "wacc": 0.034754,
         "net_debt": 456334000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 638.273151,
-      "central": -1.496951,
-      "plus_100bps": -355.598985
+      "minus_100bps": 641.581274,
+      "central": 0.182054,
+      "plus_100bps": -354.586234
     },
     "RE_valuation": {
-      "re_value_equity": 142545845323.54266,
-      "re_value_per_share": 495.90912,
+      "re_value_equity": 142296728885.76862,
+      "re_value_per_share": 495.042458,
       "inputs": {
         "B0": 664838000000.0,
-        "RE": -29836190636.61319,
-        "ke": 0.057125,
+        "RE": -29902680152.95703,
+        "ke": 0.057225,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.02744
+        "g_cap": 0.02754
       }
     },
     "consensus": {
@@ -44,12 +44,12 @@
       "dispersion": 0.276052
     },
     "reverse_dcf": {
-      "implied_g": -0.007403,
+      "implied_g": -0.007607,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 937801835700.0,
+        "ev": 933921348666.0,
         "fcf_adj": 39865000000.0,
-        "wacc": 0.034791,
+        "wacc": 0.034754,
         "fcf_basis": "last_year",
         "fcf_years": [
           2026
@@ -72,13 +72,13 @@
       "severity": "high",
       "message": "Altman Z = 1.34 < 1.81 : zone de détresse financière",
       "details": {
-        "z": 1.338433,
+        "z": 1.336517,
         "zone": "distress",
         "components": {
           "WC/TA": 0.084113,
           "RE/TA": 0.105859,
           "EBIT/TA": 0.015076,
-          "MVE/TL": 0.396085,
+          "MVE/TL": 0.392893,
           "Sales/TA": 0.801891
         }
       }
@@ -96,13 +96,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the JPY risk-free rate (2.74%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the JPY risk-free rate (2.75%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.02744,
+        "rf": 0.02754,
         "rf_currency": "JPY",
-        "rf_common": 0.0501,
+        "rf_common": 0.05011,
         "common_currency": "USD",
-        "gap": -0.02266,
+        "gap": -0.022570000000000003,
         "threshold": 0.01
       }
     }
@@ -185,19 +185,19 @@
     "accruals_pct_rev": -0.049345,
     "retained_earnings_test": {
       "ratio": "N/D",
-      "note": "moins de 6 ans de données"
+      "note": "Needs 6 fiscal years of net income: the accounts read give 4."
     }
   },
   "bloc_F_peers": {
-    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+    "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
     "value": "N/D",
-    "note": "pas de dépôts d'initiés accessibles pour cette source"
+    "note": "Insider filings (Forms 3, 4 and 5) exist only at the US regulator, where this company does not file its accounts."
   },
   "bloc_H_sensitivity": {
     "matrix": "N/D",
-    "note": "données insuffisantes"
+    "note": "The table needs three fiscal years with an after-tax operating margin: the accounts read give 2."
   },
   "bloc_I_macro": {
     "leading_indicator": {
@@ -210,18 +210,18 @@
       "non_us_pct": "N/D",
       "source": "yfinance country (HQ)",
       "country": "Japan",
-      "note": "HQ Japan ; ventilation US/non-US indisponible en v1"
+      "note": "Head office: Japan. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
     }
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.034791,
-      "ke": 0.057125,
+      "wacc": 0.034754,
+      "ke": 0.057225,
       "kd": 0.029094,
       "tax_rate": 0.441558,
-      "E": 481467835700.0,
+      "E": 477587348666.0,
       "D": 579881000000.0,
-      "rf": 0.02744,
+      "rf": 0.02754,
       "rf_source": "sainhe macro.json jgb_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "JPY",
       "rf_proxy": false,
@@ -778,9 +778,9 @@
     "source": "Yahoo Finance statements (secondary) — Japan: EDINET requires an API key",
     "listing_currency": "JPY",
     "reporting_currency": "JPY",
-    "price_listing": 1675.0,
-    "price_in_reporting_currency": 1675.0,
-    "price_date": "2026-12-22",
+    "price_listing": 1661.5,
+    "price_in_reporting_currency": 1661.5,
+    "price_date": "2026-12-23",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "5938.T",
@@ -792,6 +792,17 @@
   "ttm": {
     "available": false,
     "reason": "secondary source: quarterly statements not used"
+  },
+  "missing_reasons": {
+    "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth is not meaningful for fiscal year 2026: net reinvestment is negative.",
+    "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth is not meaningful for fiscal year 2026: net reinvestment is negative.",
+    "bloc_E_health.retained_earnings_test.ratio": "Needs 6 fiscal years of net income: the accounts read give 4.",
+    "bloc_H_sensitivity.matrix": "The table needs three fiscal years with an after-tax operating margin: the accounts read give 2.",
+    "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
+    "bloc_I_macro.geographic_exposure.us_pct": "Head office: Japan. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: Japan. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "drill_down.wacc_detail.rf_proxy_reason": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.wacc_detail.rf_inflation": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment."
   },
   "rival_checks": [
     {

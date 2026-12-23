@@ -6,31 +6,31 @@
   "bloc_A_verdict": {
     "prix": 132.7,
     "EPV": {
-      "epv_ev": 42965302540.38803,
-      "epv_equity": 52814302540.38803,
-      "epv_per_share": 62.072506,
+      "epv_ev": 42874397438.77598,
+      "epv_equity": 52723397438.77598,
+      "epv_per_share": 61.965665,
       "inputs": {
         "ebit_adj": 5211000000.0,
         "tax": 0.241968,
-        "wacc": 0.091937,
+        "wacc": 0.092132,
         "net_debt": -9849000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 68.235406,
-      "central": 62.072506,
-      "plus_100bps": 57.118763
+      "minus_100bps": 68.10093,
+      "central": 61.965665,
+      "plus_100bps": 57.031839
     },
     "RE_valuation": {
-      "re_value_equity": 40643678777.23607,
-      "re_value_per_share": 47.768405,
+      "re_value_equity": 40556503534.89614,
+      "re_value_per_share": 47.665948,
       "inputs": {
         "B0": 11206000000.0,
-        "RE": 2739976846.698648,
-        "ke": 0.093077,
+        "RE": 2737734893.171344,
+        "ke": 0.093277,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.0328
+        "g_cap": 0.033
       }
     },
     "consensus": {
@@ -44,12 +44,12 @@
       "dispersion": 0.845939
     },
     "reverse_dcf": {
-      "implied_g": 0.01339,
+      "implied_g": 0.013571,
       "flag_unrealistic": false,
       "inputs": {
         "ev": 103058604840.9,
         "fcf_adj": 7988000000.0,
-        "wacc": 0.091937,
+        "wacc": 0.092132,
         "fcf_basis": "last_year",
         "fcf_years": [
           2026
@@ -80,13 +80,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.28%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.30%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.0328,
+        "rf": 0.033,
         "rf_currency": "EUR",
-        "rf_common": 0.0501,
+        "rf_common": 0.05011,
         "common_currency": "USD",
-        "gap": -0.017299999999999996,
+        "gap": -0.01711,
         "threshold": 0.01
       }
     }
@@ -172,15 +172,15 @@
     "accruals_pct_rev": -0.13957,
     "retained_earnings_test": {
       "ratio": "N/D",
-      "note": "moins de 6 ans de données"
+      "note": "Needs 6 fiscal years of net income: the accounts read give 4."
     }
   },
   "bloc_F_peers": {
-    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+    "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
     "value": "N/D",
-    "note": "pas de dépôts d'initiés accessibles pour cette source"
+    "note": "Insider filings (Forms 3, 4 and 5) exist only at the US regulator, where this company does not file its accounts."
   },
   "bloc_H_sensitivity": {
     "margin_axis": [
@@ -192,46 +192,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0082,
-      0.0164,
-      0.0246,
-      0.0328
+      0.0083,
+      0.0165,
+      0.0248,
+      0.033
     ],
     "matrix": [
       [
-        22.31,
-        22.93,
-        23.68,
-        24.61,
-        25.79
+        22.26,
+        22.88,
+        23.63,
+        24.56,
+        25.74
       ],
       [
-        23.04,
-        23.71,
-        24.52,
-        25.52,
-        26.8
+        22.99,
+        23.66,
+        24.47,
+        25.47,
+        26.75
       ],
       [
-        25.24,
-        26.06,
-        27.05,
-        28.28,
-        29.84
+        25.18,
+        26.0,
+        26.99,
+        28.22,
+        29.79
       ],
       [
-        44.95,
-        47.1,
-        49.71,
-        52.95,
-        57.06
+        44.85,
+        47.01,
+        49.62,
+        52.86,
+        57.0
       ],
       [
-        64.66,
-        68.15,
-        72.38,
-        77.62,
-        84.29
+        64.52,
+        68.01,
+        72.25,
+        77.51,
+        84.2
       ]
     ]
   },
@@ -246,18 +246,18 @@
       "non_us_pct": "N/D",
       "source": "yfinance country (HQ)",
       "country": "Germany",
-      "note": "HQ Germany ; ventilation US/non-US indisponible en v1"
+      "note": "Head office: Germany. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
     }
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.091937,
-      "ke": 0.093077,
+      "wacc": 0.092132,
+      "ke": 0.093277,
       "kd": 0.064202,
       "tax_rate": 0.241968,
       "E": 112907604840.9,
       "D": 2975000000.0,
-      "rf": 0.0328,
+      "rf": 0.033,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "EUR",
       "rf_proxy": false,
@@ -267,8 +267,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.518317,
-      "beta_raw": 1.773608,
+      "beta": 1.518319,
+      "beta_raw": 1.773611,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -877,6 +877,16 @@
   "ttm": {
     "available": false,
     "reason": "secondary source: quarterly statements not used"
+  },
+  "missing_reasons": {
+    "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth is not meaningful for fiscal year 2026: invested capital is close to zero.",
+    "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth is not meaningful for fiscal year 2026: invested capital is close to zero.",
+    "bloc_E_health.retained_earnings_test.ratio": "Needs 6 fiscal years of net income: the accounts read give 4.",
+    "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
+    "bloc_I_macro.geographic_exposure.us_pct": "Head office: Germany. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: Germany. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "drill_down.wacc_detail.rf_proxy_reason": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.wacc_detail.rf_inflation": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment."
   },
   "rival_checks": [
     {

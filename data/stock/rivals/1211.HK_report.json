@@ -4,29 +4,29 @@
   "as_of": "2026-12-23",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 47.9136,
+    "prix": 48.367216,
     "EPV": {
-      "epv_ev": 944811548659.4097,
-      "epv_equity": 964268683659.4097,
-      "epv_per_share": 105.763715,
+      "epv_ev": 943993244449.5858,
+      "epv_equity": 963450379449.5858,
+      "epv_per_share": 105.673961,
       "inputs": {
         "ebit_adj": 40184709000.0,
         "tax": 0.150738,
-        "wacc": 0.036121,
+        "wacc": 0.036152,
         "net_debt": -19457135000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 145.436924,
-      "central": 105.763715,
-      "plus_100bps": 83.294547
+      "minus_100bps": 145.26535,
+      "central": 105.673961,
+      "plus_100bps": 83.239485
     },
     "RE_valuation": {
-      "re_value_equity": 809464931914.9971,
-      "re_value_per_share": 88.784402,
+      "re_value_equity": 809465120599.1447,
+      "re_value_per_share": 88.784422,
       "inputs": {
         "B0": 246274606000.0,
-        "RE": 22694890052.553375,
+        "RE": 22694892365.841904,
         "ke": 0.040297,
         "g": 0.0,
         "g_sgr": "N/D",
@@ -35,21 +35,21 @@
     },
     "consensus": {
       "available": true,
-      "target_mean": 86.673601,
-      "target_median": 90.35942,
-      "target_high": 114.550175,
-      "target_low": 50.910968,
+      "target_mean": 86.671578,
+      "target_median": 90.358674,
+      "target_high": 114.549244,
+      "target_low": 50.91055,
       "n_analysts": 23,
       "warning_few_analysts": false,
-      "dispersion": 0.73424
+      "dispersion": 0.734251
     },
     "reverse_dcf": {
-      "implied_g": -0.05395,
+      "implied_g": -0.053113,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 417380621958.2375,
+        "ev": 421516324593.25397,
         "fcf_adj": 39737450000.0,
-        "wacc": 0.036121,
+        "wacc": 0.036152,
         "fcf_basis": "median_5y",
         "fcf_years": [
           2022,
@@ -73,15 +73,15 @@
     {
       "id": "altman_distress",
       "severity": "high",
-      "message": "Altman Z = 1.53 < 1.81 : zone de détresse financière",
+      "message": "Altman Z = 1.54 < 1.81 : zone de détresse financière",
       "details": {
-        "z": 1.531199,
+        "z": 1.535168,
         "zone": "distress",
         "components": {
           "WC/TA": -0.109744,
           "RE/TA": 0.131327,
           "EBIT/TA": 0.045472,
-          "MVE/TL": 0.698727,
+          "MVE/TL": 0.705342,
           "Sales/TA": 0.909741
         }
       }
@@ -117,9 +117,9 @@
       "details": {
         "rf": 0.01521,
         "rf_currency": "CNY",
-        "rf_common": 0.0501,
+        "rf_common": 0.05011,
         "common_currency": "USD",
-        "gap": -0.03489,
+        "gap": -0.0349,
         "threshold": 0.01
       }
     }
@@ -208,15 +208,15 @@
     "accruals_pct_rev": -0.032982,
     "retained_earnings_test": {
       "ratio": "N/D",
-      "note": "moins de 6 ans de données"
+      "note": "Needs 6 fiscal years of net income: the accounts read give 4."
     }
   },
   "bloc_F_peers": {
-    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+    "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
     "value": "N/D",
-    "note": "pas de dépôts d'initiés accessibles pour cette source"
+    "note": "Insider filings (Forms 3, 4 and 5) exist only at the US regulator, where this company does not file its accounts."
   },
   "bloc_H_sensitivity": {
     "margin_axis": [
@@ -282,16 +282,16 @@
       "non_us_pct": "N/D",
       "source": "yfinance country (HQ)",
       "country": "China",
-      "note": "HQ China ; ventilation US/non-US indisponible en v1"
+      "note": "Head office: China. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
     }
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.036121,
+      "wacc": 0.036152,
       "ke": 0.040297,
       "kd": 0.023092,
       "tax_rate": 0.150738,
-      "E": 436837756958.2375,
+      "E": 440973459593.25397,
       "D": 110500153000.0,
       "rf": 0.01521,
       "rf_source": "sainhe macro.json cgb_10y (https://sainhe.pages.dev/data/macro.json)",
@@ -883,10 +883,10 @@
     "source": "Yahoo Finance statements (secondary) — Hong Kong: reports published as PDF, no public XBRL feed",
     "listing_currency": "HKD",
     "reporting_currency": "CNY",
-    "price_listing": 56.0,
-    "price_in_reporting_currency": 47.91359996795654,
+    "price_listing": 56.55,
+    "price_in_reporting_currency": 48.36721552312374,
     "price_date": "2026-12-23",
-    "fx_listing_to_reporting": 0.8555999994277954,
+    "fx_listing_to_reporting": 0.8553000092506409,
     "adr_ratio": 1.0,
     "quote_ticker": "1211.HK",
     "fiscal_year_end": "2025-12-31",
@@ -897,6 +897,16 @@
   "ttm": {
     "available": false,
     "reason": "secondary source: quarterly statements not used"
+  },
+  "missing_reasons": {
+    "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth is not meaningful for fiscal year 2025: the company reinvests more than its after-tax operating profit.",
+    "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth is not meaningful for fiscal year 2025: the company reinvests more than its after-tax operating profit.",
+    "bloc_E_health.retained_earnings_test.ratio": "Needs 6 fiscal years of net income: the accounts read give 4.",
+    "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
+    "bloc_I_macro.geographic_exposure.us_pct": "Head office: China. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: China. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "drill_down.wacc_detail.rf_proxy_reason": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.wacc_detail.rf_inflation": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment."
   },
   "rival_checks": [
     {

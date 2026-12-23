@@ -6,9 +6,9 @@
   "bloc_A_verdict": {
     "prix": 14.772,
     "EPV": {
-      "epv_ev": 40880169627.3165,
-      "epv_equity": 42852169627.3165,
-      "epv_per_share": 5.072417,
+      "epv_ev": 40880158511.133064,
+      "epv_equity": 42852158511.133064,
+      "epv_per_share": 5.072416,
       "inputs": {
         "ebit_adj": 4468000000.0,
         "tax": 0.158472,
@@ -17,16 +17,16 @@
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 5.662719,
-      "central": 5.072417,
-      "plus_100bps": 4.59789
+      "minus_100bps": 5.662717,
+      "central": 5.072416,
+      "plus_100bps": 4.597889
     },
     "RE_valuation": {
-      "re_value_equity": 63562810456.01808,
-      "re_value_per_share": 7.523939,
+      "re_value_equity": 63562792564.41261,
+      "re_value_per_share": 7.523937,
       "inputs": {
         "B0": 2726000000.0,
-        "RE": 5590498710.240047,
+        "RE": 5590498639.729137,
         "ke": 0.091893,
         "g": 0.0,
         "g_sgr": "N/D",
@@ -35,13 +35,13 @@
     },
     "consensus": {
       "available": true,
-      "target_mean": 17.511,
-      "target_median": 17.25,
+      "target_mean": 17.421,
+      "target_median": 17.1,
       "target_high": 20.0,
       "target_low": 15.4,
       "n_analysts": 20,
       "warning_few_analysts": false,
-      "dispersion": 0.262692
+      "dispersion": 0.264049
     },
     "reverse_dcf": {
       "implied_g": 0.05887,
@@ -165,7 +165,7 @@
     "retained_earnings_test": {
       "ratio": 10.353087,
       "retained_5y": 8740000000.0,
-      "delta_mcap": 90485977461.19933,
+      "delta_mcap": 90485977917.95439,
       "passes": true,
       "window": [
         2020,
@@ -174,11 +174,11 @@
     }
   },
   "bloc_F_peers": {
-    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+    "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
     "value": "N/D",
-    "note": "Forms 3/4/5 et 13F : obligations SEC, sans équivalent ESEF"
+    "note": "Insider filings (Forms 3, 4 and 5) exist only at the US regulator, where this company does not file its accounts."
   },
   "bloc_H_sensitivity": {
     "margin_axis": [
@@ -244,7 +244,7 @@
       "non_us_pct": "N/D",
       "source": "yfinance country (HQ)",
       "country": "United Kingdom",
-      "note": "HQ United Kingdom ; ventilation US/non-US indisponible en v1"
+      "note": "Head office: United Kingdom. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
     }
   },
   "drill_down": {
@@ -265,8 +265,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.005626,
-      "beta_raw": 1.008397,
+      "beta": 1.005627,
+      "beta_raw": 1.008398,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -895,6 +895,16 @@
   "ttm": {
     "available": false,
     "reason": "European issuers publish half-year reports without tagged quarterly XBRL"
+  },
+  "missing_reasons": {
+    "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth is not meaningful for fiscal year 2025: invested capital is close to zero.",
+    "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth is not meaningful for fiscal year 2025: invested capital is close to zero.",
+    "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
+    "bloc_I_macro.geographic_exposure.us_pct": "Head office: United Kingdom. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: United Kingdom. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "drill_down.wacc_detail.rf_proxy_reason": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.wacc_detail.rf_inflation": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.net_debt_detail.st_investments": "Short-term investments are not filed for fiscal year 2025 under the lines SAINHE reads: nothing is deducted from the debt."
   },
   "rival_checks": [
     {
