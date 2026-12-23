@@ -74,6 +74,17 @@ def last_two_days(con: sqlite3.Connection, tickers: list[str]) -> dict[str, tupl
     return {t: (a, b) for t, a, b in rows}
 
 
+def longest_closure(con: sqlite3.Connection, tickers: list[str]) -> dict[str, int]:
+    """{ticker: the most days between two closes in a row, over its last 400 days}: how long its market is ever shut, measured and not
+    taken from a calendar. 400 days hold every yearly holiday, even one that moves; a history shorter than a year is left out."""
+    ph = ",".join("?" * len(tickers))
+    return dict(con.execute(f"""SELECT ticker, CAST(MAX(gap) AS INTEGER) FROM (
+            SELECT ticker, julianday(date) AS d, julianday(date) - julianday(LAG(date) OVER w) AS gap,
+                   MIN(julianday(date)) OVER (PARTITION BY ticker) AS first, MAX(julianday(date)) OVER (PARTITION BY ticker) AS last
+            FROM prices WHERE ticker IN ({ph}) WINDOW w AS (PARTITION BY ticker ORDER BY date))
+        WHERE gap IS NOT NULL AND last - d <= 400 AND last - first >= 365 GROUP BY ticker""", tickers).fetchall())
+
+
 def day_span(a: str | None, b: str | None) -> str | None:
     """« 17 → 21 Dec »: the two days of a day change. Always true: no calendar has to tell a holiday from a session Yahoo left empty."""
     if not b:

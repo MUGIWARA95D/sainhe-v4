@@ -882,7 +882,9 @@ def run():
 
     # ── 3d. Sources that did not answer: last known value, before anything is derived from it ──
     con = sqlite3.connect(DB_PATH, timeout=30)
+    answered = {k for k, v in row.items() if v is not None}
     _carry_last_known(con, row, dt.date.today())
+    kept = {k for k, v in row.items() if v is not None} - answered
     con.close()
 
     # ── 4. Global CB Trend ────────────────────────────────────────────────────
@@ -922,6 +924,11 @@ def run():
 
     # ── 7. Write to DB ────────────────────────────────────────────────────────
     con = sqlite3.connect(DB_PATH, timeout=30)
+
+    # ts is the hour the figures were read at their sources (read_at on the site): when none answered, the hour of the last answer stays
+    if not any(v is not None for k, v in row.items() if k not in kept and k != "global_cb_trend"):       # the trend is derived, maybe from kept figures
+        now = con.execute("SELECT MAX(ts) FROM macro_liquidity").fetchone()[0]
+        print(f"[macro_liq] No source answered: the figures kept stay read at {now}")
 
     # Build INSERT with only the columns we have data for
     fixed_cols  = ["date", "ts"]

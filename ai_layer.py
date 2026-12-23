@@ -106,8 +106,15 @@ MACRO_LABELS = {
     "global_cb_trend": "Central-bank balance sheets (Fed + ECB)", "fed_balance_sheet_wow": "Fed balance sheet, week on week",
     "ecb_balance_sheet_wow": "ECB balance sheet, week on week",
 }
+
+
+def _nz(v, d):
+    """v, or a plain zero when it rounds to zero with d decimals: no -0.00%."""
+    return v if _sign(v, d) else 0.0
+
+
 UNIT_FMT = {
-    "pct": lambda v: f"{v:.2f}%", "pct_points": lambda v: f"{v:+.2f} pts" if _sign(v, 2) else "0.00 pts", "bps": lambda v: f"{v:.0f} bp",
+    "pct": lambda v: f"{_nz(v, 2):.2f}%", "pct_points": lambda v: f"{v:+.2f} pts" if _sign(v, 2) else "0.00 pts", "bps": lambda v: f"{_nz(v, 0):.0f} bp",
     "ratio": lambda v: f"{v:.4g}", "index": lambda v: f"{v:,.2f}", "trillion_usd": lambda v: f"${v:.2f} T",
     "trillion_eur": lambda v: f"€{v:.2f} T", "billion_usd": lambda v: f"${v:,.1f} bn", "fx_per_usd": lambda v: f"{v:,.4g} per USD",
 }

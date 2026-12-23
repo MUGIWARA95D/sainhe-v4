@@ -4,7 +4,7 @@ box_02_indices.py — Indices boursiers globaux.
 
 import sqlite3
 
-from boxes._base import day_span, last_two_days
+from boxes._base import day_span, last_two_days, longest_closure
 from config import INDICES
 
 # ════════════════════════════════════════════════════════════
@@ -88,6 +88,7 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
     """
     indices = _fetch_indices(con)
     days = last_two_days(con, [i["ticker"] for i in indices])
+    shut = longest_closure(con, [i["ticker"] for i in indices])
 
     # Ces tickers sont des taux / indices dimensionnels — ne pas convertir côté client
     NO_CONVERT = {"^TNX", "^IRX", "^VIX", "DX-Y.NYB"}
@@ -118,6 +119,7 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
             "price_date"   : last,                                    # date of the close (ts_update = time of the computation)
             "previous_price_date": before,                            # chg_pct runs between these two days
             "change_days"  : day_span(before, last) if before else None,
+            "longest_closure_days": shut.get(idx["ticker"]),          # facts.py: a holiday is not a dead source
         })
 
     return {
