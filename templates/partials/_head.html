@@ -1216,6 +1216,7 @@ code,pre,kbd{font-variant-numeric:slashed-zero}
       }
       function show(el,keep){
         clearTimeout(timer); if(at && at!==el) hide();
+        var box=el.closest('dialog')||document.body; if(tip.parentNode!==box) box.appendChild(tip);   /* over an open window, not behind it */
         at=el; kept=keep; txt.textContent=el.dataset.tip; more.hidden=!el.dataset.tab;
         if(el.dataset.tab) more.href='/learn#open-lrn-'+el.dataset.tab+(el.dataset.row?'--'+el.dataset.row:'');
         tip.classList.add('ci-vis'); el.classList.toggle('ci-on',keep); el.setAttribute('aria-expanded',keep); place();

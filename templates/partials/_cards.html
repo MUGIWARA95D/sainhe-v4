@@ -56,8 +56,10 @@ window.SainheCards = function(D, kept, o){
     const c = CO[k], w = v => Math.max(0, Math.min(100, v / .25 * 100));
     return [c.n, `<div class="dk-big s">${num(c.p) ? fxSpan(c.p, c.c) : "N/D"}</div><div class="dk-gb"><div>Growth a year the price assumes</div>${num(c.ig) ? `<span style="width:${w(c.ig)}%"></span><b>${pc(c.ig)}</b>` : `<b class="x">N/D</b>`}<div>Growth a year the accounts can finance</div>${num(c.sg) ? `<span class="o" style="width:${w(c.sg)}%"></span><b>${pc(c.sg)}</b>` : `<b class="x">${esc(c.sgn)}${c.sgw ? ": " + esc(c.sgw) : ""}</b>`}</div><p class="dk-sub" style="margin-top:10px">Return above its cost of capital: ${/^\d+\/\d+$/.test(c.ro) ? c.ro.replace("/", " of ") + " years" : "N/D"}</p>`, c.pd || D.companies_as_of];
   }
+  /* a source names a fund by its ticker: said once, by the (i) of the site, beside the word */
+  const SPY = _ciHTML("SPY is the ticker of a fund that follows the S&P 500, the index of 500 large US companies. SAINHE reads the P/E of the fund in place of the index's own.", "macro", "erp");
   function back(id){
-    const k = id.slice(2), dl = a => `<dl tabindex="0">${a.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("")}</dl>`;
+    const k = id.slice(2), dl = a => `<dl tabindex="0">${a.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d).replace(/\bSPY\b/, m => m + SPY)}</dd>`).join("")}</dl>`;
     if(id[0] === "m"){ const x = D.macro[k]; return `<p class="dk-w">${esc(x.w)}</p>` + dl([["Source", x.s], ["Date", x.d], ...(x.t.length ? [["SAINHE’s reference marks", x.t.map(t => t[0] + " " + neg(t[1])).join(" · ")]] : [])]); }
     if(id[0] === "s") return `<p class="dk-w">One fund stands for the sector in each region.</p>` + dl(Object.entries(SEC[k].r).map(([q, f]) => [`${REG[q]} · ${f.e}`, `${f.d ? `close of ${dayOf(f.d)} · ` : ""}1 year ${pc(f.y, 1)} · ${f.a == null ? "200-day average N/D" : (f.a ? "above" : "below") + " 200-day average"} · volume: ${f.o || "N/D"}`]));
     const c = CO[k]; return `<p class="dk-w">The growth the price assumes is the one that makes a cash-flow value equal to today’s price.</p>` + dl([["Accounts", `${c.s}, year ending ${c.fy}`], ["Cost of capital", pc(c.w)], ["Value without any growth", num(c.ep) ? `${Math.abs(c.ep * 100).toFixed(0)}% ${c.ep < 0 ? "below" : "above"} the price` : "N/D"]]);
