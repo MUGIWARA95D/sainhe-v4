@@ -230,7 +230,7 @@ def method():
         for t, r in zip([x["ticker"] for x in vm["rows"]], ex.map(lambda t: J(f"/data/stock/{t}_report.json"), [x["ticker"] for x in vm["rows"]])): R[t] = r
     put("ghost_debt", [x for t, r in R.items() for x in ghost_debt(t, r)]); put("avoidable_proxy", [x for t, r in R.items() for x in avoidable_proxy(t, r, S)])
     put("range_outside", [x for t, r in R.items() for x in range_outside(t, r)]); put("growth_at_wacc", [x for t, r in R.items() for x in growth_at_wacc(t, r)])
-    put("advice_tone", [x for p in ("/", "/stock-analysis", "/learn", "/contact") for x in advice(p, get(A.pages + p).text)])
+    put("advice_tone", [x for p in ("/", "/stock-analysis", "/learn", "/contact", "/data/decks.json") for x in advice(p, get(A.pages + p).text)])
 
 
 GROUPS["method"] = method

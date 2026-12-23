@@ -39,18 +39,18 @@ def _vix_text(v):
         return ""
     if v < 12:
         return (f"{v:.1f} — extreme complacency (CBOE <12). "
-                f"Tail-risk structurally underpriced; vol spikes to >30 typically occur within 3–6 months of sub-12 readings.")
+                f"Options price very small moves over the next 30 days.")
     if v < 15:
         return (f"{v:.1f} — complacency zone (CBOE <15). "
-                f"Implied volatility below historical norm; out-of-the-money puts historically cheap at this level.")
+                f"Implied volatility below historical norm: options price small moves over the next 30 days.")
     if v < 20:
         return (f"{v:.1f} — normal range (CBOE 15–20). "
-                f"Orderly markets; no systemic stress. Long equity exposure appropriate without excess hedging premium.")
+                f"Orderly markets; no systemic stress.")
     if v < 30:
         return (f"{v:.1f} — elevated fear (CBOE 20–30). "
                 f"Risk-off rotation developing; 1–2 standard deviation event. Consistent with sector rotation, not crisis.")
     return (f"{v:.1f} — panic zone (CBOE >30). "
-            f"Consistent with crisis episodes (GFC 2008: 80, COVID 2020: 66). Historically a mean-reversion buy signal within 20–30 sessions.")
+            f"Consistent with crisis episodes (GFC 2008: 80, COVID 2020: 66).")
 
 
 def _erp_text(erp, us10y, sp500_pe):
@@ -124,10 +124,10 @@ def _hy_text(bps, variant="US"):
         avg, pre_gfc, label = 600, 280, "ICE BofA EM HY"
     if bps < pre_gfc + 20:
         return (f"{bps:.0f}bps — approaching pre-GFC lows (~{pre_gfc}bps, mid-2007). "
-                f"{label}: extreme compression. Credit risk structurally underpriced; late-cycle complacency signal.")
+                f"{label}: extreme compression. Lenders ask very little extra yield for credit risk.")
     if bps < 350:
         return (f"{bps:.0f}bps — well below {label} long-run avg (~{avg}bps). "
-                f"Comparable to 2006–2007 pre-GFC and 2021 post-COVID troughs. Compressed spreads = underpriced credit risk.")
+                f"Comparable to 2006–2007 pre-GFC and 2021 post-COVID troughs. Compressed spreads = little extra yield for credit risk.")
     if bps < 500:
         return (f"{bps:.0f}bps — below {label} long-run avg (~{avg}bps). "
                 f"Orderly credit conditions. No systemic stress per Fed Financial Stability Report framework.")
@@ -145,21 +145,20 @@ def _tips_text(real_rate, breakeven=None):
     if real_rate > 2.5:
         return (f"{real_rate:.2f}% — restrictive real rates (>2.5%). "
                 f"Historically among the highest since GFC 2008. "
-                f"Strong headwind for growth equities, PE multiples, and levered assets.{bk_str}")
+                f"Borrowing costs far above expected inflation.{bk_str}")
     if real_rate > 0.5:
         return (f"{real_rate:.2f}% — elevated real rates (0.5–2.5%). "
                 f"Above neutral; borrowing cost exceeds expected inflation. "
-                f"Moderately restrictive for risk assets and credit.{bk_str}")
+                f"Moderately restrictive borrowing conditions.{bk_str}")
     if real_rate >= 0:
         return (f"{real_rate:.2f}% — near-neutral real rate. "
                 f"Inflation broadly compensated by nominal yield. No strong directional signal.{bk_str}")
     if real_rate > -1.0:
         return (f"{real_rate:.2f}% — mildly negative real rate. "
-                f"Financial repression: depositors earn below inflation. "
-                f"Historically supportive for real assets (gold, real estate).{bk_str}")
+                f"Financial repression: depositors earn below inflation.{bk_str}")
     return (f"{real_rate:.2f}% — deep financial repression (<−1%). "
             f"Consistent with 2020–2022 QE peak (TIPS reached −1.7%, Nov 2021). "
-            f"Strong tailwind for levered assets, real estate, and speculative growth.{bk_str}")
+            f"Borrowing costs far below expected inflation.{bk_str}")
 
 
 def _copper_text(price, cu_au_ratio):
@@ -224,7 +223,7 @@ def _eur_text(rate):
         return ""
     if rate > 1.20:
         return (f"{rate:.4f} EUR/USD — historically weak USD. "
-                f"Dollar weakness typical of Fed easing cycles or fiscal concerns. Positive for EM and commodities.")
+                f"Dollar weakness typical of Fed easing cycles or fiscal concerns.")
     if rate > 1.10:
         return (f"{rate:.4f} EUR/USD — USD mild weakness. "
                 f"ECB and Fed broadly aligned; no major policy divergence signal.")
@@ -284,7 +283,7 @@ def _cnh_text(rate):
         return ""
     if rate < 6.5:
         return (f"{rate:.4f} CNH/USD — strong yuan. "
-                f"Consistent with PBOC appreciation bias or capital inflows. Positive for EM risk appetite.")
+                f"Consistent with PBOC appreciation bias or capital inflows.")
     if rate < 7.0:
         return (f"{rate:.4f} CNH/USD — within PBOC managed band (6.1–7.35). "
                 f"No currency stress signal. FX reserve drawdown pressure absent.")
@@ -293,7 +292,7 @@ def _cnh_text(rate):
                 f"PBOC historically intervenes near this level (2019: 7.19, 2022: 7.35). Watch FX reserves.")
     return (f"{rate:.4f} CNH/USD — above 7.3 threshold. "
             f"Consistent with yuan depreciation episodes (trade war 2019, 2022 selloff). "
-            f"PBOC intervention risk elevated; negative for EM sentiment broadly.")
+            f"PBOC intervention risk elevated.")
 
 
 def _balance_sheet_text(wk_pct, label="Fed"):
@@ -344,18 +343,18 @@ def _dxy_text(val):
         return ""
     if val > 108:
         return (f"DXY at {val:.1f} — strong USD territory (10Y avg: ~98). "
-                f"Historically headwind for USD-priced commodities, EM debt, and US multinational earnings.")
+                f"Dollar debt costs more to repay in other currencies; US multinationals' foreign sales convert into fewer dollars.")
     if val > 102:
         return (f"DXY at {val:.1f} — above 10-year average (~98). "
-                f"Mild USD strength; moderate drag on EM currencies and commodity indices.")
+                f"Mild USD strength against the six currencies of the index.")
     if val > 95:
         return (f"DXY at {val:.1f} — near 10-year average (~98). "
-                f"Neutral USD; balanced impact on global risk assets and commodities.")
+                f"Neutral USD.")
     if val > 88:
         return (f"DXY at {val:.1f} — mild USD weakness vs 10-year avg (~98). "
-                f"Historically supportive for commodities, gold, and EM equities.")
+                f"Dollar debt costs less to repay in other currencies.")
     return (f"DXY at {val:.1f} — historically weak USD (10Y avg: ~98). "
-            f"Strong tailwind for gold, commodities, and USD-denominated EM debt service.")
+            f"Dollar debt costs less to repay in other currencies; US multinationals' foreign sales convert into more dollars.")
 
 
 def _fetch_macro(con: sqlite3.Connection) -> dict:
@@ -454,11 +453,11 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
     erp_val = macro.get("erp")
     if erp_val is not None:
         if erp_val >= ERP_THRESHOLDS["attractive"]:
-            erp_regime = "attractive"
+            erp_regime = "above_2pct"
         elif erp_val >= ERP_THRESHOLDS["expensive"]:
-            erp_regime = "neutral"
+            erp_regime = "1_to_2pct"
         else:
-            erp_regime = "expensive"
+            erp_regime = "below_1pct"
     else:
         erp_regime = None
 

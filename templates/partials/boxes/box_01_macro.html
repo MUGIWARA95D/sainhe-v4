@@ -257,7 +257,7 @@
   function eurSig(v) { return v==null?"":(v<0.95?"sig-r":v<1.00?"sig-y":v>1.15?"sig-g":""); }
   // AUD/USD: >0.75 risk-on (green), >0.68 neutral, >0.60 risk-off (orange), <0.60 stress (red)
   function audSig(v) { return v==null?"":(v>0.75?"sig-g":v>0.68?"":v>0.60?"sig-y":"sig-r"); }
-  // DXY level: >105 strong USD headwind (red), >100 above avg (orange), <95 weak USD (green)
+  // DXY level: >105 strong USD (red), >100 above avg (orange), <95 weak USD (green)
   function dxySig(v) { return v==null?"":(v>105?"sig-r":v>100?"sig-y":v<95?"sig-g":""); }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -635,7 +635,7 @@
   // ── ERP ──────────────────────────────────────────────────────────────────
   const erpV=erp.valeur;
   const erpC=erpV==null?"var(--muted)":erpV>=0.02?"var(--green)":erpV>=0.01?"var(--orange)":"var(--red)";
-  const erpS=erpV==null?"N/A":erpV>=0.02?(I18N.erp_attractive||"Attractive"):erpV>=0.01?(I18N.erp_neutral||"Neutral"):(I18N.erp_expensive||"Expensive");
+  const erpS=erpV==null?"N/A":erpV>=0.02?"Above 2%":erpV>=0.01?"1% to 2%":"Below 1%";
   const erpSC=erpV==null?"":erpV>=0.02?"law-g":erpV>=0.01?"law-y":"law-r";
   const ey=erp.sp500_pe?window.SAINHE_FMT.pc(100/erp.sp500_pe,2):"—";
   addCard(I18N.erp_title||"Earnings Yield Gap",erpV!=null?window.SAINHE_FMT.pc(erpV*100,2):"—",erpC,
@@ -667,11 +667,11 @@
 
   // ── DXY ──────────────────────────────────────────────────────────────────
   const dxy=M.dxy||{};const dxyV=dxy.valeur;
-  // read on one month, not one day: a dollar up 3% in a month is a headwind even on a flat day (audit, 12 Dec 2026)
+  // read on one month, not one day: a dollar up 3% in a month is rising even on a flat day (audit, 12 Dec 2026)
   const dxyChg=dxy.ret_1m!=null?dxy.ret_1m:(dxy.chg_pct||0);
   const dxyZ=window.SAINHE_FMT.zero(dxyChg*100,2);  // written 0.00%: no colour
   const dxyC=dxyZ?"var(--muted)":dxyChg>0?"var(--red)":"var(--green)";
-  const dxyS=dxyChg>0?(I18N.dxy_bearish||"Rising over 1 month — headwind for risk assets"):(I18N.dxy_supportive||"Falling over 1 month — tailwind for risk assets");
+  const dxyS=dxyV==null?"N/A":dxyZ?"Flat over 1 month":dxyChg>0?"Rising over 1 month":"Falling over 1 month";
   const dxySC=dxyZ?"":dxyChg>0?"law-r":"law-g";
   const dxyCh=dxy.chg_pct!=null?window.SAINHE_FMT.pc(dxy.chg_pct*100,2,true):"—";
   const retM=dxy.ret_1m!=null?window.SAINHE_FMT.pc(dxy.ret_1m*100,2,true):"—";

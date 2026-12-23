@@ -34,7 +34,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const BASELINE = join(HERE, "content_baseline.json"), EXCEPTIONS = join(HERE, "content_exceptions.json");
 const PAGES = ["/", "/stock-analysis", "/learn", "/contact"];
 // Dashboard readings that change with the market: volatile even when the archived days all show the same one
-const STATE = /^(expensive|fair|cheap|attractive|neutral|restrictive|accommodative|expansion|contraction|mixed|risk-(on|off)|normal|complacency|elevated fear|panic|flat\b.*|inverted\b.*|steep\b.*|(rising|falling) over .*|vix.*)$/i;
+const STATE = /^(expensive|fair|cheap|attractive|neutral|restrictive|accommodative|expansion|contraction|mixed|risk-(on|off)|normal|complacency|elevated fear|panic|flat\b.*|inverted\b.*|steep\b.*|(rising|falling|flat) over .*|(above|below) \d+%|\d+% to \d+%|vix.*)$/i;
 const KINDS = ["text", "control", "tip", "link", "anchor", "meta", "string"];
 
 /* ── browser ─────────────────────────────────────────────────────────────── */

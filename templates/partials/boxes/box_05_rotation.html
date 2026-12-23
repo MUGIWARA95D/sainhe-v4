@@ -398,7 +398,7 @@
       const kind = cell.dma_signal === "above" ? "up" : cell.dma_signal === "below" ? "dn" : "";
       const b = el("div", "sm-v-sig " + kind);
       const dmaTag = el("div", "tag", "DMA200");
-      if(window._ci) dmaTag.appendChild(window._ci("200-day moving average — structural trend. Above DMA200 = long-term uptrend, short-term alpha has backing. Below = downtrend, alpha gains are less reliable.", 'rotation', 'rot-signals'));
+      if(window._ci) dmaTag.appendChild(window._ci("200-day moving average — structural trend. Above DMA200 = long-term uptrend. Below = long-term downtrend.", 'rotation', 'rot-signals'));
       b.appendChild(dmaTag);
       b.appendChild(el("div", "val", cell.dma_signal === "above" ? "ABOVE" : cell.dma_signal === "below" ? "BELOW" : "N/A"));
       b.appendChild(el("div", "sub", "200-day trend"));
@@ -496,7 +496,7 @@
 
     // 3-signal CONFLUENCE — the strongest setups
     if(above && accum && overb)  return "All three point up — price above its 200-day average, volume rising on up days — and MFI is above 70 (overbought): a strong trend that has stretched.";
-    if(below && distrib && overs) return "All three point down — price below its 200-day average, volume rising on down days — and MFI is below 30 (oversold): heavy selling, possibly exhausted.";
+    if(below && distrib && overs) return "All three point down — price below its 200-day average, volume rising on down days — and MFI is below 30 (oversold): heavy selling on down days.";
 
     // 3-signal DIVERGENCE
     if(above && distrib)         return "Divergence: price above its 200-day average, but volume is rising on down days (OBV distribution). Trend and flow disagree.";
@@ -701,9 +701,9 @@
   // (i) badges — Breadth and Regime hero labels
   if(window._ci){
     const bLbl = document.querySelector("#sm-hero .sm-hero-block:first-child .sm-hero-label");
-    if(bLbl) bLbl.appendChild(window._ci("Market participation — % of all sector ETFs above their 200-day average. Healthy ≥60% · Narrowing 40–60% · Risk-off <40%. A rally on narrow breadth often precedes a correction.", 'rotation', 'rot-breadth'));
+    if(bLbl) bLbl.appendChild(window._ci("Market participation — % of all sector ETFs above their 200-day average. Healthy ≥60% · Narrowing 40–60% · Risk-off <40%. On narrow breadth, a few sectors carry the average.", 'rotation', 'rot-breadth'));
     const rLbl = document.querySelector("#sm-hero .sm-hero-block:nth-child(2) .sm-hero-label");
-    if(rLbl) rLbl.appendChild(window._ci("Macro regime from 3 inputs: VIX, 10Y-3M yield curve, HY OAS. Risk-On requires all three (VIX<20, curve>0, HY<400bps). Risk-Off triggers on any extreme (VIX>30 or HY>600bps). Cyclical sectors carry less weight in Risk-Off.", 'rotation', 'rot-regime'));
+    if(rLbl) rLbl.appendChild(window._ci("Macro regime from 3 inputs: VIX, 10Y-3M yield curve, HY OAS. Risk-On requires all three (VIX<20, curve>0, HY<400bps). Risk-Off triggers on any extreme (VIX>30 or HY>600bps). It is a context: the cells do not change with it.", 'rotation', 'rot-regime'));
   }
 })();
 </script>
