@@ -100,6 +100,12 @@ ROWS.forEach(r => {
             epv_per_share: r.epv_per_share, no_growth_multiple: r.no_growth_multiple, rf: r.rf};
 });
 const ROW = {}; ROWS.forEach(r => { ROW[r.ticker] = r; });
+/* The largest listed rival of each company (r.rival, from config.COMPETITORS). RIV: rivals known by their prices only.
+ * A rival enters a comparison only beside its own competitor: no unrelated pair (owner, 23 Dec 2026). */
+const RIV = {}; ROWS.forEach(r => { if(r.rival && !ROW[r.rival.t]) RIV[r.rival.t] = {ticker: r.rival.t, name: r.rival.name, cur: r.rival.cur}; });
+const facing = (a, b) => !!(ROW[a] && ROW[a].rival && ROW[a].rival.t === b);
+const related = l => l.filter(t => ROW[t] || l.some(o => facing(o, t)));
+const isPair = l => l.length === 2 && (facing(l[0], l[1]) || facing(l[1], l[0]));
 /* Discount-rate view, ONE state for the map, the table, the comparison and the file.
  * 'own'    : risk-free rate of the currency of the accounts (default; internally consistent)
  * 'common' : that rate swapped for the common one (VM.common_rate), beta, leverage and tax kept —
@@ -497,11 +503,53 @@ function renderBrushbar(){
   if(st.brush) $('#sa-brush-txt').textContent = st.brush.size + ' compan' + (st.brush.size > 1 ? 'ies' : 'y') + ' selected on the map (' +
     Array.from(st.brush).join(', ') + ') — the table is filtered.';
 }
-function renderCompare(){ renderCompareInto($('#sa-compare')); renderCompareInto($('#sa-fcmp')); if(typeof syncPickChips === 'function' && st.cmpMode) syncPickChips(); }
-function renderCompareInto(el){
+function renderCompare(){
+  const read = st.compare.filter(t => ROW[t]);   // section 01 lists the companies whose accounts are read
+  renderCompareInto($('#sa-compare'), read.length < 2 && read.length < st.compare.length ? [] : read);
+  renderCompareInto($('#sa-fcmp'), st.compare, true); if(typeof syncPickChips === 'function' && st.cmpMode) syncPickChips();
+}
+/* a company beside its rival: prices first, the same days and one currency for both, with the Lab's own functions */
+let pairChart = null, labErr = '';
+const labJSON = () => getJSON('lab_data.json').then(d => { d.M = d.M || decode(d.main); return d; }, e => { delete cache['lab_data.json']; throw e; });
+let PRICES = null;
+function pairPrices(cols){
+  const d = PRICES, B = d.M, R = d.currencies_display.indexOf(displayCurrency()) >= 0 ? displayCurrency() : 'USD';
+  const q = cols.map(r => d.holdings.concat(Object.values(d.competitors)).find(x => x.t === r.ticker)), ser = q.map(x => x && refSeries(B, x.t, x.cur, R));
+  if(ser.some(s => !s)) return null;
+  const has = s => { let i = 1, j = s.length - 1; while(i < j && !isFinite(s[i])) i++; while(j > i && !isFinite(s[j])) j--; return [i, j]; };
+  const span = ser.map(has), i0 = Math.max(...span.map(x => x[0])), i1 = Math.min(...span.map(x => x[1])), cut = a => a.slice(i0 - 1, i1 + 1);
+  if(i1 - i0 < 252) return null;                      // less than a year of common days: no yearly figure
+  const dates = cut(B.dates), bench = cut(benchSeries(B, R)), late = i0 > 1 ? cols[span.findIndex(x => x[0] === i0)] : null;
+  return {R, q, dates, late, bench: benchT(B) === 'ACWI' ? 'ACWI' : 'S&P 500', st: q.map(x => stats({dates}, cut(portfolio(B, [{t: x.t, cur: x.cur, w: 1}], R).p), bench, null))};
+}
+const PRICE_ROWS = b => [
+  ['Return a year', s => H(pct(s.cagr)), 'average growth a year over the period, dividends reinvested'],
+  ['100 at the start', s => H(isNum(s.total) ? num(100 * (1 + s.total)) : 'N/D'), 'what 100 became on the last day'],
+  ['Volatility', s => H(pct(s.vol)), 'how far the daily moves spread around their average, scaled to a year'],
+  ['Worst drawdown', s => H(pct(s.mdd)), 'the deepest fall from a peak'],
+  ['1-day loss, 95%', s => H(pct(s.var95, 2)), 'on 95 days out of 100, any loss was smaller than this'],
+  ['Beta vs ' + b, s => H(isNum(s.beta) ? num(s.beta, 2) : 'N/D'), 'how much it moved, on average, when the world market moved by 1']];
+function drawPair(cols, P){
+  if(pairChart){ pairChart.destroy(); pairChart = null; }
+  const cv = $('#sa-fcmp canvas'); if(!cv || !P) return;
+  const n = P.dates.length, step = Math.max(1, Math.floor(n / 400)), ix = []; for(let i = 0; i < n - 1; i += step) ix.push(i); ix.push(n - 1);
+  const C = pal(), ds = cols.map((r, k) => { const c = [C.s1, C.s2, C.s3, C.muted][k]; return {label: r.name, data: ix.map(i => P.st[k].path[i]), borderColor: c, backgroundColor: c, borderWidth: 2, pointRadius: 0, tension: 0}; });
+  pairChart = lineChart(cv, ix.map(i => P.dates[i]), ds, P.R);
+}
+restyle.push(() => { if(pairChart) renderCompare(); });
+function renderCompareInto(el, list, prices){
   if(!el) return;
-  const cols = st.compare.map(t => ROW[t]).filter(Boolean);
-  if(!cols.length){ el.hidden = true; el.innerHTML = ''; return; }
+  const all = list.map(t => ROW[t] || RIV[t]).filter(Boolean), cols = all.filter(r => ROW[r.ticker]), blind = all.filter(r => !ROW[r.ticker]);
+  if(prices && pairChart){ pairChart.destroy(); pairChart = null; }
+  if(!all.length){ el.hidden = true; el.innerHTML = ''; return; }
+  const duel = prices && list.some(a => list.some(b => facing(a, b)));
+  if(duel && !PRICES && !labErr) labJSON().then(d => { PRICES = d; }, e => { labErr = e.message; }).then(() => { if(GEN === window._saGen) renderCompare(); });
+  const P = duel && PRICES ? pairPrices(all) : null, one = duel && isPair(list) ? (cols.find(r => r.rival && list.indexOf(r.rival.t) >= 0) || {}).rival : null;
+  const table = (cs, rows, x) => '<div class="sa-tbl-wrap"><table class="sa-tbl sa-cmp-tbl" role="table" style="--n:' + cs.length + '"><thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Metric</th>' +
+    cs.map(r => '<th class="l" scope="col" role="columnheader"><span class="sa-tk">' + esc(r.ticker) + '</span>' + (x ? '<button class="xb s sa-cmp-x" data-uncmp="' + esc(r.ticker) +
+      '" aria-label="Remove ' + esc(r.name) + ' from the comparison"></button>' : '') + '<div class="sa-co" style="margin:2px 0 0">' + esc(r.name) + '</div></th>').join('') +
+    '</tr></thead><tbody role="rowgroup">' + rows.map(df => '<tr role="row"><th class="l" scope="row" role="rowheader">' + esc(df[0]) + (df[2] ? '<span class="sa-co sa-why">' + esc(df[2]) + '</span>' : '') + '</th>' +
+      cs.map((r, i) => '<td class="l" role="cell">' + df[1](r, i) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
   const D = cols.map(r => derive(r, st.dW));
   const defs = [
     ['Implied growth', (r, d) => H(pct(d.g)) + (cols.length > 1 && r !== cols[0] && isNum(d.g) && isNum(D[0].g) ? ' <span class="sa-co">' + esc(pts(d.g - D[0].g)) + ' vs ' + esc(cols[0].ticker) + '</span>' : ''), 'growth a year, forever, that today’s price assumes'],
@@ -518,16 +566,22 @@ function renderCompareInto(el){
     ['Flags', r => (r.flags || []).length ? r.flags.map(f => esc(flagTitle(f.id))).join('<br>') : 'None raised', 'points of the accounts to read before trusting the figures; the company file explains each one'],
     ['Accounts', r => esc(SRC_NAME[r.src_kind]) + '<br>FY end ' + esc(r.fiscal_year_end || 'N/D') + (r.stale_financials ? ' <span class="badge badge-red">old</span>' : ''), 'the report the figures come from, and the last day of its fiscal year']
   ];
+  const accounts = defs.map(df => [df[0], (r, i) => df[1](r, D[i]), df[2]]), withAcc = !blind.length || cols.length > 1;
+  const names = a => a.map(r => esc(r.name)).join(' and '), conv = P ? P.q.filter(x => x.cur !== P.R).map(x => x.name + ' from ' + x.cur) : [];
   el.hidden = false;
-  el.innerHTML = '<div class="sa-h3"><span>Side by side</span><em>' + cols.length + ' of 4 · kept while you filter</em>' +
+  el.innerHTML = '<div class="sa-h3"><span>Side by side</span><em>' + (one ? 'common market: ' + esc(one.market) : all.length + ' of 4 · kept while you filter') + '</em>' +
     '<button class="sa-btn" data-sharecmp title="Copy a link that opens this comparison" style="margin-left:auto">Copy link</button></div>' +
-    '<div class="sa-tbl-wrap"><table class="sa-tbl sa-cmp-tbl" role="table" style="--n:' + cols.length + '"><thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Metric</th>' +
-    cols.map(r => '<th class="l" scope="col" role="columnheader"><span class="sa-tk">' + esc(r.ticker) + '</span><button class="xb s sa-cmp-x" data-uncmp="' + esc(r.ticker) +
-      '" aria-label="Remove ' + esc(r.name) + ' from the comparison"></button><div class="sa-co" style="margin:2px 0 0">' + esc(r.name) + '</div></th>').join('') +
-    '</tr></thead><tbody role="rowgroup">' + defs.map(df => '<tr role="row"><th class="l" scope="row" role="rowheader">' + esc(df[0]) + (df[2] ? '<span class="sa-co sa-why">' + esc(df[2]) + '</span>' : '') + '</th>' +
-      cols.map((r, i) => '<td class="l" role="cell">' + df[1](r, D[i]) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
-    '<p class="sa-note" style="margin-top:8px">Side by side, not a ranking: the order is the order you picked. Valuation of ' + esc(VM.as_of || 'N/D') +
-    '; the date of each price is in its company file. « vs ' + esc(cols[0].ticker) + ' » measures from the first column only.</p>';
+    (duel ? P ? '<p class="sa-note sa-pair-w">Share prices, ' + esc(P.dates[0]) + ' → ' + esc(P.dates[P.dates.length - 1]) + ', measured in ' + esc(P.R) + ': the same days and the same scale for ' + (all.length > 2 ? 'all' : 'both') +
+        (P.late ? '. The period starts with the first price of ' + esc(P.late.name) : '') + '.</p><div class="sa-growth"><canvas role="img" aria-label="' +
+        esc('Growth of 100 from ' + P.dates[0] + ' to ' + P.dates[P.dates.length - 1] + ', in ' + P.R + ': ' + all.map((r, k) => r.name + ' ' + num(100 * (1 + P.st[k].total))).join(', ') + '.') + '"></canvas></div>'
+      : '<p class="sa-note sa-pair-w" role="status">' + (labErr ? 'Price history unavailable (' + esc(labErr) + ').' : PRICES ? 'Fewer than a year of common prices: no figure is shown.' : 'Loading five years of daily prices…') + '</p>' : '') +
+    (duel ? P || !withAcc ? table(all, P ? PRICE_ROWS(P.bench).map(df => [df[0], (r, i) => df[1](P.st[i]), df[2]]).concat(withAcc && !blind.length ? accounts : []) : [], true) : '' : '') +
+    (withAcc && !(P && !blind.length) ? table(cols, accounts, !P) : '') +
+    (blind.length ? '<p class="sa-note sa-pair-w" style="margin-top:12px">SAINHE does not read the accounts of ' + names(blind) + ' yet: no figure from them is shown.' + (withAcc ? '' : ' Those of ' + names(cols) + ' are in the company file above.') + '</p>' : '') +
+    '<p class="sa-note" style="margin-top:8px">Side by side, not a ranking: the order is the order you picked. ' + (withAcc ? 'Valuation of ' + esc(VM.as_of || 'N/D') +
+    '; the date of each price is in its company file. « vs ' + esc(cols[0].ticker) + ' » measures from the first column only.' : '') +
+    (P ? ' Source of the price history: Yahoo Finance daily closes' + (conv.length ? '; converted to ' + esc(P.R) + ' every day at that day’s rate (' + esc(conv.join(', ')) + ')' : '') + '. History, not a forecast.' : '') + '</p>';
+  if(P) drawPair(all, P);
 }
 function syncCompareBoxes(){
   const full = st.compare.length >= 4;
@@ -536,27 +590,43 @@ function syncCompareBoxes(){
 function toggleCompare(t, on){
   const i = st.compare.indexOf(t);
   if(on && i < 0 && st.compare.length < 4) st.compare.push(t);
-  if(!on && i >= 0) st.compare.splice(i, 1);
+  if(!on && i >= 0){ const pair = isPair(st.compare) && !st.cmpMode; st.compare.splice(i, 1); st.compare = pair ? [] : related(st.compare); }   // half a pair is no comparison
   syncCompareBoxes(); renderCompare(); keepCompareLink();
 }
 /* #compare=KO,PEP opens the same comparison for anyone (idea i2, 22 Dec 2026); the address follows each change */
+const compareHash = () => '#compare=' + st.compare.map(encodeURIComponent).join(',');
 function keepCompareLink(){
   try{
-    if(st.compare.length) history.replaceState(null, '', '#compare=' + st.compare.map(encodeURIComponent).join(','));
-    else if(/^#compare=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    if(st.compare.length) history.replaceState(history.state, '', compareHash());
+    else if(/^#compare=/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search);
   }catch(e){}
 }
 function compareFromLink(){
   const m = /^#compare=(.*)$/.exec(location.hash); if(!m) return false;
   let raw = m[1]; try{ raw = decodeURIComponent(raw); }catch(e){}
-  const list = [];
-  raw.split(',').forEach(t => { t = t.trim(); if(ROW[t] && list.indexOf(t) < 0 && list.length < 4) list.push(t); });
-  if(!list.length) return false;
-  st.compare = list; st.cmpMode = true;
-  if(selected !== list[0]) openFile(list[0], false, true);   // the file above is the first company compared, not an unrelated one
-  const mb = $('#sa-pick-cmp'); if(mb){ mb.classList.add('on'); mb.setAttribute('aria-pressed', 'true'); }
-  syncCompareBoxes(); renderCompare(); syncPickChips(); keepCompareLink();
+  const list = related(raw.split(',').map(t => t.trim()).filter((t, i, a) => a.indexOf(t) === i)).slice(0, 4), first = list.find(t => ROW[t]);
+  if(!first) return false;
+  setCompare(related(list), !isPair(list));
+  if(selected !== first) openFile(first, false, true);   // the file above is the first company compared, not an unrelated one
+  keepCompareLink();
   return true;
+}
+function setCompare(list, mode){
+  st.compare = list; st.cmpMode = mode; labErr = '';
+  const mb = $('#sa-pick-cmp'); if(mb){ mb.classList.toggle('on', mode); mb.setAttribute('aria-pressed', mode); }
+  syncCompareBoxes(); renderCompare(); syncPickChips();
+}
+/* « Compare with PepsiCo »: its own history entry, so that Back returns to the company file */
+function renderRival(){
+  const r = (ROW[selected] || {}).rival, el = $('#sa-rival-w'); if(!el) return;
+  el.innerHTML = r ? '<button class="sa-btn" id="sa-rival-go">Compare with ' + esc(r.name) + '</button><span class="sa-note">Largest listed rival · ' + esc(r.market) + '</span>' : '';
+}
+function openRival(){
+  const r = (ROW[selected] || {}).rival, card = $('#sa-fcmp-card'); if(!r) return;
+  setCompare([selected, r.t], false);
+  if(location.hash !== compareHash()) try{ history.pushState(history.state, '', compareHash()); }catch(e){}
+  card.focus({preventScroll: true});
+  holdInView(card, 3000);
 }
 function renderS1(rebuild){ renderMap(rebuild); renderTable(); renderCompare(); renderBrushbar(); }
 function focusCompany(t, opener){
@@ -848,7 +918,8 @@ let fileTok = 0, sim = null, simChart = null, trendCharts = [], SPECS = {}, curR
 
 function openFile(t, scroll, quiet){
   if(!ROW[t]) return;
-  selected = t;
+  if(st.compare.some(c => !ROW[c]) && st.compare.indexOf(t) < 0) setCompare([], false);   // another company: the pair of the last one goes
+  selected = t; renderRival();
   $$('#sa-pick .sa-chip').forEach(b => { const on = b.dataset.pick === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   { const pk = $('#sa-pick'), on = $('#sa-pick .sa-chip.on');   // phones: the picker is one scrolling row, keep the choice in view
     if(pk && on && pk.scrollWidth > pk.clientWidth) pk.scrollTo({left: Math.max(0, on.offsetLeft - (pk.clientWidth - on.offsetWidth) / 2), behavior: 'smooth'}); }
@@ -1048,14 +1119,16 @@ function dualSub(v, accountsCurrency, fmt){
 function buildPicker(){
   const el = $('#sa-pick'); if(!el) return;
   const nSec = ROWS.filter(r => r.src_kind === 'YF').length;
-  el.innerHTML = '<button class="sa-chip sa-cmp-mode" id="sa-pick-cmp" aria-pressed="false" title="Pick 2 to 4 companies: side by side, same order, same scales">Compare up to 4</button><span class="sa-sep" aria-hidden="true"></span>' +
-    ROWS.slice().sort((a, b) => a.ticker.localeCompare(b.ticker))
+  $('#sa-rival').innerHTML = '<span class="sa-rival-w" id="sa-rival-w"></span><button class="sa-chip sa-cmp-mode" id="sa-pick-cmp" aria-pressed="false" title="Pick 2 to 4 companies: side by side, same order, same scales">Compare up to 4</button>';
+  $('#sa-rival').addEventListener('click', e => {
+    if(e.target.closest('#sa-rival-go')) openRival();
+    else if(e.target.closest('#sa-pick-cmp')) setCompare(st.compare, !st.cmpMode);
+  });
+  el.innerHTML = ROWS.slice().sort((a, b) => a.ticker.localeCompare(b.ticker))
     .map(r => '<button class="sa-chip" data-pick="' + esc(r.ticker) + '" title="' + esc(r.name) + '">' + esc(r.ticker) + '</button>').join('') +
     '<span class="sa-note sa-universe">' + ROWS.length + ' companies: ' + (ROWS.length - nSec) + ' read from their filings, ' + nSec +
     ' from Yahoo Finance statements (secondary source, grey on the map) — the same universe as the coverage table.</span>';
   el.addEventListener('click', e => {
-    if(e.target.closest('#sa-pick-cmp')){ st.cmpMode = !st.cmpMode; e.target.closest('#sa-pick-cmp').setAttribute('aria-pressed', st.cmpMode);
-      e.target.closest('#sa-pick-cmp').classList.toggle('on', st.cmpMode); syncPickChips(); return; }
     const b = e.target.closest('[data-pick]'); if(!b) return;
     if(st.cmpMode){ toggleCompare(b.dataset.pick, st.compare.indexOf(b.dataset.pick) < 0); syncPickChips(); }
     else openFile(b.dataset.pick, false);
@@ -1204,11 +1277,14 @@ onDoc('click', e => {
 onDoc('click', e => {   // ✕ of the side-by-side table in the company file (it only worked in section 01's)
   const b = e.target.closest && e.target.closest('#sa-fcmp [data-uncmp]'); if(!b) return;
   toggleCompare(b.dataset.uncmp, false);   // keyboard focus stays in the table, or goes back to « Compare »
-  const n = $('#sa-fcmp [data-uncmp]') || $('#sa-pick-cmp'); if(n) n.focus();
+  const n = $('#sa-fcmp [data-uncmp]') || $('#sa-rival-go') || $('#sa-pick-cmp'); if(n) n.focus();
 });
 onWin('hashchange', () => {   // a #compare= link typed or followed in a tab already on this page
-  if(!/^#compare=/.test(location.hash)) return;
-  if(compareFromLink()) holdInView($('#sa-fcmp-card'), 3000);
+  if(/^#compare=/.test(location.hash)){ if(compareFromLink()) holdInView($('#sa-fcmp-card'), 3000); return; }
+  const m = /^(?:#file=([^&]+).*)?$/.exec(location.hash); if(!m || !st.compare.length) return;   // Back: the comparison closes, the company stays
+  setCompare([], false);
+  let t = m[1]; try{ t = decodeURIComponent(t); }catch(e){} if(ROW[t] && t !== selected) openFile(t, false, true);
+  const g = $('#sa-rival-go'); if(g && document.activeElement === document.body) g.focus({preventScroll: true});
 });
 onDoc('click', e => {   // link to the comparison
   const b = e.target.closest && e.target.closest('[data-sharecmp]'); if(!b) return;
@@ -2050,8 +2126,8 @@ function holdInView(el, ms){
 /* lab_data.json is the heaviest file (about 350 KB compressed): on a phone it loads when the Lab comes
    within about 1.5 screens, or at once for a shared #lab= link. Desktop unchanged (13 Dec 2026). */
 function bootLab(){
-getJSON('lab_data.json').then(d => {
-  LAB = d; LAB.M = decode(d.main); LAB.C = {};
+labJSON().then(d => {
+  LAB = d; LAB.C = {};
   LAB.TAIL = d.long_ref && d.long_ref.r ? d.long_ref.r.filter(v => v != null).map(v => v / 1e5) : null;
   Object.keys(d.crises || {}).forEach(k => { LAB.C[k] = decode(d.crises[k]); });
   lab.cur = LAB.currencies_display.indexOf(window.SAINHE_CUR) >= 0 ? window.SAINHE_CUR : 'USD';

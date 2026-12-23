@@ -293,11 +293,17 @@ def load_stock_valuation_map() -> dict | None:
     except Exception as e:  # JSON corrompu : on le dit, la page reste en placeholder
         log.warning("Stock: lecture valuation_map.json échouée (%s)", e)
         return None
+    try:   # largest listed rival (config.COMPETITORS), only those whose prices the Lab holds: {t, name, market, cur}
+        rivals = json.loads((STOCK_DATA_SRC / "lab_data.json").read_text(encoding="utf-8")).get("competitors", {})
+    except Exception as e:
+        log.warning("Stock: rivals unavailable (%s) — no « Compare with » control", e)
+        rivals = {}
     for row in vmap.get("rows", []):
         tk = row.get("ticker")
         if not tk:
             continue
         meta = WATCHLIST.get(tk, {})
+        row["rival"] = rivals.get(tk)
         row.setdefault("name", meta.get("nom", tk))
         row.setdefault("sector", meta.get("secteur", "—"))
         rp = STOCK_DATA_SRC / f"{tk}_report.json"
