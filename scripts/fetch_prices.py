@@ -494,6 +494,62 @@ def insert_prices(con: sqlite3.Connection, rows: list[tuple]) -> int:
 
 
 # ============================================================
+#  CATCH-UP — closes that Yahoo gave late (--missing)
+# ============================================================
+CATCH_UP_MAX     = 25     # tickers asked in one pass: it runs every two hours, and must leave the database quickly
+CATCH_UP_DAYS    = 10     # how far back a missing close is looked for
+CATCH_UP_HOUR    = 6      # before 06:00 UTC, last night's closes still belong to the full fetch
+CATCH_UP_SECONDS = 240    # no new ticker after that
+
+
+def missing_closes(con: sqlite3.Connection, tickers: list[str], now: datetime) -> dict[str, list[str]]:
+    """
+    {ticker: the recent days without a close}. A ticker's trading days are the weekdays of its own last two months: Bitcoin
+    trades on Sunday, Riyadh is closed on Friday. A holiday looks like a missing day: Yahoo is asked, answers nothing, and
+    nothing is written. Left out: prices frozen for a month, tickers too new (the full fetch's business), other sources (MOEX).
+    """
+    last = now.date() - timedelta(days=1 if now.hour >= CATCH_UP_HOUR else 2)
+    first = last - timedelta(days=CATCH_UP_DAYS - 1)
+    out = {}
+    for t in tickers:
+        if t in PRICE_SOURCES:
+            continue
+        have = {d for (d,) in con.execute("SELECT date FROM prices WHERE ticker=? AND close IS NOT NULL AND date>=?",
+                                          (t, (first - timedelta(days=60)).isoformat()))}
+        if not have or max(have) < (last - timedelta(days=30)).isoformat():
+            continue
+        seen = [datetime.strptime(d, "%Y-%m-%d").weekday() for d in have if d < first.isoformat()]
+        usual = {w for w in range(7) if seen.count(w) >= 4}
+        days = [d for d in (first + timedelta(days=i) for i in range(CATCH_UP_DAYS)) if d.weekday() in usual and d.isoformat() not in have]
+        if days:
+            out[t] = [d.isoformat() for d in days]
+    return out
+
+
+def catch_up(con: sqlite3.Connection, tickers: list[str], now: datetime) -> int:
+    """Asks Yahoo again, only for the tickers that miss a close. Returns how many missing closes were found. Nothing is deleted."""
+    missing = missing_closes(con, tickers, now)
+    todo = random.sample(sorted(missing), min(CATCH_UP_MAX, len(missing)))      # drawn: a holiday's false holes must not always go first
+    log.info("Catch-up: %d tickers miss a recent close, %d asked now", len(missing), len(todo))
+    today, start, found = now.strftime("%Y-%m-%d"), time.monotonic(), 0
+    for i, t in enumerate(todo):
+        if time.monotonic() - start > CATCH_UP_SECONDS:
+            log.warning("Catch-up: time is up, %d tickers left for the next pass", len(todo) - i)
+            break
+        if i:
+            time.sleep(random.uniform(SLEEP_FLOOR, 2 * SLEEP_FLOOR))
+        rows = [r for r in fetch_one(t, *_periods_for_mode("update"))[0] or [] if r[1] < today]     # today's session may still move
+        if not rows:
+            continue
+        _rebase_if_needed(con, t, rows)
+        insert_prices(con, rows)
+        got = sorted(set(missing[t]) & {r[1] for r in rows}); found += len(got)
+        log.info("Catch-up %s: found %s, still missing %s", t, got or "nothing", sorted(set(missing[t]) - set(got)) or "nothing")
+    log.info("Catch-up: %d missing closes found", found)
+    return found
+
+
+# ============================================================
 #  MAIN
 # ============================================================
 
@@ -634,5 +690,9 @@ if __name__ == "__main__":
         "--tickers", nargs="+", default=None, metavar="TICKER",
         help="Restreindre à une liste de tickers (ex: --tickers LDO.MI CAT KAP.L)",
     )
+    parser.add_argument("--missing", action="store_true",
+                        help="only ask again for the tickers that miss a recent close (news job, every two hours)")
     args = parser.parse_args()
+    if args.missing:
+        con = db.connect(); catch_up(con, _all_tickers(), datetime.now(timezone.utc)); con.close(); sys.exit(0)
     main(mode=args.mode, half=args.half, tickers_filter=args.tickers)
