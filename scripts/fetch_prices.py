@@ -185,7 +185,9 @@ def _settle_last_bar(ticker: str, ts: list, q: dict, adj: list, meta: dict, now:
                      datetime.fromtimestamp(end, tz=timezone.utc).strftime("%H:%M"))
             drop_last()
             return ts, q, adj
-    if q["close"][-1] is None and isinstance(rmp, (int, float)) and rmp > 0 and rmt and 0 <= rmt - ts[-1] < 129600:
+    # the last price belongs to this bar only if both are of the same day: with today's session not listed yet, today's live
+    # price was written as yesterday's close (23 Dec 2026)
+    if q["close"][-1] is None and isinstance(rmp, (int, float)) and rmp > 0 and rmt and rmt >= ts[-1] and _session_day(rmt, meta) == _session_day(ts[-1], meta):
         log.info("%s — close of %s from Yahoo's official last price %.4f (daily bar not yet filled)", ticker,
                  _session_day(ts[-1], meta), rmp)
         for k in ("open", "high", "low", "close"):
@@ -196,32 +198,67 @@ def _settle_last_bar(ticker: str, ts: list, q: dict, adj: list, meta: dict, now:
 PREV_MAX_GAP = 0.005     # previous close against the last five-minute price of the same session (closing auction), as in the audit
 
 
-def _fill_previous(ticker: str, ts: list, q: dict, meta: dict, ask) -> None:
+def _weekday(d: str) -> int:
+    return datetime.strptime(d, "%Y-%m-%d").weekday()
+
+
+def _is_session(d: str, days: list[str], close: list) -> bool:
+    """False for the weekend bar of a market that never closes one: Yahoo lists an empty Sunday for the dollar index, whose
+    evening trades belong to Monday. Bitcoin and Riyadh do have weekend closes."""
+    return _weekday(d) < 5 or any(c is not None and _weekday(x) == _weekday(d) for x, c in zip(days, close))
+
+
+def _fill_previous(ticker: str, ts: list, q: dict, adj: list, meta: dict, ask) -> None:
     """
-    Yahoo can leave the bar of a finished session empty for days (22 Dec 2026: Asia, 18 and 21 Dec). Asia trades while we
-    fetch, so its last price is already the next session's: the official close is then only in the « previous close » of
-    the range=1d answer. It belongs to the session before the last trade's, and to no other.
-    Left out when a dividend is taken off that day (Yahoo lowers the previous close by it) or when the last five-minute
-    price of the session does not confirm it: late is better than wrong. Fills q["close"] in place. ask(range, interval) → Yahoo's result.
+    Yahoo can leave the bar of a finished session empty for days (22 Dec 2026: Asia, 18 and 21 Dec), or for ever (24 Oct 2025).
+    Asia trades while we fetch, so its last price is already the next session's: the official close is then only in the
+    « previous close » of the range=1d answer. It belongs to the last session that traded before the last trade's, and to no other:
+    the five-minute prices say which one, because Yahoo's daily list may omit it (it is then put back in its place).
+    An older hole stays empty. Nothing in the chart API gives its close (tried 23 Dec 2026 on 46 holes): the previous close asked
+    from a later day is the NEWEST close, the last intraday price misses the closing auction, weekly bars skip the hole.
+    Left out when a dividend is taken off that day (Yahoo lowers the previous close by it), when the last five-minute price of
+    the session does not confirm it, or when it is still an older session's close (six indices on 23 Dec 2026: 18 Dec's): late is
+    better than wrong. Works in place. ask(range, interval) → Yahoo's result.
     """
-    if not any(c is None for c in q["close"][-3:]):
+    rmt = (meta or {}).get("regularMarketTime")
+    if not ts or not rmt or rmt - ts[-1] > 14 * 86400:                   # an old window (backfill): nothing recent in it
         return
-    one = ask("1d", "1d"); m = one.get("meta") or {}
-    prev, rmt = m.get("chartPreviousClose"), m.get("regularMarketTime")
-    if not prev or not rmt:
+    last = _session_day(rmt, meta); days = [_session_day(t, meta) for t in ts]
+    def before() -> int | None:                                         # the listed session just before the last trade's
+        return max((k for k, d in enumerate(days) if d < last and _is_session(d, days, q["close"])), default=None)
+    def unlisted(a: str, b: str) -> bool:                               # a possible session between two listed ones: holiday, or omitted?
+        a, b = (datetime.strptime(x, "%Y-%m-%d") for x in (a, b))
+        return any(_is_session((a + timedelta(days=n)).strftime("%Y-%m-%d"), days, q["close"]) for n in range(1, (b - a).days))
+    i = before(); near = [d for d in days if d < last and _is_session(d, days, q["close"])][-4:] + [last]
+    if not (i is not None and q["close"][i] is None) and not any(unlisted(a, b) for a, b in zip(near, near[1:])):
         return
-    i = max((k for k, t in enumerate(ts) if _session_day(t, meta) < _session_day(rmt, meta)), default=None)
+    five = ask("5d", "5m"); seen = {}                                   # day → (time, last price)
+    for t, c in zip(five.get("timestamp") or [], five["indicators"]["quote"][0].get("close") or []):
+        if c is not None:
+            seen[_session_day(t, meta)] = (t, c)
+    for d in sorted(seen):
+        if days[0] < d < last and d not in days and _is_session(d, days, q["close"]):
+            log.warning("%s — %s traded but is not in Yahoo's daily list: put back, empty", ticker, d)
+            k = sum(x < d for x in days)
+            days.insert(k, d); ts.insert(k, seen[d][0])
+            for a in (adj, *q.values()):
+                a.insert(k, None)
+    i = before()
     if i is None or q["close"][i] is not None:
         return
-    d = _session_day(ts[i], meta)
-    if (one.get("events") or {}).get("dividends"):
-        log.warning("%s — %s left empty: dividend day, Yahoo's previous close is not a close", ticker, d)
+    d = days[i]; one = ask("1d", "1d"); m = one.get("meta") or {}; prev = m.get("chartPreviousClose")
+    if not prev or _session_day(m.get("regularMarketTime") or 0, meta) != last:         # a new session opened between two answers
         return
-    five = ask("5d", "5m")
-    seen = [c for t, c in zip(five.get("timestamp") or [], five["indicators"]["quote"][0].get("close") or [])
-            if c is not None and _session_day(t, meta) == d]
-    if not seen or abs(prev / seen[-1] - 1) > PREV_MAX_GAP:
-        log.warning("%s — %s left empty: previous close %.4f not confirmed by the last trade %s", ticker, d, prev, seen[-1:])
+    if (one.get("events") or {}).get("dividends"):
+        log.warning("%s — %s: dividend day, Yahoo's previous close is not a close", ticker, d)
+        return
+    if d not in seen or abs(prev / seen[d][1] - 1) > PREV_MAX_GAP:
+        log.warning("%s — %s: previous close %.4f not confirmed by the last trade %s", ticker, d, prev, seen.get(d, (0, None))[1])
+        return
+    same = lambda x: x is not None and abs(prev / x - 1) < 1e-5
+    older = [x for x, c in zip(days, q["close"]) if min(seen) <= x < d and same(c)]      # of the last five sessions
+    if older and not same(seen[d][1]):
+        log.warning("%s — %s: Yahoo's previous close %.4f is still that of %s", ticker, d, prev, older[-1])
         return
     log.info("%s — close of %s from Yahoo's previous close %.4f (daily bar still empty)", ticker, d, prev)
     q["close"][i] = float(prev)
@@ -406,10 +443,13 @@ def fetch_one(ticker: str, period1: int, period2: int) -> tuple[list[tuple] | No
                     raise RuntimeError(f"HTTP {r.status_code}")
                 return r.json()["chart"]["result"][0]
             try:
-                _fill_previous(ticker, ts_list, quote, meta, ask)
+                _fill_previous(ticker, ts_list, quote, adj_list, meta, ask)
             except Exception as exc:                                     # a missing extra must not lose the ticker's prices
                 log.warning("%s — previous close not read: %s", ticker, exc)
-            listed = {_session_day(ts, meta) for ts in ts_list}
+            days = [_session_day(ts, meta) for ts in ts_list]; listed = set(days)
+            empty = [d for d, c in list(zip(days, quote["close"]))[-CATCH_UP_DAYS:] if c is None and _is_session(d, days, quote["close"])]
+            if empty:
+                log.warning("%s — left empty, no official close found: %s (a close already stored stays)", ticker, ", ".join(empty))
             rows = []
             for j, ts in enumerate(ts_list):
                 c = quote["close"][j]
@@ -502,12 +542,17 @@ def _rebase_if_needed(con: sqlite3.Connection, ticker: str, rows: list[tuple]) -
     return k
 
 
-def insert_prices(con: sqlite3.Connection, rows: list[tuple]) -> int:
+def insert_prices(con: sqlite3.Connection, rows: list[tuple], overwrite: bool = False) -> int:
     """
     INSERT OR REPLACE : écrase les rows stales avec les EOD finaux.
     Couplé à _filter_partial_intraday() en amont pour ne pas écrire de partial.
+    A row without volume was filled from one official price (open = high = low = close): it never replaces a complete stored
+    row, unless overwrite (split or wrong dates: what is stored is then on another scale, or another day's).
     """
     cur = con.cursor()
+    if not overwrite:
+        rows = [r for r in rows if r[7] is not None or not cur.execute(
+            "SELECT 1 FROM prices WHERE ticker=? AND date=? AND open+high+low+close+volume IS NOT NULL", (r[0], r[1])).fetchone()]
     cur.executemany(
         """
         INSERT OR REPLACE INTO prices
@@ -593,7 +638,7 @@ def catch_up(con: sqlite3.Connection, tickers: list[str], now: datetime) -> int:
         if not rows:
             continue
         if _rebase_if_needed(con, t, rows):                              # split: the whole window changes scale
-            insert_prices(con, rows)
+            insert_prices(con, rows, overwrite=True)
         else:
             insert_prices(con, [r for r in rows if r[1] in missing[t]])
             con.executemany("UPDATE prices SET adj_close=? WHERE ticker=? AND date=? AND close IS NOT NULL",
@@ -709,13 +754,12 @@ def main(mode: str = "update", half: int = -1, tickers_filter: list[str] | None 
             total_skip += 1
             log.info("SKIP %s", ticker)
         else:
-            if mode != "backfill":
-                _rebase_if_needed(con, ticker, rows)   # AVANT insert : compare à l'ancien état
+            split = mode != "backfill" and _rebase_if_needed(con, ticker, rows)   # AVANT insert : compare à l'ancien état
             if repair:
                 _replace_window(con, ticker, rows, listed)
             elif mode == "update" and ticker not in PRICE_SOURCES:
                 _delete_orphans(con, ticker, rows, listed)
-            n = insert_prices(con, rows)
+            n = insert_prices(con, rows, overwrite=bool(split or repair))
             total_inserted += n
             total_ok       += 1
             log.info("OK   %s — %d rows (%d new)%s",
