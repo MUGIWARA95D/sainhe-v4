@@ -143,7 +143,8 @@
 /* the topic, row or card a link of another page points at */
 @keyframes lrn-flash{35%,65%{box-shadow:0 0 0 4px #3F9BCB}}
 .lrn-flash{animation:lrn-flash 1.1s ease 2;border-radius:var(--r)}
-tr.lrn-flash{animation:none;outline:3px solid #3F9BCB;outline-offset:-3px}
+tr.lrn-flash{animation:none}
+#main tr.lrn-flash>td{box-shadow:inset 0 3px #3F9BCB,inset 0 -3px #3F9BCB}#main tr.lrn-flash>td:first-child{box-shadow:inset 0 3px #3F9BCB,inset 0 -3px #3F9BCB,inset 3px 0 #3F9BCB}
 /* Learn: three facts under the compound-interest curve, and the golden rules */
 .ci-curve text[font-size="9"],.ci-curve text[font-size="9.5"]{font-size:11.5px}.ci-curve text[font-size="8.5"]{font-size:10.5px}
 .lrn-ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:28px}
@@ -157,7 +158,7 @@ tr.lrn-flash{animation:none;outline:3px solid #3F9BCB;outline-offset:-3px}
   .tp-deck{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(270px,78%);overflow-x:auto;scroll-snap-type:x proximity;padding:6px 8px 20px;margin:0 -8px;scroll-padding:0 8px}.tp-card{scroll-snap-align:start;scroll-margin:8px}.tp-card button:focus-visible::after{outline-offset:1px}   /* the scrolling row would cut a wider ring */
   .lrn-panel-row{grid-template-columns:minmax(0,1fr)}.tp-nav .tp-btn{flex:1 1 40%;padding:6px 12px}.tp-nav [data-tp=all]{order:3;flex-basis:100%}
 }
-@media(prefers-reduced-motion:reduce){.tp-card,.tp-card:hover{transition:none;transform:none}.lrn-flash{animation:none;outline:3px solid #3F9BCB;outline-offset:3px}}
+@media(prefers-reduced-motion:reduce){.tp-card,.tp-card:hover{transition:none;transform:none}.lrn-flash:not(tr){animation:none;outline:3px solid #3F9BCB;outline-offset:3px}}
 /* ══════ Drag to scroll sideways with a mouse ══════ */
 @media (pointer:fine){ .has-hscroll{cursor:grab} .has-hscroll.is-dragging{cursor:grabbing;user-select:none} .has-hscroll.is-dragging *{user-select:none;cursor:grabbing} }
 /* ══════ Text version of the figures (ai_layer.py) — collapsed by default ══════ */
