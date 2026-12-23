@@ -6,6 +6,7 @@ import json
 import sqlite3
 from collections import defaultdict
 
+from boxes._base import day_span, last_two_days
 from config import SECTOR_TICKERS
 
 # ════════════════════════════════════════════════════════════
@@ -69,12 +70,6 @@ def _fetch_multi_sparklines(con: sqlite3.Connection, tickers: list[str]) -> dict
             "spark_1y"   : _sp(252),
         }
     return result
-
-
-def _fetch_price_dates(con: sqlite3.Connection, tickers: list[str]) -> dict[str, str]:
-    """Day of the last close of each ETF. Beside the rows, not inside: the page embeds the rows, only /data/sectors.json needs the days."""
-    ph = ",".join("?" * len(tickers))
-    return dict(con.execute(f"SELECT ticker, MAX(date) FROM prices WHERE ticker IN ({ph}) GROUP BY ticker ORDER BY ticker", tickers).fetchall())
 
 
 def _fetch_etf_snapshots(con: sqlite3.Connection) -> dict[tuple, dict]:
@@ -184,6 +179,7 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
     # Collecte tous les tickers pour générer les sparklines multi-périodes
     all_tickers = list({d["ticker"] for d in snaps.values() if d.get("ticker")})
     multi_sparks = _fetch_multi_sparklines(con, all_tickers)
+    days = last_two_days(con, all_tickers)
 
     secteurs_out = []
     for secteur in SECTEURS_ORDRE:
@@ -232,6 +228,9 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
         "data": {
             "secteurs"      : secteurs_out,
             "regions_ordre" : REGIONS_ORDRE,
-            "price_dates"   : _fetch_price_dates(con, all_tickers),
+            # Days of the two closes behind chg_pct, by ETF, beside the rows
+            "price_dates"   : {t: b for t, (_, b) in days.items()},
+            "previous_price_dates": {t: a for t, (a, _) in days.items()},
+            "change_days"   : {t: day_span(a, b) for t, (a, b) in days.items()},
         },
     }

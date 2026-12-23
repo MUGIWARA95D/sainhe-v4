@@ -418,7 +418,7 @@ def rf_source_en(s: str | None, currency: str | None = None) -> str:
 # ───────────────────────────── sectors and watchlist ─────────────────────────────
 def sector_facts(reg: Registry, data: Path) -> dict:
     sec = _load(data / "sectors.json") or {}
-    days = (sec.get("data") or {}).get("price_dates") or {}
+    days, before = ((sec.get("data") or {}).get(k) or {} for k in ("price_dates", "previous_price_dates"))
     sen = (_load(data / "rotation.json") or {}).get("data") or {}
     grid = sen.get("grid") or {}
     out = []
@@ -435,6 +435,7 @@ def sector_facts(reg: Registry, data: Path) -> dict:
                 reg.check("conflict", f"{s['nom']} {rg}: 1-month return, Sector Valuation vs Rotation box", c.get("ret_1m"), g.get("ret_1m"),
                           a_label="sectors", b_label="rotation", tol=1e-6)
             regions[rg] = {"etf": c.get("ticker"), "close": c.get("close"),
+                           "close_date": days.get(c.get("ticker")), "previous_close_date": before.get(c.get("ticker")),   # chg_pct runs between these two days
                            "returns": {k: c.get(k) for k in ("chg_pct", "ret_1m", "ret_3m", "ret_6m", "ret_1y")},
                            "returns_display": {k: display(c.get(k), "fraction") for k in ("chg_pct", "ret_1m", "ret_3m", "ret_6m", "ret_1y")},
                            "above_200d_average": {1: True, 0: False}.get(c.get("above_dma200")),

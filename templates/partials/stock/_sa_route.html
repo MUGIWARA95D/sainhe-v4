@@ -54,7 +54,7 @@
   const fact = (t, v, w, s) => `<article class="rt-fact"><h4>${esc(t)}</h4><div class="dk-big s">${esc(v)}</div><p class="dk-sub">${esc(w)}</p><p class="rt-src">${esc(s)}</p></article>`;
   function body(){
     const c = C.CO[co], s = C.SEC[c.sec], z = s && (s.r[c.reg] ? c.reg : s.r.MONDE ? "MONDE" : Object.keys(s.r)[0]), f = s && s.r[z];
-    const src = f ? `${D.sectors_source || "N/D"}, ${f.e}, ${D.sectors_as_of}` : "", none = '<p class="dk-empty">N/D: no sector fund is attached to this company.</p>', side = v => v == null ? "N/D" : v ? "Above" : "Below";
+    const src = f ? `${D.sectors_source || "N/D"}, ${f.e}, ${f.d || D.sectors_as_of}` : "", none = '<p class="dk-empty">N/D: no sector fund is attached to this company.</p>', side = v => v == null ? "N/D" : v ? "Above" : "Below";
     if(stop === 1) return MACRO.filter(C.valid).map(x => C.card(x)).join("") || '<p class="dk-empty">N/D: today’s macro figures are missing.</p>';
     if(stop === 2) return !f ? none : C.card("s:" + c.sec) +
       fact("Its region over one year", pc(f.y, 1), `Return of the ${REG[z]} fund that stands for ${c.sec}, in US dollars.`, src) +
