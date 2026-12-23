@@ -32,13 +32,21 @@ def growth_at_wacc(t, r):
 
 
 ADVICE = re.compile(r"\b(?:buy|sell) (?:fear|greed|low|high|the dip|now)\b|\bthese are your candidates\b|\b(?:strong )?(?:buy|sell) signal\b|\bthat'?s when value appears\b"
-                    r"|\b(?:undervalued|overvalued|bargain|cheap stock|time to (?:buy|sell)|you should (?:buy|sell|own|avoid))\b|[\"'>](?:Attractive|Expensive)[\"'<]", re.I)
+                    r"|\b(?:undervalued|overvalued|bargain|cheap stock|time to (?:buy|sell)|you should (?:buy|sell|own|avoid))\b|[\"'>](?:Attractive|Expensive)[\"'<]"
+                    # words close to advice (owner, 23 Dec 2026: facts only, a level or a direction)
+                    r"|\b(?:bullish|bearish|headwinds?|tailwinds?|supportive|hostile|(?:un)?favou?rable|actionable|structurally (?:under|over)priced|(?:under|over)priced credit risk|high-conviction|swimming against)\b|(?<!-)\bfriendly\b"
+                    r"|\b(?:your candidates?|candidate sectors?|new opportunity|(?:buying|entry|investment) opportunit\w+|(?:short-term|good|better|perfect|attractive) entry|before acting"
+                    r"|reduce (?:your )?risk exposure|strongest areas|rush into|room (?:still )?to run|remove it from your list|act accordingly|wait during|beats timing the market"
+                    r"|should never be held|equity exposure appropriate)\b"
+                    r"|\b(?:stocks?|shares|equities|ERP) (?:is |are |were )?(?:attractive|cheap|expensive)\b|\b(?:attractive|cheap|expensive) (?:stocks?|shares|equities|ERP|range|or (?:attractive|cheap|expensive|stretched))\b"
+                    r"|\bhistorically (?:cheap|expensive|attractive)\b|\bcheaper or more expensive\b", re.I)
+HEADLINE = re.compile(r'"(?:titre|resume)":\s*"(?:[^"\\]|\\.)*"')       # titles and summaries of the news: the words of the press, not of SAINHE
 SAFE = re.compile(r"(?:not|never|nor|no|neither) (?:[\w-]+ ){0,5}(?:recommend|advice|advise|signal)|does not recommend buying or selling", re.I)
 
 
 def advice(page, text):
     """Words that tell the reader what to buy or sell. A sentence that says the site does NOT advise is left out."""
-    out = []
+    out, text = [], HEADLINE.sub('""', text)
     for m in ADVICE.finditer(text):
         s = text[max(0, m.start() - 120):m.end() + 40]
         if not SAFE.search(s): out.append(f"{page}: « {m.group(0).strip(chr(34) + chr(39) + '<>')} »")

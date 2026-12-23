@@ -144,7 +144,7 @@
       hub += `<span><strong>${I18N.hub_vix||"VIX:"}</strong> ${fmt(vix.close)} — ${reg}</span>`;
     }
     if (dxy && dxy.close != null) {
-      const tr = (dxy.chg_pct||0) > 0 ? (I18N.dxy_bearish||"Bearish pressure on equities") : (I18N.dxy_supportive||"Supportive for equities");
+      const tr = window.SAINHE_FMT.zero((dxy.chg_pct||0) * 100, 2) ? "Dollar flat on the day" : dxy.chg_pct > 0 ? "Dollar up on the day" : "Dollar down on the day";
       hub += `<span><strong>${I18N.hub_dxy||"DXY:"}</strong> ${fmt(dxy.close)} (${window.SAINHE_FMT.pc((dxy.chg_pct||0) * 100, 2, true)}) — ${tr}</span>`;
     }
     document.getElementById("shub").innerHTML = hub;

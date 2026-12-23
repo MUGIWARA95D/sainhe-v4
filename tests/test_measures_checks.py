@@ -30,6 +30,19 @@ case("Tesla: 10.95 % growth for an 11.23 % WACC", growth_at_wacc("TSLA", R(g=.10
 case("same, but flagged: sound", growth_at_wacc("TSLA", R(g=.1095, w=.1123, flag=True)), False)
 case("« Buy fear. Wait during euphoria. »", advice("/learn", "<div>Buy fear. Wait during euphoria.</div>"), True)
 case("an ERP label « Attractive »", advice("/", 'label:"Attractive"'), True)
+for words in ("Bearish pressure on equities", "Supportive for equities", "Falling over 1 month — tailwind for risk assets", "a headwind for global assets", "every bullish signal",
+              "Is the macro environment favorable?", "friendly or hostile to risk assets", "You are swimming against the tide.", "Cross-check your candidate sectors", "a new opportunity",
+              "may be a short-term entry point", "position in the strongest areas and avoid the weakest ones", "the clearest signal to reduce risk exposure", "Not a day to rush into new positions.",
+              "the most actionable signals", "verify before acting", "MFI below 70 (room still to run)", "Remove it from your list.", "is the ERP attractive or stretched", "are stocks cheap vs bonds",
+              "while being historically expensive", "US equities in the expensive range", "flag cheap or expensive stocks", "Credit risk structurally underpriced", "Long equity exposure appropriate",
+              "Time in the market beats timing the market.", "dominated and should never be held", '"t":[["expensive",1.0],["attractive",2.0]]'):
+    case(f"« {words} »", advice("/", f"<p>{words}</p>"), True)
+BAD_PAGE = (Path(__file__).resolve().parent.parent / "tests_front/bad_page/index.html").read_text(encoding="utf-8")
+case("the bad page: five pieces of advice seen", len(advice("/bad", BAD_PAGE)) == 5, True)
+case("a level, a direction: facts", advice("/", "Above 2% · 1% to 2% · Below 1% · Dollar up on the day · above its 200-day average"), False)
+case("a definition is not advice", advice("/learn", "Debt is cheaper after tax; equity is flexible but expensive. REITs are attractive yield vehicles. A finger-friendly target."), False)
+case("a headline is the press speaking", advice("/", '{"titre": "Bulls say \\"buy now\\", a bullish call", "lien": "x"}'), False)
+case("the same words next to a headline are seen", advice("/", '{"titre": "Calm day"}<p>a bullish call</p>'), True)
 case("the disclaimer is not advice", advice("/", "SAINHE does not recommend buying or selling any security."), False)
 case("an action fixed to a tag", unpinned({"w.yml": "uses: actions/checkout@v5"}, {}), True)
 case("an action fixed to a commit: sound", unpinned({"w.yml": "uses: actions/checkout@" + "a" * 40}, {}), False)
