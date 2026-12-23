@@ -611,12 +611,12 @@ function placeNames() {
     var d = p.d, w = d.w, h = d.h, x = p.x, y = p.y, r = p.r+3, e = p.r*0.7+2;
     var spots = [[isBig(d) && x > 0 && x < W ? Math.max(3, Math.min(W-5-w, x-w/2)) : x-w/2, y-r-h], [x-w/2, y+r], [x+r, y-h/2], [x-r-w, y-h/2], [x+e, y-e-h], [x-e-w, y-e-h], [x+e, y+e], [x-e-w, y+e]]      /* above its dot, below, beside, at its corners */
       .filter(function(s) { return s[0] >= 3 && s[0]+w <= W-5 && s[1] >= 3 && s[1]+h <= H-3 && !taken.some(function(t) { return s[0] < t[0]+t[2] && t[0] < s[0]+w && s[1] < t[1]+t[3] && t[1] < s[1]+h; }); });
-    /* what it would hide: nothing, or for a name one looks for, the fewest dots, and never the dot of a field if another place is left */
+    /* what it would hide: nothing, or for a name one looks for, the fewest dots, and never the dot of a field */
     function hides(s) { return at.reduce(function(n, q) { return n + (q !== p && q.x+q.r > s[0] && q.x-q.r < s[0]+w && q.y+q.r > s[1] && q.y-q.r < s[1]+h ? (isBig(q.d) ? 9 : 1) : 0); }, 0); }
     var b = spots[0];
     if(!isBig(d) && b) {
       var cost = spots.map(hides), least = Math.min.apply(null, cost);
-      b = !least || d === asked || d.type === 'Concept' && T.k > wholeK*1.2 ? spots[cost.indexOf(least)] : null;
+      b = !least || d === asked || d.type === 'Concept' && least < 9 && T.k > wholeK*1.2 ? spots[cost.indexOf(least)] : null;
     }
     if(b) { taken.push([b[0], b[1], w, h]); d.name.setAttribute('x', b[0]+w/2); d.name.setAttribute('y', b[1]+h*0.78); }
     d.name.style.display = b ? '' : 'none';
