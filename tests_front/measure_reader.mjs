@@ -67,7 +67,9 @@ try {
 
 const W = all.split(/\s+/).filter((w) => /[a-z]/i.test(w)), n = (all.match(/\. /g) || []).length || 1;
 if (W.length > 100) res.hard_reading = { value: Math.round(100 - (206.835 - 1.015 * W.length / n - 84.6 * W.reduce((a, w) => a + syll(w.replace(/[^a-z]/gi, "")), 0) / W.length)), where: [`${W.length} words, ${(W.length / n).toFixed(0)} words a sentence`] };
-const learn = await (await fetch(URL0 + "/learn")).text().catch(() => ""), known = new Set("USA CEO CFO PDF API URL HTML CSS JSON FAQ GDP ETF USD EUR CHF JPY GBP CNY HKD KRW SAR TWD KZT RUB AUD CAD UTC THE AND FOR NOT ALL ANY NEW TOP CAC DAX FTSE SMI TSX NYSE CNBC BBC RSS SAINHE MCP REST LLM KO XOM AAPL MSFT NVDA TSLA NVIDIA TSMC ASML".split(" "));
+// a page with the script files it calls (/js/…), as when they were written in it
+const whole = async (p) => { const h = await (await fetch(URL0 + p)).text(), files = [...h.matchAll(/<script\b[^>]*\bsrc="(\/js\/[^"]+)"/g)].map((m) => m[1]); return h + (await Promise.all(files.map(async (f) => `\n<script>${await (await fetch(URL0 + f)).text()}</script>`))).join(""); };
+const learn = await whole("/learn").catch(() => ""), known = new Set("USA CEO CFO PDF API URL HTML CSS JSON FAQ GDP ETF USD EUR CHF JPY GBP CNY HKD KRW SAR TWD KZT RUB AUD CAD UTC THE AND FOR NOT ALL ANY NEW TOP CAC DAX FTSE SMI TSX NYSE CNBC BBC RSS SAINHE MCP REST LLM KO XOM AAPL MSFT NVDA TSLA NVIDIA TSMC ASML".split(" "));
 const plain = learn.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 // explained: « (WACC) », « WACC = », or its words in full (« European Central Bank » for ECB)
 const explained = (k) => new RegExp(`\\(${k}\\)|\\b${k}\\b\\s*(?:\\(|=|—|:|is |stands|means)`).test(plain) || new RegExp("\\b" + [...k].map((c) => `[${c}${c.toLowerCase()}][a-z]+`).join("[ -](?:of |the |and )?") + "\\b").test(plain);
@@ -75,7 +77,7 @@ const tick = await fetch(URL0 + "/data/facts/watchlist.json").then((r) => r.json
 Object.entries(caps).filter(([k, c]) => c > 1 && !known.has(k) && !tick.has(k) && !explained(k)).sort((a, b) => b[1] - a[1]).forEach(([k, c]) => { if (new RegExp(`\\b${k[0]}${k.slice(1).toLowerCase()}\\b|\\b${k.toLowerCase()}\\b`).test(learn)) return; add("unexplained_terms", `${k} (${c}×)`); });      // a plain word set in capitals is no acronym
 // what the browser keeps must be told on the Legal page; a key nobody described here is reported
 const SAID = { sainhe_theme: /theme/i, sainhe_currency: /currency/i, sainhe_ci: /hints/i, sainhe_onboarded: /tour/i, sainhe_lab_mix: /Lab weights/i, sainhe_desk: /desk|starred|cards you/i, sm_region: /region/i, sm_tf: /period|time frame/i, sa_full_record: /full record/i, sainhe_logo_nav: /opening picture/i };
-const all4 = await Promise.all(PAGES.map((p) => fetch(URL0 + p).then((r) => r.text()).catch(() => ""))), about = (all4[PAGES.indexOf("/contact")] || "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " "), para = (about.match(/.{0,400}local storage.{0,300}/s) || [""])[0];
+const all4 = await Promise.all(PAGES.map((p) => whole(p).catch(() => ""))), about = (all4[PAGES.indexOf("/contact")] || "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " "), para = (about.match(/.{0,400}local storage.{0,300}/s) || [""])[0];
 for (const h of all4) for (const m of h.matchAll(/(?:local|session)Storage\.setItem\(\s*["']([^"']+)/g)) stored.add(m[1]);
 [...stored].filter((k) => !(SAID[k] || /(?!)/).test(para)).forEach((k) => add("undeclared_storage", k));
 console.log(JSON.stringify(res)); process.exit(0);

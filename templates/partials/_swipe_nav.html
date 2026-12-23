@@ -69,6 +69,8 @@
         var meta = {};
         if (metaEl) { try { meta = JSON.parse(metaEl.textContent); } catch(e) {} }
         cache[index] = { dom: main, meta: meta };
+        /* its scripts too: they used to come inside the page. D3 waits for the page to be opened, as before. */
+        if (main) codeOf(main).forEach(function(s) { if (s.src && !isD3(s.src)) load(s.src); });
         return cache[index];
       })
       .catch(function() { return null; });
@@ -117,47 +119,47 @@
     }
   }
 
-  /* ── Script re-execution — external deps load first, then inline ── */
-  /* Problem: inline scripts that depend on external CDN libraries (e.g. D3)
-     would run before those libraries finish loading if we executed everything
-     immediately. Fix: collect external <script src> tags, wait for all to load
-     (skipping ones whose global is already present), then run inline scripts. */
-  function reRunScripts(container) {
-    /* Data blocks (<script type="application/json" id="…">) are not code: leave them in place,
-       with their id, so the page script can read them. Executing them as JavaScript threw
-       "Unexpected token ':'" and left Stock Analysis empty after a swipe. */
-    var isCode = function(s) { var t = (s.getAttribute('type') || '').trim().toLowerCase();
-      return t === '' || t === 'text/javascript' || t === 'application/javascript' || t === 'module'; };
-    var all = Array.from(container.querySelectorAll('script')).filter(isCode);
-    var ext = all.filter(function(s) { return !!s.src; });
-    var inl = all.filter(function(s) { return !s.src; });
+  /* ── The scripts of a page, run again after the swap ────
+     Files since 23 Dec 2026 (front_files.py). One after the other, in the order of the page, each waiting for the one
+     before: the map of Learn needs D3, the calculator of Stock Analysis comes before its page script. */
+  function codeOf(container) {
+    /* Data blocks (type="application/json") are not code: they stay in place, with their id, for the page script to
+       read. Run as JavaScript they threw "Unexpected token ':'" and left Stock Analysis empty after a swipe. */
+    return Array.from(container.querySelectorAll('script')).filter(function(s) {
+      var t = (s.getAttribute('type') || '').trim().toLowerCase();
+      return t === '' || t === 'text/javascript' || t === 'application/javascript' || t === 'module';
+    });
+  }
+  function isD3(src) { return /\/d3\.v7\.min\.js$/.test(src); }      /* the whole name: a file named by its hash may contain "d3" */
 
-    function runInline() {
-      inl.forEach(function(old) {
-        var s = document.createElement('script');
-        Array.from(old.attributes).forEach(function(a) { s.setAttribute(a.name, a.value); });
-        s.textContent = old.textContent;
-        if (old.parentNode) old.parentNode.replaceChild(s, old);
-        else container.appendChild(s);
-      });
-      window._sainheNames();
-    }
+  var loaded = {};      /* file → promise: in the browser's cache */
+  function load(src) {
+    return loaded[src] || (loaded[src] = fetch(src).then(function(r) { return r.text(); })
+      .catch(function() { delete loaded[src]; }));   /* the <script> will ask again, and say what is wrong */
+  }
 
-    if (!ext.length) { runInline(); return; }
-
-    var pending = ext.length;
-    function onLoad() { if (--pending === 0) runInline(); }
-
-    ext.forEach(function(old) {
-      /* D3 already loaded globally — skip re-fetching, just count it done */
-      if (old.src.indexOf('d3') !== -1 && typeof window.d3 !== 'undefined') {
-        old.remove(); onLoad(); return;
+  var turn = 0;         /* number of the last swap: the scripts of a page the reader has left do not run in the next one */
+  function reRunScripts(container, onDrawn) {      /* onDrawn: the page can be shown, only a library still has to come */
+    var mine = ++turn, list = codeOf(container), i = 0;
+    list.forEach(function(s) { if (s.src && !(isD3(s.src) && window.d3)) load(s.src); });
+    return new Promise(function(done) {
+      function next() {
+        if (mine !== turn) return;
+        var old = list[i++];
+        if (!old) { window._sainheNames(); done(); return; }
+        if (isD3(old.src) && window.d3) { old.remove(); next(); return; }
+        if (isD3(old.src)) onDrawn();
+        (old.src ? load(old.src) : Promise.resolve()).then(function() {
+          if (mine !== turn) return;
+          var s = document.createElement('script');
+          Array.from(old.attributes).forEach(function(a) { s.setAttribute(a.name, a.value); });
+          s.textContent = old.textContent;
+          s.onload = s.onerror = next;
+          old.parentNode.replaceChild(s, old);
+          if (!old.src) next();
+        });
       }
-      var s = document.createElement('script');
-      s.src = old.src;
-      s.async = false; /* preserve relative execution order */
-      s.onload = s.onerror = onLoad;
-      old.parentNode.replaceChild(s, old);
+      next();
     });
   }
 
@@ -226,13 +228,18 @@
         setTimeout(prefetchAll, 1500);   /* neighbours of the new page */
         updateHeroChips(currentPage);
 
-        reRunScripts(main);
-        if (anchor) goTo(anchor);
+        /* shown once its scripts have drawn it, or after 400 ms on a slow line: the words never wait longer,
+           nor for D3 on the first visit of Learn */
+        var drawn = new Promise(function(show) {
+          setTimeout(show, 400);
+          reRunScripts(main, show).then(function() { show(); if (anchor) goTo(anchor); });
+        });
         /* Do NOT re-run the scroll-in reveal on swipe: freshly-injected static
            content is already visible, so cards and their (i) marks stay still
            instead of replaying the fade/blur entrance on every page change. */
+        return drawn;
       }
-
+    }).then(function() {
       main.style.opacity = '1';
       navigating = false;
     }).catch(function() {

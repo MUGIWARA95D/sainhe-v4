@@ -30,10 +30,11 @@ async function probe() {
   }
   if (F) for (const [v, d, want] of [[0.0123, 2, "+1.23%"], [-0.0123, 2, "-1.23%"], [0.0006, 1, "+0.1%"], [-0.0006, 1, "-0.1%"]]) if (F.fmtPct(v, d) !== want) wrong.push(["fmtPct changed", v, d, F.fmtPct(v, d)]);
   /* the functions closed inside their box cannot be called: their source must go through the helper */
-  const raw = [];
-  for (const s of document.scripts) if (!s.src && !/json/.test(s.type)) for (const line of s.textContent.split("\n"))
+  const raw = [], own = [...document.scripts].filter((s) => !/json/.test(s.type) && (!s.src || new URL(s.src).pathname.startsWith("/js/")));      // written in the page, or moved to a file; not the libraries
+  const code = await Promise.all(own.map((s) => s.src ? fetch(s.src).then((r) => { if (!r.ok) throw new Error(s.src + " " + r.status); return r.text(); }) : s.textContent));
+  for (const text of code) for (const line of text.split("\n"))
     if (/toFixed\([^()]*(\([^()]*\))?[^()]*\)\s*\+\s*["'`]%|toFixed\([^()]*\)\}%/.test(line) && !/width|left:|\.left\b|style|allocat|sa-row-w|sa-alloc|toFixed\(\d\)}% \$\{c\.ep|Math\.abs\(c\.ep|pc: \(x, s\)|const (pct|s) =|function signed|pc: function/.test(line)) raw.push(line.trim().slice(0, 110));
-  return { found: [...found], wrong, raw, helper: !!F };
+  return { found: [...found], wrong, raw, read: code.join("").length, helper: !!F };
 }
 
 const ch = await openChrome();
@@ -50,7 +51,7 @@ try {
     const p = r.result.value;
     ok(`${path}: no signed zero percentage on the page`, !p.found.length, p.found.slice(0, 6));
     ok(`${path}: tiny values are written without a sign by the page functions`, p.helper && !p.wrong.length, p.wrong.slice(0, 6));
-    ok(`${path}: no percentage built outside the shared helper`, !p.raw.length, p.raw.slice(0, 8));
+    ok(`${path}: no percentage built outside the shared helper`, !p.raw.length && p.read > 50000, p.raw.length ? p.raw.slice(0, 8) : `only ${p.read} characters of script read`);
     await ch.send("Target.closeTarget", { targetId });
   }
 } finally { await ch.close(); }

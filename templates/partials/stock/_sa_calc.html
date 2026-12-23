@@ -1,8 +1,9 @@
-<script>
+<script id="sa-calc">
 /* ══════ STOCK ANALYSIS — pure arithmetic (window.SACALC) ══════════════════════
  * No DOM, no network: everything here is tested under Node (tests_front/test_calc.js)
  * against the Python engine's own outputs. The page script only renders.
  * ════════════════════════════════════════════════════════════════════════════ */
+if(typeof window === 'undefined') self.window = self;   /* run on its own, as a worker */
 window.SACALC = (function(){
 'use strict';
 const isNum = v => typeof v === 'number' && isFinite(v);
@@ -279,4 +280,10 @@ function evaluate(series, rows, w, rf){
 return {isNum, avg, derive, simEV, simImplied, simValue, impliedAt, fadeValue, fadeImplied, fxRate, decode, refSeries, portfolio, stats, benchReturns, presence, riskContrib,
         rng, quantile, bootstrap, gpdQ, gpdFit, tailFor, cholInv, turbulence, aligned, moments, projectCapped, optimize, evaluate, TRADING_DAYS};
 })();
+/* The same file is the worker of the 5,000-path runs (mcWorker, _sa_js.html): one message is a list of runs, answered by their results. */
+if(typeof document === 'undefined' && typeof self !== 'undefined') self.onmessage = function(e){
+  var d = e.data;
+  try{ self.postMessage({id: d.id, out: d.jobs.map(function(j){ return j ? window.SACALC.bootstrap(j.ret, j.o) : null; })}); }
+  catch(err){ self.postMessage({id: d.id, err: String(err)}); }
+};
 </script>

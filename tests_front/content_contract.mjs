@@ -224,7 +224,7 @@ const DAMAGE = [   // [what, page, find, replace, must be caught]
 async function selftest(dir) {
   const ref = await shoot(dir); let bad = 0;
   const run = async ([what, page, find, put, caught]) => {
-    let hit = false; const cand = await shoot(dir, (path, body) => { if (path !== page || !find.test(body)) return body; hit = true; return body.replace(find, put); });
+    let hit = false; const cand = await shoot(dir, (path, body) => { if ((path !== page && !path.startsWith("/js/")) || !find.test(body)) return body; hit = true; return body.replace(find, put); });
     const { lost } = compare(ref, cand), ok = hit && (lost.length > 0) === caught; if (!ok) bad++;
     console.log(`${ok ? "✓" : "✗"} ${what}: ${!hit ? "NOT APPLIED (text not found)" : lost.length ? `caught (${lost.length}) — ${lost[0].item.slice(0, 70)}` : "accepted"}`); };
   for (let i = 0; i < DAMAGE.length; i += 2) await Promise.all(DAMAGE.slice(i, i + 2).map(run));

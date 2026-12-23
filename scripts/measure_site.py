@@ -85,6 +85,11 @@ def get(url):
     r = cr.get(url, impersonate="chrome", timeout=40); r.raise_for_status(); return r
 
 
+def page(p):
+    from measure_checks import whole
+    return whole(get(A.pages + p).text, lambda u: get(A.pages + u).text)
+
+
 def J(p):
     return get(f"{A.data}{p}?v={int(time.time())}").json()
 
@@ -190,7 +195,7 @@ def pages():
 
 
 def http():
-    P = ["/", "/stock-analysis", "/learn", "/contact"]; html = {p: get(A.pages + p).text for p in P}; bad, ext = [], {}
+    P = ["/", "/stock-analysis", "/learn", "/contact"]; html = {p: page(p) for p in P}; bad, ext = [], {}
     for p, h in html.items():
         for u in set(re.findall(r'<a\b[^>]*?href="([^"#][^"]*|#[^"]+)"', h)):
             u = u.replace("&amp;", "&")
@@ -230,7 +235,7 @@ def method():
         for t, r in zip([x["ticker"] for x in vm["rows"]], ex.map(lambda t: J(f"/data/stock/{t}_report.json"), [x["ticker"] for x in vm["rows"]])): R[t] = r
     put("ghost_debt", [x for t, r in R.items() for x in ghost_debt(t, r)]); put("avoidable_proxy", [x for t, r in R.items() for x in avoidable_proxy(t, r, S)])
     put("range_outside", [x for t, r in R.items() for x in range_outside(t, r)]); put("growth_at_wacc", [x for t, r in R.items() for x in growth_at_wacc(t, r)])
-    put("advice_tone", [x for p in ("/", "/stock-analysis", "/learn", "/contact", "/data/decks.json") for x in advice(p, get(A.pages + p).text)])
+    put("advice_tone", [x for p in ("/", "/stock-analysis", "/learn", "/contact", "/data/decks.json") for x in advice(p, page(p))])
 
 
 GROUPS["method"] = method
