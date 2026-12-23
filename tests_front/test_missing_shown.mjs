@@ -31,5 +31,13 @@ await Promise.all([...["KAP.IL", "CTVA", "AAPL"].map(async (t) => {
   const p = await tab(390, 844); await p.go("/");
   const r = await p.js(`await until(()=>q("#sm-grid .sm-cell"));q('.ptab[data-tf=chg_pct]').click();await z(600);return [...document.querySelectorAll("#sm-grid .sm-cell:not(.null) .sm-c-recto")].map(c=>c.innerText.replace(/\\s+/g," "))`);
   ok(r.length > 5 && r.every((t) => /\d{1,2}( \w{3})? → \d{1,2} \w{3}/.test(t) || /N\/D|—/.test(t)), "Rotation on a phone: each day change names its two days", JSON.stringify(r).slice(0, 300));
+})(), (async () => {
+  // the source gives nothing tomorrow: each region tile left empty says N/D and why, never a bare dash
+  const p = await tab(1440, 900), gone = ["pe_eu", "pe_jp", "pe_cn", "hy_oas_us", "hy_oas_eu", "eur_usd", "bund_10y"];
+  Ch.on(async (m) => { if (m.method !== "Fetch.requestPaused") return; const js = await (await fetch(m.params.request.url)).text(), cut = js.replace(new RegExp(`"(${gone.join("|")})": ?-?[\\d.]+`, "g"), '"$1": null');
+    await Ch.send("Fetch.fulfillRequest", { requestId: m.params.requestId, responseCode: 200, responseHeaders: [{ name: "content-type", value: "text/javascript" }], body: Buffer.from(cut).toString("base64") }, m.sessionId); });
+  await p.s("Fetch.enable", { patterns: [{ urlPattern: "*/js/index.*" }] });
+  await p.go("/"); const r = await p.js(`await until(()=>document.querySelectorAll(".region-card").length>4);await z(500);return [...document.querySelectorAll(".rc-row")].map(x=>{const v=x.querySelector(".rc-val"),i=x.querySelector(".rc-label .ci,.rc-label button,.rc-label [data-tip]");return{t:x.closest(".region-card").querySelector(".rc-header").textContent.slice(0,8)+" "+x.querySelector(".rc-label").textContent.slice(0,12),v:v.textContent,why:/Empty: \\w+/.test(x.outerHTML)}})`);
+  const empty = r.filter((x) => /^(N\/D|—)$/.test(x.v)); ok(empty.length >= 7 + 5 && empty.every((x) => x.v === "N/D" && x.why), `region tiles: the ${empty.length} empty ones say N/D and why`, JSON.stringify(empty.filter((x) => x.v !== "N/D" || !x.why)).slice(0, 500));
 })()]);
 console.log(fails ? `missing figures: ${fails} to fix` : "missing figures and cards: all good"); process.exit(fails ? 1 : 0);

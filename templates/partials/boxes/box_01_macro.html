@@ -281,12 +281,13 @@
       'dxy':   'ICE Dollar Index vs 6 major currencies.',
     };
     function mkRcRow(label, val, cls, src, learn, why){
+      if(!val && !why) why = "The source gave no usable figure at the last reading.";   // never a bare dash (23 Dec 2026)
       const row = document.createElement("div");
       row.className = "rc-row";
       const lbl = row.appendChild(mk("span","rc-label",label));
       if(learn && window._ci) lbl.appendChild(window._ci((!val && why ? 'Empty: ' + why + ' ' : '') + (RC_TIPS[learn]||''), 'macro', learn));   // an empty figure says why
       const right = row.appendChild(mk("div","rc-right"));
-      right.appendChild(mk("span","rc-val"+(val?(" "+cls):" rc-na"), val||(why?"N/D":"—")));
+      right.appendChild(mk("span","rc-val"+(val?(" "+cls):" rc-na"), val||"N/D"));
       const srcEl = right.appendChild(mk("span","rc-src"));
       srcEl.textContent = (src && val) ? src : " "; // nbsp locks row height when no data
       return row;
