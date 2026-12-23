@@ -47,7 +47,7 @@
     var colTips = {
       "th-7d":   "Price trend over the last 7 trading sessions.",
       "th-price":"Closing level in points, as the exchange publishes it. The badge gives the currency of its companies. A level is not an amount: it is not converted.",
-      "th-day":  "Price change vs the previous session close.",
+      "th-day":  "Last close against the close before it. The two days compared are written under the figure.",
       "th-rvol": "Relative Volume — today's volume vs 20-day average. Highlighted in blue above 1.20.",
       "th-sm":   "Price × volume — ACC when the price rises on above-average volume, DIST when it falls on above-average volume. A reading of price and volume only: it does not identify who is buying or selling."
     };
@@ -112,7 +112,7 @@
           </td>
           <td><canvas class="idx-spark" id="isp_${esc(uid)}" width="56" height="22"></canvas></td>
           <td style="font-variant-numeric:tabular-nums">${priceTxt}</td>
-          <td class="${c}" style="font-weight:600">${s}${window.SAINHE_FMT.pc(Math.abs(chg) * 100, 2)}</td>
+          <td class="${c}" style="font-weight:600">${s}${window.SAINHE_FMT.pc(Math.abs(chg) * 100, 2)}${x.change_days ? `<small class="sec-days">${esc(x.change_days)}</small>` : ""}</td>
           <td style="font-variant-numeric:tabular-nums"><span class="${rvCls}">${esc(rvTxt)}</span></td>
           <td>${sc ? `<span class="smb ${sc}">${sm}</span>` : esc(sm)}</td>
         </tr>`;
@@ -145,7 +145,7 @@
     }
     if (dxy && dxy.close != null) {
       const tr = window.SAINHE_FMT.zero((dxy.chg_pct||0) * 100, 2) ? "Dollar flat on the day" : dxy.chg_pct > 0 ? "Dollar up on the day" : "Dollar down on the day";
-      hub += `<span><strong>${I18N.hub_dxy||"DXY:"}</strong> ${fmt(dxy.close)} (${window.SAINHE_FMT.pc((dxy.chg_pct||0) * 100, 2, true)}) — ${tr}</span>`;
+      hub += `<span><strong>${I18N.hub_dxy||"DXY:"}</strong> ${fmt(dxy.close)} (${window.SAINHE_FMT.pc((dxy.chg_pct||0) * 100, 2, true)}${dxy.change_days ? ", " + esc(dxy.change_days) : ""}) — ${tr}</span>`;
     }
     document.getElementById("shub").innerHTML = hub;
   }

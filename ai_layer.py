@@ -106,11 +106,26 @@ MACRO_LABELS = {
     "global_cb_trend": "Central-bank balance sheets (Fed + ECB)", "fed_balance_sheet_wow": "Fed balance sheet, week on week",
     "ecb_balance_sheet_wow": "ECB balance sheet, week on week",
 }
+
+
+def _nz(v, d):
+    """v, or a plain zero when it rounds to zero with d decimals: no -0.00%."""
+    return v if _sign(v, d) else 0.0
+
+
 UNIT_FMT = {
-    "pct": lambda v: f"{v:.2f}%", "pct_points": lambda v: f"{v:+.2f} pts" if _sign(v, 2) else "0.00 pts", "bps": lambda v: f"{v:.0f} bp",
+    "pct": lambda v: f"{_nz(v, 2):.2f}%", "pct_points": lambda v: f"{v:+.2f} pts" if _sign(v, 2) else "0.00 pts", "bps": lambda v: f"{_nz(v, 0):.0f} bp",
     "ratio": lambda v: f"{v:.4g}", "index": lambda v: f"{v:,.2f}", "trillion_usd": lambda v: f"${v:.2f} T",
     "trillion_eur": lambda v: f"€{v:.2f} T", "billion_usd": lambda v: f"${v:,.1f} bn", "fx_per_usd": lambda v: f"{v:,.4g} per USD",
 }
+
+
+def _closes(a, z) -> str:
+    """The two days a day change compares, for the text tables."""
+    return f"{a} → {z}" if a and z else z or "N/D"
+
+
+COMPARED = "Day = last close against the close before it; « Closes compared » gives their two dates. "
 
 
 def dashboard_tables(data: Path) -> tuple[str, list[Table]]:
@@ -133,11 +148,11 @@ def dashboard_tables(data: Path) -> tuple[str, list[Table]]:
 
     ind = (_load(data / "indices.json") or {}).get("data", {}).get("par_region", {})
     rows = [[x.get("nom"), x.get("ticker"), _num(x.get("close")), x.get("native_devise") or "",
-             _pct(x.get("chg_pct"), 2), _pct(x.get("ret_1m")), _pct(x.get("ret_1y")),
+             _pct(x.get("chg_pct"), 2), _closes(x.get("previous_price_date"), x.get("price_date")), _pct(x.get("ret_1m")), _pct(x.get("ret_1y")),
              {1: "above", 0: "below"}.get(x.get("above_dma200"), "N/D")]
             for reg in ind.values() for x in reg]
-    tables.append(Table("Global indices", ["Index", "Ticker", "Level / close", "Quote currency", "Day", "1 month", "1 year", "vs 200-day average"], rows,
-                        "Index levels are in points (native); returns in local terms. Source: Yahoo Finance."))
+    tables.append(Table("Global indices", ["Index", "Ticker", "Level / close", "Quote currency", "Day", "Closes compared", "1 month", "1 year", "vs 200-day average"], rows,
+                        COMPARED + "Index levels are in points (native); returns in local terms. Source: Yahoo Finance."))
 
     sec = (_load(data / "sectors.json") or {}).get("data", {})
     rows = []
@@ -145,11 +160,10 @@ def dashboard_tables(data: Path) -> tuple[str, list[Table]]:
         w = (s.get("regions") or {}).get("MONDE") or {}
         if w:
             a, z = ((sec.get(k) or {}).get(w.get("ticker")) for k in ("previous_price_dates", "price_dates"))
-            rows.append([s.get("nom"), w.get("ticker"), _pct(w.get("chg_pct"), 2), f"{a} → {z}" if a and z else z or "N/D", _pct(w.get("ret_1m")),
+            rows.append([s.get("nom"), w.get("ticker"), _pct(w.get("chg_pct"), 2), _closes(a, z), _pct(w.get("ret_1m")),
                          _pct(w.get("ret_3m")), _pct(w.get("ret_1y")), {1: "above", 0: "below"}.get(w.get("above_dma200"), "N/D")])
     tables.append(Table("Sectors, world (sector ETFs)", ["Sector", "ETF", "Day", "Closes compared", "1 month", "3 months", "1 year", "vs 200-day average"], rows,
-                        "Day = last close against the close before it; « Closes compared » gives their two dates. "
-                        "Regional splits (USA, Europe, Asia) are in /data/sectors.json."))
+                        COMPARED + "Regional splits (USA, Europe, Asia) are in /data/sectors.json."))
 
     sen = (_load(data / "rotation.json") or {}).get("data", {})
     b, rg = sen.get("breadth") or {}, sen.get("regime") or {}
@@ -162,12 +176,12 @@ def dashboard_tables(data: Path) -> tuple[str, list[Table]]:
     port = (_load(data / "portfolio.json") or {}).get("data", {})
     rows = [[x.get("ticker"), x.get("nom"), x.get("secteur"), x.get("native_devise"),
              _num(x.get("close")) + (f" (as of {x.get('price_date')}, source stopped)" if x.get("price_stale") else ""),
-             "N/D" if x.get("price_stale") else _pct(x.get("chg_pct"), 2), _pct(x.get("ret_1m")), _pct(x.get("ret_3m")), _pct(x.get("ret_1y")),
+             *(("N/D", "N/D") if x.get("price_stale") else (_pct(x.get("chg_pct"), 2), _closes(x.get("previous_price_date"), x.get("price_date")))), _pct(x.get("ret_1m")), _pct(x.get("ret_3m")), _pct(x.get("ret_1y")),
              {1: "above", 0: "below"}.get(x.get("above_dma200"), "N/D"), (x.get("signal") or "").title()]
             for x in port.get("tickers", [])]
-    tables.append(Table("Watchlist", ["Ticker", "Company", "Sector", "Currency", "Close (native)", "Day", "1 month", "3 months", "1 year",
+    tables.append(Table("Watchlist", ["Ticker", "Company", "Sector", "Currency", "Close (native)", "Day", "Closes compared", "1 month", "3 months", "1 year",
                                       "vs 200-day average", "Momentum label"], rows,
-                        "The momentum label is a mechanical reading of price trend and volume (200-day average, money flow, "
+                        COMPARED + "The momentum label is a mechanical reading of price trend and volume (200-day average, money flow, "
                         "on-balance volume), not a recommendation. The author's personal watchlist; he may or may not hold positions."))
 
     news = (_load(data / "news.json") or {}).get("data", {}).get("par_region", {})

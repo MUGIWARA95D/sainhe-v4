@@ -11,6 +11,7 @@
 }
 [data-theme="dark"] .cur-pill{color:var(--cur-dk)!important}
 .pt-row-hidden{display:none}
+@media(max-width:700px){ #ptb .sec-days{white-space:normal;width:min-content} }   /* phone: the two days on two lines, inside the screen */
 .pt-toggle-row{cursor:pointer}
 .pt-toggle-td{
   text-align:center;padding:10px 16px;
@@ -369,6 +370,7 @@
       var chgTd=tr.appendChild(mk("td",null,p.price_stale ? "—" : pct(p.chg_pct)));
       chgTd.style.fontWeight="600";
       chgTd.className=p.price_stale ? "p-flat" : window.SAINHE_FMT.zero((p.chg_pct||0)*100,2) ? "p-flat" : ((p.chg_pct||0)>=0?"p-up":"p-dn");
+      if(p.change_days && !p.price_stale) chgTd.appendChild(mk("small","sec-days",p.change_days.split(" → ").map(function(d){return d.replace(/ /g,"\u00a0");}).join("\u00a0→ ")));   // the two days the change compares
       [p.ret_1m,p.ret_3m,p.ret_1y].forEach(function(v){
         var td=tr.appendChild(mk("td",null,pct(v)));
         td.className="pt-ret"+(v==null?"":window.SAINHE_FMT.zero(v*100,2)?" p-flat":(v>=0?" p-up":" p-dn"));

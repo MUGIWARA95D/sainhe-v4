@@ -10,7 +10,7 @@ the date / listing / source written next to the value, and refuses to publish wh
 fact (same id, same date, same source) carries two values.
 
 Output (output/data/facts/, small per-entity files so the edge functions parse little):
-  manifest.json            datasets, as_of, stale_after_hours, entity lists, gate report
+  manifest.json            datasets, as_of, stale_after_hours, their late lines, entity lists, gate report
   market.json              macro indicators, rates (latest and at valuation), FX, indices
   sectors.json             16 sectors × 4 regions (sector ETFs)
   watchlist.json           the watchlist (prices, returns, momentum labels with their definition)
@@ -33,9 +33,10 @@ import json
 import logging
 import os
 import re
+from datetime import datetime
 from pathlib import Path
 
-from config import PRICE_SOURCES, SITE_URL, WATCHLIST
+from config import FX_SOURCES, PRICE_SOURCES, SITE_URL, WATCHLIST
 from glossary import GLOSSARY
 
 log = logging.getLogger(__name__)
@@ -210,6 +211,9 @@ def _big(v: float) -> str:
     return f"{'−' if v < 0 else ''}{a:,.2f}"
 
 
+DECIMALS = {"fraction": 2, "percent": 3, "pct_points": 2, "bps": 0, "multiple": 2, "currency": 2, "per_share": 2}   # as display() writes them
+
+
 def display(value, unit: str, currency: str | None = None) -> str:
     """Ready-to-quote text of a value: the agent never has to guess percent vs fraction."""
     if value is None:
@@ -217,7 +221,7 @@ def display(value, unit: str, currency: str | None = None) -> str:
     if not _num(value):
         return str(value)
     v = float(value)
-    if round(v * 100 if unit == "fraction" else v, 3 if unit == "percent" else 2) == 0 and unit in ("fraction", "percent", "pct_points"):
+    if unit in DECIMALS and round(v * 100 if unit == "fraction" else v, DECIMALS[unit]) == 0:
         v = 0.0                             # a figure that rounds to zero has no sign, as on the pages
     sign = "−" if v < 0 else ""
     if unit == "fraction":
@@ -377,9 +381,10 @@ def market_facts(reg: Registry, data: Path, fx_rows: list[tuple] | None, vmap: d
         for x in items:
             t = x.get("ticker")
             out["indices"].append(reg.add(fact(
-                f"index.{t}", x.get("nom") or t, x.get("close"), "index", as_of=x.get("price_date") or x.get("ts_update") or ind.get("as_of"),
+                f"index.{t}", x.get("nom") or t, x.get("close"), "index", as_of=x.get("price_date"),
                 source=f"Yahoo Finance {t}, last close", page=f"{SITE_URL}/",
-                extra={"observation_date": x.get("price_date"), "region": reg_name, "quote_currency": x.get("native_devise"), "returns": {k: x.get(k) for k in ("chg_pct", "ret_1m", "ret_1y")}, "returns_unit": "fraction",
+                extra={"observation_date": x.get("price_date"), "previous_close_date": x.get("previous_price_date"),   # chg_pct runs between these two days
+                       "region": reg_name, "quote_currency": x.get("native_devise"), "returns": {k: x.get(k) for k in ("chg_pct", "ret_1m", "ret_1y")}, "returns_unit": "fraction",
                        "above_200d_average": {1: True, 0: False}.get(x.get("above_dma200"))})))
     idx = {f["id"][6:]: f for f in out["indices"]}
     # Macro indicators read from the same Yahoo closes: the date of that close (14 Dec 2026 audit: they carried
@@ -470,12 +475,13 @@ def watchlist_facts(reg: Registry, data: Path) -> dict:
         if t not in PRICE_SOURCES:          # GAZP: another source, frozen on purpose, says nothing about the fetch
             days.append(x.get("price_date"))
         f = fact(f"watchlist.{t}.close", f"{x.get('nom') or t} — last close ({t})", x.get("close"), "currency",
-                 currency=x.get("native_devise"), as_of=x.get("price_date") or x.get("ts_update"),
+                 currency=x.get("native_devise"), as_of=x.get("price_date"),
                  source=f"Yahoo Finance close {t}" + (" (Moscow Exchange; source stopped)" if x.get("price_stale") else ""),
                  page=f"{SITE_URL}/", extra={"stale_source": bool(x.get("price_stale"))})
         f["display"] = display(x.get("close"), "per_share", x.get("native_devise"))
         reg.add(f)
         rows.append({"ticker": t, "name": x.get("nom"), "sector": x.get("secteur"), "close": f,
+                     "close_date": x.get("price_date"), "previous_close_date": x.get("previous_price_date"),   # chg_pct runs between these two days
                      "returns": None if x.get("price_stale") else {k: x.get(k) for k in ("chg_pct", "ret_1m", "ret_3m", "ret_1y")},
                      "above_200d_average": {1: True, 0: False}.get(x.get("above_dma200")),
                      "momentum_label": (x.get("signal") or "").title() or None})
@@ -769,9 +775,12 @@ def build(out: Path, ts_render: str, stock_live: bool, fx_rows: list[tuple] | No
     if vmap:
         datasets["valuation"] = {"url": "/data/facts/companies.json", "as_of": iso(vmap.get("as_of")),
                                  "stale_after_hours": STALE_AFTER_HOURS["valuation"]}
+    for k, x in lines_report(gen, data, market, files).items():
+        if k in datasets:
+            datasets[k]["lines"] = x
     gate_report = {k: v for k, v in reg.report.items()}
     manifest = {"schema": SCHEMA_VERSION, "site": SITE_URL, "generated": gen, "disclaimer": DISCLAIMER, "units": UNITS,
-                "datasets": datasets, "companies": sorted(files), "indicators": [f["id"] for f in market["indicators"]],
+                "datasets": datasets, "lines_rule": LINES_RULE, "companies": sorted(files), "indicators": [f["id"] for f in market["indicators"]],
                 "rates": [f["id"] for f in market["rates"]], "fx": [f["id"] for f in market["fx"]],
                 "indices": [f["id"] for f in market["indices"]], "glossary_terms": [g["term"] for g in GLOSSARY],
                 "n_facts": len(reg.facts), "consistency": {
@@ -785,14 +794,75 @@ def build(out: Path, ts_render: str, stock_live: bool, fx_rows: list[tuple] | No
             "timing": len(gate_report["timing"]), "listing": len(gate_report["listing"]), "source": len(gate_report["source"])}
 
 
+# ───────────────────────────── the lines of a dataset that stand still ─────────────────────────────
+LINES_RULE = ("lines counts, at this build, the lines whose last close or reading is older than stale_after_hours (older_than_limit), and names them. "
+              "late: another line of the same market has a newer close, or the wait is longer than that market was ever shut in the last 400 days, "
+              "or the source of a reading has not answered since; a null date is an unknown one. market_quiet: no line of the same market has a newer "
+              "close and the wait is no longer than that, as on a holiday. frozen_on_purpose: the source stopped, the last price is kept with its date. "
+              "without_value: no figure to date, published as N/D.")
+MARKET_OF = {"^FCHI": "PA", "^GDAXI": "DE", "^FTSE": "L", "^N225": "T", "^HSI": "HK", "^NSEI": "NS", "^GSPTSE": "TO", "^AXJO": "AX", "^SSMI": "SW",
+             "BTC-USD": "crypto", "SZ": "SS", "IL": "L"}       # an index trades with its shares, Shenzhen with Shanghai
+
+
+def _market_of(ticker: str) -> str:
+    place = ticker.rsplit(".", 1)[1] if "." in ticker else "US"
+    return MARKET_OF.get(ticker) or MARKET_OF.get(place, place)
+
+
+def lines_report(now: str, data: Path, market: dict, files: dict) -> dict[str, dict]:
+    """One dead line does not make a set old, and a set that reads fresh does not say that all its lines are: each set names its own.
+    No calendar is guessed: a market that is shut is told from a dead source by the closes of its other lines, then by how long it was
+    ever shut in the past year (two days are added: the close is read the night after, and a holiday can be a day longer than last year)."""
+    load = lambda f: (_load(data / f"{f}.json") or {}).get("data") or {}
+    index = [x for r in (load("indices").get("par_region") or {}).values() for x in r]
+    watch, sec = load("portfolio").get("tickers") or [], load("sectors")
+    funds = {c["ticker"]: c.get("close") for s in sec.get("secteurs") or [] for c in (s.get("regions") or {}).values() if c}
+    etf = [{"ticker": t, "close": v, "price_date": (sec.get("price_dates") or {}).get(t)} for t, v in funds.items()]
+    newest, shut = {}, {}
+    for x in index + watch + etf:
+        m, d, k = _market_of(x["ticker"]), x.get("price_date"), x.get("longest_closure_days")
+        if d and x.get("close") is not None:
+            newest[m] = max(newest.get(m, d), d)
+        if k:
+            shut[m] = min(shut.get(m, k), k)          # a hole in one history is not a closure
+
+    def at(d):
+        try:
+            return datetime.fromisoformat((f"{d}T23:59:59Z" if len(d) == 10 else d).replace("Z", "+00:00"))      # a plain date counts to its end, as in edge/core.js
+        except (TypeError, ValueError):
+            return None                   # no date, or one that cannot be read: unknown, so late
+
+    def report(name, lines):
+        out = {"late": [], "market_quiet": [], "frozen_on_purpose": []}
+        for i, d, m, v in lines:
+            t = at(d)
+            if v is None or (t and (at(now) - t).total_seconds() <= STALE_AFTER_HOURS[name] * 3600):
+                continue
+            closed = t and m and newest.get(m, d) <= d and not (m in shut and (at(now).date() - t.date()).days > shut[m] + 2)
+            out["frozen_on_purpose" if i in PRICE_SOURCES else "market_quiet" if closed else "late"].append({"id": i, "as_of": d})
+        return {"total": sum(v is not None for *_, v in lines), "older_than_limit": sum(map(len, out.values())), **out,
+                "without_value": [i for i, _, _, v in lines if v is None]}
+
+    closes = lambda rows, p="": [(p + x["ticker"], iso(x.get("price_date")), _market_of(x["ticker"]), x.get("close")) for x in rows]
+    macro, fx = load("macro"), {f["id"]: f for f in market["fx"]}
+    read = [(f["id"], iso((macro.get(f["id"][6:]) or {}).get("read_at")), None, f["value"]) for f in market["indicators"]
+            if (macro.get(f["id"][6:]) or {}).get("read_at") or f["value"] is None or len(f["as_of"] or "") != 10]      # the others are dated by the close of an index, counted there
+    rates = [(i, fx[i]["as_of"] if i in fx else None, None, fx[i]["value"] if i in fx else None)
+             for i in sorted({f"fx.{p.split('_', 1)[1]}" for p in FX_SOURCES} | set(fx)) if i[3:] not in FX_PEGS]        # a peg is a constant, it is not read
+    prices = [(t, f["as_of"], _market_of(f.get("listing") or t), f["value"]) for t, c in files.items() for f in c["facts"] if f["id"].endswith(".price.valuation")]
+    return {"market": report("market", closes(index, "index.") + rates + read), "sectors": report("sectors", closes(etf)),
+            "watchlist": report("watchlist", closes(watch)), "valuation": report("valuation", prices)}
+
+
 def _market_asof(data: Path, market: dict):
     """The market set is as old as the slowest of its three fetches: closes of the indices, exchange rates, macro readings. Taking the
-    newest of all let the exchange rates of the day hide dead prices (review of 22 Dec 2026). macro.json's own as_of is the hour of
-    the build and an official peg is a constant: neither says anything about a fetch."""
-    macro = ((_load(data / "macro.json") or {}).get("data") or {}).values()
+    newest of all let the exchange rates of the day hide dead prices (review of 22 Dec 2026), and one live currency hid the others.
+    macro.json's own as_of is the hour of the build and an official peg is a constant: neither says anything about a fetch."""
+    macro = ((_load(data / "macro.json") or {}).get("data") or {}).items()
+    empty = {f["id"][6:] for f in market["indicators"] if f["value"] is None}       # nothing was read there, whatever the hour of the row
     parts = [_reached(f.get("observation_date") for f in market["indices"] if f["value"] is not None),
-             _newest(f["as_of"] for f in market["fx"] if f["id"][3:] not in FX_PEGS),
-             _newest(m.get("read_at") for m in macro) or _newest(f.get("observation_date") for f in market["indicators"])]
+             _reached(f["as_of"] for f in market["fx"] if f["id"][3:] not in FX_PEGS),
+             _reached(m.get("read_at") for k, m in macro if k not in empty) or _newest(f.get("observation_date") for f in market["indicators"])]
     have = [p for p, group in zip(parts, (market["indices"], market["fx"], market["indicators"])) if group]       # a group without any date: unknown, so stale
     return None if not have or None in have else min(have, key=lambda p: p + "T23:59:59Z" if len(p) == 10 else p)
 
