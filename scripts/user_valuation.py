@@ -463,7 +463,7 @@ def price_day(ticker, m, info):
     day, price = m["price_date"], num(m["price_listing"])
     if not day or not price or str(info.get("marketState")).upper() != "REGULAR": return day
     h = {str(d)[:10]: float(x) for d, x in yf.Ticker(ticker, session=P._yf_session()).history(period="1mo", auto_adjust=False)["Close"].items() if x == x}
-    if day not in h or gap(price, h[day]) <= .001: return day
+    if day not in h or gap(price, h[day]) <= 2e-5: return day      # the same close, not one a cent away
     d, end = datetime.date.fromisoformat(day), min((x for x in h if x > day), default=(TODAY or datetime.date.today()).isoformat())
     free = [x for i in range(1, 15) if (x := d + datetime.timedelta(days=i)).isoformat() < end and x.weekday() < 5]
     return free[0].isoformat() if len(free) == 1 else None

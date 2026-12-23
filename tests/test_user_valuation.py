@@ -85,6 +85,7 @@ class Ticker:
         b = self.f["beta"]; h = PATHS.setdefault(b, path(b))
         if self.f.get("idle"): h = h.copy(); h["Close"] = h["Close"].where(h.index.month % 2 == 1).ffill()       # one month in two without a trade
         for d in self.f.get("holes", ()): h = h.drop(pd.Timestamp(d))
+        for d, x in ({} if auto_adjust else self.f.get("closes", {})).items(): h = h.copy(); h.loc[pd.Timestamp(d), "Close"] = x
         return h[-300:] if self.f.get("young") else h
 FX = {"USDCNY=X": 7.0, "USDCAD=X": 1.25, "GBPUSD=X": 1.25}
 sys.modules["yfinance"] = types.SimpleNamespace(Ticker=Ticker, set_tz_cache_location=lambda p: None)
@@ -162,8 +163,8 @@ ok(not near(v) and v["accounts"]["revenue"]["value"] == 1000, "revenue and share
 
 # ---- the day of the price, while the market is open: Yahoo Finance leaves yesterday out of its days for a few hours
 live = dict(marketState="REGULAR", regularMarketPreviousClose=20.0, regularMarketTime=1797973200, currentPrice=21.0)      # 22 December 2026
-for t, holes, day in (("HOLE", ("2026-12-21",), "2026-12-21"), ("HOLES", ("2026-12-18", "2026-12-21"), None)):
-    filing(26 + len(holes), ticker=t); market(t, **live); YAHOO[t]["holes"] = holes; v = val(t)
+for i, (t, holes, close, day) in enumerate((("HOLE", ("2026-12-21",), 20.01, "2026-12-21"), ("HOLES", ("2026-12-18", "2026-12-21"), 19.0, None), ("NOHOLE", (), 20.0, "2026-12-21"))):
+    filing(26 + i, ticker=t); market(t, **live); YAHOO[t]["holes"] = holes; YAHOO[t]["closes"] = {("2026-12-21", "2026-12-18", "2026-12-17")[len(holes)]: close}; v = val(t)
     ok(v["price"]["value"] == 20 and v["price"]["date"] == day and "None" not in json.dumps(V.lines(v)) and not near(v), f"{len(holes)} day(s) missing: the price is dated {day or 'the last close, without a day'}, never from the day before", (v["price"], V.lines(v)[1]))
 
 # ---- the debt
