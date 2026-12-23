@@ -1,5 +1,5 @@
 """scripts/user_valuation.py on small false filings and a false Yahoo: each trap that once gave a wrong figure is a case. No network."""
-import copy, datetime, json, os, re, subprocess, sys, tempfile, types
+import copy, datetime, json, os, re, shutil, subprocess, sys, tempfile, types
 from pathlib import Path
 import pandas as pd
 import requests
@@ -85,6 +85,7 @@ class Ticker:
     def history(self, period=None, auto_adjust=True):
         if self.t in FX: return pd.DataFrame({"Close": [FX[self.t]] * len(DAYS)}, index=DAYS)
         if self.t.endswith("=X"): return pd.DataFrame({"Close": []}, index=DAYS[:0])
+        if self.f.get("mute"): return pd.DataFrame({"Close": []}, index=DAYS[:0])
         b = self.f["beta"]; h = PATHS.setdefault(b, path(b))
         if self.f.get("idle"): h = h.copy(); h["Close"] = h["Close"].where(h.index.month % 2 == 1).ffill()       # one month in two without a trade
         for d in self.f.get("holes", ()): h = h.drop(pd.Timestamp(d))
@@ -92,7 +93,7 @@ class Ticker:
         return h[-300:] if self.f.get("young") else h
 FX = {"USDCNY=X": 7.0, "USDCAD=X": 1.25, "GBPUSD=X": 1.25}
 sys.modules["yfinance"] = types.SimpleNamespace(Ticker=Ticker, set_tz_cache_location=lambda p: None)
-V.start(); V.P._yf_session = lambda: None; V.yahoo_currency = lambda t: YAHOO[t].get("code", YAHOO[t]["info"].get("financialCurrency"))
+V.start(); V.P._yf_session = lambda: None; V.yahoo_currency = lambda t: YAHOO[t].get("code", YAHOO[t]["info"].get("financialCurrency")); V.published = lambda t, name: name in YAHOO[t].get("hidden", ())      # hidden: Yahoo Finance has the statement, this time it did not come
 from compute import market_inputs
 from edgar.edgar_client import EdgarClient
 rate = lambda c, r=.04, **k: {"rf": r, "source": "sainhe macro.json", "currency": c, "field": "x", "proxy": False, **k}
@@ -157,6 +158,22 @@ SEC["report:0000000001-26-000034"] = "<html><ix:header>each representing 3 ordin
 ok(not near(v), "the number of shares in a receipt, given on the first page of the report only", near(v))
 SEC["report:0000000001-26-000034"] += "<p>American depositary shares, each representing two ordinary shares</p>"; v = val("INSIDE")
 ok(not none(v, *PRICED) and "how many" in why(v, "wacc"), "two different numbers in the report: none is taken", v["figures"])
+TWO = (("Ordinary shares of 20 US cents each", None), ("American Depositary Shares, each representing ten ordinary shares", None))      # Vodafone, HSBC
+def two(t, cik, page, cap=True, titles=TWO, n=10):
+    filing(cik, "20-F", ticker=t, titles=titles, n=n); market(t, n=n); SEC[f"report:0000000001-26-{cik:06}"] = page
+    if not cap: YAHOO[t]["info"].pop("marketCap")
+    return val(t)
+LINE_ONLY = "<p>Ordinary shares* American Depositary Shares</p><p>* Not for trading, but only in connection with the registration of American Depositary Shares</p>"
+for t, cik, cap in (("BOTH", 110, True), ("BOTH2", 111, False)):
+    v = two(t, cik, "<p>Annual report</p>", cap); ok(not none(v, *PRICED) and "to an ordinary share and to a receipt" in why(v, "wacc") and v["price"]["shares_per_unit"] is None, "one symbol for an ordinary share and for a receipt of ten: which one is quoted is not certain, nothing built on the price", (v["figures"]["wacc"], v["price"]))
+v = two("BOTH3", 112, LINE_ONLY); ok(not near(v) and v["price"]["shares_per_unit"] == 10, "the report says that the ordinary share is not for trading: the quote is the receipt", near(v))
+v = two("BOTH4", 113, LINE_ONLY, cap=False); ok(not none(v, *PRICED) and "market value" in why(v, "wacc"), "a receipt without a market value at Yahoo Finance: nothing confirms what one quote stands for", v["figures"]["wacc"])
+v = two("BOTH5", 114, LINE_ONLY, titles=(("Ordinary shares", None), ("American Depositary Shares", None))); ok(not none(v, *PRICED) and "how many" in why(v, "wacc"), "a receipt whose number of shares is nowhere: nothing", v["figures"]["wacc"])
+v = two("TENFOLD", 115, LINE_ONLY, titles=(("Ordinary shares", None),)); ok(not none(v, *PRICED) and "two sources disagree" in why(v, "wacc") and "changed" not in why(v, "wacc"), "a market value ten times apart: said as it is, without inventing a cause", v["figures"]["wacc"])
+v = two("NOTES", 116, "<p>x</p>", titles=(("Ordinary Shares of 25c each", ""), ("4.875% Notes due 2028", "NOTES 28"), ("5.000% Notes due 2034", "NOTES 34")), n=1); ok(v["level"] == "filing" and "does not name" in why(v, "wacc"), "« XYZ 28 » is the symbol of a note, not of the share XYZ", v.get("reason") or v["figures"]["wacc"])
+filing(117, ticker="NOCAP"); market("NOCAP"); YAHOO["NOCAP"]["info"].pop("marketCap"); v = val("NOCAP"); ok(not near(v), "no market value at Yahoo Finance, a common stock by its title, the same shares on the cover: confirmed", near(v))
+filing(118, ticker="NOCAP4", all_shares=400); market("NOCAP4"); YAHOO["NOCAP4"]["info"].pop("marketCap"); v = val("NOCAP4"); ok(not none(v, *PRICED) and "cover" in why(v, "wacc") and "400" in why(v, "wacc"), "four times more shares on the cover: not confirmed", v["figures"]["wacc"])
+filing(119, ticker="NOCAP5", titles=()); market("NOCAP5"); YAHOO["NOCAP5"]["info"].pop("marketCap"); v = val("NOCAP5"); ok(not none(v, *PRICED) and v.get("silent"), "no market value and no title on the cover: nothing built on the price", v["figures"]["wacc"])
 filing(35, "20-F", ticker="UNNAMED", titles=(("Class A ordinary shares, par value CHF 0.10 per share", ""),)); market("UNNAMED"); v = val("UNNAMED")
 ok(not near(v), "a single line on the cover, an ordinary share without its symbol: this one", near(v))
 d = filing(36, ticker="LOSSTAG", drop=("shares", "eps", "revenue"))
@@ -290,13 +307,42 @@ market("OLD.PA", years=(2022, 2023, 2024)); v = val("OLD.PA"); ok(v["level"] == 
 # ---- a company of the site: the figures of the site
 row = next(r for r in json.loads((ROOT / "data/stock/valuation_map.json").read_text(encoding="utf-8"))["rows"] if r["ticker"] == "KO"); v = val("KO")
 ok(num(v, "wacc") == row["wacc"] and num(v, "implied_growth") == row["implied_growth"] and num(v, "roic") == row["roic_by_year"][str(row["rdcf"]["fiscal_year"])] and v["filing"]["url"].startswith("https://www.sec.gov/"), "a company of the site shows the figures of the site", v)
+ok("not reviewed" not in json.dumps([v["label"], V.lines(v)]) and "Stock Analysis" in V.lines(v)[0]["text"], "and does not say « not reviewed » of a company that is", V.lines(v)[0]); ok("not reviewed" in V.lines(val("AMD"))[0]["text"], "a rival is read by the engine alone: it says so", V.lines(ALL["AMD"])[0])
+
+# ---- a source that does not answer today is not a figure that does not exist
+def again(t):
+    try: val(t); return False
+    except V.Again: ALL.pop(t, None); return True
+for i, name in enumerate(("income_stmt", "balance_sheet", "cashflow")):
+    filing(120 + i, ticker=f"MUTE{i}"); market(f"MUTE{i}"); YAHOO[f"MUTE{i}"][name] = pd.DataFrame(); YAHOO[f"MUTE{i}"]["hidden"] = (name,); ok(again(f"MUTE{i}"), f"{name} of Yahoo Finance empty tonight, not yesterday: asked again", ALL.get(f"MUTE{i}"))
+    market(f"MUTE{i}.PA", cur="CNY", fin="CNY"); YAHOO[f"MUTE{i}.PA"][name] = pd.DataFrame(); YAHOO[f"MUTE{i}.PA"]["hidden"] = (name,); ok(again(f"MUTE{i}.PA"), f"the same, outside the SEC ({name})", ALL.get(f"MUTE{i}.PA"))
+filing(123, ticker="NEVER"); market("NEVER"); [YAHOO["NEVER"].update({n: pd.DataFrame()}) for n in ("income_stmt", "balance_sheet", "cashflow")]; v = val("NEVER")
+ok(v["level"] == "filing" and not none(v, *HAND) and not v.get("silent") and not [k for k, x in v["accounts"].items() if x["value"] is not None and k != "shares_diluted"], "a company Yahoo Finance publishes no accounts for: nothing is confirmed, nothing is stored", v)
+filing(124, ticker="NOPRICES"); market("NOPRICES"); YAHOO["NOPRICES"]["mute"] = True; v = val("NOPRICES")
+ok(v.get("silent") and not none(v, *PRICED) and "fewer than" not in why(v, "wacc"), "its prices did not come: not « too young for a beta »", v["figures"]["wacc"])
+FX.pop("USDCNY=X"); v = val("ADR"); FX["USDCNY=X"] = 7.0; ok(v.get("silent") and num(v, "roic"), "no exchange rate today: the valuation of last time is better", v.get("silent")); v = val("ADR"); ok(not v.get("silent"), "and the day after, nothing is missing", v.get("silent"))
+
+# ---- nothing is stored that no second source shows
+filing(125, ticker="ALONE2"); market("ALONE2", years=(2022, 2023, 2024)); v = val("ALONE2")
+ok(not [k for k, x in v["accounts"].items() if x["value"] is not None and k != "shares_diluted"] and all("second source" in v["accounts"][k]["reason"] for k in ("revenue", "net_income", "total_debt")) and not none(v, *HAND) and not v["inputs"], "the year is not at Yahoo Finance yet: no account, no figure, and why", (v["accounts"], v["figures"], v["inputs"]))
+for t, cik, gone, F in (("NOFCF", 126, "ocf", ("implied_growth",)), ("NOEBIT2", 127, "ebit", ("roic", "sgr", "epv_vs_price_pct"))):
+    filing(cik, ticker=t); market(t, drop=(gone,)); v = val(t); ok(not none(v, *F) and all("second source" in why(v, f) for f in F) and num(v, "wacc") is not None, f"no {gone} at Yahoo Finance: what is built on it is not shown", v["figures"])
+
+# ---- another line of a company of the site: one company, one valuation
+site_ = next(r for r in json.loads((ROOT / "data/stock/valuation_map.json").read_text(encoding="utf-8"))["rows"] if r["ticker"] == "KO")
+SEC["ticker_map"]["ko"] = {"cik_str": 21344, "ticker": "KO", "title": "COCA COLA CO"}; SEC["ticker_map"]["kob"] = {"cik_str": 21344, "ticker": "KOB", "title": "COCA COLA CO"}; market("KOB"); market("KO", longName="The Coca-Cola Company"); market("KOC.F", cur="EUR", longName="The Coca-Cola Company"); market("COLA.F", longName="Coca-Cola HBC AG")
+SEC["submissions:21344"] = SEC["submissions:1"]
+for t, how in (("KOB", "by its number at the SEC"), ("KOC.F", "by its name at Yahoo Finance")):
+    v = val(t); L = json.dumps(V.lines(v), ensure_ascii=False)
+    ok(num(v, "wacc") == site_["wacc"] and num(v, "implied_growth") == site_["implied_growth"] and num(v, "epv_vs_price_pct") is None and "KO" in why(v, "epv_vs_price_pct") and "(KO)" in L and "not reviewed" not in L, f"a second line of a company of the site ({how}): its cost of capital and its growth, not a second value", V.lines(v))
+v = val("COLA.F"); ok(v["level"] == "secondary", "a bottler that shares a word of its name is another company", v["level"])
 
 # ---- the words
 T = json.dumps([[V.lines(v), v.get("reason"), v.get("notes"), v.get("why_secondary"), [f["reason"] for f in v["figures"].values()]] for v in ALL.values()], ensure_ascii=False).lower()
 ok(not (w := [w for w in ("buy", "sell", "attractive", "cheap", "expensive", "undervalued", "overvalued", "opportunity", "recommend", "should", "target") if re.search(rf"\b{w}", T)]), "facts only", w)
 ok(not re.search(r"[éèàçùê]|\bnone\b(?! at)|nan\b|n/d: n/d|could not be computed", T), "English, and a cause everywhere", re.findall(r".{60}(?:[éèàçùê]|\bnone\b(?! at)|nan\b|could not be computed).{30}", T)[:3])
 ok(not (e := [(t, k) for t, v in ALL.items() for k, f in v["figures"].items() if (f["value"] is None) != bool(f["reason"])]), "a value or a reason, never both, never neither", e)
-ok(all(v["label"] == "automatic, not reviewed" and len(V.lines(v)) >= 1 and all(set(x) == {"label", "text"} for x in V.lines(v)) for v in ALL.values()), "every result carries « automatic, not reviewed »")
+ok("has changed" not in T, "no cause is guessed"); ok(all((v["label"] == "automatic, not reviewed") == (t not in ("KO", "KOB", "KOC.F")) and len(V.lines(v)) >= 1 and all(set(x) == {"label", "text"} for x in V.lines(v)) for t, v in ALL.items()), "every result carries « automatic, not reviewed »")
 
 # ---- the sources that do not answer, the process of its own, the silence
 class Mute:
@@ -306,15 +352,20 @@ except V.Again as e: ok("PLAIN" not in str(e), "a silent SEC is not « no filing
 YAHOO["GHOST"] = {"info": {}, "beta": 1}
 try: V.value("GHOST", client, TODAY); ok(False, "a silent Yahoo")
 except V.Again: ok(True, "a silent Yahoo: asked again")
-CHILD = ("import sys, json, time\nfor l in sys.stdin:\n t = json.loads(l)\n if t == 'SLOW': time.sleep(60)\n if t == 'CRASH': print('CRASH failed', file=sys.stderr); sys.exit(1)\n"
-         " print(json.dumps({'again': 1} if t == 'MUTE' else {'error': 'KeyError'} if t == 'ODD' else {'level': 'none', 'label': 'x', 'reason': 'a fund', 'figures': {}}), flush=True)")
+CHILD = ("import sys, json, time, os, pathlib\nd = os.environ['SAINHE_TMP']; assert d == os.environ['TEMP'] == os.environ['TMPDIR']\nfor l in sys.stdin:\n t = json.loads(l); pathlib.Path(d, 'names.db').write_text(t); print(d, file=open(os.environ['SEEN'], 'a'))\n if t == 'SLOW': time.sleep(60)\n if t == 'CRASH': print('CRASH failed', file=sys.stderr); sys.exit(1)\n"
+         " print(json.dumps({'again': 1} if t == 'MUTE' else  {'error': 'KeyError'} if t == 'ODD' else {'level': 'filing', 'silent': 1, 'figures': {}} if t.startswith('HALF') else {'level': 'none', 'label': 'x', 'reason': 'a fund', 'figures': {}}), flush=True)")
 before = {"level": "filing", "label": "x", "as_of": datetime.date.today().isoformat(), "figures": {}}; old = {**before, "as_of": "2026-01-02"}
+seen_f = Path(tempfile.gettempdir()) / f"uv-seen-{os.getpid()}"; os.environ["SEEN"] = str(seen_f)
 with V.Engine([sys.executable, "-c", CHILD], timeout=3) as E:
-    got = {t: E(t, b) for t, b in (("FUND", before), ("MUTE", before), ("SLOW", None), ("CRASH", None), ("ODD", old), ("FUND2", None))}
+    got = {t: E(t, b) for t, b in (("HALF", before), ("HALF2", None), ("FUND", before), ("MUTE", before), ("SLOW", None), ("CRASH", None), ("ODD", old), ("FUND2", None))}
 ok(got["FUND"]["reason"] == got["FUND2"]["reason"] == "a fund", "a ticker that hangs or crashes does not stop the next ones", got)
 ok(got["MUTE"] is before and "tomorrow" in got["SLOW"]["reason"] and "tomorrow" in got["CRASH"]["reason"] and "tomorrow" in got["ODD"]["reason"], "no answer tonight: the figures of last time with their date, for a month at most", got)
-ok(not re.search("FUND|MUTE|SLOW|CRASH|ODD", E.said()) and "KeyError" in E.said(), "what is said names no ticker", E.said())
-p = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts/user_valuation.py"), "--serve"], input='"a b"\n', capture_output=True, text=True, encoding="utf-8", timeout=90, env={**os.environ, "HTTPS_PROXY": "http://127.0.0.1:9", "HTTP_PROXY": "http://127.0.0.1:9"})
+ok(got["HALF"] is before and "silent" not in got["HALF2"], "half an answer does not replace a whole one", got)
+dirs = set(seen_f.read_text().split("\n")) - {""}; seen_f.unlink(); ok(len(dirs) >= 3 and not [d for d in dirs if Path(d).exists()], "the folder of the process holds the names of the tickers: gone after the end, a hang and a crash", dirs)
+p = subprocess.run([sys.executable, "-X", "utf8", "-c", "import sys, pathlib; sys.path.insert(0, sys.argv[1]); import user_valuation as V; import yfinance; V.no_names(yfinance, sys.argv[2])\nfrom yfinance import cache as c\nfor k in (c.get_tz_cache(), c.get_isin_cache()): k.store('SECRETX', 'SECRETX')\nprint([f.name for f in pathlib.Path(sys.argv[2]).rglob('*') if f.is_file() and b'SECRETX' in f.read_bytes()], c.get_tz_cache().lookup('SECRETX'))", str(ROOT / "scripts"), (tmp_ := tempfile.mkdtemp())], capture_output=True, text=True)
+shutil.rmtree(tmp_, ignore_errors=True); ok(p.stdout.strip() == "[] None", "yfinance itself writes no ticker on disk", (p.stdout, p.stderr[-300:]))
+ok(not re.search("FUND|MUTE|SLOW|CRASH|ODD|HALF", E.said()) and "KeyError" in E.said(), "what is said names no ticker", E.said())
+p = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts/user_valuation.py"), "--serve"], input='"a b"\n', capture_output=True, text=True, encoding="utf-8", timeout=90, env={**os.environ, "HTTPS_PROXY": "http://127.0.0.1:9", "HTTP_PROXY": "http://127.0.0.1:9", "SAINHE_TMP": ""})
 ok(p.stderr == "" and len(p.stdout.splitlines()) == 1 and "a b" not in p.stdout, "the real process answers one line and nothing else, even without network", (p.stdout, p.stderr))
 now = on_disk(); ok(now == START, "nothing is written in data/ nor in the cache of the repository", sorted(set(now.items()) ^ set(START.items()))[:4])
 
@@ -332,4 +383,18 @@ with tempfile.TemporaryDirectory() as tmp:
     R = {r["ticker"]: json.loads(r["result"]) for r in db.q("SELECT * FROM tickers")}; db.c.close()
 ok(R["PLAIN"]["valuation"]["figures"]["wacc"]["value"] and any("automatic, not reviewed" in x["text"] for x in R["PLAIN"]["lines"]) and any("N/D" in x["text"] and "fund" in x["text"] for x in R["ETF"]["lines"]), "the night job stores the valuation and writes its lines after the prices", R["PLAIN"]["lines"])
 ok(seen["PLAIN"] == {"as_of": "x", "of": "PLAIN"} and "valuations: 1 from filings, 1 N/D" in said[-1] and not any("PLAIN" in s or "ETF" in s for s in said), "it hands over the last valuation, and names nobody", (seen, said))
+with tempfile.TemporaryDirectory() as tmp:
+    db = U.Local(Path(tmp) / "a.db"); db.c.executescript((ROOT / "edge/accounts.sql").read_text(encoding="utf-8")); T4 = ("AA", "BB", "CC", "DD"); clock, order, said = [0.0], [], []
+    for t in T4: db.q("INSERT INTO tickers (ticker, asked_at) VALUES (?, '')", t)
+    get = lambda: {r["ticker"]: json.loads(r["result"]) for r in db.q("SELECT * FROM tickers")}
+    def slow(t, before):
+        if not order: stored.update(get())
+        order.append(t); clock[0] += 140; return {**ALL["PLAIN"], "as_of": f"night {night}"}
+    slow.said = lambda: ""; stored = {}
+    prices = lambda t: (clock.__setitem__(0, clock[0] + 10), (None, rows, "USD"))[1]
+    for night in (1, 2):
+        clock[0] = 0.0; order.clear(); left = U.run(db, prices, {}, datetime.datetime(2026, 12, 22 + night, 3, tzinfo=datetime.timezone.utc), said.append, value=slow, limit=600, clock=lambda: clock[0]); ran = list(order); R = get()
+        if night == 1: first = ran; ok(len(stored) == 4 and all(x["close"] and any("Close" in y["label"] for y in x["lines"]) for x in stored.values()), "the prices of everybody are stored before the first valuation", stored); ok(ran == ["AA", "BB", "CC"] and clock[0] <= 600 and U.LIMIT_S == 90 * 60, "a time for the whole night, ninety minutes: the fourth is left for tomorrow", (ran, clock)); ok("not worked out yet" in json.dumps(R["DD"]["lines"]) , "and says that it is not worked out yet", R["DD"]["lines"]); ok("1 left for tomorrow" in said[-1] and not any(t in " ".join(said) for t in T4), "the log counts it, without its name", said[-1])
+    ok(ran[0] == "DD" and ran[1:] == ["AA", "BB"], "the one left out comes first the next night", ran)
+    ok(R["CC"]["valuation"]["as_of"] == "night 1" and any(x["label"] == "Return on invested capital" for x in R["CC"]["lines"]), "one left out keeps its last valuation and its lines", R["CC"]["lines"]); db.c.close()
 print("user valuation:", f"{bad} to fix" if bad else "all good"); sys.exit(bool(bad))
