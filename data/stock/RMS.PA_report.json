@@ -1,42 +1,42 @@
 {
   "ticker": "RMS.PA",
   "cik": "969500Y4IJGHJE2MTJ13",
-  "as_of": "2026-12-22",
+  "as_of": "2026-12-23",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 1185.5,
+    "prix": 1183.0,
     "EPV": {
-      "epv_ev": 56081587207.259964,
-      "epv_equity": 68286587207.259964,
-      "epv_per_share": 650.111254,
+      "epv_ev": 55867032422.46129,
+      "epv_equity": 68072032422.46129,
+      "epv_per_share": 648.06862,
       "inputs": {
         "ebit_adj": 6569000000.0,
         "tax": 0.334022,
-        "wacc": 0.078008,
+        "wacc": 0.078308,
         "net_debt": -12205000000.0
       }
     },
     "EPV_confidence_range": {
-      "low": 242.393845,
-      "high": 626.056659,
+      "low": 241.63225,
+      "high": 624.089605,
       "fcf_p25": 1521600000.0,
       "fcf_p75": 3930000000.0
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 728.619091,
-      "central": 650.111254,
-      "plus_100bps": 589.444499
+      "minus_100bps": 725.933099,
+      "central": 648.06862,
+      "plus_100bps": 587.838988
     },
     "RE_valuation": {
-      "re_value_equity": 57994103512.10524,
-      "re_value_per_share": 552.123351,
+      "re_value_equity": 57772231895.80011,
+      "re_value_per_share": 550.011058,
       "inputs": {
         "B0": 18840000000.0,
-        "RE": 3054330588.139718,
-        "ke": 0.078008,
+        "RE": 3048686389.929897,
+        "ke": 0.078308,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.0325
+        "g_cap": 0.0328
       }
     },
     "consensus": {
@@ -50,12 +50,12 @@
       "dispersion": 0.565861
     },
     "reverse_dcf": {
-      "implied_g": 0.040212,
+      "implied_g": 0.040416,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 112317916182.95796,
+        "ev": 112055320408.6371,
         "fcf_adj": 4081000000.0,
-        "wacc": 0.078008,
+        "wacc": 0.078308,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -86,13 +86,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.25%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.28%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.0325,
+        "rf": 0.0328,
         "rf_currency": "EUR",
-        "rf_common": 0.0501,
+        "rf_common": 0.05011,
         "common_currency": "USD",
-        "gap": -0.017599999999999998,
+        "gap": -0.01731,
         "threshold": 0.01
       }
     }
@@ -228,46 +228,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0081,
-      0.0163,
-      0.0244,
-      0.0325
+      0.0082,
+      0.0164,
+      0.0246,
+      0.0328
     ],
     "matrix": [
       [
-        436.87,
-        459.04,
-        487.04,
-        523.53,
-        573.05
+        435.2,
+        457.33,
+        485.33,
+        521.87,
+        571.59
       ],
       [
-        441.67,
-        464.26,
-        492.78,
-        529.95,
-        580.39
+        439.98,
+        462.53,
+        491.05,
+        528.28,
+        578.93
       ],
       [
-        540.73,
-        571.84,
-        611.13,
-        662.34,
-        731.82
+        538.66,
+        569.74,
+        609.06,
+        660.38,
+        730.2
       ],
       [
-        566.67,
-        600.01,
-        642.13,
-        697.01,
-        771.48
+        564.5,
+        597.82,
+        639.96,
+        694.98,
+        769.82
       ],
       [
-        598.48,
-        634.56,
-        680.13,
-        739.52,
-        820.11
+        596.19,
+        632.25,
+        677.86,
+        737.4,
+        818.4
       ]
     ]
   },
@@ -287,13 +287,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.078008,
-      "ke": 0.078008,
+      "wacc": 0.078308,
+      "ke": 0.078308,
       "kd": "N/D",
       "tax_rate": 0.334022,
-      "E": 124522916182.95796,
+      "E": 124260320408.6371,
       "D": 34000000.0,
-      "rf": 0.0325,
+      "rf": 0.0328,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "EUR",
       "rf_proxy": false,
@@ -303,10 +303,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.146295,
-      "beta_raw": 1.218351,
+      "beta": 1.146285,
+      "beta_raw": 1.218336,
       "mode": "Kd N/D → all-equity (prudent : WACC surestimé)",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -904,9 +904,9 @@
     "source": "ESEF (filings.xbrl.org)",
     "listing_currency": "EUR",
     "reporting_currency": "EUR",
-    "price_listing": 1185.5,
-    "price_in_reporting_currency": 1185.5,
-    "price_date": "2026-12-21",
+    "price_listing": 1183.0,
+    "price_in_reporting_currency": 1183.0,
+    "price_date": "2026-12-22",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "RMS.PA",
