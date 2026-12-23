@@ -120,7 +120,7 @@ def bind(put, get, cmd, NODE, A, ROOT, res):
             if "error" in r or r.get("result", {}).get("isError"): bad.append(f"{t['name']} {a}: {json.dumps(r)[:120]}")
         put("mcp_failures", bad)
         J = lambda p: get(A.data + p).json(); mk, wa = J("/data/facts/market.json"), J("/data/facts/watchlist.json")
-        put("facts_no_source", [f["id"] for g in ("indicators", "rates", "fx", "indices") for f in mk[g] if not f.get("source") or not (f.get("as_of") or f.get("observation_date"))] + [r["ticker"] for r in wa["rows"] if not r["close"].get("source") or not r["close"].get("as_of")])
+        put("facts_no_source", [f["id"] for g in ("indicators", "rates", "fx", "indices") for f in mk[g] if not f.get("source") or not (f.get("as_of") or f.get("observation_date"))] + [r["ticker"] for r in wa["rows"] if not r["close"].get("source") or not (r["close"].get("as_of") or r["close"].get("value") is None and r["close"].get("reason"))])
         L = {urljoin(A.data, u) for u in re.findall(r"\]\(([^)\s]+)\)", get(A.data + "/llms.txt").text)}
         with ThreadPoolExecutor(8) as ex: put("llms_dead_links", [u for u, s in zip(L, ex.map(lambda u: cr.get(u, impersonate="chrome", timeout=30).status_code, L)) if s in (404, 410)])
 
