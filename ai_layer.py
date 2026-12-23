@@ -218,7 +218,7 @@ def stock_tables(data: Path) -> tuple[str, list[Table], dict]:
         "EPV vs price", "EPV vs price at the common rate", "Flags"], rows,
         f"Implied growth = perpetual free-cash-flow growth that the market price assumes, solved from EV = FCF×(1+g)/(WACC−g). "
         f"Each WACC uses the risk-free rate of the currency of the accounts, so a low-rate currency (CHF) mechanically raises the "
-        f"no-growth value; the common-rate column swaps that rate for the {(v.get('common_rate') or {}).get('currency', 'USD')} "
+        f"no-growth value. The common-rate column swaps that rate for the {(v.get('common_rate') or {}).get('currency', 'USD')} "
         f"{_pct((v.get('common_rate') or {}).get('rf'), 2, False)} (beta, debt and tax unchanged) and is the one to rank across currencies. "
         f"EPV = earnings power value (no growth). Equity risk premium in the WACC: {_pct(erp.get('erp'), 2, False)} "
         f"(Damodaran implied ERP, {erp.get('date', '')}). n/m = not meaningful (e.g. negative net reinvestment); "

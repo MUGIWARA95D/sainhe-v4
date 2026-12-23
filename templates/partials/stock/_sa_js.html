@@ -1343,7 +1343,7 @@ function valuationBar(row, rep){
   const aria = 'What one share is worth, in ' + cur + ': market price ' + moneyOf(P, cur) + '; ' +
     shown.map(r => r.name + ' ' + moneyOf(r.v, cur) + (isNum(r.lo) && isNum(r.hi) ? ' (range ' + moneyOf(r.lo, cur) + ' to ' + moneyOf(r.hi, cur) + ')' : '') + ', ' + vsP(r.v)).join('; ') + '.';
   const note = isNum(epv) && isNum(re) ? (re > epv
-      ? 'Residual earnings is above the EPV: book value and the returns earned above the cost of equity are worth more than today\'s earnings capitalised without growth — the accounts themselves point to value from returns, not only from growth.'
+      ? 'Residual earnings is above the EPV: book value and the returns earned above the cost of equity are worth more than today\'s earnings capitalised without growth. The accounts themselves point to value from returns, not only from growth.'
       : 'Residual earnings is below the EPV: today\'s earnings capitalised are worth more than book value plus abnormal earnings — returns above the cost of equity are thin relative to the earnings level.') : '';
   const gap = Math.max.apply(null, shown.filter(r => r.kind === 'own').map(r => r.v).concat([-Infinity]));
   const read = isNum(gap) && gap > -Infinity ? (gap < P
@@ -1826,7 +1826,7 @@ function buildLab(){
   const rub = LAB.holdings.filter(h => h.cur === 'RUB').map(h => h.name);   // Moscow Exchange feed: no dividend adjustment
   el.innerHTML = '<div class="sa-lab-grid">' +
     '<div class="sa-lab-l"><div class="sa-lab-li"><div class="sa-alloc" id="sa-alloc" aria-live="polite"></div><div class="sa-rows" id="sa-rows">' + rows + '</div>' +
-      '<p class="sa-note sa-lab-foot">Each slider is a share of the portfolio. While the total is not 100%, the figures spread the gap in proportion to the weights you set. <strong>Selection bias:</strong> these companies are on the list today, partly because they did well; replaying the last five years of a list chosen now flatters it. ⇄ swaps a holding for its direct listed rival on one common market (editorial pairing).' +
+      '<p class="sa-note sa-lab-foot">Each slider is a share of the portfolio. While the total is not 100%, the figures spread the gap in proportion to the weights you set. <strong>Selection bias:</strong> these companies are on the list today, partly because they did well. Replaying the last five years of a list chosen now flatters it. ⇄ swaps a holding for its direct listed rival on one common market (editorial pairing).' +
       (nonCo.length ? ' ' + esc(andList(nonCo)) + (nonCo.length > 1 ? ' have' : ' has') + ' no machine-readable company accounts, so ' + (nonCo.length > 1 ? 'they appear' : 'it appears') + ' here but not in the Quality × Price map.' : '') +
       (excl ? ' Not in the Lab (price history too short or no live quote): ' + excl + '.' : '') +
       (rub.length ? ' ' + esc(andList(rub)) + ': Moscow Exchange prices in roubles, price only (dividends not included).' : '') + '</p></div></div>' +
@@ -1930,7 +1930,7 @@ function renderLabStats(){
   const fxEl = $('#sa-lab-fx');
   fxEl.innerHTML = curs.length ? 'Converted to ' + esc(R) + ' every day at that day\'s rate (latest ' + esc(B.dates[B.dates.length - 1]) + '): ' + curs.map(c => {
       const r = rate(c); return '<span class="sa-dual" tabindex="0" data-tt="' + esc(c + ': ' + prov(c) + (R !== 'USD' ? ' · ' + R + ': ' + prov(R) : '')) + '">' + esc(R) + ' per ' + esc(c) + ' ' + (isNum(r) ? esc(num(r, r < 0.01 ? 6 : 4)) : '<span class="sa-nd">N/D</span>') + '</span>'; }).join(' · ') +
-    '. Sources: Yahoo Finance daily closes; before Yahoo\'s history and on days it lacks, the Federal Reserve H.10 series via FRED; SAR at its official peg.' : 'No conversion: every holding is quoted in ' + esc(R) + '.';
+    '. Sources: Yahoo Finance daily closes. Before Yahoo\'s history and on days it lacks, the source is the Federal Reserve H.10 series via FRED. SAR is at its official peg.' : 'No conversion: every holding is quoted in ' + esc(R) + '.';
   const on = $('#sa-opt-note'); if(on) on.innerHTML = lab.optNote || '';
   // growth chart
   const step = Math.max(1, Math.floor(B.dates.length / 400)), lab_ = [], a = [], e = [], b = [];
@@ -2097,14 +2097,14 @@ function renderMC(){
       tooltip: Object.assign(tip(P), {filter: it => !/percentile/.test(it.dataset.label), callbacks: {
         title: it => 'Month ' + it[0].dataIndex, label: it => it.dataset.label + '  ' + fmtMoney(it.raw, R)}})}
   }});
-  const tl = TL ? '<strong>Tail-adjusted.</strong> Every simulated day that loses more than ' + esc(pct(TL.thr, 2)) + ' is redrawn from a generalised Pareto distribution — extreme-value theory, peaks over threshold — fitted by probability-weighted moments (Hosking &amp; Wallis, 1987) on the worst ' +
+  const tl = TL ? '<strong>Tail-adjusted.</strong> Every simulated day that loses more than ' + esc(pct(TL.thr, 2)) + ' is redrawn from a generalised Pareto distribution — extreme-value theory, peaks over threshold. The distribution is fitted by probability-weighted moments (Hosking &amp; Wallis, 1987) on the worst ' +
       esc(pct(1 - MC_TAIL_Q, 0)) + ' of S&amp;P 500 days ' + esc((LAB.long_ref || {}).from || '') + ' → ' + esc((LAB.long_ref || {}).to || '') + ': ' + TL.n.toLocaleString('en-US') + ' tail days out of ' + TL.N.toLocaleString('en-US') +
       ', threshold ' + esc(num(TL.u, 2)) + ' daily standard deviations, shape ξ = ' + esc(num(TL.xi, 3)) + ', scale ' + esc(num(TL.beta / TL.scale / TL.sdRef, 3)) + ' standard deviations. The tail is rescaled to this allocation\'s daily volatility (' + esc(pct(sdP, 2)) +
       ' vs ' + esc(pct(TL.sdRef, 2)) + ' for the S&amp;P 500) and any day is floored at −' + esc(pct(TL.cap, 0)) + ' (twice the worst S&amp;P 500 day of that history, in volatility units). Only the tail days change: the blocks are the same ' + Ns + ' paths. ' +
       'Assumption to keep in mind: this allocation\'s extreme days are shaped like the market\'s, in proportion to its volatility. ' : '<strong>Tail-adjusted</strong>: <span class="sa-nd">N/D</span> (long reference series unavailable). ';
-  $('#sa-mc-note').innerHTML = '<strong>Method.</strong> Stationary block bootstrap (Politis &amp; Romano, 1994): blocks of random length — on average ' + MC_BLOCK + ' trading days, geometrically distributed, wrapping around the end of the sample — drawn from this allocation\'s ' + res.sample.toLocaleString('en-US') +
+  $('#sa-mc-note').innerHTML = '<strong>Method.</strong> Stationary block bootstrap (Politis &amp; Romano, 1994): blocks of random length — on average ' + MC_BLOCK + ' trading days, geometrically distributed, wrapping around the end of the sample. They are drawn from this allocation\'s ' + res.sample.toLocaleString('en-US') +
     ' daily returns from ' + esc(B.dates[0]) + ' to ' + esc(B.dates[B.dates.length - 1]) + ', in ' + esc(R) + ', rebalanced every day to your weights. ' + Ns + ' paths, fixed seed ' + MC_SEED + ': the same paths on every reload. Blocks keep the clustering of real markets: a bad week tends to follow a bad week. ' +
-    '<strong>Limit:</strong> a bootstrap can only reshuffle the days it was given, so it cannot produce a fall deeper than its sample allows; the last five years include the 2022 rate shock but not a 2008-style crash, so the raw tail is too thin. ' + tl +
+    '<strong>Limit:</strong> a bootstrap can only reshuffle the days it was given, so it cannot produce a fall deeper than its sample allows. The last five years include the 2022 rate shock but not a 2008-style crash, so the raw tail is too thin. ' + tl +
     (lab.fit && lab.fit.i0 > 5 ? '<strong>Look-ahead:</strong> the weights were fitted on ' + esc(B.dates[lab.fit.i0]) + ' → ' + esc(B.dates[lab.fit.i1]) + ', but the paths draw from all five years, including days before those weights existed — this spread flatters the optimised mix. ' : '') +
     '<strong>This is a spread, not a forecast</strong> — and the crisis replay below shows real falls, which can be worse than any path here.';
   };

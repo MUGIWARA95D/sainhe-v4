@@ -1063,7 +1063,7 @@
   "page": "/contact",
   "kind": "text",
   "item": "Position sizing and correlation between holdings drive risk-adjusted returns far more than stock selection alone — a concentrated portfolio of uncorrelated positions consistently outperforms a diversified list of average picks. Beta measures how much each asset amplifies or dampens overall portfolio moves: two high-beta positions in the same sector don't diversify risk, they stack it — knowing the correlation matrix before sizing is the difference between intended and accidental exposure. Simulating a portfolio against historical macro regimes (rate shock, VIX spike, sector rotation) lets you stress-test your allocation before the market charges you for the lesson.",
-  "now": "The size of each position and the correlation between holdings decide how much a portfolio moves, not only the companies in it: a long list of holdings that move together behaves like one large position. Beta measures how much each asset amplifies or dampens overall portfolio moves: two high-beta positions in the same sector don't diversify risk, they stack it — knowing the correlation matrix before sizing is the difference between intended and accidental exposure. Simulating a portfolio against historical macro regimes (rate shock, VIX spike, sector rotation) lets you stress-test your allocation before the market charges you for the lesson.",
+  "now": "The size of each position and the correlation between holdings decide how much a portfolio moves, not only the companies in it: a long list of holdings that move together behaves like one large position. Beta measures how much each asset amplifies or dampens overall portfolio moves: two high-beta positions in the same sector don't diversify risk, they stack it. Knowing the correlation matrix before sizing is the difference between intended and accidental exposure. Simulating a portfolio against historical macro regimes (rate shock, VIX spike, sector rotation) lets you stress-test your allocation before the market charges you for the lesson.",
   "reason": "Facts only, no word close to advice: the information stays, the wording changes",
   "agreed": "2026-12-23, owner: « PAS de mot proche de conseil, que des faits »"
  },
@@ -1391,7 +1391,7 @@
   "page": "/stock-analysis",
   "kind": "text",
   "item": "Each slider is a share of the portfolio. While the total is not 100%, the figures spread the gap in proportion to the weights you set. Selection bias: these companies are on the list today, partly because they did well; replaying the last five years of a list chosen now flatters it. ⇄ swaps a holding for its largest listed rival on one common market (editorial pairing). GLD and BTC-USD have no machine-readable company accounts, so they appear here but not in the Quality × Price map. Not in the Lab (price history too short or no live quote): ANT, SPCX, GAZP.",
-  "now": "Each slider is a share of the portfolio. While the total is not 100%, the figures spread the gap in proportion to the weights you set. Selection bias: these companies are on the list today, partly because they did well; replaying the last five years of a list chosen now flatters it. ⇄ swaps a holding for its direct listed rival on one common market (editorial pairing). GLD and BTC-USD have no machine-readable company accounts, so they appear here but not in the Quality × Price map. Not in the Lab (price history too short or no live quote): ANT, SPCX, GAZP.",
+  "now": "Each slider is a share of the portfolio. While the total is not 100%, the figures spread the gap in proportion to the weights you set. Selection bias: these companies are on the list today, partly because they did well. Replaying the last five years of a list chosen now flatters it. ⇄ swaps a holding for its direct listed rival on one common market (editorial pairing). GLD and BTC-USD have no machine-readable company accounts, so they appear here but not in the Quality × Price map. Not in the Lab (price history too short or no live quote): ANT, SPCX, GAZP.",
   "reason": "Facts only, no word close to advice: the information stays, the wording changes",
   "agreed": "2026-12-23, owner: « PAS de mot proche de conseil, que des faits »"
  },
@@ -1608,5 +1608,133 @@
   "now": "Analyst targets: sell-side targets are structurally optimistic and lag the price: they are opinions, not measurements.",
   "reason": "« deserves attention », « treat as… » told the reader what to do: the text now states the fact",
   "agreed": "2026-12-23, owner: « PAS de mot proche de conseil, que des faits »"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "text",
+  "item": "ROIC = EBIT × (1 − effective tax rate) / (book equity + net debt); when a year's effective rate is outside 0–60% (tax credit, one-off, loss) the median of the company's normal years is used, or N/D. Goodwill is included, because it sits inside book equity, so companies built by acquisition show lower returns. R&D is expensed as filed and not capitalised, so R&D-heavy companies show higher returns than an economic measure would. Operating leases are excluded from debt; finance leases are included.",
+  "now": "ROIC = EBIT × (1 − effective tax rate) / (book equity + net debt). When a year's effective rate is outside 0–60% (tax credit, one-off, loss) the median of the company's normal years is used, or N/D. Goodwill is included, because it sits inside book equity. Companies built by acquisition therefore show lower returns. R&D is expensed as filed and not capitalised, so R&D-heavy companies show higher returns than an economic measure would. Operating leases are excluded from debt; finance leases are included.",
+  "reason": "Sentence of more than 35 words cut, same facts",
+  "agreed": "2026-12-23, owner: « FAIS TOUT les points » (point 28: sentences too long)"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "text",
+  "item": "Long- and short-term debt + finance leases − cash − short-term investments. Short-term investments are deducted only when reported for that year — under a US GAAP tag, a company-specific XBRL element (NVIDIA since 2026, Deere's long-term debt since 2022), or the Yahoo line for secondary-source companies; otherwise they are not deducted and the audit trail says so. Each component's tag is audited for migrations at every refresh. That can only overstate net debt, never understate it.",
+  "now": "Long- and short-term debt + finance leases − cash − short-term investments. Short-term investments are deducted only when reported for that year — under a US GAAP tag, a company-specific XBRL element (NVIDIA since 2026, Deere's long-term debt since 2022), or the Yahoo line for secondary-source companies. Otherwise they are not deducted and the audit trail says so. Each component's tag is audited for migrations at every refresh. That can only overstate net debt, never understate it.",
+  "reason": "Sentence of more than 35 words cut, same facts",
+  "agreed": "2026-12-23, owner: « FAIS TOUT les points » (point 28: sentences too long)"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "text",
+  "item": "Holdings in other companies are counted at the amount filed for the same year as the debt. They are added to the no-growth value, because their profit is not in the operating income; where the operating income is derived from pre-tax income (Exxon Mobil, Chevron), companies held by the equity method are already in it and are not added. For implied growth, only shares of unlisted companies are taken off the enterprise value: the dividends of the others are inside the cash flow. Read in accounts filed at the SEC under US rules; not read elsewhere.",
+  "now": "Holdings in other companies are counted at the amount filed for the same year as the debt. They are added to the no-growth value, because their profit is not in the operating income. Where the operating income is derived from pre-tax income (Exxon Mobil, Chevron), companies held by the equity method are already in it and are not added. For implied growth, only shares of unlisted companies are taken off the enterprise value: the dividends of the others are inside the cash flow. Read in accounts filed at the SEC under US rules; not read elsewhere.",
+  "reason": "Sentence of more than 35 words cut, same facts",
+  "agreed": "2026-12-23, owner: « FAIS TOUT les points » (point 28: sentences too long)"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "text",
+  "item": "Companies with no free machine-readable filing — Swiss issuers (no ESEF, no SEC filing), Fanuc (EDINET requires a key), Saudi Aramco, China Northern Rare Earth, Kazatomprom, and European reports not indexed on filings.xbrl.org (Safran, Rheinmetall) or incomplete there (Leonardo) — use Yahoo Finance annual statements: four to five years, standardised by the aggregator. They are drawn in grey and line definitions may differ from the filing. They are tested at every refresh for accounting identities (assets = liabilities + equity, gross profit, EPS × shares), and Leonardo is also compared with its ESEF report.",
+  "now": "Companies with no free machine-readable filing use Yahoo Finance annual statements: four to five years, standardised by the aggregator. This covers Swiss issuers (no ESEF, no SEC filing), Fanuc (EDINET requires a key), Saudi Aramco, China Northern Rare Earth, Kazatomprom, and European reports not indexed on filings.xbrl.org (Safran, Rheinmetall) or incomplete there (Leonardo). They are drawn in grey and line definitions may differ from the filing. They are tested at every refresh for accounting identities (assets = liabilities + equity, gross profit, EPS × shares), and Leonardo is also compared with its ESEF report.",
+  "reason": "Sentence of more than 35 words cut, same facts",
+  "agreed": "2026-12-23, owner: « FAIS TOUT les points » (point 28: sentences too long)"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "text",
+  "item": "Converted to USD every day at that day's rate (latest 2026-12-16): USD per CHF 1.1521 · USD per CNY 0.1492 · USD per EUR 1.0760 · USD per JPY 0.006181 · USD per SAR 0.2667. Sources: Yahoo Finance daily closes; before Yahoo's history and on days it lacks, the Federal Reserve H.10 series via FRED; SAR at its official peg.",
+  "now": "Converted to USD every day at that day's rate (latest 2026-12-16): USD per CHF 1.1521 · USD per CNY 0.1492 · USD per EUR 1.0760 · USD per JPY 0.006181 · USD per SAR 0.2667. Sources: Yahoo Finance daily closes. Before Yahoo's history and on days it lacks, the source is the Federal Reserve H.10 series via FRED. SAR is at its official peg.",
+  "reason": "Sentence of more than 35 words cut, same facts",
+  "agreed": "2026-12-23, owner: « FAIS TOUT les points » (point 28: sentences too long)"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "text",
+  "item": "Method. Stationary block bootstrap (Politis & Romano, 1994): blocks of random length — on average 21 trading days, geometrically distributed, wrapping around the end of the sample — drawn from this allocation's 1,265 daily returns from 2021-12-01 to 2026-12-16, in USD, rebalanced every day to your weights. 5,000 paths, fixed seed 20261122: the same paths on every reload. Blocks keep the clustering of real markets: a bad week tends to follow a bad week. Limit: a bootstrap can only reshuffle the days it was given, so it cannot produce a fall deeper than its sample allows; the last five years include the 2022 rate shock but not a 2008-style crash, so the raw tail is too thin. Tail-adjusted. Every simulated day that loses more than 1.47% is redrawn from a generalised Pareto distribution — extreme-value theory, peaks over threshold — fitted by probability-weighted moments (Hosking & Wallis, 1987) on the worst 5% of S&P 500 days 1993-02-01 → 2026-12-16: 427 tail days out of 8,528, threshold 1.54 daily standard deviations, shape ξ = 0.199, scale 0.674 standard deviations. The tail is rescaled to this allocation's daily volatility (0.96% vs 1.17% for the S&P 500) and any day is floored at −18% (twice the worst S&P 500 day of that history, in volatility units). Only the tail days change: the blocks are the same 5,000 paths. Assumption to keep in mind: this allocation's extreme days are shaped like the market's, in proportion to its volatility. This is a spread, not a forecast — and the crisis replay below shows real falls, which can be worse than any path here.",
+  "now": "Method. Stationary block bootstrap (Politis & Romano, 1994): blocks of random length — on average 21 trading days, geometrically distributed, wrapping around the end of the sample. They are drawn from this allocation's 1,265 daily returns from 2021-12-01 to 2026-12-16, in USD, rebalanced every day to your weights. 5,000 paths, fixed seed 20261122: the same paths on every reload. Blocks keep the clustering of real markets: a bad week tends to follow a bad week. Limit: a bootstrap can only reshuffle the days it was given, so it cannot produce a fall deeper than its sample allows. The last five years include the 2022 rate shock but not a 2008-style crash, so the raw tail is too thin. Tail-adjusted. Every simulated day that loses more than 1.47% is redrawn from a generalised Pareto distribution — extreme-value theory, peaks over threshold. The distribution is fitted by probability-weighted moments (Hosking & Wallis, 1987) on the worst 5% of S&P 500 days 1993-02-01 → 2026-12-16: 427 tail days out of 8,528, threshold 1.54 daily standard deviations, shape ξ = 0.199, scale 0.674 standard deviations. The tail is rescaled to this allocation's daily volatility (0.96% vs 1.17% for the S&P 500) and any day is floored at −18% (twice the worst S&P 500 day of that history, in volatility units). Only the tail days change: the blocks are the same 5,000 paths. Assumption to keep in mind: this allocation's extreme days are shaped like the market's, in proportion to its volatility. This is a spread, not a forecast — and the crisis replay below shows real falls, which can be worse than any path here.",
+  "reason": "Sentence of more than 35 words cut, same facts",
+  "agreed": "2026-12-23, owner: « FAIS TOUT les points » (point 28: sentences too long)"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "text",
+  "item": "WACC: risk-free rate of the currency of the accounts (US Treasury, Bund…) + β × equity risk premium (Damodaran's monthly implied ERP, date shown in every audit trail; one mature-market premium for every currency), β measured on five years of weekly returns in USD against the MSCI World and Blume-adjusted. Detailed notes sit under the coverage table.",
+  "now": "WACC: risk-free rate of the currency of the accounts (US Treasury, Bund…) + β × equity risk premium (Damodaran's monthly implied ERP, date shown in every audit trail; one mature-market premium for every currency). The β is measured on five years of weekly returns in USD against the MSCI World and Blume-adjusted. Detailed notes sit under the coverage table.",
+  "reason": "Sentence of more than 35 words cut, same facts",
+  "agreed": "2026-12-23, owner: « FAIS TOUT les points » (point 28: sentences too long)"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "text",
+  "item": "Each company is discounted at the ten-year risk-free rate of the currency its accounts are in: Swiss francs at the Swiss rate, euros at the Bund, dollars at the Treasury. That is the consistent choice for one company — discounting franc cash flows at a dollar rate would mix two currencies. Across companies it creates a bias. The value with no growth is today's after-tax operating income divided by the WACC, so its multiple is 1 / WACC: a company reporting in Swiss francs can get a multiple more than twice that of a US company with a similar beta, mostly because the franc's risk-free rate is several points below the dollar's (the exact rates and multiples are in each audit trail). A company reporting in a low-rate currency therefore looks cheap against its no-growth value, and one reporting in a high-rate currency looks dear, before anything about the business is measured. Companies whose rate sits at least one point from the common rate carry the flag Discount rate set by the reporting currency.",
+  "now": "Each company is discounted at the ten-year risk-free rate of the currency its accounts are in: Swiss francs at the Swiss rate, euros at the Bund, dollars at the Treasury. That is the consistent choice for one company — discounting franc cash flows at a dollar rate would mix two currencies. Across companies it creates a bias. The value with no growth is today's after-tax operating income divided by the WACC (so its multiple is 1 / WACC). A company reporting in Swiss francs can get a multiple more than twice that of a US company with a similar beta. That is mostly because the franc's risk-free rate is several points below the dollar's (the exact rates and multiples are in each audit trail). A company reporting in a low-rate currency therefore looks cheap against its no-growth value, and one reporting in a high-rate currency looks dear, before anything about the business is measured. Companies whose rate sits at least one point from the common rate carry the flag Discount rate set by the reporting currency.",
+  "reason": "Sentence of more than 35 words cut, same facts",
+  "agreed": "2026-12-23, owner: « FAIS TOUT les points » (point 28: sentences too long)"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "text",
+  "item": "The page shows two views and keeps both. Currency of the accounts (the default) is internally consistent for each company. Common rate replaces each company's risk-free rate with one rate — the US ten-year, the rate the equity risk premium is measured against — in the cost of equity and the cost of debt, and keeps its own beta, debt and tax. It reads every company as if its cash flows were in dollars and flat in dollars, which is what makes a ranking across currencies meaningful. Neither view is more correct for a single company; the switch above the map moves the map, the table, the comparison and the company file together. Currencies without a free ten-year yield and without a dollar peg (Kazakh tenge, Taiwan dollar) use the US ten-year adjusted for the inflation gap (Fisher, realised inflation from the IMF) and are flagged. The equity risk premium is a single mature-market premium: no country risk premium is added, which understates the discount rate of companies whose business sits in riskier markets.",
+  "now": "The page shows two views and keeps both. Currency of the accounts (the default) is internally consistent for each company. Common rate replaces each company's risk-free rate with one rate — the US ten-year, the rate the equity risk premium is measured against — in the cost of equity and the cost of debt. It keeps each company's own beta, debt and tax. It reads every company as if its cash flows were in dollars and flat in dollars, which is what makes a ranking across currencies meaningful. Neither view is more correct for a single company; the switch above the map moves the map, the table, the comparison and the company file together. Currencies without a free ten-year yield and without a dollar peg (Kazakh tenge, Taiwan dollar) use the US ten-year adjusted for the inflation gap (Fisher, realised inflation from the IMF) and are flagged. The equity risk premium is a single mature-market premium: no country risk premium is added, which understates the discount rate of companies whose business sits in riskier markets.",
+  "reason": "Sentence of more than 35 words cut, same facts",
+  "agreed": "2026-12-23, owner: « FAIS TOUT les points » (point 28: sentences too long)"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "text",
+  "item": "It solves EV = FCF × (1 + g) / (WACC − g) for one constant growth rate g, forever. A perpetual rate above the risk-free rate of the currency would make the company eventually larger than the economy that currency measures, so it is not literally possible: read a high implied rate as the intensity of what is priced in, not a forecast. The two-stage fade in the company file relaxes the assumption.",
+  "now": "It solves EV = FCF × (1 + g) / (WACC − g) for one constant growth rate g, forever. A perpetual rate above the risk-free rate of the currency would make the company eventually larger than the economy that currency measures, so it is not literally possible. Read a high implied rate as the intensity of what is priced in, not a forecast. The two-stage fade in the company file relaxes the assumption.",
+  "reason": "Sentence of more than 35 words cut, same facts",
+  "agreed": "2026-12-23, owner: « FAIS TOUT les points » (point 28: sentences too long)"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "text",
+  "item": "For companies with no free machine-readable filing, the annual income statement, balance sheet and cash-flow statement come from Yahoo Finance — revenue to net income, EPS and shares, cash and short-term investments, debt, equity, operating cash flow, capital expenditure, stock-based pay, depreciation — over four to five years, standardised by the aggregator. A line Yahoo does not give stays N/D. Missing stock-based pay means nothing is deducted from free cash flow, so FCF is overstated and implied growth understated; missing short-term investments are not deducted from net debt, so net debt and implied growth are overstated.",
+  "now": "For companies with no free machine-readable filing, the annual income statement, balance sheet and cash-flow statement come from Yahoo Finance, over four to five years, standardised by the aggregator. They cover revenue to net income, EPS and shares, cash and short-term investments, debt, equity, operating cash flow, capital expenditure, stock-based pay and depreciation. A line Yahoo does not give stays N/D. Missing stock-based pay means nothing is deducted from free cash flow, so FCF is overstated and implied growth understated. Missing short-term investments are not deducted from net debt, so net debt and implied growth are overstated.",
+  "reason": "Sentence of more than 35 words cut, same facts",
+  "agreed": "2026-12-23, owner: « FAIS TOUT les points » (point 28: sentences too long)"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "text",
+  "item": "Implied growth = perpetual free-cash-flow growth that the market price assumes, solved from EV = FCF×(1+g)/(WACC−g). Each WACC uses the risk-free rate of the currency of the accounts, so a low-rate currency (CHF) mechanically raises the no-growth value; the common-rate column swaps that rate for the USD 4.97% (beta, debt and tax unchanged) and is the one to rank across currencies. EPV = earnings power value (no growth). Equity risk premium in the WACC: 3.97% (Damodaran implied ERP, 2026-12-01). n/m = not meaningful (e.g. negative net reinvestment); N/D = not available in the filings, never imputed.",
+  "now": "Implied growth = perpetual free-cash-flow growth that the market price assumes, solved from EV = FCF×(1+g)/(WACC−g). Each WACC uses the risk-free rate of the currency of the accounts, so a low-rate currency (CHF) mechanically raises the no-growth value. The common-rate column swaps that rate for the USD 4.97% (beta, debt and tax unchanged) and is the one to rank across currencies. EPV = earnings power value (no growth). Equity risk premium in the WACC: 3.97% (Damodaran implied ERP, 2026-12-01). n/m = not meaningful (e.g. negative net reinvestment); N/D = not available in the filings, never imputed.",
+  "reason": "Sentence of more than 35 words cut, same facts",
+  "agreed": "2026-12-23, owner: « FAIS TOUT les points » (point 28: sentences too long)"
+ },
+ {
+  "page": "/contact",
+  "kind": "text",
+  "item": "A few preferences — theme, currency, column hints, whether you have seen the tour, your Lab weights, the cards you keep on your desk, the region and the period chosen in Sector Rotation, whether the full record of a company is open, a click on the logo so that the opening picture plays — are kept in your browser's local storage so the site remembers them (the last two only until you close the tab). They never leave your device; clearing your browser data erases them.",
+  "now": "The site remembers a few preferences: theme, currency, column hints, whether you have seen the tour, your Lab weights, the cards you keep on your desk, the region and the period chosen in Sector Rotation. It also remembers two things, but only until you close the tab: whether the full record of a company is open, and a click on the logo so that the opening picture plays. These preferences are kept in your browser's local storage. They never leave your device; clearing your browser data erases them.",
+  "reason": "Sentence of more than 35 words cut, same facts",
+  "agreed": "2026-12-23, owner: « FAIS TOUT les points » (point 28: sentences too long)"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "string",
+  "item": "Residual earnings is above the EPV: book value and the returns earned above the cost of equity are worth more than today's earnings capitalised without growth — the accounts themselves point to value from returns, not only from growth.",
+  "now": "Residual earnings is above the EPV: book value and the returns earned above the cost of equity are worth more than today's earnings capitalised without growth. The accounts themselves point to value from returns, not only from growth.",
+  "reason": "Sentence of more than 35 words cut, same facts",
+  "agreed": "2026-12-23, owner: « FAIS TOUT les points » (point 28: sentences too long)"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "string",
+  "item": "is redrawn from a generalised Pareto distribution — extreme-value theory, peaks over threshold — fitted by probability-weighted moments (Hosking Wallis, 1987) on the worst",
+  "now": "is redrawn from a generalised Pareto distribution — extreme-value theory, peaks over threshold. The distribution is fitted by probability-weighted moments (Hosking Wallis, 1987) on the worst",
+  "reason": "Sentence of more than 35 words cut, same facts",
+  "agreed": "2026-12-23, owner: « FAIS TOUT les points » (point 28: sentences too long)"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "string",
+  "item": "trading days, geometrically distributed, wrapping around the end of the sample — drawn from this allocation's",
+  "now": "trading days, geometrically distributed, wrapping around the end of the sample. They are drawn from this allocation's",
+  "reason": "Sentence of more than 35 words cut, same facts",
+  "agreed": "2026-12-23, owner: « FAIS TOUT les points » (point 28: sentences too long)"
  }
 ]
