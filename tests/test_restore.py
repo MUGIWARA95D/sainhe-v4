@@ -22,6 +22,7 @@ for k in ("GDRIVE_SA_KEY", "GDRIVE_FILE_ID"):          # nothing here may ever r
     os.environ.pop(k, None)
 import gdrive_sync
 import restore_db
+from measure_checks import whole      # a page and the script files it calls
 
 fails = n = 0
 
@@ -184,7 +185,7 @@ def main():
         check("the site builds from the restored base", r.returncode == 0, (r.stdout + r.stderr)[-1500:])
         if r.returncode:
             return
-        index, stock = ((out / f).read_text(encoding="utf-8") if (out / f).exists() else "" for f in ("index.html", "stock-analysis.html"))
+        index, stock = (whole((out / f).read_text(encoding="utf-8"), lambda u: (out / u.lstrip("/")).read_text(encoding="utf-8")) if (out / f).exists() else "" for f in ("index.html", "stock-analysis.html"))
         for ticker, close in INDEXES.items():
             check(f"index page: the restored close of {ticker}", str(round(close + 100, 2)) in index)
             check(f"index page: no close of an older or a newer version of {ticker}",
