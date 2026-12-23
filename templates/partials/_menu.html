@@ -1,8 +1,15 @@
 {# ═══ MENU PANEL (21 Dec 2026), as in the approved mockup: every page with its sections already open, then the reader's
-   own settings. Outside <main>, it survives page swaps. Test: tests_front/test_menu.mjs #}
+   own settings. Outside <main>, it survives page swaps. Test: tests_front/test_menu.mjs
+   The field at the top (23 Dec 2026): its script, static/search.js, and its names come when it is touched. Test: test_i7.mjs #}
 <div id="nav-veil"></div>
 <div id="nav-panel" role="dialog" aria-modal="true" aria-label="Menu: all pages and sections" data-no-swipe inert>
   <div class="np-top"><span>Menu</span><button type="button" class="xb" id="np-x" aria-label="Close menu"></button></div>
+  <div class="np-find" role="search">
+    <label for="np-q">Find a company, a term or a section</label>
+    <input id="np-q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="np-rs" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <ul id="np-rs" role="listbox" aria-label="Results" hidden></ul>
+    <p id="np-say" role="status"></p>
+  </div>
   <section class="np-prof" aria-labelledby="np-prof-t">
     <h2 id="np-prof-t">My profile</h2>
     <p>Your choices are kept in this browser only. SAINHE has no accounts.</p>
@@ -49,7 +56,11 @@
   padding:0 clamp(14px,4vw,32px) 40px;transform:translateX(102%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
 .nav-open #nav-panel{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 [data-theme="dark"] #nav-panel{background:#28201A}
-.np-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;margin:0 -8px 0 0;padding:12px 0 10px;background:inherit;font:400 24px var(--serif);color:var(--h)}
+.np-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;margin:0 -8px 0 0;padding:12px 0 10px;background:inherit;font:400 24px var(--serif);color:var(--h)}
+.np-find{position:relative;z-index:1;margin-bottom:14px}
+.np-find label{display:block;margin-bottom:6px;font-size:14.5px;color:var(--p)}
+#np-q{display:block;width:100%;height:48px;padding:0 14px;border:1.5px solid var(--muted);border-radius:var(--r);background:var(--card);color:var(--h);font:400 17px var(--sans)}
+#np-say{font-size:14.5px;color:var(--p)}#np-say:not(:empty){padding-top:8px}
 .np-prof{background:#3E200C;border-radius:var(--r-l);padding:16px 18px 18px;margin-bottom:14px}
 [data-theme="dark"] .np-prof{background:#1E1208}
 .np-prof h2{font-size:20px;color:#FBF3E2}.np-prof p{font-size:13px;color:#DCCBB0;margin:2px 0 14px}
@@ -72,7 +83,7 @@
 {% endraw %}</style>
 <script>
 (function(){
-  var root = document.documentElement, panel = document.getElementById('nav-panel'), btn = document.getElementById('mb'), off = [];
+  var root = document.documentElement, panel = document.getElementById('nav-panel'), btn = document.getElementById('mb'), q = document.getElementById('np-q'), asked, off = [];
   function each(sel, f){ Array.prototype.forEach.call(panel.querySelectorAll(sel), f); }
   function marks(){
     var page = root.dataset.pageIndex || '0', on = document.querySelector('.hdr-nav a.active');
@@ -98,9 +109,17 @@
         return !e.inert && !/^(SCRIPT|STYLE)$/.test(e.tagName) && !/^(nav-panel|nav-veil|onb-ov)$/.test(e.id); });
       off.forEach(function(e){ e.inert = true; });
       panel.querySelector('#np-x').focus({preventScroll: true});
-    } else { off.forEach(function(e){ e.inert = false; }); off = []; }
+    } else { empty(); off.forEach(function(e){ e.inert = false; }); off = []; }
   }
   window._sainheMenu = menu;
+  function empty(){ if(q.value){ q.value = ''; q.dispatchEvent(new Event('input')); } }
+  q.addEventListener('focus', function(){
+    if(asked) return;
+    asked = document.head.appendChild(document.createElement('script'));
+    window._sainheNoList = asked.onerror = function(){ asked.remove(); asked = 0; document.getElementById('np-say').textContent = 'The search could not load: every page and section is in the menu below.'; };
+    asked.src = '/search.js';
+  });
+  q.addEventListener('keydown', function(e){ if(e.key === 'Escape' && q.value){ e.stopPropagation(); empty(); } });
   function close(){ menu(false); btn.focus({preventScroll: true}); }
   btn.addEventListener('click', function(){ menu(true); });
   document.getElementById('np-x').addEventListener('click', close);

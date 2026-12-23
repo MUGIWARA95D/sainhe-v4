@@ -647,7 +647,7 @@ if(tbody){
 $('#sa-compare').addEventListener('click', e => { const b = e.target.closest('[data-uncmp]'); if(b) toggleCompare(b.dataset.uncmp, false); });
 onDoc('click', e => {
   const o = e.target.closest && e.target.closest('[data-open]'); if(o){ focusCompany(o.dataset.open, o); return; }
-  const g = e.target.closest && e.target.closest('[data-gofile]'); if(g){ closeDrawer(true); openFile(g.dataset.gofile, true); }
+  const g = e.target.closest && e.target.closest('[data-gofile]'); if(g){ closeDrawer(); openFile(g.dataset.gofile, true); }
 });
 
 /* floating tooltip for sparkline boxes, n/m and flags (mouse and keyboard) */

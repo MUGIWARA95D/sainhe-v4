@@ -8,6 +8,7 @@
   border-left:3px solid var(--border-lt);      /* standard grey — same as .liq-card */
   padding:14px 18px 12px;
 }
+[id^="ind-"]{scroll-margin-top:96px}{# a link to one figure stops under the header #}
 .rc-header{
   font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1.4px;
   color:var(--muted);padding-bottom:11px;margin-bottom:8px;  /* muted, not gold */
@@ -280,10 +281,10 @@
       'fx':    'Regional FX as macro signal. Click for details.',
       'dxy':   'ICE Dollar Index vs 6 major currencies.',
     };
-    function mkRcRow(label, val, cls, src, learn, why){
+    function mkRcRow(label, val, cls, src, learn, why, id){ {# id: where the search of the menu arrives (search_index.py) #}
       if(!val && !why) why = "The source gave no usable figure at the last reading.";   // never a bare dash (23 Dec 2026)
       const row = document.createElement("div");
-      row.className = "rc-row";
+      row.className = "rc-row"; if(id) row.id = id;
       const lbl = row.appendChild(mk("span","rc-label",label));
       if(learn && window._ci) lbl.appendChild(window._ci((!val && why ? 'Empty: ' + why + ' ' : '') + (RC_TIPS[learn]||''), 'macro', learn));   // an empty figure says why
       const right = row.appendChild(mk("div","rc-right"));
@@ -299,7 +300,7 @@
       card.className = "region-card";
       const hdr = card.appendChild(mk("div","rc-header",name));
       if(hdrTip && window._ci) hdr.appendChild(window._ci(hdrTip, 'macro', null));
-      rows.forEach(r => card.appendChild(mkRcRow(r.label, r.val, r.cls||"", r.src||"", r.learn||"", r.why||"")));
+      rows.forEach(r => card.appendChild(mkRcRow(r.label, r.val, r.cls||"", r.src||"", r.learn||"", r.why||"", r.id)));
       return card;
     }
 
@@ -307,31 +308,31 @@
 
     // ── USA ────────────────────────────────────────────────────────────────
     wrap.appendChild(mkRegionCard("USA", [
-      { label:"10Y Yield", val: fmtYld(yc.us10y),    cls:"",                  src:"US Treasury",      learn:"10y" },
+      { id:"ind-us_10y", label:"10Y Yield", val: fmtYld(yc.us10y),    cls:"",                  src:"US Treasury",      learn:"10y" },
       { label:"Curve",     val: fmtSpr(yc.valeur),   cls:sprSig(yc.valeur),   src:"10Y−3M · NY Fed",  learn:"yc" },
-      { label:"P/E",       val: fmtPE(erp.sp500_pe), cls:peSig(erp.sp500_pe), src:"S&P 500 trailing"+(erp.pe_read_at?" · read "+asOf(erp.pe_read_at.slice(0,10)):""), learn:"pe" },
-      { label:"M2 YoY",    val: fmtM2(L.us_m2_yoy),  cls:m2Sig(L.us_m2_yoy),  src:"FRED M2SL"+(L.us_m2_date?" · "+asOf(L.us_m2_date):""),  learn:"m2" },
+      { id:"ind-sp500_pe", label:"P/E",       val: fmtPE(erp.sp500_pe), cls:peSig(erp.sp500_pe), src:"S&P 500 trailing"+(erp.pe_read_at?" · read "+asOf(erp.pe_read_at.slice(0,10)):""), learn:"pe" },
+      { id:"ind-us_m2_yoy", label:"M2 YoY",    val: fmtM2(L.us_m2_yoy),  cls:m2Sig(L.us_m2_yoy),  src:"FRED M2SL"+(L.us_m2_date?" · "+asOf(L.us_m2_date):""),  learn:"m2" },
       { label:"HY Spread", val: fmtOAS(L.hy_oas_us), cls:hySig(L.hy_oas_us),  src:"ICE BofA US"+(L.hy_oas_us_date?" · "+asOf(L.hy_oas_us_date):""), learn:"hy" },
       { label:"DXY",       val: fmtDxy(M.dxy&&M.dxy.valeur), cls:dxySig(M.dxy&&M.dxy.valeur), src:"ICE Dollar Index", learn:"dxy" },
     ], "World reserve currency & largest equity market. Yield gap + Yield Curve + VIX + DXY all originate here."));
 
     // ── EUROPE ─────────────────────────────────────────────────────
     wrap.appendChild(mkRegionCard("Europe", [
-      { label:"10Y Yield", val: fmtYld(L.bund_10y),    cls:"",                    src:"Bund · Bundesbank"+(L.bund_date?" · "+asOf(L.bund_date):""),      learn:"10y" },
+      { id:"ind-bund_10y", label:"10Y Yield", val: fmtYld(L.bund_10y),    cls:"",                    src:"Bund · Bundesbank"+(L.bund_date?" · "+asOf(L.bund_date):""),      learn:"10y" },
       { label:"Curve",     val: fmtSpr(L.bund_spread), cls:sprSig(L.bund_spread), src:"10Y−2Y · Bundesbank",                                           learn:"curve" },
-      { label:"P/E",       val: fmtPE(L.pe_eu),        cls:peSig(L.pe_eu),        src:"VGK ETF",                                                   learn:"pe" },
-      { label:"M3 YoY",    val: fmtM2(L.eu_m3_yoy),    cls:m2Sig(L.eu_m3_yoy),   src:"ECB SDW"+(L.eu_m3_date?" · "+asOf(L.eu_m3_date):""),         learn:"m2" },
+      { id:"ind-pe_eu", label:"P/E",       val: fmtPE(L.pe_eu),        cls:peSig(L.pe_eu),        src:"VGK ETF",                                                   learn:"pe" },
+      { id:"ind-eu_m3_yoy", label:"M3 YoY",    val: fmtM2(L.eu_m3_yoy),    cls:m2Sig(L.eu_m3_yoy),   src:"ECB SDW"+(L.eu_m3_date?" · "+asOf(L.eu_m3_date):""),         learn:"m2" },
       { label:"HY Spread", val: fmtOAS(L.hy_oas_eu),   cls:hySig(L.hy_oas_eu),   src:"ICE BofA EU"+(L.hy_oas_eu_date?" · "+asOf(L.hy_oas_eu_date):""), learn:"hy" },
-      { label:"EUR/USD",   val: fmtEur(L.eur_usd),      cls:eurSig(L.eur_usd),    src:"Frankfurter · ECB",                                         learn:"fx" },
+      { id:"ind-eur_usd", label:"EUR/USD",   val: fmtEur(L.eur_usd),      cls:eurSig(L.eur_usd),    src:"Frankfurter · ECB",                                         learn:"fx" },
     ], "Bund is the EUR risk-free benchmark. ECB/Fed divergence drives EUR/USD. M3 broader than M2."));
 
     // ── JAPAN ─────────────────────────────────────────────────────
     // HY Spread: Japan HY market non-existent (keiretsu bank culture). JPY/USD: carry trade signal.
     wrap.appendChild(mkRegionCard("Japan", [
-      { label:"JGB 10Y",   val: fmtYld(L.jgb_10y),    cls:"",                    src:"MoF Japan"+(L.jgb_10y_date?" · "+asOf(L.jgb_10y_date):""), learn:"10y" },
+      { id:"ind-jgb_10y", label:"JGB 10Y",   val: fmtYld(L.jgb_10y),    cls:"",                    src:"MoF Japan"+(L.jgb_10y_date?" · "+asOf(L.jgb_10y_date):""), learn:"10y" },
       { label:"Curve",     val: fmtSpr(L.jgb_spread),  cls:sprSig(L.jgb_spread), src:"JGB 10Y−2Y · MoF",                                        learn:"curve" },
-      { label:"P/E",       val: fmtPE(L.pe_jp),        cls:peSig(L.pe_jp),       src:"EWJ ETF",                                                  learn:"pe" },
-      { label:"M2 YoY",    val: fmtM2(L.japan_m2_yoy),  cls:m2Sig(L.japan_m2_yoy), src:"FRED"+(L.japan_m2_date?" · "+asOf(L.japan_m2_date):""),   learn:"m2" },
+      { id:"ind-pe_jp", label:"P/E",       val: fmtPE(L.pe_jp),        cls:peSig(L.pe_jp),       src:"EWJ ETF",                                                  learn:"pe" },
+      { id:"ind-japan_m2_yoy", label:"M2 YoY",    val: fmtM2(L.japan_m2_yoy),  cls:m2Sig(L.japan_m2_yoy), src:"FRED"+(L.japan_m2_date?" · "+asOf(L.japan_m2_date):""),   learn:"m2" },
       { label:"HY Spread", val: null,                  cls:"",                    src:null,                                                        why:"SAINHE reads no free index of high-yield bonds for this market.", learn:"hy" },
       { label:"JPY/USD",   val: fmtJpy(L.jpy_usd),     cls:jpySig(L.jpy_usd),    src:"yfinance JPY=X",                                            learn:"fx" },
     ], "JPY is the global carry funding currency. JGB near BOJ YCC limits. Carry unwind = global risk-off."));
@@ -340,10 +341,10 @@
     // P/E: no liquid global ETF for A-shares. HY Spread: post-Evergrande restructuring.
     // CNH/USD: PBOC managed float, capital controls, devaluation risk signal.
     wrap.appendChild(mkRegionCard("China", [
-      { label:"CGB 10Y",   val: fmtYld(L.cgb_10y),     cls:"",                    src:(L.cgb_date?"FRED · "+asOf(L.cgb_date):"FRED fallback"), learn:"10y" },
+      { id:"ind-cgb_10y", label:"CGB 10Y",   val: fmtYld(L.cgb_10y),     cls:"",                    src:(L.cgb_date?"FRED · "+asOf(L.cgb_date):"FRED fallback"), learn:"10y" },
       { label:"Curve",     val: fmtSpr(L.cgb_spread),   cls:sprSig(L.cgb_spread), src:"CGB 10Y−2Y",                                             why:"ChinaBond does not publish the 2-year yield, so its gap with the 10-year cannot be computed.", learn:"curve" },
-      { label:"P/E",       val: fmtPE(L.pe_cn),          cls:peSig(L.pe_cn),       src:"MCHI ETF",                                                learn:"pe" },
-      { label:"M2 YoY",    val: fmtM2(L.china_m2_yoy),  cls:m2Sig(L.china_m2_yoy), src:"PBoC"+(L.china_m2_date?" · "+asOf(L.china_m2_date):""),  why:(L.missing||{}).china_m2_yoy, learn:"m2" },
+      { id:"ind-pe_cn", label:"P/E",       val: fmtPE(L.pe_cn),          cls:peSig(L.pe_cn),       src:"MCHI ETF",                                                learn:"pe" },
+      { id:"ind-china_m2_yoy", label:"M2 YoY",    val: fmtM2(L.china_m2_yoy),  cls:m2Sig(L.china_m2_yoy), src:"PBoC"+(L.china_m2_date?" · "+asOf(L.china_m2_date):""),  why:(L.missing||{}).china_m2_yoy, learn:"m2" },
       { label:"HY Spread", val: null,                   cls:"",                    src:null,                                                       why:"SAINHE reads no free index of high-yield bonds for this market.", learn:"hy" },
       { label:"CNH/USD",   val: L.cnh_usd!=null?L.cnh_usd.toFixed(4):null, cls:(L.cnh_usd&&L.cnh_usd>7.3)?"sig-y":"", src:"yfinance CNH=X",   learn:"fx" },
     ], "PBOC-managed rates & capital controls. CNH/USD above 7.3 = depreciation policy signal."));
@@ -353,10 +354,10 @@
     wrap.appendChild(mkRegionCard("EM", [
       { label:"10Y Yield", val: null,                  cls:"",                  src:null,                                                          why:"Emerging markets as a group have no government bond of their own.", learn:"10y" },
       { label:"Curve",     val: null,                  cls:"",                  src:null,                                                          why:"Emerging markets as a group have no government bond of their own.", learn:"curve" },
-      { label:"P/E",       val: fmtPE(L.pe_em),        cls:peSig(L.pe_em),      src:"VWO ETF"+(L.pe_em_date?" · "+asOf(L.pe_em_date):""), why:(L.missing||{}).pe_em,                                              learn:"pe" },
+      { id:"ind-pe_em", label:"P/E",       val: fmtPE(L.pe_em),        cls:peSig(L.pe_em),      src:"VWO ETF"+(L.pe_em_date?" · "+asOf(L.pe_em_date):""), why:(L.missing||{}).pe_em,                                              learn:"pe" },
       { label:"M2 YoY",    val: null,                  cls:"",                  src:null,                                                          why:"Emerging markets as a group have no money supply of their own.", learn:"m2" },
       { label:"HY Spread", val: fmtOAS(L.hy_oas_em),  cls:hySig(L.hy_oas_em),  src:"ICE BofA EM"+(L.hy_oas_em_date?" · "+asOf(L.hy_oas_em_date):""), learn:"hy" },
-      { label:"AUD/USD",   val: fmtAud(L.aud_usd),     cls:audSig(L.aud_usd),   src:"Frankfurter · China proxy",                                learn:"fx" },
+      { id:"ind-aud_usd", label:"AUD/USD",   val: fmtAud(L.aud_usd),     cls:audSig(L.aud_usd),   src:"Frankfurter · China proxy",                                learn:"fx" },
     ], "No single benchmark. EM HY OAS + AUD/USD serve as composite risk appetite proxies."));
 
     // ── Mobile carousel nav (dots + prev/next arrows) ────────────────────────
@@ -482,9 +483,10 @@
       'credit':    'HY OAS (US/EU/EM): credit stress & risk appetite.',
       'val':       'CAPE, Gold/S&P, CNH/USD: cross-asset valuation.',
     };
-    function mkCard(label,value,sig,sub,learnRow){
+    function mkCard(label,value,sig,sub,learnRow,id){
       const isNA=(value==="—");
       const card=document.createElement("div");
+      if(id) card.id=id;
       card.className="liq-card"+(sig&&!isNA?" "+sig:"")+(isNA?" na":"");
       const lbl=card.appendChild(mk("div","liq-card-label",label));
       if(learnRow && window._ci) lbl.appendChild(window._ci(LIQ_TIPS[learnRow]||'', 'macro', learnRow));
@@ -510,26 +512,26 @@
       mkCard("Fed Balance Sheet",
         amtT(L.fed_walcl_t), wkSig(L.fed_walcl_wk_pct),
         [fedWkTxt, L.fed_walcl_date?asOf2(L.fed_walcl_date):null].filter(Boolean).join(" · ")||null,
-        "cb"),
+        "cb", "ind-fed_balance_sheet"),
 
       mkCard("ECB Balance Sheet",
         amtT(L.ecb_assets_t, "EUR"), wkSig(L.ecb_assets_wk_pct),
         [ecbWkTxt, L.ecb_assets_date?asOf2(L.ecb_assets_date):null].filter(Boolean).join(" · ")||null,
-        "cb"),
+        "cb", "ind-ecb_balance_sheet"),
 
       mkCard("CB Trend",
         L.global_cb_trend||"—", trendSig(L.global_cb_trend),
-        "Fed + ECB direction combined", "cb"),
+        "Fed + ECB direction combined", "cb", "ind-global_cb_trend"),
 
       mkCard("Reverse Repo (RRP)",
         amtB(L.rrp_b), null,
         L.rrp_date?asOf2(L.rrp_date):null,
-        "cb"),
+        "cb", "ind-reverse_repo"),
 
       mkCard("Treasury Acct (TGA)",
         amtB(L.tga_b), null,
         L.tga_date?asOf2(L.tga_date):null,
-        "cb"),
+        "cb", "ind-treasury_general_acct"),
     ]);
 
     // ── Real Rates & Inflation — FRED ──────────────────────────────────────
@@ -539,13 +541,13 @@
           L.us_tips_10y!=null?window.SAINHE_FMT.pc(L.us_tips_10y,2):"—",
           tipsSig(L.us_tips_10y),
           L.us_tips_date?asOf2(L.us_tips_date):null,
-          "realrates"),
+          "realrates", "ind-us_tips_10y"),
 
         mkCard("10Y Inflation Breakeven",
           L.us_breakeven_10y!=null?window.SAINHE_FMT.pc(L.us_breakeven_10y,2):"—",
           null,
           L.us_breakeven_date?asOf2(L.us_breakeven_date):null,
-          "realrates"),
+          "realrates", "ind-us_breakeven_10y"),
       ]);
     }
 
@@ -555,17 +557,17 @@
         mkCard("Copper Price",
           L.copper_price!=null?{html:fxSpan(L.copper_price,"USD","p4","/lb")}:"—", null,
           "HG=F · front month futures",
-          "realeco"),
+          "realeco", "ind-copper_price"),
 
         mkCard("Copper / Gold Ratio",
           L.copper_gold_ratio!=null?L.copper_gold_ratio.toFixed(4):"—",
           cuAuSig(L.copper_gold_ratio), null,
-          "realeco"),
+          "realeco", "ind-copper_gold_ratio"),
 
         mkCard("JPY / USD",
           L.jpy_usd!=null?(L.jpy_usd.toFixed(2)):"—",
           jpySig(L.jpy_usd), null,
-          "realeco"),
+          "realeco", "ind-jpy_usd"),
       ]);
     }
 
@@ -576,19 +578,19 @@
           L.hy_oas_us!=null?Math.round(L.hy_oas_us)+"bp":"—",
           hySig(L.hy_oas_us),
           L.hy_oas_us_date?asOf2(L.hy_oas_us_date):null,
-          "credit"),
+          "credit", "ind-hy_oas_us"),
 
         mkCard("EU HY OAS",
           L.hy_oas_eu!=null?Math.round(L.hy_oas_eu)+"bp":"—",
           hySig(L.hy_oas_eu),
           L.hy_oas_eu_date?asOf2(L.hy_oas_eu_date):null,
-          "credit"),
+          "credit", "ind-hy_oas_eu"),
 
         mkCard("EM HY OAS",
           L.hy_oas_em!=null?Math.round(L.hy_oas_em)+"bp":"—",
           hySig(L.hy_oas_em),
           L.hy_oas_em_date?asOf2(L.hy_oas_em_date):null,
-          "credit"),
+          "credit", "ind-hy_oas_em"),
       ]);
     }
 
@@ -597,16 +599,16 @@
       mkCard("Shiller CAPE — US",
         L.cape_us!=null?L.cape_us.toFixed(1):"—", capeSig(L.cape_us),
         L.cape_us==null?((L.missing||{}).cape_us||null):L.cape_date?asOf2(L.cape_date):null,
-        "val"),
+        "val", "ind-cape_us"),
 
       mkCard("Gold / S&P 500 Ratio",
         L.gold_stocks!=null?L.gold_stocks.toFixed(3)+" oz/pt":"—", null, null,
-        "val"),
+        "val", "ind-gold_stocks"),
 
       mkCard("Yuan / USD (CNH)",
         L.cnh_usd!=null?L.cnh_usd.toFixed(4):"—",
         (L.cnh_usd&&L.cnh_usd>7.3)?"sig-y":"", null,
-        "val"),
+        "val", "ind-cnh_usd"),
     ]);
 
     // ── Next official dates — given by the institutions themselves (data/calendar.json) ──
@@ -627,8 +629,8 @@
   const divSig = document.getElementById("div-signals");
   if(divSig) divSig.style.display = "flex";
 
-  function addCard(label,value,valueColor,sub1,sub2,sigClass,sigText,tip,row){
-    const mc=grid.appendChild(mk("div","mc"));
+  function addCard(label,value,valueColor,sub1,sub2,sigClass,sigText,tip,row,id){
+    const mc=grid.appendChild(mk("div","mc")); if(id) mc.id=id;
     const sigMap={"law-g":"sig-g","law-r":"sig-r","law-y":"sig-y"};
     if(sigMap[sigClass]) mc.classList.add(sigMap[sigClass]);
     const lbl=mc.appendChild(mk("div","mc-label",label));
@@ -649,7 +651,7 @@
   addCard(I18N.erp_title||"Earnings Yield Gap",erpV!=null?window.SAINHE_FMT.pc(erpV*100,2):"—",erpC,
     (I18N.erp_earnings_yield||"Earnings Yield")+": "+ey+" · P/E "+(erp.sp500_pe!=null?erp.sp500_pe.toFixed(1):"—")+" · 10Y "+fmt(yc.us10y)+"%",
     null, erpSC,erpS,
-    "S&P 500 earnings yield minus the 10-year Treasury (the \u201cFed model\u201d). Not the implied ERP of Stock Analysis.","erp");
+    "S&P 500 earnings yield minus the 10-year Treasury (the \u201cFed model\u201d). Not the implied ERP of Stock Analysis.","erp","ind-erp");
 
   // ── Yield Curve ───────────────────────────────────────────────────────────
   const ycV=yc.valeur;
@@ -662,7 +664,7 @@
   const ycCfg=YC[yc.regime]||{label:"N/A",cls:"",color:"var(--muted)"};
   addCard(I18N.yc_title||"Yield Curve (10Y − 3M)",ycV!=null?window.SAINHE_FMT.pc(ycV,2,true):"—",ycCfg.color,
     "US 10Y: "+fmt(yc.us10y)+"% · US 3M: "+fmt(yc.us3m)+"%",null,
-    ycCfg.cls,ycCfg.label,"NY Fed model: 10Y minus 3M Treasury.","yc");
+    ycCfg.cls,ycCfg.label,"NY Fed model: 10Y minus 3M Treasury.","yc","ind-yield_curve_10y_3m");
 
   // ── VIX ──────────────────────────────────────────────────────────────────
   const vix=M.vix||{};const vixV=vix.valeur;
@@ -671,7 +673,7 @@
   const vixSC=vix.regime==="panic"?"law-r":vix.regime==="fear"?"law-y":vix.regime==="complacency"?"law-y":"law-g";
   addCard(I18N.vix_title||"VIX — Market Fear Index",vixV!=null?fmt(vixV):"—",vixC,
     null,null, vixSC,vixL,
-    "CBOE VIX White Paper: implied 30-day S&P 500 volatility.","vix");
+    "CBOE VIX White Paper: implied 30-day S&P 500 volatility.","vix","ind-vix");
 
   // ── DXY ──────────────────────────────────────────────────────────────────
   const dxy=M.dxy||{};const dxyV=dxy.valeur;
@@ -686,7 +688,7 @@
   addCard(I18N.dxy_title||"DXY — US Dollar Index",dxyV!=null?fmt(dxyV):"—",dxyC,
     (I18N.col_today||"Today")+": "+dxyCh+" · "+(I18N.col_1m||"1 month")+": "+retM+(dxy.chg_pct!=null&&dxy.change_days?" · day compared: "+dxy.change_days:""),
     null, dxySC,dxyS,
-    "ICE US Dollar Index vs basket of 6 major currencies.","dxy");
+    "ICE US Dollar Index vs basket of 6 major currencies.","dxy","ind-dxy");
 
   // ── TIPS Real Rate ────────────────────────────────────────────────────────
   const tipsV=L.us_tips_10y;

@@ -63,7 +63,7 @@
   });
 
   function flash(e){ if(e) setTimeout(() => { e.classList.remove("lrn-flash"); void e.offsetWidth; e.classList.add("lrn-flash"); setTimeout(() => e.classList.remove("lrn-flash"), 3200); }, 650); }   // once the scroll has arrived
-  function deepLink(){
+  function deepLink(e){
     let h = location.hash; try{ h = decodeURIComponent(h); }catch(e){}
     if(h.length < 2) return;
     /* the intro or the welcome bar may reset the scroll right after load: the shared helper retries (_head.html) */
@@ -75,6 +75,7 @@
       show(g, null); g.querySelector(".tp-deck").before(e); return goTo(label(g));
     }
     if(m[1] || m[3] || legal(b)){
+      if(e && !w.querySelector(".lrn-toc-link.active")) w._deck = [new URL(e.oldURL).hash, b, true];   // opened by a link of this page: back closes it, the browser puts the scroll back
       show(w, b);
       const row = m[3] && document.getElementById("lrn-row-" + m[3]);
       goTo(row || panel(b), row); flash(row || panel(b).querySelector(".lrn-panel-rows"));
@@ -84,9 +85,9 @@
   }
   const later = () => setTimeout(deepLink, 950);   // after the page-load intro (hidden at 0.9 s)
   if(document.readyState === "complete") later(); else window.addEventListener("load", later);
-  addEventListener("hashchange", function f(){ if(!guides[0].isConnected) return removeEventListener("hashchange", f);
+  addEventListener("hashchange", function f(e){ if(!guides[0].isConnected) return removeEventListener("hashchange", f);
     const w = guides.find(x => x._deck && x._deck[0] === location.hash && x.querySelector(".lrn-toc-link.active"));
-    if(!w) return deepLink();
-    show(w, null); cardOf(w._deck[1]).querySelector("button").focus({preventScroll: true}); window._sainheGoTo(cardOf(w._deck[1]), {center: true}); });
+    if(!w) return deepLink(e);
+    show(w, null); if(w._deck[2]) return; cardOf(w._deck[1]).querySelector("button").focus({preventScroll: true}); window._sainheGoTo(cardOf(w._deck[1]), {center: true}); });
 })();
 {% endraw %}</script>

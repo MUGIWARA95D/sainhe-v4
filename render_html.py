@@ -570,6 +570,10 @@ def render(currency: str = DEFAULT_CURRENCY):
     info = ai_layer.build(OUTPUT_DIR, ts_render, stock_analysis_live and stock_vmap is not None)
     log.info("AI layer : %s", info)
 
+    # ── The names a reader can look for in the menu, read in the finished pages ──
+    import search_index
+    log.info("Search index : %s", search_index.build(OUTPUT_DIR))
+
     # ── Last, once nothing writes in the pages any more: their scripts become files ──
     import front_files
     log.info("Scripts : %s", front_files.move_scripts(OUTPUT_DIR))

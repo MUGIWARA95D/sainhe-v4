@@ -281,7 +281,7 @@ function hashState(){
 }
 let hashT = 0;
 function saveHash(){ clearTimeout(hashT); hashT = setTimeout(() => { if(/^#lab=|^#$|^$/.test(location.hash) || lab.preset === 'custom' || Object.keys(lab.swap).length){
-  try{ history.replaceState(history.state, '', '#' + hashState()); }catch(e){} } }, 400); }
+  try{ history.replaceState(null, '', '#' + hashState()); }catch(e){} } }, 400); }
 function readHash(){
   let hs = location.hash; try{ hs = decodeURIComponent(hs); }catch(e){}   // browsers may store « | » as %7C
   const m = /^#lab=([^|]*)\|([^|]*)\|?(.*)$/.exec(hs); if(!m) return false;
@@ -293,7 +293,7 @@ function readHash(){
 }
 $('#sa-lab-share').addEventListener('click', e => {
   if(!LAB) return; const btn = e.currentTarget, url = location.origin + location.pathname + '#' + hashState();
-  try{ history.replaceState(history.state, '', '#' + hashState()); }catch(err){}
+  try{ history.replaceState(null, '', '#' + hashState()); }catch(err){}
   const done = t => { btn.textContent = t; setTimeout(() => { btn.textContent = 'Copy link'; }, 1800); };
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done('Link copied'), () => done('Link in address bar'));
   else done('Link in address bar');

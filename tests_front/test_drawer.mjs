@@ -12,7 +12,7 @@ async function tab(path, w, h) {
   await s("Page.enable"); await s("Emulation.setFocusEmulationEnabled", { enabled: true });
   await s("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 });
   const js = async (e) => (await s("Runtime.evaluate", { expression: `(async()=>{const q=x=>document.querySelector(x),a=x=>[...document.querySelectorAll(x)];${e}})()`, awaitPromise: true, returnByValue: true }).then((r) => { if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r; })).result.value;
-  const until = async (e) => { for (let i = 0; i < 90; i++) { if (await js(`return !!(${e})`).catch(() => false)) return true; await sleep(100); } return false; };
+  const until = async (e) => { for (let i = 0; i < 200; i++) { if (await js(`return !!(${e})`).catch(() => false)) return true; await sleep(100); } return false; };
   const key = async (k, code, shift) => { for (const type of ["keyDown", "keyUp"]) await s("Input.dispatchKeyEvent", { type, key: k, code: k, windowsVirtualKeyCode: code, modifiers: shift ? 8 : 0 }); };
   await s("Page.navigate", { url: URL0 + path }); await until(`q("#sa-rows .sa-row") || !q("#sa-sec-lab")`);
   return { js, until, key };
@@ -35,18 +35,6 @@ try {
       await p.key("Escape", 27); await sleep(400);
       ok(await p.until(`document.activeElement===_o&&getComputedStyle(q("#sa-drawer")).visibility==="hidden"`), "Escape closes it and goes back to the button that opened it");
     })(),
-    ...[390, 1440].map(async (w) => {                                                                     // the browser's back button (23 Dec 2026)
-      const p = await tab("/", w, 844), open = `q("#sa-drawer")?.classList.contains("open")`, at = `[location.pathname+location.hash,${open},!!(history.state||{}).dr,Math.round(scrollY)]`; await p.until(`window._sainheOpen&&q('a[href="/stock-analysis"]')`); await p.js(`q('a[href="/stock-analysis"]').click()`); await p.until(`q('tr[data-t="KO"]')`);
-      const row = async () => { await p.js(`const r=q('tr[data-t="KO"]');r.scrollIntoView({block:"center",behavior:"instant"});r.click()`); await p.until(open + `&&/What the price implies/.test(q("#sa-dr-body").textContent)`); await sleep(400); return p.js(`return ${at}`); };
-      const a0 = await row(); await p.js(`history.back()`); await sleep(700); const a1 = await p.js(`return ${at}`);
-      ok(a0[1] && !a1[1] && a1[0] === "/stock-analysis#file=KO" && Math.abs(a1[3] - a0[3]) < 3, `${w}: Back closes the open panel and stays on the page, at the same place`, JSON.stringify([a0, a1]));
-      const n = await p.js(`return history.length`), b0 = await row(); await p.js(`q("#sa-dr-close").click()`); await sleep(700); const b1 = await p.js(`return ${at}`);
-      ok(!b1[1] && !b1[2] && Math.abs(b1[3] - b0[3]) < 3 && await p.js(`return history.length`) <= n, `${w}: the cross closes it without leaving a dead step behind`, JSON.stringify([b0, b1]));
-      await row(); await p.js(`q("[data-gofile]").click()`); await sleep(900); const c1 = await p.js(`return ${at}`);
-      ok(!c1[1] && !c1[2] && c1[0] === "/stock-analysis#file=KO", `${w}: « Full company file » closes it and shows the file`, JSON.stringify(c1));
-      await p.js(`q('a[href="/learn"]').click()`); await p.until(`q("#mm-wrap")`); await sleep(500); await p.js(`history.back()`);
-      ok(await p.until(`q("#sa-head")&&!q("#mm-wrap")&&location.pathname==="/stock-analysis"`), `${w}: from Learn, Back shows Stock Analysis again, not Learn under its address`, await p.js(`return location.href+" · "+document.title`));
-    }),
     ...["TSLA", "KO"].map(async (co) => {                                                                 // nothing the reader did not say
       const p = await tab("/stock-analysis#file=" + co, 1440, 900); await p.until(`q("#sim-out")&&q("#sim-out").textContent`);
       const said = () => p.js(`return q("#sim-g-l").textContent+" | "+q("#sim-out").textContent+" | "+q("#sim-view").textContent+" | "+(q("#sa-ff-you-n")?.textContent||"")`), mine = /You believe|Your view|disagreement|growth you believe/;

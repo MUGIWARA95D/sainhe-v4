@@ -744,6 +744,7 @@ code,pre,kbd{font-variant-numeric:slashed-zero}
     function stop(){ gen++; clearInterval(iv); delete root.dataset.navScroll; }
     window.addEventListener('wheel', stop, {passive: true});          /* the reader takes over: cancel */
     window.addEventListener('touchstart', stop, {passive: true});
+    window.addEventListener('popstate', stop);                        /* Back: a correction still due must not pull the page to the place just left */
     window.addEventListener('keydown', function(e){ if(/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key)) stop(); });
     function offset(el, center){
       if(center) return window.innerHeight / 2 - 40;

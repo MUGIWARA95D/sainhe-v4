@@ -164,11 +164,7 @@ function factHTML(fc){
     (/^https:\/\//.test(url) ? '<br><a href="' + esc(url) + '" target="_blank" rel="noopener">Open the filing ↗</a>' : '') + '</div>';
 }
 let drawerOpener = null, drawerState = null;
-/* the open panel is one step of the history: the browser's Back closes it instead of leaving the page (full screen on a phone) */
-const drawerStep = () => !!(history.state || {}).dr;
-onWin('popstate', () => { if(!drawerStep()) shutDrawer(); });
 function openDrawer(kicker, title, html, opener){
-  if(!drawerStep()) try{ history.pushState(Object.assign({}, history.state, {dr: 1}), ''); }catch(e){}
   drawerOpener = opener || document.activeElement;
   $('#sa-dr-kicker').textContent = kicker; $('#sa-dr-title').textContent = title; $('#sa-dr-body').innerHTML = html;
   $('#sa-drawer').classList.add('open'); $('#sa-drawer-scrim').classList.add('open');
@@ -178,14 +174,7 @@ function openDrawer(kicker, title, html, opener){
   $('#sa-drawer').setAttribute('aria-hidden', 'false'); $('#sa-dr-body').scrollTop = 0;
   $('#sa-dr-close').focus();
 }
-/* closed by the reader: the step goes with it; closed to show something else on the page (stay): the step is kept, as an ordinary one */
-function closeDrawer(stay){
-  if(!$('#sa-drawer').classList.contains('open')) return;
-  shutDrawer();
-  if(!drawerStep()) return;
-  if(stay === true) history.replaceState(Object.assign({}, history.state, {dr: 0}), ''); else history.back();
-}
-function shutDrawer(){
+function closeDrawer(){
   if(!$('#sa-drawer').classList.contains('open')) return;
   drawerState = null; document.documentElement.classList.remove('sa-sheet-open');
   $('#sa-drawer').classList.remove('open'); $('#sa-drawer-scrim').classList.remove('open');
@@ -449,11 +438,16 @@ onDoc('click', e => {   // ✕ of the side-by-side table in the company file (it
   toggleCompare(b.dataset.uncmp, false);   // keyboard focus stays in the table, or goes back to « Compare »
   const n = $('#sa-fcmp [data-uncmp]') || $('#sa-rival-go') || $('#sa-pick-cmp'); if(n) n.focus();
 });
-onWin('hashchange', () => {   // a #compare= link typed or followed in a tab already on this page
+let bare = null;   // the file that was open when a search of the menu opened another one, if the address named none
+onWin('hashchange', e => {   // a #compare= link typed or followed in a tab already on this page
   if(/^#compare=/.test(location.hash)){ if(compareFromLink()) holdInView($('#sa-fcmp-card'), 3000); return; }
-  const m = /^(?:#file=([^&]+).*)?$/.exec(location.hash); if(!m || !st.compare.length) return;   // Back: the comparison closes, the company stays
-  setCompare([], false);
-  let t = m[1]; try{ t = decodeURIComponent(t); }catch(e){} if(ROW[t] && t !== selected) openFile(t, false, true);
+  const m = /^(?:#file=([^&]+).*)?$/.exec(location.hash), cmp = st.compare.length; if(!m) return;
+  let t = m[1] || (cmp ? '' : bare); try{ t = decodeURIComponent(t); }catch(x){}
+  if(!m[1]) bare = null; else if(!cmp && !/^#file=/.test(new URL(e.oldURL).hash)) bare = selected;
+  if(cmp) setCompare([], false);   // Back: the comparison closes, the company stays
+  if(ROW[t] && t !== selected) openFile(t, false, true);
+  if(!e.isTrusted) return holdInView($('#sa-sec-file'), 6000);   // chosen in the search of the menu (static/search.js); on Back the browser puts the scroll back itself
+  if(!cmp) return;
   const g = $('#sa-rival-go'); if(g && document.activeElement === document.body) g.focus({preventScroll: true});
 });
 onDoc('click', e => {   // link to the comparison
@@ -467,7 +461,7 @@ onDoc('click', e => {   // shareable link to the open company file (it already w
   const b = e.target.closest && e.target.closest('[data-sharefile]'); if(!b) return;
   const url = location.origin + location.pathname + '#file=' + encodeURIComponent(b.dataset.sharefile);
   const done = t => { b.textContent = t; setTimeout(() => { b.textContent = 'Copy link'; }, 1800); };
-  try{ history.replaceState(history.state, '', '#file=' + encodeURIComponent(b.dataset.sharefile)); }catch(err){}
+  try{ history.replaceState(null, '', '#file=' + encodeURIComponent(b.dataset.sharefile)); }catch(err){}
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done('Link copied'), () => done('Link in address bar'));
   else done('Link in address bar');
 });
@@ -599,7 +593,7 @@ function initSim(rep, cur){
     if(e.target.closest('#sim-reset')){ sim.w = S.wacc; wR.value = (S.wacc * 100).toFixed(1); sim.g = curImplied(); sim.own = false; updateSim(true); return; }
     const cp = e.target.closest('#sim-copy'); if(!cp) return;
     const hs = '#file=' + encodeURIComponent(selected) + '&view=' + viewString(), url = location.origin + location.pathname + hs;
-    try{ history.replaceState(history.state, '', hs); }catch(err){}
+    try{ history.replaceState(null, '', hs); }catch(err){}
     const done = t => { cp.textContent = t; setTimeout(() => { cp.textContent = 'Copy link'; }, 1800); };
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done('Link copied'), () => done('Link in address bar'));
     else done('Link in address bar');

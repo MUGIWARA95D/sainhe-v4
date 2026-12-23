@@ -168,17 +168,23 @@
 
   /* ── Menu panel: a page (0-3) and, if given, one of its sections ── */
   function goTo(id) {
-    var el = document.getElementById(id);
-    if (el) window._sainheGoTo(el, { id: id, tries: 3 });
+    var el = document.getElementById(id), box = /^ind-/.test(id);{# a figure of the Dashboard, chosen in the menu's search #}
+    if (box && !el) { el = document.getElementById('nav-macro'); box = false; }{# not drawn today: its section #}
+    if (!el) return;
+    if (box) { {# its row may slide sideways (phone); then it is pointed at, as on Learn #}
+      el.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
+      setTimeout(function() { el.classList.add('lrn-flash'); setTimeout(function() { el.classList.remove('lrn-flash'); }, 3200); }, 650);
+    }
+    window._sainheGoTo(el, { id: id, center: box, tries: 3 });
   }
-  window._sainheOpen = function(index, id) {
-    if (index !== currentPage) { navigate(index, true, id); return; }
+  window._sainheOpen = function(index, id, keep) { {# keep: the back button returns from here, whatever the cap below (search) #}
+    if (index !== currentPage) { navigate(index, true, id, keep); return; }
     history.replaceState(history.state, '', location.pathname + location.search + (id ? '#' + id : ''));
     if (id) goTo(id); else window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   /* ── Navigate ───────────────────────────────────────── */
-  function navigate(targetIndex, pushState, anchor) {
+  function navigate(targetIndex, pushState, anchor, keep) {
     if (navigating) return;
     if (targetIndex < 0 || targetIndex >= PAGES.length) return; /* elastic stop */
     if (targetIndex === currentPage) return;
@@ -218,7 +224,7 @@
         if (pushState) {
           /* Keep at most MAX_PUSH entries in the back-stack: stack the first
              few URL changes, then overwrite so memory never grows unbounded. */
-          if (pushCount < MAX_PUSH) {
+          if (keep || pushCount < MAX_PUSH) {
             history.pushState({ page: targetIndex }, meta.title || '', url);
             pushCount++;
           } else {
