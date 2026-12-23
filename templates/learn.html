@@ -366,7 +366,6 @@
           <div id="mm-tip"></div>
         </div>
 
-        <script src="/d3.v7.min.js"></script>
         <script>
 (function(){
 "use strict";
@@ -427,6 +426,25 @@ function nodeR(d) {
   return MM_COARSE ? 8.5 : 5.75;   /* a finger needs no larger dot: the nearest one answers */
 }
 function truncLabel(s, n) { return s.length > n ? s.slice(0,n)+'\u2026' : s; }
+
+// ── The drawing library, 280 KB, comes when the map comes near the screen; its height is already kept, nothing moves (23 Dec 2026) ──
+var asked = false;
+function bring(){
+  if(asked) return;
+  asked = true;
+  var s = document.createElement('script');
+  s.src = '/d3.v7.min.js';
+  s.onload = draw;
+  s.onerror = function(){ var p = document.createElement('p'); p.className = 'mm-list-intro'; p.textContent = 'The drawing did not load. The list below holds the same ideas.'; wrap.insertBefore(p, svgEl); svgEl.style.display = 'none'; };
+  document.head.appendChild(s);
+}
+if('IntersectionObserver' in window){
+  var near = new IntersectionObserver(function(seen){ if(seen.some(function(e){ return e.isIntersecting; })){ near.disconnect(); bring(); } }, {rootMargin: '1500px 0px'});
+  near.observe(wrap);
+} else bring();
+
+function draw(){
+W = wrap.clientWidth || W;
 
 // ── SVG + zoom ───────────────────────────────────────────────
 var svg = d3.select('#mm-svg').attr('width','100%').attr('height',H);
@@ -737,6 +755,7 @@ window.addEventListener('resize', function() {
   W = wrap.clientWidth;
   sim.force('center', d3.forceCenter(W/2, H/2)).alpha(0.1).restart();
 });
+}
 
 })();
         </script>

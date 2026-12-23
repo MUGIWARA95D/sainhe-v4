@@ -78,19 +78,20 @@ def measure(rows, cur, rates):
     start = (last - timedelta(days=round(YEARS * 365.25))).isoformat(); w = [a for d, a in zip(days, adj) if d >= start]
     r = [b / a - 1 for a, b in zip(w, w[1:]) if a]
     if len(r) < LAB_MIN: out["lab_reason"] = f"{len(r)} daily returns, {LAB_MIN} needed"; return out
-    td = 365 if sum(date.fromisoformat(d).weekday() > 4 for d in days[-28:]) > 4 else TD      # a market open every day (crypto) has 365 sessions a year
+    ends = [date.fromisoformat(d).weekday() for d in days[-28:]]
+    td = 365 if min(ends.count(5), ends.count(6)) > 1 else TD      # open on Saturdays AND Sundays (crypto): 365 sessions a year. Riyadh, Doha or Cairo open on Sundays only
     m = sum(r) / len(r); sd = math.sqrt(sum((x - m) ** 2 for x in r) / len(r)); top = eq = 1.0; worst = 0.0
     for x in r: eq *= 1 + x; top = max(top, eq); worst = min(worst, eq / top - 1)
     k, label = RATE.get(cur, (None, None)); rf = rates.get(k) if k else None
     out["lab"] = {"days": len(r), "from": next(d for d in days if d >= start), "sessions_a_year": td, "volatility": sd * math.sqrt(td), "worst_fall": worst,
                   "sharpe": (m * td - rf / 100) / (sd * math.sqrt(td)) if rf is not None and sd > 0 else None,
-                  "sharpe_rate": label if rf is not None else None, "sharpe_reason": None if rf is not None and sd > 0 else "the price never moved" if sd == 0 else f"no short rate followed for {cur}" if not k else "the short rate did not answer"}
+                  "sharpe_rate": f"{label} at {rf:.2f}%" if rf is not None else None, "sharpe_reason": None if rf is not None and sd > 0 else "the price never moved" if sd == 0 else f"no short rate followed for {cur}" if not k else "the short rate did not answer"}
     return out
 
 
 def lines(f):
     """What the profile page writes, already worded: label and text."""
-    p = f["close"]; L = [{"label": f"Close of {f['as_of']}", "text": f"{f['currency'] or ''} {p:,.2f}".strip() if p >= 1 else f"{f['currency'] or ''} {p:.4g}".strip()}]
+    p = f["close"]; L = [{"label": f"Close of {f['as_of']}, Yahoo Finance", "text": f"{f['currency'] or ''} {p:,.2f}".strip() if p >= 1 else f"{f['currency'] or ''} {p:.4g}".strip()}]
     L += [{"label": n, "text": f"{signed(v['value'])}, from the close of {v['from']}"} for n, v in f["returns"].items()]
     lab = f["lab"]
     if not lab: return L + [{"label": "Volatility and Sharpe", "text": f"N/D: {f['lab_reason']}"}]

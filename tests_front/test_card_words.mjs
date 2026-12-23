@@ -58,6 +58,8 @@ for (const [name, w, h] of [["desktop", 1440, 900], ["phone", 390, 844], ["small
   await go("/stock-analysis");
   const cut = await js(`await until(()=>q(".dk-card"));await z(1500);return [...document.querySelectorAll(".dk-card .dk-f")].filter(f=>f.scrollHeight>f.clientHeight+1).map(f=>f.querySelector("h3").textContent)`);
   ok(!cut.length, "no company card is cut at the bottom", cut.join(", "));
+  const hid = await js(`return [...document.querySelectorAll(".dk-card")].map(c=>[c.dataset.id,c.querySelector(".dk-b dl")]).filter(([,d])=>d&&d.scrollHeight>d.clientHeight+1).map(([i,d])=>i+" "+(d.scrollHeight-d.clientHeight)+" px")`);
+  ok(!hid.length, "the back of every card shows its last line without scrolling", hid.join(", "));
   const rows = await js(`await until(()=>q("#sa-tbl .sa-cmp"));for(const c of [...document.querySelectorAll("#sa-tbl .sa-cmp")].slice(0,2)){c.click();await z(200)}const t=await until(()=>q(".sa-cmp-tbl"));return t&&[...t.querySelectorAll("tbody th")].map(x=>x.innerText)`);
   const seen = await js(`const t=q(".sa-cmp-tbl"),r=t.closest(".sa-tbl-wrap").getBoundingClientRect(),c=t.querySelector("tbody tr").lastElementChild.getBoundingClientRect();return Math.round(Math.min(r.right,innerWidth)-c.left)`);
   ok(seen >= 80, `the second company is on screen beside the first (${seen} px of it)`);

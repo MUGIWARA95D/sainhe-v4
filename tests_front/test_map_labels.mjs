@@ -28,8 +28,12 @@ async function look(name, w, h, theme, every) {
   /* the middle of the dots with these names (d3 keeps each node on its circle) */
   const dots = (test) => js(`return a("#mm-svg circle").filter(c=>{const d=c.__data__;return ${test}}).map(c=>{const b=c.getBoundingClientRect();return[c.__data__.label,b.x+b.width/2,b.y+b.height/2]})`);
   try {
-    await s("Page.navigate", { url: BASE + "/learn" }); for (let i = 0; i < 100 && !(await js(`return document.readyState==="complete"&&a("#mm-svg circle").length>100`).catch(() => false)); i++) await sleep(100);
-    await js(`document.documentElement.style.scrollBehavior="auto";q("#mm-svg").scrollIntoView({block:"center",behavior:"instant"})`); await sleep(3500);
+    await s("Page.navigate", { url: BASE + "/learn" }); for (let i = 0; i < 100 && !(await js(`return document.readyState==="complete"&&!!q("#mm-list")`).catch(() => false)); i++) await sleep(100);
+    /* 280 KB of drawing library are not asked for by a reader who stays at the top (23 Dec 2026) */
+    const before = await js(`return [!!window.d3,document.documentElement.scrollHeight]`); ok(`${name}: at the top of the page the drawing library is not loaded`, !before[0], before);
+    await js(`document.documentElement.style.scrollBehavior="auto";q("#mm-svg").scrollIntoView({block:"center",behavior:"instant"})`);
+    for (let i = 0; i < 100 && !(await js(`return a("#mm-svg circle").length>100`)); i++) await sleep(100); await sleep(3500);
+    const after = await js(`return document.documentElement.scrollHeight`); ok(`${name}: the map arrives without moving the page`, Math.abs(after - before[1]) <= 1, [before[1], after]);
     const all = await names();
     ok(`${name}: the whole map: ${all.names.length} names, each at 11 px or more, none over another, none cut`, clean(all), why(all));
     ok(`${name}: the root and the four fields are named`, ["Finance", ...FIELDS].every((x) => all.names.includes(x)), all.names);
@@ -56,7 +60,16 @@ async function look(name, w, h, theme, every) {
     ok(`${name}: no script error`, !errs.length, errs);
   } finally { await C.send("Target.disposeBrowserContext", { browserContextId }); }
 }
+/* the library does not answer: the page says so and the list keeps the 165 ideas */
+async function silent() {
+  const { targetId } = await C.send("Target.createTarget", { url: "about:blank" }), { sessionId: S } = await C.send("Target.attachToTarget", { targetId, flatten: true }), s = (m, p) => C.send(m, p, S);
+  const js = async (e) => (await s("Runtime.evaluate", { expression: `(()=>{${e}})()`, returnByValue: true })).result.value;
+  await s("Network.enable"); await s("Network.setBlockedURLs", { urls: ["*d3.v7*"] }); await s("Page.navigate", { url: BASE + "/learn" }); for (let i = 0; i < 100 && !(await js(`return document.readyState==="complete"&&!!document.querySelector("#mm-list")`).catch(() => false)); i++) await sleep(100);
+  await js(`document.getElementById("mm-wrap").scrollIntoView({behavior:"instant"})`); await sleep(1500);
+  const r = await js(`return [/drawing did not load/.test(document.getElementById("mm-wrap").innerText),document.querySelectorAll("#mm-list summary,#mm-list b").length]`);
+  ok("the library does not answer: the page says so and the list keeps the ideas", r[0] && r[1] >= 164, r);
+}
 try {
-  await Promise.all([look("phone light", 390, 844, "light", true), look("phone dark", 390, 844, "dark"), look("small phone", 360, 740, "light"), look("tablet", 820, 1180, "light"), look("desktop", 1440, 900, "light"), look("desktop dark", 1440, 900, "dark")]);
+  await Promise.all([silent(), look("phone light", 390, 844, "light", true), look("phone dark", 390, 844, "dark"), look("small phone", 360, 740, "light"), look("tablet", 820, 1180, "light"), look("desktop", 1440, 900, "light"), look("desktop dark", 1440, 900, "dark")]);
 } finally { await C.close(); }
 console.log(bad ? `map labels: ${bad} failed` : "map labels: all passed"); process.exit(bad ? 1 : 0);

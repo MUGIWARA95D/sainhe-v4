@@ -58,10 +58,13 @@ ok((await call("POST", "/api/me/tickers", { t: A, body: { ticker: "KO" }, header
 
 // limits
 { ok((await call("POST", "/api/me/tickers", { t: A, body: { ticker: "PEP" } })).s === 429, "a sixth addition in a day is refused");
+  env.ACCOUNTS_DB.raw.prepare("INSERT INTO tickers (ticker, asked_at) VALUES ('QUEUED', '')").run();                            // already in the queue: only the last of the three statements guards it
+  ok((await call("POST", "/api/me/tickers", { t: A, body: { ticker: "QUEUED" } })).s === 429, "a sixth addition is refused for a ticker already in the queue too");
   const out = await call("DELETE", "/api/me/tickers/BTC-USD", { t: A }); ok(out.b.tickers.length === 4 && (await call("POST", "/api/me/tickers", { t: A, body: { ticker: "PEP" } })).s === 429, "removing one does not give the addition back");
   const many = await Promise.all([..."ABCDEFGHIJ"].map((x) => call("POST", "/api/me/tickers", { t: B, body: { ticker: "T" + x } }))); ok(many.filter((r) => r.s === 201).length === LIMITS.adds_per_day, "ten requests at once: five pass", many.map((r) => r.s));
   const D2 = NOW + 864e5, t2 = await token("bob", { exp: D2 / 1000 + 600 }); for (const x of "KLMNO") await call("POST", "/api/me/tickers", { t: t2, now: D2, body: { ticker: "T" + x } });
   const D3 = D2 + 864e5, t3 = await token("bob", { exp: D3 / 1000 + 600 }), r = await call("POST", "/api/me/tickers", { t: t3, now: D3, body: { ticker: "TZ" } }); ok(r.s === 409 && r.b.error === "limit_user", "an eleventh ticker is refused, with the reason", r.b);
+  const q = await call("POST", "/api/me/tickers", { t: t3, now: D3, body: { ticker: "QUEUED" } }); ok(q.s === 409 && q.b.error === "limit_user", "an eleventh one already in the queue is refused too", q.b);
   ok(!rows("SELECT * FROM tickers WHERE ticker = 'TZ'").length && !rows("SELECT * FROM tickers WHERE ticker = 'PEP'").length, "a refused ticker leaves nothing in the queue");
   const free = LIMITS.tickers_in_all - rows("SELECT COUNT(*) n FROM tickers")[0].n; for (let i = 0; i < free; i++) env.ACCOUNTS_DB.raw.prepare("INSERT INTO tickers (ticker, asked_at) VALUES (?, '')").run("Z" + i);
   const D = await token("dora"); await call("POST", "/api/me", { t: D, body: { accept: NOTICE } }); const f = await call("POST", "/api/me/tickers", { t: D, body: { ticker: "NEW" } }); ok(f.s === 409 && f.b.error === "limit_all", `the ${LIMITS.tickers_in_all + 1}st ticker of the site is refused`, f.b);
