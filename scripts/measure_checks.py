@@ -45,7 +45,7 @@ ADVICE = re.compile(r"\b(?:buy|sell) (?:fear|greed|low|high|the dip|now)\b|\bthe
                     r"|\b(?:bullish|bearish|headwinds?|tailwinds?|supportive|hostile|(?:un)?favou?rable|actionable|structurally (?:under|over)priced|(?:under|over)priced credit risk|high-conviction|swimming against)\b|(?<!-)\bfriendly\b"
                     r"|\b(?:your candidates?|candidate sectors?|new opportunity|(?:buying|entry|investment) opportunit\w+|(?:short-term|good|better|perfect|attractive) entry|before acting"
                     r"|reduce (?:your )?risk exposure|strongest areas|rush into|room (?:still )?to run|remove it from your list|act accordingly|wait during|beats timing the market"
-                    r"|should never be held|equity exposure appropriate)\b"
+                    r"|should never be held|equity exposure appropriate|deserves? (?:special |your |close )?(?:attention|scrutiny)|requires? attention|worth (?:investigating|watching)|treat (?:it |them )?as)\b"
                     r"|\b(?:stocks?|shares|equities|ERP) (?:is |are |were )?(?:attractive|cheap|expensive)\b|\b(?:attractive|cheap|expensive) (?:stocks?|shares|equities|ERP|range|or (?:attractive|cheap|expensive|stretched))\b"
                     r"|\bhistorically (?:cheap|expensive|attractive)\b|\bcheaper or more expensive\b", re.I)
 HEADLINE = re.compile(r'"(?:titre|resume)":\s*"(?:[^"\\]|\\.)*"')       # titles and summaries of the news: the words of the press, not of SAINHE

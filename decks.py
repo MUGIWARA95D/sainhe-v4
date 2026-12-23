@@ -62,7 +62,7 @@ def macro_card(x: dict, label: str, what: str) -> dict:
     v, show = _num(x["value"]), x["display"]
     if show != "N/D":
         show = (show.capitalize() if isinstance(x["value"], str) else show).replace(" pts", " pt").replace(" per USD", "")
-    return {"l": label, "w": what, "v": show, "s": x["source"], "d": x.get("observation_date") or "read " + x["as_of"][:10],
+    return {"l": label, "w": what, "v": show, "s": x["source"], **({"y": x["note"]} if show == "N/D" and x.get("note") else {}), "d": x.get("observation_date") or "read " + x["as_of"][:10],
             "n": None if v is None else round(v * f, 4),
             "t": [[a.replace("_", " "), round(b * f, 4)] for a, b in (x.get("thresholds") or {}).items()]}
 
