@@ -104,7 +104,7 @@
           sc = "smb-neut";
         }
         const st = staleInfo(x.ts_update);
-        h += `<tr>
+        h += `<tr id="${window.SAINHE_FMT.rowId("indices", x.nom)}">
           <td>
             <strong style="color:var(--h)" translate="no">${esc(x.nom)}</strong><br>
             <span style="font-size:10px;color:var(--muted)" translate="no">${esc(x.ticker)}</span><br>

@@ -719,6 +719,8 @@ code,pre,kbd{font-variant-numeric:slashed-zero}
     pc: function(x, d, plus){ return this.zero(x, d) ? (0).toFixed(d)+"%" : (plus && x>0?"+":"")+x.toFixed(d)+"%"; },
     /* Signed percent: 0.0123 → "+1.23%" */
     fmtPct: function(n, d){ return n!=null ? this.pc(n*100, d==null?2:d, true) : "—"; },
+    /* the id of a row of a table, where the menu's search leads (search_index.py writes the same) */
+    rowId: function(box, name){ return "row-"+box+"-"+String(name).toLowerCase().replace(/[^a-z0-9]+/g,"-"); },
     /* DOM element factory */
     mk: function(tag,cls,txt){ const el=document.createElement(tag); if(cls)el.className=cls; if(txt!=null)el.textContent=txt; return el; },
     /* Data freshness chip: ts → {cls, label} */

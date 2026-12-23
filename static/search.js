@@ -61,7 +61,7 @@
     history.replaceState({ ...history.state, page: x.p, y: scrollY }, "");
     history.pushState({ page: x.p }, "", url);
     const e = x.id && $(x.id);
-    if (!x.id || (e && e.getClientRects().length)) window._sainheOpen(x.p, x.id);
+    if (!x.id || /^(ind|row)-/.test(x.id) || (e && e.getClientRects().length)) window._sainheOpen(x.p, x.id);
     else dispatchEvent(new HashChangeEvent("hashchange", { oldURL: from, newURL: location.href }));
   }
 

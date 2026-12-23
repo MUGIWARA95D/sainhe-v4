@@ -1,5 +1,5 @@
 /* The menu on the right, used as a reader would: real clicks and keys, on a desktop and on a phone.
- *   node tests_front/test_menu.mjs [url]          No dependency: Node 22+ and Chrome. CASE=back: the cases of that name alone. */
+ *   node tests_front/test_menu.mjs [url]          No dependency: Node 22+ and Chrome. CASE=back: the cases of that name alone; NOT=back: the others. */
 import { openChrome } from "./content_contract.mjs";
 
 const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -23,12 +23,12 @@ async function run(name, w, h) {
       for (const type of ["mousePressed", "mouseReleased"]) await s("Input.dispatchMouseEvent", { type, x: p.x, y: p.y, button: "left", clickCount: 1 }); await sleep(450); };
     const key = async (k, mod = 0) => { for (const type of ["keyDown", "keyUp"]) await s("Input.dispatchKeyEvent", { type, key: k, code: k, modifiers: mod, windowsVirtualKeyCode: { Escape: 27, Tab: 9, Enter: 13, ArrowLeft: 37, ArrowRight: 39 }[k], text: k === "Enter" ? "\r" : undefined }); await sleep(250); };
     const ok = (t, c, info = "") => { if (!c) bad++; out.push(`${c ? "✓" : "✗"} ${t}${c ? "" : "  → " + JSON.stringify(info)}`); };
-    const tryIt = async (t, f) => { if (process.env.CASE && !t.startsWith(process.env.CASE)) return; try { await f(); } catch (e) { ok(t, false, e.message); } };
+    const tryIt = async (t, f) => { if ((process.env.CASE && !t.startsWith(process.env.CASE)) || (process.env.NOT && t.startsWith(process.env.NOT))) return; try { await f(); } catch (e) { ok(t, false, e.message); } };
     const isOpen = `document.documentElement.classList.contains("nav-open")`;
 
     for (const [path, n] of Object.entries(PAGES)) await tryIt("header " + path, async () => {
       await open(path);
-      const r = await js(`const hd=q("#hdr"),b=q("#mb").getBoundingClientRect(),H=hd.getBoundingClientRect();return{links:a("#hdr a,#msec a").filter(vis).map(e=>e.textContent),right:H.right-b.right,bars:a("#mb i").length,small:a("#hdr button").filter(vis).filter(e=>{const x=e.getBoundingClientRect();return Math.min(x.width,x.height)<44}).map(e=>e.id),over:document.documentElement.scrollWidth-innerWidth,ex:q("#mb").getAttribute("aria-expanded"),lab:q("#mb").getAttribute("aria-label")}`);
+      const r = await js(`const hd=q("#hdr"),b=q("#mb").getBoundingClientRect(),H=hd.getBoundingClientRect();return{links:a("#hdr a:not(.logo),#msec a").filter(vis).map(e=>e.textContent),right:H.right-b.right,bars:a("#mb i").length,small:a("#hdr button").filter(vis).filter(e=>{const x=e.getBoundingClientRect();return Math.min(x.width,x.height)<44}).map(e=>e.id),over:document.documentElement.scrollWidth-innerWidth,ex:q("#mb").getAttribute("aria-expanded"),lab:q("#mb").getAttribute("aria-label")}`);
       ok(`${path}: no section link in the header, three bars at its right end, targets of 44 px`, !r.links.length && r.right < 24 && r.bars === 3 && !r.small.length && r.over <= 0 && r.ex === "false" && r.lab === "Menu", r);
       const cat = await js(`return a("#nav-panel .np-cat").map(c=>c.querySelector("a").getAttribute("href")+":"+c.querySelectorAll("li a").length).join()`);
       ok(`${path}: the panel lists the four pages with their sections`, cat === "/:6,/stock-analysis:7,/learn:5,/contact:5", cat);
@@ -75,8 +75,15 @@ async function run(name, w, h) {
       ok("four pages chosen one after the other: each Back shows the one before", seen.join() === "/,/contact,/learn,/", seen);
       await click("#mb"); await click('#nav-panel .np-cat h2 a[href="/contact"]'); await at("/contact"); await sleep(900); const n = await js("return history.length");
       for (const [k, p] of [["ArrowLeft", "/learn"], ["ArrowLeft", "/stock-analysis"], ["ArrowLeft", "/"], ["ArrowRight", "/stock-analysis"], ["ArrowRight", "/learn"]]) { await js("document.activeElement.blur()"); await key(k); await at(p); await sleep(900); }
-      const m = await js("return history.length"), end = await js("return location.pathname"); for (let i = 0; i < 3; i++) { await js("history.back()"); await sleep(1100); }
-      ok("five pages turned with the arrows: three steps at most, and the page chosen before them is still there", end === "/learn" && m === n + 3 && await js(`return location.pathname==="/contact"`), [n, m, end, await js("return location.href")]); });
+      const m = await js("return history.length"), turned = []; for (const p of ["/stock-analysis", "/", "/stock-analysis", "/learn", "/contact"]) { await js("history.back()"); await at(p); await sleep(900); turned.push(await js("return location.pathname")); }
+      ok("five pages turned with the arrows: each Back shows the one before, down to the page chosen first", m === n + 5 && turned.join() === "/stock-analysis,/,/stock-analysis,/learn,/contact", [n, m, turned]); });
+    await tryIt("back, fingers and arrows", async () => { const at = (p) => until(`location.pathname==="${p}"&&+document.documentElement.dataset.pageIndex===${Object.keys(PAGES).indexOf(p)}&&q("#main").style.opacity==="1"`);
+      const turn = async (d, p) => { if (w > 800) { await js("document.activeElement.blur()"); await key(d > 0 ? "ArrowRight" : "ArrowLeft"); } else await js(`const x0=${d > 0 ? 300 : 80},o=x=>[new Touch({identifier:1,target:document.body,clientX:x,clientY:300})];document.body.dispatchEvent(new TouchEvent("touchstart",{bubbles:true,touches:o(x0)}));document.body.dispatchEvent(new TouchEvent("touchend",{bubbles:true,changedTouches:o(x0-(${d})*200)}))`); const r = await at(p); await sleep(300); return r; };
+      const back = async (p) => { await js("history.back()"); const r = await at(p); await sleep(300); return r; };
+      await open("/"); const a = [await turn(1, "/stock-analysis"), await turn(1, "/learn"), await turn(1, "/contact"), await turn(-1, "/learn"), await back("/contact"), await back("/learn"), await back("/stock-analysis"), await back("/")];
+      ok("to Contact, one page back by gesture, then Back: Contact, Learn, Stock Analysis, Dashboard", a.every(Boolean), a);
+      await open("/"); const b = [await turn(1, "/stock-analysis"), await turn(1, "/learn"), await turn(1, "/contact"), await back("/learn"), await turn(1, "/contact"), await back("/learn")]; ok("Back, a page forward, Back: the same page again", b.every(Boolean), b);
+      await js("history.back();await new Promise(r=>setTimeout(r,60));history.back()"); ok("Back twice at once: the page shown is the one of the address", await at("/"), await js("return location.pathname+' '+document.documentElement.dataset.pageIndex")); });
     await tryIt("shared link", async () => { await open("/learn#learn-mindmap"); await sleep(1500); const t = await js(`return Math.round(q("#learn-mindmap").getBoundingClientRect().top)`); ok("a shared section link opens at the section", t > 0 && t < h * 0.6, t); });
     await tryIt("settings", async () => { for (const path of Object.keys(PAGES)) {
       await open(path); await js(`localStorage.sainhe_theme="light"`); await open(path); await click("#mb"); await click("#np-theme button[data-theme-set=dark]");

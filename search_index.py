@@ -62,12 +62,13 @@ def guides(page: str) -> list[dict]:
 
 
 def markets(data: Path, known: set) -> list[tuple]:
-    """The rows of the Dashboard's tables that have neither a company file nor a box of their own: (section, name, ticker)"""
+    """The rows of the Dashboard's tables that have neither a company file nor a box of their own: (section, id of the row, name, ticker)"""
     def rows(name, key):
         f = data / f"{name}.json"
         return (json.loads(f.read_text(encoding="utf-8")).get("data") or {}).get(key) or [] if f.exists() else []
+    slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.lower())          # SAINHE_FMT.rowId writes the same id on the row
     found = [("nav-indices", x) for r in dict(rows("indices", "par_region") or {}).values() for x in r] + [("nav-sectors", x) for x in rows("sectors", "secteurs")] + [("nav-portfolio", x) for x in rows("portfolio", "tickers")]
-    return [(where, x["nom"], x.get("ticker") or "") for where, x in found if x.get("nom") and x["nom"] not in known and (x.get("ticker") or "-") not in known]
+    return [(where, "row-" + where[4:] + "-" + slug(x["nom"]), x["nom"], x.get("ticker") or "") for where, x in found if x.get("nom") and x["nom"] not in known and (x.get("ticker") or "-") not in known]
 
 
 def build(out: Path) -> dict:
@@ -88,8 +89,8 @@ def build(out: Path) -> dict:
     for k, words in BOXES.items():
         add("Indicator", 0, NAMES.get(k) or WHAT[k][0], "ind-" + k, words.split(";"), there=f'"ind-{k}"' in pages[0])
     label = {l["href"][1:]: l["label"] for l in PAGES[0]["nav"]}
-    for where, name, ticker in markets(out / "data", {x[2] for x in items if x[0] == 2} | {x[4] for x in items if x[0] == 0}):
-        add("Market", 0, name, where, [ticker], label[where], where in ids[0])
+    for where, row, name, ticker in markets(out / "data", {x[2] for x in items if x[0] == 2} | {x[4] for x in items if x[0] == 0}):
+        add("Market", 0, name, row, [ticker], label[where], where in ids[0])
 
     topics = {i: guides(pages[i]) for i, p in enumerate(PAGES) if p["id"] in ("learn", "contact")}
     learn = next(i for i, p in enumerate(PAGES) if p["id"] == "learn")

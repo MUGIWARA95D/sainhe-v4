@@ -19,8 +19,6 @@
   var cache = {};       /* index → { dom: HTMLElement, meta: object } */
   var currentPage = 0;
   var navigating  = false;
-  var pushCount   = 0;  /* pages turned by a gesture (finger, ← →) since the last page chosen */
-  var MAX_PUSH    = 3;  /* after 3 of them, the next one overwrites the last instead of stacking */
 
   /* ── Init ───────────────────────────────────────────── */
   function init() {
@@ -39,6 +37,9 @@
     updateHeroChips(currentPage);
     /* garde la query et le # : les liens partageables (#lab=…, #file=…) en dépendent */
     history.replaceState({ page: currentPage }, '', location.pathname + location.search + location.hash);
+
+    /* a shared link to one row of a table: it is pointed at, as from the search */
+    if (/^#row-/.test(location.hash)) window.addEventListener('load', function() { goTo(location.hash.slice(1)); });
 
     /* Prefetch other pages after idle */
     setTimeout(prefetchAll, 1500);
@@ -168,11 +169,12 @@
 
   /* ── Menu panel: a page (0-3) and, if given, one of its sections ── */
   function goTo(id) {
-    var el = document.getElementById(id), box = /^ind-/.test(id);{# a figure of the Dashboard, chosen in the menu's search #}
-    if (box && !el) { el = document.getElementById('nav-macro'); box = false; }{# not drawn today: its section #}
+    var el = document.getElementById(id), box = /^(ind|row)-/.test(id);{# a figure or a row of the Dashboard, chosen in the menu's search #}
+    if (el && el.classList.contains('pt-row-hidden')) { document.querySelector('.pt-toggle-row').click(); el = document.getElementById(id); }{# behind « Show more » #}
+    if (box && !el) { el = document.getElementById(/^row-/.test(id) ? 'nav-' + id.split('-')[1] : 'nav-macro'); box = false; }{# not drawn today: its section #}
     if (!el) return;
     if (box) { {# its row may slide sideways (phone); then it is pointed at, as on Learn #}
-      el.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
+      el.scrollIntoView({ block: 'nearest', inline: /^row-/.test(id) ? 'start' : 'center', behavior: 'instant' });{# a table keeps its first column, the names, in sight #}
       setTimeout(function() { el.classList.add('lrn-flash'); setTimeout(function() { el.classList.remove('lrn-flash'); }, 3200); }, 650);
     }
     window._sainheGoTo(el, { id: id, center: box, tries: 3 });
@@ -184,7 +186,7 @@
   };
 
   /* ── Navigate ───────────────────────────────────────── */
-  function navigate(targetIndex, pushState, anchor, gesture) {
+  function navigate(targetIndex, pushState, anchor) {
     if (navigating) return;
     if (targetIndex < 0 || targetIndex >= PAGES.length) return; /* elastic stop */
     if (targetIndex === currentPage) return;
@@ -222,12 +224,9 @@
 
         var url = PAGES[targetIndex].path + (anchor ? '#' + anchor : '');
         if (pushState) {
-          /* A page chosen (link, menu, dot, search) is always one step: Back shows the page before it, never one further, never
-             another site (23 Dec 2026). Pages turned by a gesture stack three steps, then the last one is overwritten; a gesture
-             never overwrites a page that was chosen. */
-          var over = gesture && pushCount >= MAX_PUSH && (history.state || {}).g;
-          history[over ? 'replaceState' : 'pushState'](gesture ? { page: targetIndex, g: 1 } : { page: targetIndex }, meta.title || '', url);
-          pushCount = gesture ? pushCount + 1 : 0;
+          /* A page shown is one step, however it was reached (link, menu, dot, search, finger, ← →): Back shows the page before it.
+             Until 23 Dec 2026 the fourth gesture overwrote the third: Back then skipped a page, or did nothing. */
+          history.pushState({ page: targetIndex }, meta.title || '', url);
         }
 
         currentPage = targetIndex;
@@ -246,9 +245,13 @@
            instead of replaying the fade/blur entrance on every page change. */
         return drawn;
       }
-    }).then(function() {
+      return 'none';
+    }).then(function(r) {
       main.style.opacity = '1';
       navigating = false;
+      /* Back pressed again while this page was being drawn: the address has moved on, the page follows it */
+      var s = history.state;
+      if (r !== 'none' && s && typeof s.page === 'number' && s.page !== currentPage) navigate(s.page, false);
     }).catch(function() {
       main.style.opacity = '1';
       navigating = false;
@@ -304,7 +307,7 @@
     var dy = e.changedTouches[0].clientY - touchY;
     /* horizontal must be ≥50px and > 1.5× vertical to avoid conflict with scroll */
     if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-      navigate(currentPage + (dx > 0 ? -1 : 1), true, '', true);
+      navigate(currentPage + (dx > 0 ? -1 : 1));
     }
   }, { passive: true });
 
@@ -318,8 +321,8 @@
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     var tag = document.activeElement && document.activeElement.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if (e.key === 'ArrowRight') navigate(currentPage + 1, true, '', true);
-    if (e.key === 'ArrowLeft')  navigate(currentPage - 1, true, '', true);
+    if (e.key === 'ArrowRight') navigate(currentPage + 1);
+    if (e.key === 'ArrowLeft')  navigate(currentPage - 1);
   });
 
   /* ── Dot clicks ── */

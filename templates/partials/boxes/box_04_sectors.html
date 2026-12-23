@@ -146,7 +146,7 @@
       const missing = !r;
       const secName = (I18N.sectors && I18N.sectors[s.nom]) || s.nom;
 
-      const row = document.createElement("div");
+      const row = document.createElement("div"); row.id = window.SAINHE_FMT.rowId("sectors", s.nom);
       row.className = "sec-row" + (missing ? " sec-missing" : (r.above_dma200 ? " golden-alpha" : ""));
 
       if(missing){

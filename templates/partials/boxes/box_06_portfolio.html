@@ -347,7 +347,7 @@
       return;
     }
     sorted.forEach(function(p){
-      var tr=tb.appendChild(mk("tr"));
+      var tr=tb.appendChild(mk("tr")); tr.id=window.SAINHE_FMT.rowId("portfolio",p.nom);
       keyed(tr).addEventListener("click",function(){toggleExpand(tr,p);});
       var catTxt=(I18N.sectors&&I18N.sectors[p.secteur])||p.secteur||"—";
       tr.appendChild(mk("td","pt-cat",catTxt)).style.color="var(--muted)";

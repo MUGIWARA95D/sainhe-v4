@@ -54,7 +54,7 @@ with tempfile.TemporaryDirectory() as d:
     (out / "stock-analysis.html").write_text("<p>Coming soon</p>", encoding="utf-8"); search_index.build(out); closed = json.loads((out / "data/search.json").read_text(encoding="utf-8"))["items"]
 check("the company, with its ticker", [x for x in got if x[0] == "Company"], [["Company", 1, "Nestlé", "file=NESN.SW", "NESN.SW"]])
 check("a section only if the page has it, a note does not count", [x[2] for x in got if x[0] == "Section" and x[3] and "lrn-" not in x[3]], ["Macro", "Indices", "Portfolio", "Company file", "Dashboard"])
-check("a row of a table, unless it has its own box or company file", [x[2:] for x in got if x[0] == "Market"], [["CAC 40", "nav-indices", "^FCHI", "Indices"], ["Lockheed Martin", "nav-portfolio", "LMT", "Portfolio"]])
+check("a row of a table, unless it has its own box or company file", [x[2:] for x in got if x[0] == "Market"], [["CAC 40", "row-indices-cac-40", "^FCHI", "Indices"], ["Lockheed Martin", "row-portfolio-lockheed-martin", "LMT", "Portfolio"]])
 check("the box that is drawn, not the others", [x[2:4] for x in got if x[0] == "Indicator"], [["VIX", "ind-vix"]])
 check("a topic, with the titles that are its own", [x[2:5] for x in got if "open-lrn" in x[3] and "--" not in x[3] and x[0] == "Section"], [["Dashboard overview", "open-lrn-overview", "Ticker tape"], ["Macro & rates", "open-lrn-macro", ""]])
 check("the word, then the rows no word leads to", [x[2:4] for x in got if x[0] == "Term"], [["VIX", "open-lrn-macro--vix"], ["FX Rate", "open-lrn-macro--fx"]])
