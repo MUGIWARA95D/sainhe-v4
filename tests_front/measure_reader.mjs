@@ -11,8 +11,9 @@ const top = (k, v, l) => { if (v > res[k].value) res[k] = { value: v, where: [l]
 function words() {
   const out = { long: [], fr: [], twice: [], caps: {}, text: "" }, seen = new Set();
   for (const e of document.querySelectorAll("p,li,dd,td,.lrn-panel-row-val,summary,h1,h2,h3,h4")) { if (e.closest("script,style,noscript,template,nav") || e.querySelector("p,li,dd,td,ul,table")) continue;
-    const t = (e.textContent || "").replace(/\s+/g, " ").trim(); if (t.length < 12 || seen.has(t)) continue; seen.add(t);
-    for (const s of t.split(/(?<=[a-z\d)»"”][.!?])\s+(?=[A-Z]|[a-z]+[A-Z])/)) { const w = s.split(" ").filter((x) => /[a-z]{2}/i.test(x)); if (w.length > 35) out.long.push(`${w.length} words: ${s.slice(0, 80)}`); if (w.length > 5) out.text += s.replace(/[.!?]*$/, ". "); }
+    const c = e.cloneNode(true); c.querySelectorAll("br").forEach((b) => b.replaceWith(" \u0001 "));          // <br> leaves no trace in textContent: « …at the end.Then… »
+    const lines = c.textContent.replace(/\s+/g, " ").trim(), t = lines.replace(/ ?\u0001 ?/g, " ").replace(/ +/g, " ").trim(); if (t.length < 12 || seen.has(t)) continue; seen.add(t);
+    for (const s of lines.split(/(?<=[.!?]["”»)]?) \u0001[ \u0001]*|(?<=(?:[a-z\d%)»"”]|[A-Z]{2}|N\/D)[.!?]["”»)]?) (?=[A-Z]|[a-z]+[A-Z])/).map((x) => x.replace(/[ \u0001]+/g, " "))) { const w = s.split(" ").filter((x) => /[a-z]{2}/i.test(x)); if (w.length > 35) out.long.push(`${w.length} words: ${s.slice(0, 80)}`); if (w.length > 5) out.text += s.replace(/[.!?]*$/, ". "); }
     const f = t.match(/\b(le|la|les|des|une|est|pour|avec|dans|sur|pas|vous|cette|sont|être)\b/gi); if (f && f.length > 2 && f.length / t.split(" ").length > 0.12) out.fr.push(t.slice(0, 80));
     for (const d of e.children.length ? [] : t.matchAll(/\b([a-z]{2,}) \1\b/g)) if (!/^(had|that|very)$/.test(d[1])) out.twice.push(`${d[0]} · ${t.slice(0, 60)}`); }
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);          // text by text: innerText glues neighbours together

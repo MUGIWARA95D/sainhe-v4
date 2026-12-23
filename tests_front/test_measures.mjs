@@ -17,7 +17,7 @@ const blind = b.no_focus_ring.where.join(" | ");
 if (!blind.includes("painted")) { bad++; console.log("✗ no_focus_ring: an outline that is always there is taken for a ring"); }
 if (blind.includes("stretched")) { bad++; console.log("✗ no_focus_ring: a ring drawn on ::after is not seen (false alarm)"); }
 if (!b.undeclared_storage.where.includes("key_in_a_file")) { bad++; console.log("✗ undeclared_storage: a key kept by a script file is not seen"); }
-// a sentence ends after a figure too, and may begin with a name in camelCase; a long one stays long whatever it holds
+// a sentence ends after a figure, an acronym, a closing quote or at the end of a line too, and may begin with a name in camelCase; a long one stays long whatever it holds
 const long = b.long_sentences.where.join(" | ");
 if (!long.includes("Truly long") || b.long_sentences.value !== 2) { bad++; console.log("✗ long_sentences: two are truly too long,", b.long_sentences.value, "seen —", long); }
 if (long.includes("Short ones")) { bad++; console.log("✗ long_sentences: short sentences are counted as one (false alarm) —", long); }
