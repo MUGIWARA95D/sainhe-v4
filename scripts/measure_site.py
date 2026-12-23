@@ -121,7 +121,7 @@ def facts():
     F = [f for g in ("indicators", "rates", "fx", "indices") for f in mk[g]]
     none = [f for f in F if f["value"] is None]
     put("empty_values", [f"{f['id']}: {f.get('source')}" for f in none] + [f"{r['ticker']} {k}" for r in vm["rows"] for k in ("implied_growth", "sgr", "epv_vs_price_pct", "wacc") if r.get(k) in (None, "N/D")])
-    put("empty_no_reason", [f"{f['id']}: {f.get('source')}" for f in none if not re.search(r"N/D|no free|not |since|unavail|refus", f"{f.get('source')} {f.get('note', '')} {f.get('reason', '')}", re.I)])
+    put("empty_no_reason", [f"{f['id']}: {f.get('source')}" for f in none if len(str(f.get("note") or "").split()) < 5])   # a sentence of its own, not a word found in the name of the source
     put("late_prices", [f"{r['ticker']} {r['close']['as_of']}" for r in wa["rows"] if r["ticker"] != "GAZP" and old(r["close"]["as_of"]) > 4])
     def rhythm(f):
         s = f.get("source", "").lower()
