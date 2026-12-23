@@ -680,10 +680,10 @@
   const dxyC=dxyZ||dxyNo?"var(--muted)":dxyChg>0?"var(--red)":"var(--green)";
   const dxyS=dxyV==null?"N/A":dxyNo?"1 month: N/D":dxyZ?"Flat over 1 month":dxyChg>0?"Rising over 1 month":"Falling over 1 month";
   const dxySC=dxyZ||dxyNo?"":dxyChg>0?"law-r":"law-g";
-  const dxyCh=dxy.chg_pct!=null?window.SAINHE_FMT.pc(dxy.chg_pct*100,2,true)+(dxy.change_days?" ("+dxy.change_days+")":""):"—";
+  const dxyCh=dxy.chg_pct!=null?window.SAINHE_FMT.pc(dxy.chg_pct*100,2,true):"—";
   const retM=dxy.ret_1m!=null?window.SAINHE_FMT.pc(dxy.ret_1m*100,2,true):"—";
   addCard(I18N.dxy_title||"DXY — US Dollar Index",dxyV!=null?fmt(dxyV):"—",dxyC,
-    (I18N.col_today||"Today")+": "+dxyCh+" · "+(I18N.col_1m||"1 month")+": "+retM,
+    (I18N.col_today||"Today")+": "+dxyCh+" · "+(I18N.col_1m||"1 month")+": "+retM+(dxy.chg_pct!=null&&dxy.change_days?" · day compared: "+dxy.change_days:""),
     null, dxySC,dxyS,
     "ICE US Dollar Index vs basket of 6 major currencies.","dxy");
 
