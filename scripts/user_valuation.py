@@ -6,8 +6,9 @@ A company of the site shows the figures of the site. No formula and no threshold
 
 Nobody reads these figures before they are shown, so a figure is given only when its inputs hold: accounts of one currency, dated at the
 year end of the last report, each line the last one filed; how many shares the line quoted stands for, read on the cover of the report; a
-debt confirmed by a second source; free cash flow, profit and capital within 3 % of that source; a market value within 10 %; a result
-inside the bounds of scripts/measure_site.py. Otherwise the figure is empty and says why.
+debt confirmed by a second source; free cash flow, profit, capital and cost of capital within 3 % of the same sums made from that source;
+a market value within 10 %; a beta measured on a price that moves; a result inside the bounds of scripts/measure_site.py. Otherwise the
+figure is empty and says why.
 
   user_tickers.py uses Engine (one ticker after another, in a process of its own) and lines().
   py scripts/user_valuation.py --serve    that process: one ticker as JSON on each line in, one result out, nothing else, nothing on disk
@@ -29,7 +30,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LABEL, TOMORROW = "automatic, not reviewed", "the source did not answer, asked again tomorrow"
 BOUNDS = {"wacc": (.025, .20), "implied_growth": (-.15, .30), "sgr": (-.5, .6), "epv_vs_price_pct": (-1, 3)}      # those of measure_site.py: its test compares them
-OLD_DAYS, KEEP_DAYS, SHARES_TOL, TIMEOUT_S = 548, 30, .10, 150      # 18 months; a kept valuation; market value against the second source (as COHERENCE_TOL for the balance sheet)
+OLD_DAYS, KEEP_DAYS, TIMEOUT_S = 548, 30, 150                # 18 months; how long a valuation is kept when the sources are silent
+SHARES_TOL, IDLE_MAX = .10, .10                              # market value against the second source (as COHERENCE_TOL for the balance sheet); weeks without a move, above which a beta means nothing
 ANNUAL = ("10-K", "20-F", "40-F")
 NAMES = {"implied_growth": "Growth the price implies", "roic": "Return on invested capital", "wacc": "Cost of capital (WACC)", "sgr": "Growth it finances itself", "epv_vs_price_pct": "No-growth value against the price"}
 
@@ -99,9 +101,20 @@ def start():
     C, P, R, yf = C_, P_, R_, yf_
     C.SECONDARY_FILL_FIELDS = ()                             # one set of accounts comes from one source
     C.EDGAR_RATE_LIMIT_PER_SEC = min(C.EDGAR_RATE_LIMIT_PER_SEC, float(os.environ.get("SAINHE_SEC_RATE") or 4))
-    R.LABEL.update(fcf="free cash flow after share-based pay", nopat="operating income after tax", capital="invested capital", reinvested="net reinvestment", liquid="cash with short-term investments")
-    epv = ("epv_per_share", "epv_vs_price_pct")
-    R.BUILT_ON.update(fcf=R.CASHFLOW, nopat=R.RETURNS + epv, capital=R.RETURNS, reinvested=("sgr", "implied_minus_sustainable_pts"), liquid=R.CASHFLOW + R.RETURNS + epv, shares_diluted=R.CASHFLOW + epv + ("wacc",), interest_expense=R.CASHFLOW + epv + ("wacc",))
+    R.LABEL.update(fcf="free cash flow after share-based pay", nopat="operating income after tax", capital="invested capital", reinvested="net reinvestment", net="net debt")
+    epv = ("epv_per_share", "epv_vs_price_pct")              # a gap empties a figure when it moves the sum it is built on by more than 3 %, not when one line differs
+    R.BUILT_ON.update(cash=("accounts.cash",), total_debt=("accounts.total_debt",), total_assets=(), fcf=R.CASHFLOW, nopat=R.RETURNS + epv, capital=R.RETURNS, reinvested=("sgr", "implied_minus_sustainable_pts"), net=R.CASHFLOW + epv, shares_diluted=R.CASHFLOW + epv + ("wacc",))
+    after = P._corporate_action
+    def action(cd, splits):                                  # the engine knows splits, not the shares grouped by ten: it called them demergers
+        ca = after(cd, splits); inv = 1 / ca["ratio"] if ca and ca["ratio"] else 0
+        if ca and not ca["integer"] and inv > 1.5 and abs(inv - round(inv)) < C.SPLIT_INTEGER_TOLERANCE * inv: ca["integer"] = True
+        return ca
+    P._corporate_action = action
+    beta = P._beta_vs_world
+    def moving(ticker, cur):                                 # a line that seldom trades: its beta is near zero whatever the company
+        w = yf.Ticker(ticker, session=P._yf_session()).history(period=f"{C.BETA_YEARS}y", auto_adjust=True)["Close"].dropna().resample("W-FRI").last().pct_change().dropna()
+        MEMO["still"] = (int((w == 0).sum()), len(w)); return beta(ticker, cur)
+    P._beta_vs_world = moving
     make = yf.Ticker
     def once(t, session=None):                               # the engine asks for the same statements several times
         if t not in MEMO: MEMO[t] = make(t, session=session)
@@ -129,9 +142,9 @@ def business(info, subs=None, number=""):
     if s == 6770 or line == "Shell Companies": return "a blank-check company: it has no business yet, only money kept to find one"
     if 6010 <= s < 6100 or s == 6712 or line.startswith("Banks"): return f"a bank: {MONEY}"
     if 6300 <= s < 6400 or (line.startswith("Insurance") and line != "Insurance Brokers"): return f"an insurer: {MONEY}"
-    if 6100 <= s < 6200 or line == "Mortgage Finance": return f"a lender: {MONEY}"
+    if 6100 <= s < 6199 or line == "Mortgage Finance": return f"a lender: {MONEY}"
     if s in (6200, 6211): return f"a securities broker: {MONEY}"
-    if not s:                                                 # Yahoo alone: it puts funds with fund managers, card networks with lenders
+    if s in (0, 6199):                                        # Yahoo alone (6199: « finance services », anything): it puts funds with fund managers, card networks with lenders
         if not line: return "Yahoo Finance gives no line of business for it: a fund and a company cannot be told apart"
         if line == "Asset Management": return "Yahoo Finance puts funds and fund managers under one name: a fund has no business to value"
         if line in ("Credit Services", "Capital Markets", "Financial Conglomerates"): return f"a financial company: {MONEY}"
@@ -165,6 +178,13 @@ def ratio(title):
     return (n, None) if n else (None, "its report does not say in plain figures how many ordinary shares one depositary receipt stands for")
 
 
+def printed_ratio(page):
+    """The same, read on the first pages of the report when the title of the line does not give it: one number everywhere, or none."""
+    t = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<ix:header.*?</ix:header>|<head.*?</head>|<style.*?</style>", " ", page, flags=re.S | re.I))); t = re.sub(r"\s+", " ", t)[:60000]
+    n = {ratio(m[0])[0] for m in re.finditer(r"(?:American )?depositary (?:shares?|receipts?)[^.;]{0,60}?\b(?:each|one)\b[^.;]{0,40}?\brepresent\w*[^.;]{0,60}?\bshares?\b", t, re.I)}
+    return n.pop() if len(n) == 1 else None
+
+
 def cover(page):
     """The cover of a report (R1.htm): lines quoted, with their symbols, and the number of shares, all classes together."""
     text = lambda x: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", x))).strip()
@@ -176,7 +196,7 @@ def cover(page):
         what = "title" if c[0].startswith("Title of 12(") else "symbol" if c[0] in ("Trading Symbol", "No Trading Symbol Flag") else None
         if what:
             if what in now: L.append(now); now = {}
-            for i, x in enumerate(x for x in c[1:] if x):     # several classes side by side: one column each
+            for i, x in enumerate(x for x in c[1:] if x and not re.fullmatch(r"\[\d+\]", x)):     # several classes side by side: one column each
                 if i and i >= len(now.get("more", [])): now.setdefault("more", []).append({})
                 (now if not i else now["more"][i - 1])[what] = "" if c[0].startswith("No ") else x
         elif c[0].startswith("Entity Common Stock, Shares Outstanding"): shares += sum(float(x.replace(",", "")) for x in c[1:] if re.fullmatch(r"[\d,]+(?:\.\d+)?", x)) * k
@@ -193,6 +213,7 @@ def quoted(ticker, cov, tickers, form):
         shares = [x for x in L if ratio(x["title"])[1] != "not an ordinary share"]
         if len(set(tickers)) == 1 and len(shares) == 1: return ratio(shares[0]["title"])      # one line, renamed since
         if not (form != "10-K" and re.fullmatch(r"[A-Z]{4}F", ticker)): return None, "its annual report does not name this ticker among its lines quoted: it may be another line than the ordinary share"
+    if len(cov["lines"]) == 1 and ratio(cov["lines"][0]["title"])[0] == 1.0: return 1.0, None      # one line, an ordinary share, its symbol left out
     if form != "10-K" and not re.fullmatch(r"[A-Z]{4}F", ticker): return None, "its annual report does not say what this ticker stands for, one share or several"
     return 1.0, None                                          # quoted over the counter: the market value still has to agree
 
@@ -223,6 +244,8 @@ def raw_facts(client, cik, rep):
     return instance.merge_facts(d, new)
 
 
+# the same line under the other name the taxonomy allows: taken for the years without the usual one
+ALIAS = {"RevenueFromContractWithCustomerExcludingAssessedTax": "RevenueFromContractWithCustomerIncludingAssessedTax", "WeightedAverageNumberOfDilutedSharesOutstanding": "WeightedAverageNumberOfShareOutstandingBasicAndDiluted", "EarningsPerShareDiluted": "EarningsPerShareBasicAndDiluted"}
 YEARLY = ("NetIncomeLoss", "ProfitLoss", "NetCashProvidedByUsedInOperatingActivities", "Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "OperatingIncomeLoss", "Revenue", "ProfitLossAttributableToOwnersOfParent", "ProfitLossBeforeTax", "CashFlowsFromUsedInOperatingActivities")
 
 
@@ -256,6 +279,12 @@ def clean(d, form, end):
                 for x in v:
                     if x["end"] in chain and (k := (x.get("start"), x["end"])) and (k not in best or (x.get("filed") or "", x["accn"]) >= (best[k].get("filed") or "", best[k]["accn"])): best[k] = x
                 if best: out.setdefault(t, {}).setdefault(c, {"units": {}})["units"][u] = [{**x, "form": form} for _, x in sorted(best.items(), key=lambda z: (z[0][1], z[0][0] or ""))]
+    g = out.get("us-gaap") or {}
+    for usual, other in ALIAS.items():
+        for u, v in (g.get(other) or {"units": {}})["units"].items():
+            have = g.setdefault(usual, {"units": {}})["units"].setdefault(u, []); years = {x["end"] for x in have if x.get("start") and off(x["end"], x["start"]) >= 330}
+            if usual.startswith("Revenue"): years |= {x["end"] for x in (g.get("Revenues") or {"units": {}})["units"].get(u, []) if x.get("start") and off(x["end"], x["start"]) >= 330}
+            have += [x for x in v if x["end"] not in years]
     return {"facts": out}, cur, last
 
 
@@ -330,15 +359,20 @@ def yahoo_accounts(ticker, why):
 
 # ------------------------------------------------------------------ what a second source says
 def compare(r, ticker):
-    """The lines of rivals.checks, then the sums the figures are built on, each against the same sum made from Yahoo's statements."""
-    out = R.checks(r, ticker, P._yf_session())
-    if "Yahoo" in str(r["meta"]["source"]): return out
-    end, fy, st = r["meta"]["fiscal_year_end"], r["fiscal_year"], r["drill_down"]["three_statement_10y"]
+    """(checks, cost of capital): the lines of rivals.checks, then the sums the figures are built on, each against the same sum made from
+    Yahoo's statements, and the cost of capital with Yahoo's debt and interest. « of »: what the gap is a share of."""
+    out = [c for c in R.checks(r, ticker, P._yf_session()) if c.get("field") != "total_debt"]
+    if "Yahoo" in str(r["meta"]["source"]): return out, None
+    end, fy, st, src = r["meta"]["fiscal_year_end"], r["fiscal_year"], r["drill_down"]["three_statement_10y"], r["drill_down"]["source_map_per_tag"]
     own = lambda n, y=fy: num((st.get(n) or {}).get(str(y)))
-    I, B, F = ({} if not (x := sheet(ticker, n, end)) else x for n in ("income_stmt", "balance_sheet", "cashflow"))
-    def put(f, a, b, scale=None, tol=C.CROSS_CHECK_TOL, when=end):
+    I, B, F = (sheet(ticker, n, end) or {} for n in ("income_stmt", "balance_sheet", "cashflow"))
+    def put(f, a, b, scale=None, of=None, when=end):
         if None in (a, b): return
-        g = gap(a, b, scale); out.append({"field": f, "fiscal_end": when, "xbrl": a, "second_value": b, "gap_pct": round(g * 100, 2), "tolerance_pct": tol * 100, "status": "gap" if g > tol else "ok"})
+        g = gap(a, b, scale); out.append({"field": f, "fiscal_end": when, "xbrl": a, "second_value": b, "gap_pct": round(g * 100, 2), "of": of, "tolerance_pct": C.CROSS_CHECK_TOL * 100, "status": "gap" if g > C.CROSS_CHECK_TOL else "ok"})
+    for c in out:                                             # Yahoo's first row is net of the dividends of the preferred shares; the filing's line is the one before them
+        if c.get("field") == "net_income" and c["status"] == "gap":
+            near = I.get("Net Income Including Noncontrolling Interests" if (src.get("net_income") or {}).get("xbrl_tag") == "ProfitLoss" else "Net Income")
+            if near is not None and gap(c["xbrl"], near) <= C.CROSS_CHECK_TOL: c.update(second_value=near, gap_pct=round(gap(c["xbrl"], near) * 100, 2), status="ok")
     def fcf(y, F):
         a, b, c = own("ocf", y), own("capex", y), own("sbc", y) or 0; o = F.get("Operating Cash Flow"); pay = F.get("Stock Based Compensation") or 0
         if None in (a, b) or o is None: return None, None
@@ -347,27 +381,30 @@ def compare(r, ticker):
     rd = (r["bloc_A_verdict"].get("reverse_dcf") or {}).get("inputs") or {}
     for y in rd.get("fcf_years") or [fy]:
         when = end if y == fy else f"{y}{end[4:]}"; put("fcf", *fcf(y, F if y == fy else sheet(ticker, "cashflow", when) or {}), when=when)
-    t, nd, eb = r["drill_down"]["tax_detail"], r["drill_down"]["net_debt_detail"], own("ebit")
-    derived = str((r["drill_down"]["source_map_per_tag"].get("ebit") or {}).get("xbrl_tag")).startswith("derived:")
+    t, nd, eb, wd = r["drill_down"]["tax_detail"], r["drill_down"]["net_debt_detail"], own("ebit"), r["drill_down"]["wacc_detail"]
+    derived = str((src.get("ebit") or {}).get("xbrl_tag")).startswith("derived:")
     tax = num(t.get("rate")); theirs = I.get("EBIT" if derived else "Total Operating Income As Reported"); nopat = eb * (1 - tax) if None not in (eb, tax) else None
     if t.get("source") == "year" and I.get("Pretax Income") and "Tax Provision" in I: tax = I["Tax Provision"] / I["Pretax Income"]
     put("nopat", nopat, theirs * (1 - tax) if None not in (theirs, tax) else None)
-    cash, sti = own("cash"), own("st_investments") or 0; all_cash = B.get("Cash Cash Equivalents And Short Term Investments")
-    put("liquid", cash + sti if cash is not None else None, all_cash)
-    eq = B.get("Stockholders Equity", B.get("Common Stock Equity")); net = num(nd.get("net_debt"))
-    if None not in (own("equity"), net, eq, all_cash) and B: put("capital", own("equity") + net, eq + without_leases(B) + (num(nd.get("finance_leases")) or 0) - all_cash)
+
+    # the debt: Yahoo counts all the leases or none, a filing may count the financial ones only
+    lt, sd, fl = num(nd.get("lt_debt")), num(nd.get("st_debt")), num(nd.get("finance_leases")) or 0; debt = lt + sd if None not in (lt, sd) else None; E, ke, kd, w = (num(wd.get(k)) for k in ("E", "ke", "kd", "wacc"))
+    other = min((without_leases(B), B.get("Total Debt", without_leases(B))), key=lambda x: abs(x - (debt or 0))) if B else None
+    put("total_debt", debt, other)
+    net, eq, cash = num(nd.get("net_debt")), B.get("Stockholders Equity", B.get("Common Stock Equity")), B.get("Cash Cash Equivalents And Short Term Investments", B.get("Cash And Cash Equivalents"))
+    if None not in (net, other, cash):
+        if E: put("net", net, other + fl - cash, scale=E, of="the market value")
+        if None not in (own("equity"), eq): put("capital", own("equity") + net, eq + other + fl - cash)
     put("shares_diluted", own("shares_diluted"), same_shares(own("shares_diluted"), I.get("Diluted Average Shares"), r))
-    wd = r["drill_down"]["wacc_detail"]; E, D, kd, w = (num(wd.get(k)) for k in ("E", "D", "kd", "wacc")); paid = I.get("Interest Expense", I.get("Interest Expense Non Operating"))
-    if E and D and paid is not None and w:
-        at = lambda k: num(wd["ke"]) * E / (E + D) + k * (1 - num(wd["tax_rate"])) * D / (E + D)
-        if gap(w, at(abs(paid) / D)) > C.CROSS_CHECK_TOL: put("interest_expense", own("interest_expense") or 0.0, abs(paid))
+    again, paid = None, I.get("Interest Expense", I.get("Interest Expense Non Operating"))
+    if E and other is not None and w and None not in (ke, num(wd["tax_rate"])) and (paid is not None or kd is not None or not other): again = (ke * E + (abs(paid) if paid is not None else (kd or 0) * other) * (1 - num(wd["tax_rate"]))) / (E + other + fl)
     prev = str(max((int(y) for y in (st.get("total_assets") or {}) if int(y) < fy), default=0)); B0 = sheet(ticker, "balance_sheet", f"{prev}{end[4:]}") if prev != "0" else None
     nwc = lambda g: (g("ar") or 0) + (g("inventory") or 0) - (g("ap") or 0); row = {"ar": ("Accounts Receivable", "Receivables"), "inventory": ("Inventory",), "ap": ("Accounts Payable", "Payables")}
     if B and B0 and nopat and own("dep_amort") is not None and own("capex") is not None:
         of = lambda b: lambda n: next((b[k] for k in row[n] if k in b), None); da = next((F[k] for k in ("Depreciation And Amortization", "Depreciation Amortization Depletion", "Reconciled Depreciation") if k in F), None)
         capex = min((abs(F[k]) for k in ("Purchase Of PPE", "Capital Expenditure") if k in F), key=lambda v: abs(v - own("capex")), default=None)
-        if None not in (da, capex): put("reinvested", own("capex") - own("dep_amort") + nwc(own) - nwc(lambda n: own(n, prev)), capex - da + nwc(of(B)) - nwc(of(B0)), scale=nopat)
-    return out
+        if None not in (da, capex): put("reinvested", own("capex") - own("dep_amort") + nwc(own) - nwc(lambda n: own(n, prev)), capex - da + nwc(of(B)) - nwc(of(B0)), scale=nopat, of="the operating income after tax")
+    return out, again
 
 
 def same_shares(own, theirs, r):
@@ -378,7 +415,7 @@ def same_shares(own, theirs, r):
 
 
 # ------------------------------------------------------------------ the figures
-def capital_cost(r, unit_why):
+def capital_cost(r, unit_why, again):
     """Why the cost of capital of the engine cannot be shown for a company nobody reviewed: it falls back on conventions in silence."""
     wd, m = r["drill_down"]["wacc_detail"], r["meta"]; E, D, kd, w, ke, t = (num(wd.get(k)) for k in ("E", "D", "kd", "wacc", "ke", "tax_rate")); cur = wd.get("rf_currency")
     if unit_why: return unit_why
@@ -388,6 +425,8 @@ def capital_cost(r, unit_why):
     if str(wd.get("rf_source")).startswith("config."): return "the 10-year rate did not answer today"
     if wd.get("rf_proxy") and wd.get("rf_proxy_reason") not in ("usd_peg", "inflation_differential"): return f"no 10-year rate is followed for accounts in {cur}"
     if wd.get("erp_date") in (None, "N/D"): return "the equity risk premium did not answer today"
+    still, weeks = MEMO.get("still") or (0, 0)
+    if weeks and still / weeks > IDLE_MAX: return f"its price did not move in {still} of the last {weeks} weeks: no beta can be measured on it"
     if "default beta" in str(wd.get("beta_source")): return f"no beta: fewer than {C.BETA_MIN_WEEKS} weeks of prices"
     nd = r["drill_down"]["net_debt_detail"]
     if None in (num(nd.get("lt_debt")), num(nd.get("st_debt"))): return R._net_debt_why(r, r["fiscal_year"], {}) + ": the debt is unknown"
@@ -396,6 +435,7 @@ def capital_cost(r, unit_why):
         if kd is None and gap(ke, least) > C.CROSS_CHECK_TOL: return f"the interest paid on a debt of {D:,.0f} is not in the tagged part of the report: the cost of the debt is unknown"
         if kd is not None and kd > BOUNDS["wacc"][1] and gap(w, least) > C.CROSS_CHECK_TOL: return f"the interest of the year is {kd:.1%} of the debt left at the year end: that debt is not the one the interest was paid on"
         if num(r["drill_down"]["tax_detail"].get("rate")) is None and kd and gap(least + kd * D / (E + D), least + kd * (1 - C.TAX_RATE_VALID_RANGE[1]) * D / (E + D)) > C.CROSS_CHECK_TOL: return "no usable tax rate for the cost of the debt: loss before tax, or tax outside the normal range, in every year read"
+    if again is not None and gap(w, again) > C.CROSS_CHECK_TOL: return f"not shown, two sources disagree: the cost of capital is {w:.2%} with the debt and the interest of the filing, {again:.2%} with those of Yahoo Finance"
     return None
 
 
@@ -406,28 +446,33 @@ def figures(ticker, client, info, load, level, unit=(1.0, None), cov=None, page=
     r = json.loads(json.dumps(P.run_ticker(client, ticker, None, load=load, save=False), default=str))
     m, fy, wd = r["meta"], r["fiscal_year"], r["drill_down"]["wacc_detail"]; end = m["fiscal_year_end"]
     if (datetime.date.today() if TODAY is None else TODAY) - datetime.date.fromisoformat(end) > datetime.timedelta(days=OLD_DAYS): return nothing(f"its last accounts are those of the year ended {end}, more than 18 months ago")
-    r["rival_checks"] = compare(r, ticker)
+    r["rival_checks"], again = compare(r, ticker)
     from output import report_builder
-    base = report_builder.build_valuation_map([r])["rows"][0]; row = R.full_row(base, r, {"name": "", "rival_of": []}); why_, y = row["reasons"], str(fy)
+    base = report_builder.build_valuation_map([r])["rows"][0]; row = R.full_row(base, r, {"name": "", "rival_of": []}); y = str(fy)
+    for c in r["rival_checks"]:                               # « 5% apart » is a share of what the line weighs in, when it is not of the line itself
+        if c.get("of"): row["reasons"] = json.loads(json.dumps(row["reasons"]).replace(json.dumps(f"({c['gap_pct']:g}% apart, ")[1:-1], json.dumps(f"(a gap of {c['gap_pct']:g}% of {c['of']}, ")[1:-1]))
+    why_ = row["reasons"]
     F = {"implied_growth": [num(row["implied_growth"]), why_.get("implied_growth")], "roic": [num(row["roic_by_year"].get(y)), (why_.get("roic_by_year") or {}).get(y)], "wacc": [num(row["wacc"]), why_.get("wacc")],
          "sgr": [num(row["sgr"]) if row["sgr_status"] == "ok" else None, why_.get("sgr")], "epv_vs_price_pct": [num(row["epv_vs_price_pct"]), why_.get("epv_vs_price_pct")]}
     def drop(reason, *names):
         for n in names or F:
-            if F[n][0] is not None or not F[n][1] or names == ("wacc",): F[n] = [None, reason]
-    if F["roic"][0] is None and not F["roic"][1]: F["roic"][1] = R.reasons(r, {**row, "roic_years_above_wacc": "N/D", "roic_by_year": {}}, {})["roic_years_above_wacc"]
+            if F[n][0] is not None or not F[n][1]: F[n] = [None, reason]
+    if F["roic"][0] is None and not F["roic"][1]: F["roic"][1] = f"no revenue in the accounts of fiscal {fy}: the return on capital is measured on years with revenue" if "revenue" not in r["drill_down"]["three_statement_10y"] and not R._why(r, ("ebit",), fy, {}) else R.reasons(r, {**row, "roic_years_above_wacc": "N/D", "roic_by_year": {}}, {})["roic_years_above_wacc"]
     if y in row["roic_nm_years"]: drop(R.NM_REASON["invested_capital_near_zero"], "roic")
 
-    # the debt: a figure needs a second source that shows the same
-    if not any(c.get("field") == "total_debt" for c in r["rival_checks"]) and level == "filing" and num(r["drill_down"]["net_debt_detail"].get("net_debt")) is not None:
-        b = sheet(ticker, "balance_sheet", end)
-        if not b: drop("the debt of the filing could not be compared with a second source for that year: shown once it can", "implied_growth", "roic", "wacc", "sgr", "epv_vs_price_pct")
-        elif without_leases(b): drop(f"not shown, two sources disagree: no debt in the filing and {without_leases(b):,.0f} at Yahoo Finance", "implied_growth", "roic", "wacc", "sgr", "epv_vs_price_pct")
+    # the debt and the capital: a figure needs a second source that shows the same
+    seen = {c.get("field") for c in r["rival_checks"]}
+    if level == "filing":
+        wait = "its debt could not be compared with a second source for that year: shown once it can"
+        if "capital" not in seen: drop(wait, "roic", "sgr")
+        if "net" not in seen: drop(wait, "implied_growth", "epv_vs_price_pct")
+        if "total_debt" not in seen: drop(wait, "wacc")
     c = next((c for c in r["rival_checks"] if str(c.get("check", "")).startswith("assets =") and str(c.get("year")) == y and c["status"] == "gap"), None)
     if c: drop(f"its assets and the sum of its liabilities and shareholders' equity are {c['gap_pct']:g}% apart: another kind of capital stands between them", "implied_growth", "roic", "sgr", "epv_vs_price_pct")
 
     # the cost of capital and the number of shares
     PRICED = ("implied_growth", "epv_vs_price_pct")
-    bad = capital_cost(r, unit[1]); E, fx, cap = num(wd.get("E")), num(m.get("fx_listing_to_reporting")), num(info.get("marketCap")); n = num((r["drill_down"]["three_statement_10y"].get("shares_diluted") or {}).get(y))
+    bad = capital_cost(r, unit[1], again); E, fx, cap = num(wd.get("E")), num(m.get("fx_listing_to_reporting")), num(info.get("marketCap")); n = num((r["drill_down"]["three_statement_10y"].get("shares_diluted") or {}).get(y))
     if not bad:
         other = cap * fx if cap and fx else cov["shares"] * num(m["price_in_reporting_currency"]) if cov and cov["shares"] and num(m.get("price_in_reporting_currency")) else None
         if not other: bad = "no second source gives the number of its shares: the market value cannot be checked"
@@ -507,6 +552,7 @@ def value(ticker, client, today=None):
                     if getattr(getattr(e, "response", None), "status_code", None) != 404: raise
                     cov = {"lines": [], "shares": None}
                 unit = quoted(ticker, cov, subs.get("tickers") or [], rep["form"])
+                if "receipt" in (unit[1] or "") and rep["primaryDocument"] and (n := printed_ratio(client.get_text(at(accn) + rep["primaryDocument"], f"report:{accn}"))): unit = (n, None)
                 if unit[1] == "not an ordinary share": return nothing("not an ordinary share of the company, but another line it has listed: these figures describe the ordinary share")
                 page = {"form": rep["form"], "filed": rep["filingDate"], "url": at(accn) + (rep["primaryDocument"] or "")}
                 return figures(ticker, client, info, filed(ticker, cik, facts, rep["form"], end), "filing", unit, cov, page)
