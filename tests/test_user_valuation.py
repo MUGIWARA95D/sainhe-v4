@@ -141,6 +141,8 @@ ok(v["accounts"]["shares_diluted"]["value"] is None and "400" in v["accounts"]["
 filing(31, ticker="SPLIT"); market("SPLIT", price=5.0); YAHOO["SPLIT"]["splits"] = {pd.Timestamp("2026-06-01"): 4.0}; v = val("SPLIT")
 ok(not near(v), "a split after the report: the shares follow", near(v))
 
+filing(25, ticker="NOSPLIT"); market("NOSPLIT", drop=("shares", "eps")); YAHOO["NOSPLIT"]["splits"] = {pd.Timestamp("2026-06-01"): 4.0}; v = val("NOSPLIT")
+ok(v["accounts"]["shares_diluted"]["value"] is None and not none(v, *PRICED), "receipts exchanged, called a split by Yahoo Finance: the market still counts 100 shares, 400 is not shown", v["accounts"]["shares_diluted"])
 filing(32, ticker="REVERSE", n=10); market("REVERSE", n=10); YAHOO["REVERSE"]["splits"] = {pd.Timestamp("2026-06-01"): .1}; v = val("REVERSE")
 ok(not near(v), "ten old shares made one after the report: a split too, not a demerger", near(v))
 filing(33, ticker="SPINOFF"); market("SPINOFF"); YAHOO["SPINOFF"]["splits"] = {pd.Timestamp("2026-06-01"): 1.345}; v = val("SPINOFF")
