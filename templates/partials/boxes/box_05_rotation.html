@@ -459,7 +459,7 @@
     const bias = buildBias(cell);
     if(bias) v.appendChild(el("div", "sm-v-bias", bias));
 
-    // Regime narrative — conditional: "in current regime, historical leaders are..."
+    // Regime narrative — what the label of the day means
     const rNarr = regimeNarrative(DATA.regime && DATA.regime.label);
     if(rNarr){
       const rb = el("div", "sm-v-regime-narr");
@@ -518,19 +518,15 @@
     return "No reading stands out: the three signals are neutral or mixed.";
   }
 
-  // Historical regime → top performer sectors (Damodaran 1990-2024 dataset, US)
-  const REGIME_TOPS = {
-    "RISK-ON":  ["Tech & Semis", "EV & Clean Energy", "Finance & Transac.", "Luxury"],
-    "NEUTRAL":  ["Industrials", "Healthcare & Pharma", "Consumer Staples"],
-    "RISK-OFF": ["Consumer Staples", "Healthcare & Pharma", "Strategic Materials"]
+  // What the regime of the day is made of (boxes/box_05_rotation.py). Until 23 Dec 2026: a list of « historical winners »
+  // typed by hand, whose source could not be found again.
+  const REGIME_IS = {
+    "RISK-ON":  "VIX below 20, yield curve above zero and high-yield spread below 400 bps.",
+    "NEUTRAL":  "neither the three calm readings together, nor one of the stress readings.",
+    "RISK-OFF": "VIX above 30, or high-yield spread above 600 bps."
   };
   function regimeNarrative(regimeLabel){
-    if(!regimeLabel || !REGIME_TOPS[regimeLabel]) return null;
-    const top = REGIME_TOPS[regimeLabel];
-    const tag = regimeLabel === "RISK-ON" ? "In risk-on regimes (1990-2024, Damodaran), historical winners:"
-              : regimeLabel === "RISK-OFF" ? "In risk-off regimes (1990-2024, Damodaran), defensive leaders:"
-              : "In neutral regimes (1990-2024, Damodaran), broad balance:";
-    return tag + " " + top.join(", ") + ".";
+    return REGIME_IS[regimeLabel] ? "Regime of the day, " + regimeLabel + ": " + REGIME_IS[regimeLabel] : null;
   }
 
   // ── Cell build (recto) ──────────────────────────────────────────
@@ -579,17 +575,19 @@
     const alphaBig = el("div", "sm-c-alpha-big", v == null ? "—" : fmtPct(v));
     alphaBig.style.color = alphaTextColor(v);
     mid.appendChild(alphaBig);
-    const tfLabel = TF === "chg_pct" ? (cell.change_days || "TODAY")      // the two days compared: « today » would hide a missing session
+    const dated = TF === "chg_pct" && cell.change_days;      // the two days compared, on every screen: « today » would hide a missing session
+    const tfLabel = TF === "chg_pct" ? "TODAY"
       : ((REGION === "MONDE" ? "RET " : "ALPHA ") + TF.toUpperCase());
-    mid.appendChild(el("div", "sm-c-tf-lbl", tfLabel));
+    if(!dated) mid.appendChild(el("div", "sm-c-tf-lbl", tfLabel));
     // Sub-text clarifies what the % is compared to
     const subText = TF === "chg_pct"
-      ? (cell.change_days ? "close to close" : "vs yesterday's close")
+      ? (dated ? cell.change_days : "vs yesterday's close")
       : (REGION === "MONDE"
           ? "vs " + tfWindowLabel(TF) + " ago"
           : "vs World benchmark · " + TF.toUpperCase());
     const subEl = el("div", "sm-c-vs", subText);
-    subEl.style.cssText = "font-size:9.5px;color:var(--muted);font-style:italic;line-height:1.3";
+    subEl.style.cssText = dated ? "font-size:11px;color:var(--muted);font-weight:700;line-height:1.3" : "font-size:9.5px;color:var(--muted);font-style:italic;line-height:1.3";
+    if(dated) subEl.title = "close to close";
     mid.appendChild(subEl);
     recto.appendChild(mid);
 

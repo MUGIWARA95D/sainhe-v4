@@ -103,7 +103,7 @@ function readRow(r){
 }
 ROWS.forEach(readRow);
 const ROW = {}; ROWS.forEach(r => { ROW[r.ticker] = r; });
-/* The largest listed rival of each company (r.rival, from config.COMPETITORS). RIV: rivals known by their prices only.
+/* The direct listed rival of each company (r.rival, from config.COMPETITORS). RIV: rivals known by their prices only.
  * A rival enters a comparison only beside its own competitor: no unrelated pair (owner, 23 Dec 2026). */
 const RIV = {}; ROWS.forEach(r => { if(r.rival && !ROW[r.rival.t]) RIV[r.rival.t] = {ticker: r.rival.t, name: r.rival.name, cur: r.rival.cur}; });
 /* their accounts (data/stock/rivals/rivals_map.json), loaded with the first comparison that needs them; READ: the rivals whose accounts are read */
@@ -691,7 +691,7 @@ function setCompare(list, mode){
 /* « Compare with PepsiCo »: its own history entry, so that Back returns to the company file */
 function renderRival(){
   const r = (ROW[selected] || {}).rival, el = $('#sa-rival-w'); if(!el) return;
-  el.innerHTML = r ? '<button class="sa-btn" id="sa-rival-go">Compare with ' + esc(r.name) + '</button><span class="sa-note">Largest listed rival · ' + esc(r.market) + '</span>' : '';
+  el.innerHTML = r ? '<button class="sa-btn" id="sa-rival-go">Compare with ' + esc(r.name) + '</button><span class="sa-note">Direct listed rival · ' + esc(r.market) + '</span>' : '';
 }
 function openRival(){
   const r = (ROW[selected] || {}).rival, card = $('#sa-fcmp-card'); if(!r) return;
@@ -1253,7 +1253,7 @@ function renderHead(row, rep){
       (isNum(rev5) ? 'Revenue grew ' + esc(pct(rev5)) + ' a year over the last five years' : 'Five-year revenue growth is N/D') +
       ((A.SGR || {}).status === 'n/m' ? '; its sustainable growth rate is not meaningful this year (see flags).'
         : isNum((A.SGR || {}).sgr) ? '; its sustainable growth rate (ROIC × reinvestment, last year) is ' + esc(pct(A.SGR.sgr)) + '.' : '.');
-  else lede = 'Implied growth is <strong>N/D</strong> for this company: the reverse DCF needs positive adjusted free cash flow and a known net debt. ' +
+  else lede = 'Implied growth is <strong>N/D</strong> for this company: ' + esc(((ROW[rep.ticker] || {}).missing_reasons || {}).implied_growth || 'the reverse DCF needs positive adjusted free cash flow and a known net debt.') + ' ' +
       'The record below still applies; nothing is imputed.';
   const listing = meta.listing_currency && meta.listing_currency !== cur
     ? '<span class="badge badge-gold" tabindex="0" data-tt="' + esc('Quoted in ' + meta.listing_currency + (meta.adr_ratio && meta.adr_ratio !== 1 ? ' (1 ADR = ' + meta.adr_ratio + ' shares)' : '') +
@@ -1791,7 +1791,7 @@ function buildLab(){
   const rub = LAB.holdings.filter(h => h.cur === 'RUB').map(h => h.name);   // Moscow Exchange feed: no dividend adjustment
   el.innerHTML = '<div class="sa-lab-grid">' +
     '<div class="sa-lab-l"><div class="sa-lab-li"><div class="sa-alloc" id="sa-alloc" aria-live="polite"></div><div class="sa-rows" id="sa-rows">' + rows + '</div>' +
-      '<p class="sa-note sa-lab-foot">Each slider is a share of the portfolio. While the total is not 100%, the figures spread the gap in proportion to the weights you set. <strong>Selection bias:</strong> these companies are on the list today, partly because they did well; replaying the last five years of a list chosen now flatters it. ⇄ swaps a holding for its largest listed rival on one common market (editorial pairing).' +
+      '<p class="sa-note sa-lab-foot">Each slider is a share of the portfolio. While the total is not 100%, the figures spread the gap in proportion to the weights you set. <strong>Selection bias:</strong> these companies are on the list today, partly because they did well; replaying the last five years of a list chosen now flatters it. ⇄ swaps a holding for its direct listed rival on one common market (editorial pairing).' +
       (nonCo.length ? ' ' + esc(andList(nonCo)) + (nonCo.length > 1 ? ' have' : ' has') + ' no machine-readable company accounts, so ' + (nonCo.length > 1 ? 'they appear' : 'it appears') + ' here but not in the Quality × Price map.' : '') +
       (excl ? ' Not in the Lab (price history too short or no live quote): ' + excl + '.' : '') +
       (rub.length ? ' ' + esc(andList(rub)) + ': Moscow Exchange prices in roubles, price only (dividends not included).' : '') + '</p></div></div>' +

@@ -27,5 +27,9 @@ await Promise.all([...["KAP.IL", "CTVA", "AAPL"].map(async (t) => {
     if (r && (r.l < 4 || r.r < 4)) cut.push(r);
   }
   ok(!cut.length, "Learn at 390 px: each card reached with Tab is whole, ring included", JSON.stringify(cut).slice(0, 400));
+})(), (async () => {
+  const p = await tab(390, 844); await p.go("/");
+  const r = await p.js(`await until(()=>q("#sm-grid .sm-cell"));q('.ptab[data-tf=chg_pct]').click();await z(600);return [...document.querySelectorAll("#sm-grid .sm-cell:not(.null) .sm-c-recto")].map(c=>c.innerText.replace(/\\s+/g," "))`);
+  ok(r.length > 5 && r.every((t) => /\d{1,2}( \w{3})? → \d{1,2} \w{3}/.test(t) || /N\/D|—/.test(t)), "Rotation on a phone: each day change names its two days", JSON.stringify(r).slice(0, 300));
 })()]);
 console.log(fails ? `missing figures: ${fails} to fix` : "missing figures and cards: all good"); process.exit(fails ? 1 : 0);
