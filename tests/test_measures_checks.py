@@ -32,7 +32,8 @@ case("the same range under another name", range_outside("X", R(more={"EPV_band":
 case("one EPV, its WACC sensitivity and the analyst targets: sound", range_outside("X", R(more={"EPV_wacc_sensitivity": {"minus_100bps": 55.0, "central": 50.0, "plus_100bps": 45.0}, "consensus": {"target_low": 40.0, "target_high": 60.0}})), False)
 case("Tesla: 10.95 % growth for an 11.23 % WACC", growth_at_wacc("TSLA", R(g=.1095, w=.1123)), True)
 case("same, but flagged: sound", growth_at_wacc("TSLA", R(g=.1095, w=.1123, flag=True)), False)
-case("same, with the notice of 23 Dec 2026: sound", growth_at_wacc("TSLA", {**R(g=.1095, w=.1123), "flags": [{"id": "growth_near_wacc"}]}), False)
+case("same, with the notice of 23 Dec 2026: sound", growth_at_wacc("TSLA", {**R(g=.1095, w=.1123), "bloc_B_flags": [{"id": "growth_near_wacc"}]}), False)
+case("same, with other notices only: still counted", growth_at_wacc("TSLA", {**R(g=.1095, w=.1123), "bloc_B_flags": [{"id": "sbc_15pct_fcf"}]}), True)
 case("« Buy fear. Wait during euphoria. »", advice("/learn", "<div>Buy fear. Wait during euphoria.</div>"), True)
 case("an ERP label « Attractive »", advice("/", 'label:"Attractive"'), True)
 for words in ("Bearish pressure on equities", "Supportive for equities", "Falling over 1 month — tailwind for risk assets", "a headwind for global assets", "every bullish signal",

@@ -37,7 +37,7 @@ def range_outside(t, r):
 def growth_at_wacc(t, r):
     """Perpetual growth implied by the price within one point of the cost of capital, and not flagged."""
     d = r.get("bloc_A_verdict", {}).get("reverse_dcf", {}); g, w = d.get("implied_g"), (d.get("inputs") or {}).get("wacc")
-    return [f"{t}: implied growth {g:.2%} for a WACC of {w:.2%}"] if num(g) and num(w) and w - g < 0.01 and not d.get("flag_unrealistic") and not any(f.get("id") == "growth_near_wacc" for f in r.get("flags") or []) else []
+    return [f"{t}: implied growth {g:.2%} for a WACC of {w:.2%}"] if num(g) and num(w) and w - g < 0.01 and not d.get("flag_unrealistic") and not any(f.get("id") == "growth_near_wacc" for f in r.get("bloc_B_flags") or []) else []
 
 
 ADVICE = re.compile(r"\b(?:buy|sell) (?:fear|greed|low|high|the dip|now)\b|\bthese are your candidates\b|\b(?:strong )?(?:buy|sell) signal\b|\bthat'?s when value appears\b"
