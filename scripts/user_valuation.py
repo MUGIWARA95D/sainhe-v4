@@ -584,15 +584,16 @@ NAMED = {}
 
 def same_company(ticker, cik, name):
     """The company of the site this line belongs to (a second class, a receipt, another exchange), or None: same number at the SEC, or same
-    full name at Yahoo Finance, asked only for those that share a word with it."""
+    full name at Yahoo Finance, asked only for those that share a word with it or are its initials."""
     words = lambda t: {w for w in re.findall(r"\w{3,}", (t or "").lower())}
+    initials = lambda t: "".join(w[0] for w in re.findall(r"\w+", t.lower()))      # AMD: Advanced Micro Devices
     try: known = [(h["t"], h["name"]) for h in json.loads((ROOT / "data/stock/lab_data.json").read_text(encoding="utf-8"))["holdings"]] + [(x["ticker"], x["name"]) for x in json.loads((ROOT / "data/stock/rivals/rivals_map.json").read_text(encoding="utf-8"))["rows"]]
     except (OSError, ValueError, KeyError): return None
     for t, short in known:
         try: number = json.loads(next(f for d in ("", "rivals/") if (f := ROOT / f"data/stock/{d}{t}_report.json").exists()).read_text(encoding="utf-8")).get("cik")
         except (OSError, ValueError, StopIteration): continue
         if cik and number == cik: return t
-        if name and words(short) & words(name):
+        if name and (words(short) & words(name) or len(short) > 2 and initials(name).startswith(short.lower())):
             if t not in NAMED:
                 i = yf.Ticker(t, session=P._yf_session()).info or {}
                 if not i.get("quoteType"): raise Again(TOMORROW)      # silent: a second value for a company of the site is worse than waiting

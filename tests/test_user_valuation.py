@@ -337,6 +337,9 @@ SEC["submissions:21344"] = SEC["submissions:1"]
 for t, how in (("KOB", "by its number at the SEC"), ("KOC.F", "by its name at Yahoo Finance")):
     v = val(t); L = json.dumps(V.lines(v), ensure_ascii=False)
     ok(num(v, "wacc") == site_["wacc"] and num(v, "implied_growth") == site_["implied_growth"] and num(v, "epv_vs_price_pct") is None and "KO" in why(v, "epv_vs_price_pct") and "(KO)" in L and "not reviewed" not in L, f"a second line of a company of the site ({how}): its cost of capital and its growth, not a second value", V.lines(v))
+market("AMD", longName="Advanced Micro Devices, Inc."); market("AMD.DE", cur="EUR", longName="Advanced Micro Devices, Inc."); market("AMDX.F", longName="Alpha Metal Drilling plc")
+ok(V.same_company("AMD.DE", None, "Advanced Micro Devices, Inc.") == "AMD", "a name of the site made of initials: the same company on another exchange")
+ok(V.same_company("AMDX.F", None, "Alpha Metal Drilling plc") is None, "the same initials, another name: another company")
 v = val("COLA.F"); ok(v["level"] == "secondary", "a bottler that shares a word of its name is another company", v["level"])
 
 # ---- the words
