@@ -253,7 +253,7 @@ filing(73, ticker="PREFERRED"); market("PREFERRED", change={"ni": (100, 110, 120
 ok(v["accounts"]["net_income"]["value"] == 152, "net income before the dividends of the preferred shares, in both sources: no false alarm", v["accounts"])
 filing(74, ticker="NOSALES", drop=("revenue",)); market("NOSALES", drop=("revenue",)); v = val("NOSALES")
 ok(not none(v, "roic") and "revenue" in why(v, "roic"), "a company without revenue: the return is not measured, and it says so", v["figures"])
-filing(72, ticker="NOEBIT", drop=("ebit",)); market("NOEBIT", drop=("ebit",)); v = val("NOEBIT")
+filing(72, ticker="NOEBIT", drop=("ebit",)); market("NOEBIT", drop=("ebit",)); YAHOO["NOEBIT"]["income_stmt"].loc["EBIT"] = pd.Series(dict(zip(YAHOO["NOEBIT"]["income_stmt"].columns, (200, 190, 180)))); v = val("NOEBIT")
 ok(not near(v) and any("pre-tax" in n for n in v["notes"]), "no operating income line: pre-tax income plus interest, and it is said", v)
 
 # ---- the cost of capital

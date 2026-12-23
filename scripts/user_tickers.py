@@ -26,7 +26,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 import user_valuation
 
+LIMIT_S = 90 * 60                                           # the whole night; those left out come first the next one
 MAX_TICKERS, ORPHAN_DAYS, YEARS, LAB_MIN, TD, STALE_DAYS = 150, 30, 5, 400, 252, 10
+WAIT = "not worked out yet, its turn comes one of the next nights"
 SHAPE = re.compile(r"[A-Z0-9^][A-Z0-9.^=-]{0,14}")
 SPAN = (("1 day", 1, None), ("1 month", None, 30), ("1 year", None, 365))
 RATE = {"USD": ("us_3m", "3-month US Treasury"), "EUR": ("bund_2y", "2-year German Bund")}       # the short rates SAINHE follows
@@ -106,23 +108,35 @@ def one(ticker, source, rates, today):
     f = measure(rows, cur, rates); return "ready", None, {**f, "lines": lines(f)}
 
 
-def run(db, source=yahoo, rates=None, now=None, say=print, value=None):
-    """value(ticker, valuation of last time) → valuation (user_valuation.Engine); without it: prices only."""
-    now = now or datetime.now(timezone.utc); stamp = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
+def run(db, source=yahoo, rates=None, now=None, say=print, value=None, limit=LIMIT_S, clock=time.monotonic):
+    """The prices of everybody first, then the valuations: value(ticker, valuation of last time) → valuation (user_valuation.Engine)."""
+    now = now or datetime.now(timezone.utc); stamp = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ"); start = clock(); room = lambda: clock() - start <= limit - user_valuation.TIMEOUT_S
     db.q("DELETE FROM tickers WHERE orphan_since IS NOT NULL AND orphan_since < ? AND ticker NOT IN (SELECT ticker FROM follows)", stamp(now - timedelta(days=ORPHAN_DAYS)))
     # the oldest first: if the night is cut short, tomorrow starts with those left out
     todo = [(r["ticker"], r["result"]) for r in db.q("SELECT ticker, result FROM tickers WHERE orphan_since IS NULL ORDER BY COALESCE(updated_at, ''), asked_at LIMIT ?", MAX_TICKERS)]
-    count = {"ready": 0, "na": 0, "pending": 0, "error": 0}
+    count, ready, left = {"ready": 0, "na": 0, "pending": 0, "error": 0}, [], 0; write = lambda r: json.dumps(r, ensure_ascii=False, allow_nan=False)
     for i, (t, old) in enumerate(todo, 1):
+        if not room(): left += 1; continue
         try:
             state, reason, result = one(t, source, rates or {}, now.date())
-            if value and result: result["valuation"] = v = value(t, json.loads(old or "{}").get("valuation")); result["lines"] += user_valuation.lines(v)
+            if value and result:                              # the valuation of last time stays under the new prices until its turn comes
+                was = json.loads(old or "{}"); v = was.get("valuation"); prices = list(result["lines"]); result |= {"valuation": v, "valued_at": was.get("valued_at")}
+                try: result["lines"] = prices + user_valuation.lines(v or user_valuation.nothing(WAIT))
+                except (KeyError, TypeError): result["lines"] = prices + user_valuation.lines(user_valuation.nothing(WAIT))      # stored by an older version: it never costs the prices
+                ready.append((t, prices, result))
             if state == "pending": db.q("UPDATE tickers SET reason = ? WHERE ticker = ? AND state <> 'ready'", reason, t)      # figures already there stay, with their own date
-            else: db.q("UPDATE tickers SET state = ?, reason = ?, result = ?, updated_at = ? WHERE ticker = ?", state, reason, json.dumps(result, ensure_ascii=False, allow_nan=False) if result else None, stamp(now), t)
+            else: db.q("UPDATE tickers SET state = ?, reason = ?, result = ?, updated_at = ? WHERE ticker = ?", state, reason, write(result) if result else None, stamp(now), t)
             count[state] += 1; say(f"{i} of {len(todo)}: {state}")
         except Exception as e:                              # its message may hold the ticker: only its kind is said
             count["error"] += 1; say(f"{i} of {len(todo)}: error ({type(e).__name__})")
-    say("user tickers: " + ", ".join(f"{v} {k}" for k, v in count.items()) + (f"; {value.said()}" if value else "")); return count
+    waiting = 0
+    for t, prices, result in sorted(ready, key=lambda x: x[2]["valued_at"] or ""):      # the one tried longest ago first
+        if not room(): waiting += 1; continue
+        try:
+            v = value(t, result["valuation"]); result |= {"valuation": v, "valued_at": stamp(now), "lines": prices + user_valuation.lines(v)}
+            db.q("UPDATE tickers SET result = ? WHERE ticker = ?", write(result), t)
+        except Exception as e: count["error"] += 1; say(f"a valuation: error ({type(e).__name__})")
+    say("user tickers: " + ", ".join(f"{v} {k}" for k, v in count.items()) + (f", {left} without a price left for tomorrow" if left else "") + (f"; {value.said()}" if value else "") + (f", {waiting} left for tomorrow" if waiting else "")); return count
 
 
 def site_rates():
