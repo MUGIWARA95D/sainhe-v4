@@ -85,7 +85,7 @@ ESEF_ENTITIES = {
 
 # Ratio ADR : 1 titre coté = N actions ordinaires (les comptes XBRL sont par action ordinaire).
 # TSM : 1 ADR = 5 actions TSMC. ASML (NY registry shares) et RACE : 1 pour 1.
-ADR_RATIO = {"TSM": 5.0}
+ADR_RATIO = {"TSM": 5.0, "SHEL": 2.0}   # SHEL : 1 ADS = 2 actions ordinaires (rivals below)
 # Objectifs d'analystes : médiane / cours hors de cette bande → pas dans la devise de la cotation.
 # Kazatomprom : le GDR cote en USD (55,30) mais Yahoo donne les objectifs en KZT (24 622, l'action
 # locale) ; convertis une 2e fois (×457) ils affichaient +44 425 %. Dans la devise des comptes →
@@ -94,7 +94,7 @@ CONSENSUS_PRICE_RATIO = (0.2, 5.0)
 # Cotation principale utilisée pour le PRIX de valorisation (les comptes restent ceux du 20-F).
 # L'ADR converti s'écartait de la cotation d'origine : décalage horaire (ASML −1,2 % le 20/11/2026,
 # jour de forte baisse) et prime de l'ADR (TSMC). Repli sur l'ADR si la cotation est indisponible.
-HOME_LISTING = {"ASML": "ASML.AS", "RACE": "RACE.MI", "TSM": "2330.TW"}
+HOME_LISTING = {"ASML": "ASML.AS", "RACE": "RACE.MI", "TSM": "2330.TW", "SHEL": "SHEL.L"}
 
 # ════════════════════════════════════════════════════════════════
 #  PORTFOLIO SAINHE — 31 tickers exacts du dashboard (box_06_portfolio)
@@ -190,6 +190,82 @@ OUT_OF_SCOPE = {"GLD": "gold ETF: no company accounts", "BTC-USD": "crypto-asset
 
 # Couverture complète du job CI hebdomadaire : US 10-K + 20-F + ESEF + source secondaire
 COVERAGE_TICKERS = EDGAR_TICKERS + ADR_TICKERS + list(ESEF_ENTITIES) + list(YAHOO_STATEMENTS_TICKERS)
+
+# ---------------------------------------------------------------- Direct rivals (sainhe_backend/rivals.py)
+# The listed rivals of ../config.py COMPETITORS that are not among the companies above (agreed by the owner, 23 Dec 2026).
+# Same engine, formulas and thresholds; separate lists and separate files (data/stock/rivals/): the coverage, its map,
+# its counts and its audits never change. Route of each one = where a machine can read the filing.
+RIVAL_SEC = {"AMD": "10-K", "GOOGL": "10-K", "AMAT": "10-K", "MDT": "10-K", "ELAN": "10-K", "CVX": "10-K", "RTX": "10-K",
+             "CNH": "10-K", "PEP": "10-K", "MP": "10-K", "NOVN.SW": "20-F", "CCJ": "40-F"}
+RIVAL_SEC_TICKER = {"NOVN.SW": "NVS"}       # name of the same company in the SEC's own ticker table
+# LEI checked on 23 Dec 2026 against GLEIF (legal name) and filings.xbrl.org. Reports indexed that day: 2021 to 2025
+# for RR.L, BA.L, SHEL and HO.PA (no 2023); up to 2024 only for MC.PA, VIE.PA and BN.PA, which therefore read Yahoo until 2025 is there.
+RIVAL_ESEF = {"RR.L": "213800EC7997ZBLZJH69", "BA.L": "8SVCSVKSGDWMW2QHOH83", "SHEL": "21380068P1DRHMJ8KU70",
+              "HO.PA": "529900FNDVTQJOVVPZ19", "MC.PA": "IOG4E947OATN0KJYSD45", "VIE.PA": "969500LENY69X51OOT31",
+              "BN.PA": "969500KMUQ2B6CBAF162"}
+RIVAL_LINES = {"AMD": {"dep_amort": ("OtherDepreciationAndAmortization", "AdjustmentForAmortization")}}   # lines of the filing added up
+# Lines that a rival files under a tag of its own, or under a standard tag the engine does not know (checked in the 2025 report).
+# A tuple = published lines added up. Rolls-Royce files borrowings and leases as one line: the leases are in, the tag says so.
+ESEF_CUSTOM_CONCEPTS.update({
+    "RR.L": {"st_debt": ["rollsroyceholdings:CurrentBorrowingsAndLeaseLiabilities"],
+             "lt_debt": ["rollsroyceholdings:NoncurrentBorrowingsAndLeaseLiabilities"],
+             "dep_amort": [("rollsroyceholdings:AdjustmentsForDepreciationAndImpairmentOfPropertyPlantAndEquipment",
+                            "rollsroyceholdings:AdjustmentsForDepreciationAndImpairmentOfRightOfUseAssets",
+                            "rollsroyceholdings:AdjustmentsForAmortisationAndImpairmentOfIntangibleAssets")]},
+    "BA.L": {"capex": ["baesystemsplc:PurchaseOfPropertyPlantAndEquipmentAndInvestmentPropertyClassifiedAsInvestingActivities"],
+             "dep_amort": ["ifrs-full:AdjustmentsForDepreciationAndAmortisationExpenseAndImpairmentLossReversalOfImpairmentLoss"
+                           "RecognisedInProfitOrLoss"]},
+    # Shell: the line « Capital expenditure » of the cash flow (18,947 M$ in 2025), without the purchases of shares in other companies
+    "SHEL": {"capex": ["ifrs-full:PurchaseOfOtherLongtermAssetsClassifiedAsInvestingActivities"],
+             "eps_diluted": ["ifrs-full:DilutedEarningsLossPerShareFromContinuingOperations"]},
+    # Thales tags no line « income before tax »: net income of continuing operations plus its income tax, both filed
+    "HO.PA": {"pretax_income": [("ifrs-full:ProfitLossFromContinuingOperations", "ifrs-full:IncomeTaxExpenseContinuingOperations")],
+              "interest_expense": ["tha:InteretsFinanciersRelatifsALaDetteBrute"], "ar": ["tha:ClientsEtAutresCreancesCourantes"],
+              "inventory": ["tha:StocksEnCoursEtCoutsDExecutionDesContrats"], "ap": ["tha:FournisseursEtAutresDettesCourantes"]},
+    # LVMH, Veolia, Danone (checked in the 2024 report): ready for their 2025 report, and to compare the debt of Yahoo with the filing
+    "MC.PA": {"ebit": ["LVM:ProfitLossFromOperatingActivitiesAfterShareOfProfitLossOfAssociatesAndJointVentures"],
+              "pretax_income": [("ifrs-full:ProfitLoss", "ifrs-full:IncomeTaxExpenseContinuingOperations")],
+              "capex": ["LVM:OperatingInvestmentsClassifiedAsInvestingActivities"]},
+    "VIE.PA": {"capex": ["veolia:InvestissementsIndustrielsNetsDeSubvention"], "lt_debt": ["veolia:DettesFinancieresNonCourantes"],
+               "st_debt": ["veolia:DettesFinancieresCourantes"]},
+    "BN.PA": {"pretax_income": ["dan:ProfitLossBeforeTaxBeforeShareOfProfitLossOfAssociatesAccountedForUsingEquityMethod"],
+              "lt_debt": ["dan:LongTermBorrowingsAndNonCurrentLeaseLiabilities"],
+              "st_debt": ["dan:CurrentBorrowingsAndCurrentPortionOfNonCurrentBorrowingsAndCurrentLeaseLiabilities"],
+              "dep_amort": ["ifrs-full:AdjustmentsForDepreciationAndAmortisationExpenseAndImpairmentLossReversalOfImpairmentLoss"
+                            "RecognisedInProfitOrLoss"]}})
+RIVAL_YAHOO = {"005930.KS": "Korea: the DART register requires an API key",
+               "6506.T": "Japan: EDINET requires an API key", "5938.T": "Japan: EDINET requires an API key",
+               "6301.T": "Japan: EDINET requires an API key", "1211.HK": "Hong Kong: reports published as PDF, no public XBRL feed",
+               "ENR.DE": "Germany: ESEF report not indexed on filings.xbrl.org", "P911.DE": "Germany: ESEF report not indexed on filings.xbrl.org",
+               "BAYN.DE": "Germany: ESEF report not indexed on filings.xbrl.org"}
+# Rows of Yahoo to read for one company instead of the usual ones. BYD, 2025 report, note 32: 4,184,334 of long-term borrowings and
+# 31,663 of bonds due within one year (thousand yuan) are missing from Yahoo's « Current Debt » (short-term borrowings only), 3.9 % of
+# the debt. They are in the row that also counts 2,095,967 of leases: taken, its name says the leases are in.
+# Operating income of the rivals: the line of the company's own report. Yahoo's « Operating Income » is rebuilt before special charges
+# (Bayer 2025: +6,139 M€ against a loss before tax of 3,129; Siemens Energy 2026: 5,106 against 5,211 in its report). No such line → N/D.
+YAHOO_ROWS = {t: {"ebit": ["Total Operating Income As Reported"]} for t in (*RIVAL_YAHOO, *RIVAL_ESEF)}
+YAHOO_ROWS["1211.HK"]["st_debt"] = ["Current Debt And Capital Lease Obligation"]
+# Holes checked by hand in the report itself: {ticker: {series: cause}}. Written on the page in place of the general sentence.
+RIVAL_GAPS = {
+    "P911.DE": {"capex": "Yahoo Finance, the only source a program can read for Porsche AG, gives no capital expenditure for the last fiscal year"},
+    "BAYN.DE": {"ebit": "Yahoo Finance, the only source a program can read for Bayer, gives no operating income as reported, only one of its "
+                        "own before special charges"}}
+# Reports whose debt lines count the leases without saying so in the name of the tag (read from the filing only). Shell 2025, note 21: 75,643 M$ of debt, of which
+# 28,933 of leases; Thales: the same total as Yahoo with leases. The part without leases is only in a table of text, not in a tag.
+RIVAL_LEASES_IN_DEBT = ("SHEL", "HO.PA", "VIE.PA")
+# Gaps with the second source that were looked at in the report: {ticker: {field: cause}}. Any other gap above CROSS_CHECK_TOL holds
+# back the figures built on that field: an empty value rather than a doubtful one.
+RIVAL_GAPS_EXPLAINED = {
+    "RR.L": {"cash": "annual report 2025, note 18: 6,244 M£ on the balance sheet, of which 210 not available for general use, which Yahoo leaves out"}}
+# Debt lines that the report itself shows to be absent, checked by hand: {ticker: ("st_debt",)}. Anything else not found is N/D.
+RIVAL_NO_DEBT_LINE = {}
+RIVAL_TICKERS = list(RIVAL_SEC) + list(RIVAL_YAHOO) + list(RIVAL_ESEF)   # the slowest source last
+RIVAL_DIR = os.path.join(OUTPUT_DIR, "rivals")
+RIVAL_MAP_SCHEMA_VERSION = "1.0"
+RIVAL_TIME_BUDGET_S = 900        # no new rival is started after this; the whole step is cut at 1.5 times this
+# One look-up for the engine, whoever the company is
+ALL_ESEF_ENTITIES = {**ESEF_ENTITIES, **RIVAL_ESEF}
+ALL_YAHOO_STATEMENTS = {**YAHOO_STATEMENTS_TICKERS, **RIVAL_YAHOO}
 
 # Garde-fous du plan §7 (publié dans chaque JSON et sur la page)
 DISCLAIMER = ("Informational only, not investment advice. SAINHE publishes measurements and flags "

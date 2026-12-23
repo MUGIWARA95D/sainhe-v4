@@ -365,6 +365,11 @@ def publish_stock_data(live: bool) -> int:
     for src in STOCK_DATA_SRC.glob("*.json"):
         shutil.copyfile(src, dest / src.name)
         n += 1
+    rivals = STOCK_DATA_SRC / "rivals" / "rivals_map.json"   # the map only: a figure held back by the engine is still inside its report
+    if rivals.exists():
+        (dest / "rivals").mkdir(exist_ok=True)
+        shutil.copyfile(rivals, dest / "rivals" / rivals.name)
+        n += 1
     log.info("Stock: %d fichiers JSON publiés → %s (preview)", n, dest)
     return n
 

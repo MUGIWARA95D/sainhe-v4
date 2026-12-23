@@ -21,7 +21,7 @@ from edgar.edgar_client import EdgarClient
 from edgar import instance, ttm
 from compute import market_inputs
 from secondary import yahoo_statements
-from edgar.xbrl_parser import parse_companyfacts, DataPoint
+from edgar.xbrl_parser import parse_companyfacts, DataPoint, _derive_shares_and_liabilities
 from edgar.metadata_flags import metadata_flags
 from output import missing, report_builder
 
@@ -201,18 +201,30 @@ def _add_esef_custom(esef, ticker: str, lei: str, cd) -> None:
     if not spec:
         return
     try:
-        found = esef.custom_facts(lei, [t for tags in spec.values() for t in tags])
+        found = esef.custom_facts(lei, [t for tags in spec.values() for x in tags for t in (x if isinstance(x, tuple) else (x,))])
     except Exception as e:
         log.warning("%s : éléments ESEF propres illisibles (%s)", ticker, e)
         return
     for internal, tags in spec.items():
         series = cd.series.setdefault(internal, {})
         for tag in tags:
-            for end, (val, unit, accn) in found.get(tag, {}).items():
-                y = int(end[:4])
-                if y not in series:
-                    series[y] = DataPoint(value=val, fy=y, end=end, accn=accn, form="ESEF", tag=tag, unit=unit or "EUR")
+            parts = tag if isinstance(tag, tuple) else (tag,)      # a tuple = lines of the report added up, every one published
+            for end, (_, unit, accn) in found.get(parts[0], {}).items():
+                y, vals = int(end[:4]), [found.get(p, {}).get(end) for p in parts]
+                if y not in series and all(vals):
+                    series[y] = DataPoint(value=sum(v[0] for v in vals), fy=y, end=end, accn=accn, form="ESEF", tag="+".join(parts),
+                                          unit=unit or "EUR")
+    if "eps_diluted" in spec:
+        _derive_shares_and_liabilities(cd)      # diluted shares = net income / diluted earnings per share, as for the others
     log.info("%s : éléments ESEF propres → %s", ticker, {k: sorted(cd.series.get(k, {})) for k in spec})
+
+
+def _unread_debt(cd, ticker: str) -> tuple:
+    """Direct rivals: a debt line found in no report read is unknown (N/D), not zero, unless the report itself was checked by
+    hand (config.RIVAL_NO_DEBT_LINE). Rolls-Royce files its borrowings under a tag of its own: read as zero, its debt vanished."""
+    if ticker not in config.RIVAL_TICKERS:
+        return ()
+    return tuple(n for n in ("lt_debt", "st_debt") if not cd.series.get(n) and n not in config.RIVAL_NO_DEBT_LINE.get(ticker, ()))
 
 
 def secondary_reason(cd) -> str | None:
@@ -405,11 +417,11 @@ def _pricing_context(ticker: str, cd, info: dict | None, adr_ratio: float | None
 
 def _load_company(client: EdgarClient, esef, ticker: str):
     """(CompanyData, submissions EDGAR ou {}, source) selon le régime de publication."""
-    if ticker in config.YAHOO_STATEMENTS_TICKERS:
+    if ticker in config.ALL_YAHOO_STATEMENTS:
         cd, _ = yahoo_statements.fetch(ticker, _yf_session())
-        return cd, {}, f"{yahoo_statements.SOURCE} — {config.YAHOO_STATEMENTS_TICKERS[ticker]}"
-    if ticker in config.ESEF_ENTITIES:
-        lei = config.ESEF_ENTITIES[ticker]
+        return cd, {}, f"{yahoo_statements.SOURCE} — {config.ALL_YAHOO_STATEMENTS[ticker]}"
+    if ticker in config.ALL_ESEF_ENTITIES:
+        lei = config.ALL_ESEF_ENTITIES[ticker]
         cd = parse_companyfacts(ticker, lei, esef.companyfacts(lei, ticker), forms=("ESEF",))
         _add_esef_custom(esef, ticker, lei, cd)
         if not cd.series.get("revenue"):
@@ -419,16 +431,21 @@ def _load_company(client: EdgarClient, esef, ticker: str):
             try:
                 ycd, _ = yahoo_statements.fetch(ticker, _yf_session())
                 if (ycd.years("revenue") or [0])[-1] >= (cd.years("revenue") or [0])[-1]:
+                    if ticker in config.RIVAL_ESEF and ycd.years("revenue")[-1] > cd.years("revenue")[-1]:   # the first cause, said first
+                        reason = f"ESEF report of fiscal {ycd.years('revenue')[-1]} not indexed on filings.xbrl.org"
                     log.warning("%s : %s → source secondaire Yahoo", ticker, reason)
                     # chiffres ESEF des mêmes exercices conservés : recoupement Yahoo ↔ ESEF (coherence.py)
                     ycd.esef_overlap = {f: {y: dp.value for y, dp in cd.series.get(f, {}).items()}
                                         for f in ("revenue", "net_income", "total_assets", "cash")}
+                    if ticker in config.RIVAL_ESEF:      # the debt too: Yahoo's was a third short for Veolia
+                        ycd.esef_debt = {y: {"value": dp.value + cd.value("st_debt", y), "tags": f"{dp.tag} + {cd.series['st_debt'][y].tag}"}
+                                         for y, dp in cd.series.get("lt_debt", {}).items() if cd.value("st_debt", y) is not None}
                     return ycd, {}, f"{yahoo_statements.SOURCE} — {reason}"
             except Exception as e:
                 log.warning("%s : source secondaire indisponible (%s) — ESEF conservé", ticker, e)
         return cd, {}, "ESEF (filings.xbrl.org)"
-    cik = client.ticker_to_cik(ticker)
-    forms = ("20-F",) if ticker in config.ADR_TICKERS else ("10-K",)
+    cik = client.ticker_to_cik(config.RIVAL_SEC_TICKER.get(ticker, ticker))
+    forms = ("20-F",) if ticker in config.ADR_TICKERS else (config.RIVAL_SEC.get(ticker, "10-K"),)
     cd, subs = _parse_with_fallback(client, ticker, cik, forms)
     return cd, subs, f"SEC EDGAR {forms[0]}"
 
@@ -436,7 +453,7 @@ def _load_company(client: EdgarClient, esef, ticker: str):
 def _fill_secondary_fields(cd, ticker: str) -> None:
     """Champs (config.SECONDARY_FILL_FIELDS) absents du dépôt primaire pour tous les exercices :
     repris de Yahoo s'ils passent le contrôle de cohérence ; tracés (tag) et signalés (flag)."""
-    if ticker in config.YAHOO_STATEMENTS_TICKERS:
+    if ticker in config.ALL_YAHOO_STATEMENTS:
         return
     for f in getattr(config, "SECONDARY_FILL_FIELDS", ()):
         if cd.series.get(f):
@@ -458,9 +475,10 @@ def _fill_secondary_fields(cd, ticker: str) -> None:
                         "EBITDA − EBIT non passé) → N/D", ticker, f)
 
 
-def run_ticker(client: EdgarClient, ticker: str, esef=None) -> dict:
+def run_ticker(client: EdgarClient, ticker: str, esef=None, out_dir: str | None = None) -> dict:
     cd, subs, source = _load_company(client, esef, ticker)
     _fill_secondary_fields(cd, ticker)
+    cd.unread_debt = _unread_debt(cd, ticker)
     meta = metadata_flags(subs)
     meta["_submissions_raw"] = subs
 
@@ -574,10 +592,12 @@ def run_ticker(client: EdgarClient, ticker: str, esef=None) -> dict:
         report["ttm"] = {"available": False, "reason": (
             "secondary source: quarterly statements not used" if source.startswith(yahoo_statements.SOURCE) else
             "European issuers publish half-year reports without tagged quarterly XBRL" if source.startswith("ESEF") else
-            "foreign private issuers file no 10-Q" if "20-F" in source else
+            "foreign private issuers file no 10-Q" if "20-F" in source or "40-F" in source else
             "no 10-Q after the last annual report")}
     if getattr(cd, "esef_overlap", None):
         report["drill_down"]["esef_overlap"] = cd.esef_overlap
+    if getattr(cd, "esef_debt", None):
+        report["drill_down"]["esef_debt"] = cd.esef_debt
     if source.startswith(yahoo_statements.SOURCE):
         report["bloc_G_smart_money"] = {"value": "N/D", "note": "Insider filings (Forms 3, 4 and 5) exist only at the US regulator, where this company does not file its accounts."}
         report["drill_down"]["edgar_filings_index"] = yahoo_statements.page_url(ticker)
@@ -585,9 +605,10 @@ def run_ticker(client: EdgarClient, ticker: str, esef=None) -> dict:
         report["bloc_G_smart_money"] = {"value": "N/D",
                                         "note": "Insider filings (Forms 3, 4 and 5) exist only at the US regulator, where this company does not file its accounts."}
         report["drill_down"]["edgar_filings_index"] = (
-            f"https://filings.xbrl.org/api/entities/{config.ESEF_ENTITIES[ticker]}/filings")
-    os.makedirs(OUT_DIR, exist_ok=True)
-    path = os.path.join(OUT_DIR, f"{ticker}_report.json")
+            f"https://filings.xbrl.org/api/entities/{config.ALL_ESEF_ENTITIES[ticker]}/filings")
+    out_dir = out_dir or OUT_DIR
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, f"{ticker}_report.json")
     report_builder.save(missing.annotate(report), path)
     log.info("OK %s -> %s", ticker, path)
     return report
@@ -624,8 +645,24 @@ def main(tickers: list[str]) -> dict:
     return status
 
 
+def run_rivals() -> int | None:
+    """Direct rivals (rivals.py), once the files of the coverage are written: a process of its own, cut after a fixed time,
+    so that nothing that happens there can stop, slow without limit or change the companies above."""
+    import subprocess
+    try:
+        code = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "rivals.py")],
+                              timeout=config.RIVAL_TIME_BUDGET_S * 1.5).returncode
+    except Exception as e:
+        log.error("rivals: stopped (%s), their last files are kept", type(e).__name__)
+        return None
+    if code:
+        log.error("rivals: exit code %s, their last files are kept", code)
+    return code
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
+    coverage = args == ["--coverage"]
     if args == ["--portfolio"]:
         # 14 tickers US du portfolio SAINHE exploitables par EDGAR (10-K)
         args = config.EDGAR_TICKERS
@@ -638,3 +675,5 @@ if __name__ == "__main__":
     elif not args:
         args = config.EDGAR_TICKERS
     main(args)
+    if coverage:
+        run_rivals()

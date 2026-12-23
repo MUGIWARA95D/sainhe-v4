@@ -1,0 +1,969 @@
+{
+  "ticker": "6506.T",
+  "cik": 0,
+  "as_of": "2026-12-23",
+  "fiscal_year": 2026,
+  "bloc_A_verdict": {
+    "prix": 4394.0,
+    "EPV": {
+      "epv_ev": 492326079447.06555,
+      "epv_equity": 446682079447.06555,
+      "epv_per_share": 1722.194527,
+      "inputs": {
+        "ebit_adj": 47307000000.0,
+        "tax": 0.261909,
+        "wacc": 0.070922,
+        "net_debt": 45644000000.0
+      }
+    },
+    "EPV_wacc_sensitivity": {
+      "minus_100bps": 2033.768143,
+      "central": 1722.194527,
+      "plus_100bps": 1487.626596
+    },
+    "RE_valuation": {
+      "re_value_equity": 465011149589.0217,
+      "re_value_per_share": 1792.86274,
+      "inputs": {
+        "B0": 483542000000.0,
+        "RE": -1404325829.735527,
+        "ke": 0.075783,
+        "g": 0.0,
+        "g_sgr": "N/D",
+        "g_cap": 0.02744
+      }
+    },
+    "consensus": {
+      "available": true,
+      "target_mean": 5528.8887,
+      "target_median": 5450.0,
+      "target_high": 7000.0,
+      "target_low": 4400.0,
+      "n_analysts": 18,
+      "warning_few_analysts": false,
+      "dispersion": 0.470257
+    },
+    "reverse_dcf": {
+      "implied_g": 0.065591,
+      "flag_unrealistic": false,
+      "inputs": {
+        "ev": 1185306811846.0,
+        "fcf_adj": 5930000000.0,
+        "wacc": 0.070922,
+        "fcf_basis": "last_year",
+        "fcf_years": [
+          2026
+        ]
+      }
+    },
+    "SGR": {
+      "sgr": 0.078014,
+      "rr": 1.182351,
+      "roic": 0.065982,
+      "status": "n/m",
+      "nm_reason": "reinvestment_exceeds_nopat",
+      "invested_capital_share_of_assets": 0.651414
+    },
+    "flag_growth_unfinanceable": "N/D"
+  },
+  "bloc_B_flags": [
+    {
+      "id": "sgr_not_meaningful",
+      "severity": "info",
+      "message": "SGR non significatif (reinvestment_exceeds_nopat) : taux de réinvestissement 118%",
+      "details": {
+        "reason": "reinvestment_exceeds_nopat",
+        "rr": 1.182351,
+        "sgr": 0.078014
+      }
+    },
+    {
+      "id": "currency_rate_gap",
+      "severity": "medium",
+      "message": "Discount rate built on the JPY risk-free rate (2.74%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "details": {
+        "rf": 0.02744,
+        "rf_currency": "JPY",
+        "rf_common": 0.0501,
+        "common_currency": "USD",
+        "gap": -0.02266,
+        "threshold": 0.01
+      }
+    }
+  ],
+  "bloc_C_dupont": {
+    "available": true,
+    "fy": 2026,
+    "RNOA": 0.06475,
+    "FLEV": 0.094395,
+    "NBC": 0.049595,
+    "SPREAD": 0.015154,
+    "leverage_gain": 0.001431,
+    "ROE_dupont": 0.06618,
+    "ROE_direct": 0.072879,
+    "coherence_gap": -0.0067,
+    "net_cash_position": false
+  },
+  "bloc_D_trends": {
+    "roic_10y": {
+      "2023": 0.1312,
+      "2024": 0.1137,
+      "2025": 0.0796,
+      "2026": 0.066
+    },
+    "invested_capital_share_10y": {
+      "2023": 0.591351,
+      "2024": 0.619341,
+      "2025": 0.623265,
+      "2026": 0.651414
+    },
+    "rnoa_10y": {
+      "2023": 0.1287,
+      "2024": 0.1115,
+      "2025": 0.0781,
+      "2026": 0.0647
+    },
+    "gross_margin_10y": {
+      "2023": 0.3454,
+      "2024": 0.3632,
+      "2025": 0.3561,
+      "2026": 0.3528
+    },
+    "fcf_adj_10y": {
+      "2023": -24140000000.0,
+      "2024": 23594000000.0,
+      "2025": 19201000000.0,
+      "2026": 5930000000.0
+    },
+    "roe_10y": {
+      "2023": 0.149,
+      "2024": 0.1269,
+      "2025": 0.1322,
+      "2026": 0.0729
+    },
+    "owner_earnings_10y": {
+      "2023": -21882000000.0,
+      "2024": 33283000000.0,
+      "2025": 35677000000.0,
+      "2026": 31076000000.0
+    },
+    "revenue_10y": {
+      "2023": 555955000000.0,
+      "2024": 575658000000.0,
+      "2025": 537682000000.0,
+      "2026": 542122000000.0
+    }
+  },
+  "bloc_E_health": {
+    "net_debt_ebitda": 0.6673,
+    "interest_coverage": 15.424519,
+    "lt_debt_payback": {
+      "years": 1.829086,
+      "passes": true,
+      "label": "source secondaire"
+    },
+    "current_ratio": 2.466622,
+    "quick_ratio": 1.364063,
+    "de_ratio": 0.227548,
+    "ccc": {
+      "dso": 110.3789,
+      "dio": 219.242373,
+      "dpo": 60.001325,
+      "ccc": 269.619948
+    },
+    "ocf_ni": 1.48042,
+    "accruals_pct_rev": -0.031229,
+    "retained_earnings_test": {
+      "ratio": "N/D",
+      "note": "moins de 6 ans de données"
+    }
+  },
+  "bloc_F_peers": {
+    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+  },
+  "bloc_G_smart_money": {
+    "value": "N/D",
+    "note": "pas de dépôts d'initiés accessibles pour cette source"
+  },
+  "bloc_H_sensitivity": {
+    "margin_axis": [
+      0.0623,
+      0.0644,
+      0.0773,
+      0.0885,
+      0.0937
+    ],
+    "g_axis": [
+      0.0,
+      0.0069,
+      0.0137,
+      0.0206,
+      0.0274
+    ],
+    "matrix": [
+      [
+        1718.6,
+        1707.77,
+        1694.55,
+        1678.05,
+        1656.85
+      ],
+      [
+        1776.42,
+        1769.89,
+        1761.92,
+        1751.96,
+        1739.18
+      ],
+      [
+        2131.13,
+        2150.96,
+        2175.17,
+        2205.4,
+        2244.21
+      ],
+      [
+        2441.8,
+        2484.72,
+        2537.12,
+        2602.55,
+        2686.54
+      ],
+      [
+        2585.03,
+        2638.58,
+        2703.98,
+        2785.63,
+        2890.46
+      ]
+    ]
+  },
+  "bloc_I_macro": {
+    "leading_indicator": {
+      "indicator": "PMI Manufacturing",
+      "value": "N/D",
+      "label": "contexte macro — indicateur avancé, pas une prédiction"
+    },
+    "geographic_exposure": {
+      "us_pct": "N/D",
+      "non_us_pct": "N/D",
+      "source": "yfinance country (HQ)",
+      "country": "Japan",
+      "note": "HQ Japan ; ventilation US/non-US indisponible en v1"
+    }
+  },
+  "drill_down": {
+    "wacc_detail": {
+      "wacc": 0.070922,
+      "ke": 0.075783,
+      "kd": 0.027874,
+      "tax_rate": 0.261909,
+      "E": 1139662811846.0,
+      "D": 110029000000.0,
+      "rf": 0.02744,
+      "rf_source": "sainhe macro.json jgb_10y (https://sainhe.pages.dev/data/macro.json)",
+      "rf_currency": "JPY",
+      "rf_proxy": false,
+      "rf_proxy_reason": "N/D",
+      "rf_inflation": "N/D",
+      "erp": 0.0397,
+      "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
+      "erp_date": "2026-12-01",
+      "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
+      "beta": 1.217711,
+      "beta_raw": 1.324942,
+      "mode": "complet",
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+    },
+    "adjustments": {
+      "fy": 2026,
+      "ni_brut": 35240000000.0,
+      "ni_adj": 35240000000.0,
+      "ebit_brut": 47307000000.0,
+      "ebit_adj": 47307000000.0,
+      "adjustments": [],
+      "gap_pct": 0.0,
+      "gap_flag": false
+    },
+    "reformulation": {
+      "OA": 747980000000.0,
+      "FA": 64385000000.0,
+      "OO": 208721000000.0,
+      "FO": 110029000000.0,
+      "NOA": 539259000000.0,
+      "NFO": 45644000000.0,
+      "equity_check": 10073000000.0
+    },
+    "net_debt_detail": {
+      "fy": 2026,
+      "lt_debt": 64457000000.0,
+      "st_debt": 45572000000.0,
+      "finance_leases": 0.0,
+      "cash": 61223000000.0,
+      "st_investments": 3162000000.0,
+      "st_investments_deducted": true,
+      "net_debt": 45644000000.0
+    },
+    "tax_detail": {
+      "rate": 0.261909,
+      "source": "year",
+      "raw": 0.261909,
+      "years": [
+        2026
+      ]
+    },
+    "three_statement_10y": {
+      "revenue": {
+        "2023": 555955000000.0,
+        "2024": 575658000000.0,
+        "2025": 537682000000.0,
+        "2026": 542122000000.0
+      },
+      "cogs": {
+        "2023": 363948000000.0,
+        "2024": 366557000000.0,
+        "2025": 346201000000.0,
+        "2026": 350885000000.0
+      },
+      "gross_profit": {
+        "2023": 192006000000.0,
+        "2024": 209100000000.0,
+        "2025": 191481000000.0,
+        "2026": 191236000000.0
+      },
+      "opex": {
+        "2023": 123705000000.0,
+        "2024": 142875000000.0,
+        "2025": 141324000000.0,
+        "2026": 143928000000.0
+      },
+      "sga": {
+        "2023": 132552000000.0,
+        "2024": 143927000000.0,
+        "2025": 142193000000.0,
+        "2026": 145905000000.0
+      },
+      "ebit": {
+        "2023": 68301000000.0,
+        "2024": 66225000000.0,
+        "2025": 50156000000.0,
+        "2026": 47307000000.0
+      },
+      "interest_expense": {
+        "2023": 2389000000.0,
+        "2024": 3323000000.0,
+        "2025": 3788000000.0,
+        "2026": 3067000000.0
+      },
+      "tax_expense": {
+        "2023": 18369000000.0,
+        "2024": 17477000000.0,
+        "2025": 20758000000.0,
+        "2026": 12981000000.0
+      },
+      "pretax_income": {
+        "2023": 71134000000.0,
+        "2024": 69078000000.0,
+        "2025": 78454000000.0,
+        "2026": 49563000000.0
+      },
+      "net_income": {
+        "2023": 51783000000.0,
+        "2024": 50687000000.0,
+        "2025": 56987000000.0,
+        "2026": 35240000000.0
+      },
+      "cash": {
+        "2023": 42274000000.0,
+        "2024": 40279000000.0,
+        "2025": 59028000000.0,
+        "2026": 61223000000.0
+      },
+      "st_investments": {
+        "2023": 4471000000.0,
+        "2024": 4409000000.0,
+        "2025": 4286000000.0,
+        "2026": 3162000000.0
+      },
+      "ar": {
+        "2023": 171219000000.0,
+        "2024": 167903000000.0,
+        "2025": 153740000000.0,
+        "2026": 163942000000.0
+      },
+      "inventory": {
+        "2023": 182226000000.0,
+        "2024": 207910000000.0,
+        "2025": 206259000000.0,
+        "2026": 210764000000.0
+      },
+      "current_assets": {
+        "2023": 430898000000.0,
+        "2024": 456098000000.0,
+        "2025": 462837000000.0,
+        "2026": 471517000000.0
+      },
+      "total_assets": {
+        "2023": 653132000000.0,
+        "2024": 702335000000.0,
+        "2025": 743774000000.0,
+        "2026": 812365000000.0
+      },
+      "ppe_net": {
+        "2023": 115822000000.0,
+        "2024": 132563000000.0,
+        "2025": 144718000000.0,
+        "2026": 180807000000.0
+      },
+      "goodwill": {
+        "2023": 7558000000.0,
+        "2024": 7272000000.0,
+        "2025": 7144000000.0,
+        "2026": 7412000000.0
+      },
+      "intangibles": {
+        "2023": 19115000000.0,
+        "2024": 19496000000.0,
+        "2025": 23608000000.0,
+        "2026": 30179000000.0
+      },
+      "ap": {
+        "2023": 67716000000.0,
+        "2024": 66537000000.0,
+        "2025": 59112000000.0,
+        "2026": 57681000000.0
+      },
+      "current_liabilities": {
+        "2023": 214810000000.0,
+        "2024": 189146000000.0,
+        "2025": 179505000000.0,
+        "2026": 191159000000.0
+      },
+      "lt_debt": {
+        "2023": 30379000000.0,
+        "2024": 54156000000.0,
+        "2025": 71175000000.0,
+        "2026": 64457000000.0
+      },
+      "st_debt": {
+        "2023": 55097000000.0,
+        "2024": 26179000000.0,
+        "2025": 24519000000.0,
+        "2026": 45572000000.0
+      },
+      "total_liabilities": {
+        "2023": 298057000000.0,
+        "2024": 294318000000.0,
+        "2025": 304165000000.0,
+        "2026": 318750000000.0
+      },
+      "equity": {
+        "2023": 347499000000.0,
+        "2024": 399338000000.0,
+        "2025": 431188000000.0,
+        "2026": 483542000000.0
+      },
+      "minority_interest": {
+        "2023": 7576000000.0,
+        "2024": 8679000000.0,
+        "2025": 8421000000.0,
+        "2026": 10073000000.0
+      },
+      "retained_earnings": {
+        "2023": 271299000000.0,
+        "2024": 305116000000.0,
+        "2025": 348003000000.0,
+        "2026": 369336000000.0
+      },
+      "shares_outstanding": {
+        "2023": 261469497.0,
+        "2024": 261383850.0,
+        "2025": 259346278.0,
+        "2026": 259367959.0
+      },
+      "ocf": {
+        "2023": -2209000000.0,
+        "2024": 54619000000.0,
+        "2025": 56505000000.0,
+        "2026": 52170000000.0
+      },
+      "capex": {
+        "2023": 21931000000.0,
+        "2024": 31025000000.0,
+        "2025": 37304000000.0,
+        "2026": 46240000000.0
+      },
+      "buybacks": {
+        "2023": 1000000.0,
+        "2024": 603000000.0,
+        "2025": 9401000000.0,
+        "2026": 2000000.0
+      },
+      "dividends_paid": {
+        "2023": 15172000000.0,
+        "2024": 16764000000.0,
+        "2025": 17285000000.0,
+        "2026": 17670000000.0
+      },
+      "dep_amort": {
+        "2023": 19673000000.0,
+        "2024": 21336000000.0,
+        "2025": 20828000000.0,
+        "2026": 21094000000.0
+      }
+    },
+    "source_map_per_tag": {
+      "revenue": {
+        "value": 542122000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Operating Revenue",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "cogs": {
+        "value": 350885000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Cost Of Revenue",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "gross_profit": {
+        "value": 191236000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Gross Profit",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "opex": {
+        "value": 143928000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Operating Expense",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "sga": {
+        "value": 145905000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Selling General And Administration",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "ebit": {
+        "value": 47307000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Total Operating Income As Reported",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "interest_expense": {
+        "value": 3067000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Interest Expense",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "tax_expense": {
+        "value": 12981000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Tax Provision",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "pretax_income": {
+        "value": 49563000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Pretax Income",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "net_income": {
+        "value": 35240000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Net Income Common Stockholders",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "cash": {
+        "value": 61223000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Cash And Cash Equivalents",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "st_investments": {
+        "value": 3162000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Other Short Term Investments",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "ar": {
+        "value": 163942000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Accounts Receivable",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "inventory": {
+        "value": 210764000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Inventory",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "current_assets": {
+        "value": 471517000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Current Assets",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "total_assets": {
+        "value": 812365000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Total Assets",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "ppe_net": {
+        "value": 180807000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Net PPE",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "goodwill": {
+        "value": 7412000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Goodwill",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "intangibles": {
+        "value": 30179000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Other Intangible Assets",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "ap": {
+        "value": 57681000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Accounts Payable",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "current_liabilities": {
+        "value": 191159000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Current Liabilities",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "lt_debt": {
+        "value": 64457000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Long Term Debt",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "st_debt": {
+        "value": 45572000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Current Debt",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "total_liabilities": {
+        "value": 318750000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Total Liabilities Net Minority Interest",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "equity": {
+        "value": 483542000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Stockholders Equity",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "minority_interest": {
+        "value": 10073000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Minority Interest",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "retained_earnings": {
+        "value": 369336000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Retained Earnings",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "shares_outstanding": {
+        "value": 259367959.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Ordinary Shares Number",
+        "unit": "shares",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "ocf": {
+        "value": 52170000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Operating Cash Flow",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "capex": {
+        "value": 46240000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Capital Expenditure",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "buybacks": {
+        "value": 2000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Repurchase Of Capital Stock",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "dividends_paid": {
+        "value": 17670000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Cash Dividends Paid",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "dep_amort": {
+        "value": 21094000000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Depreciation And Amortization",
+        "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      }
+    },
+    "edgar_filings_index": "https://finance.yahoo.com/quote/6506.T/financials"
+  },
+  "meta": {
+    "source": "Yahoo Finance statements (secondary) — Japan: EDINET requires an API key",
+    "listing_currency": "JPY",
+    "reporting_currency": "JPY",
+    "price_listing": 4394.0,
+    "price_in_reporting_currency": 4394.0,
+    "price_date": "2026-12-22",
+    "fx_listing_to_reporting": 1.0,
+    "adr_ratio": 1.0,
+    "quote_ticker": "6506.T",
+    "fiscal_year_end": "2026-02-28",
+    "months_since_fiscal_year_end": 10,
+    "stale_financials": false,
+    "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
+  },
+  "ttm": {
+    "available": false,
+    "reason": "secondary source: quarterly statements not used"
+  },
+  "rival_checks": [
+    {
+      "check": "assets = liabilities + equity",
+      "year": "2024",
+      "lhs": 702335000000.0,
+      "rhs": 702335000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 10.0,
+      "status": "ok",
+      "note": "gap up to the tolerance = minority interests and mezzanine items",
+      "field": "assets = liabilities + equity"
+    },
+    {
+      "check": "gross profit = revenue − cost of revenue",
+      "year": "2024",
+      "lhs": 209101000000.0,
+      "rhs": 209100000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 2.0,
+      "status": "ok",
+      "note": "",
+      "field": "gross profit = revenue − cost of revenue"
+    },
+    {
+      "check": "cash ≤ current assets ≤ total assets",
+      "year": "2024",
+      "lhs": 40279000000.0,
+      "rhs": 702335000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 0.0,
+      "status": "ok",
+      "note": "",
+      "field": "cash ≤ current assets ≤ total assets"
+    },
+    {
+      "check": "assets = liabilities + equity",
+      "year": "2025",
+      "lhs": 743774000000.0,
+      "rhs": 743774000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 10.0,
+      "status": "ok",
+      "note": "gap up to the tolerance = minority interests and mezzanine items",
+      "field": "assets = liabilities + equity"
+    },
+    {
+      "check": "gross profit = revenue − cost of revenue",
+      "year": "2025",
+      "lhs": 191481000000.0,
+      "rhs": 191481000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 2.0,
+      "status": "ok",
+      "note": "",
+      "field": "gross profit = revenue − cost of revenue"
+    },
+    {
+      "check": "cash ≤ current assets ≤ total assets",
+      "year": "2025",
+      "lhs": 59028000000.0,
+      "rhs": 743774000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 0.0,
+      "status": "ok",
+      "note": "",
+      "field": "cash ≤ current assets ≤ total assets"
+    },
+    {
+      "check": "assets = liabilities + equity",
+      "year": "2026",
+      "lhs": 812365000000.0,
+      "rhs": 812365000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 10.0,
+      "status": "ok",
+      "note": "gap up to the tolerance = minority interests and mezzanine items",
+      "field": "assets = liabilities + equity"
+    },
+    {
+      "check": "gross profit = revenue − cost of revenue",
+      "year": "2026",
+      "lhs": 191237000000.0,
+      "rhs": 191236000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 2.0,
+      "status": "ok",
+      "note": "",
+      "field": "gross profit = revenue − cost of revenue"
+    },
+    {
+      "check": "cash ≤ current assets ≤ total assets",
+      "year": "2026",
+      "lhs": 61223000000.0,
+      "rhs": 812365000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 0.0,
+      "status": "ok",
+      "note": "",
+      "field": "cash ≤ current assets ≤ total assets"
+    }
+  ]
+}
