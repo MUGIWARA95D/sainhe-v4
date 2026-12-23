@@ -1,0 +1,263 @@
+"""scripts/user_valuation.py on small false filings and a false Yahoo: each trap that once gave a wrong figure is a case. No network."""
+import copy, datetime, json, os, re, subprocess, sys, tempfile, types
+from pathlib import Path
+import pandas as pd
+import requests
+ROOT = Path(__file__).resolve().parent.parent; sys.path[:0] = [str(ROOT / "scripts")]
+os.environ["EDGAR_CONTACT_EMAIL"] = ""                    # a fixture that is missing must fail, never go to the network
+import user_valuation as V
+bad = 0
+def ok(c, n, why=""):
+    global bad; bad += not c; print("✓" if c else "✗", n, "" if c else f"→ {str(why)[:900]}")
+TODAY = datetime.date(2026, 12, 23); YEARS = (2023, 2024, 2025)
+
+# ---- one company, worked out by hand for the last year: debt 200, net debt 100, capital 900, free cash flow 220 − 60 − 10 = 150, price 20 × 100 shares
+#      cost of equity 4 % + 1 × 5 % = 9 %; WACC 0.09 × 2000/2200 + 0.05 × 0.8 × 200/2200; growth (WACC × 2100 − 150) / 2250
+W = .09 * 2000 / 2200 + .05 * .8 * 200 / 2200
+HAND = {"wacc": W, "implied_growth": (W * 2100 - 150) / 2250, "roic": 160 / 900, "sgr": 160 / 900 * (60 - 50 + 10) / 160, "epv_vs_price_pct": (160 / W - 100) / 100 / 20 - 1}
+LINES = {  # name: (tag of the filing, IFRS tag, flow?, statement of Yahoo, row of Yahoo, values of 2023, 2024, 2025)
+    "revenue": ("Revenues", "Revenue", 1, "income_stmt", "Total Revenue", (900, 950, 1000)), "ebit": ("OperatingIncomeLoss", "ProfitLossFromOperatingActivities", 1, "income_stmt", "Total Operating Income As Reported", (180, 190, 200)),
+    "interest": ("InterestExpense", "FinanceCosts", 1, "income_stmt", "Interest Expense", (10, 10, 10)), "pretax": ("IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest", "ProfitLossBeforeTax", 1, "income_stmt", "Pretax Income", (170, 180, 190)),
+    "tax": ("IncomeTaxExpenseBenefit", "IncomeTaxExpenseContinuingOperations", 1, "income_stmt", "Tax Provision", (34, 36, 38)), "ni": ("NetIncomeLoss", "ProfitLoss", 1, "income_stmt", "Net Income Common Stockholders", (136, 144, 152)),
+    "eps": ("EarningsPerShareDiluted", "DilutedEarningsLossPerShare", 1, "income_stmt", "Diluted EPS", (1.36, 1.44, 1.52)), "shares": ("WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageDilutedNumberOfOrdinarySharesOutstanding", 1, "income_stmt", "Diluted Average Shares", (100, 100, 100)),
+    "ocf": ("NetCashProvidedByUsedInOperatingActivities", "CashFlowsFromUsedInOperatingActivities", 1, "cashflow", "Operating Cash Flow", (200, 210, 220)), "capex": ("PaymentsToAcquirePropertyPlantAndEquipment", "PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities", 1, "cashflow", "Purchase Of PPE", (55, 58, 60)),
+    "sbc": ("ShareBasedCompensation", "AdjustmentsForSharebasedPayments", 1, "cashflow", "Stock Based Compensation", (10, 10, 10)), "da": ("DepreciationDepletionAndAmortization", "DepreciationAndAmortisationExpense", 1, "cashflow", "Depreciation And Amortization", (45, 48, 50)),
+    "cash": ("CashAndCashEquivalentsAtCarryingValue", "CashAndCashEquivalents", 0, "balance_sheet", "Cash And Cash Equivalents", (80, 90, 100)), "liquid": (None, None, 0, "balance_sheet", "Cash Cash Equivalents And Short Term Investments", (80, 90, 100)),
+    "ar": ("AccountsReceivableNetCurrent", "TradeAndOtherCurrentReceivables", 0, "balance_sheet", "Accounts Receivable", (90, 95, 100)), "inventory": ("InventoryNet", "Inventories", 0, "balance_sheet", "Inventory", (70, 75, 80)), "ap": ("AccountsPayableCurrent", "TradeAndOtherCurrentPayables", 0, "balance_sheet", "Accounts Payable", (60, 60, 60)),
+    "ltd": ("LongTermDebtNoncurrent", "NoncurrentPortionOfNoncurrentBorrowings", 0, "balance_sheet", "Long Term Debt", (150, 150, 150)), "std": ("DebtCurrent", "CurrentBorrowingsAndCurrentPortionOfNoncurrentBorrowings", 0, "balance_sheet", "Current Debt", (50, 50, 50)),
+    "debt": (None, None, 0, "balance_sheet", "Total Debt", (200, 200, 200)), "equity": ("StockholdersEquity", "Equity", 0, "balance_sheet", "Stockholders Equity", (700, 750, 800)), "liab": ("Liabilities", "Liabilities", 0, "balance_sheet", "Total Liabilities Net Minority Interest", (500, 500, 500)),
+    "assets": ("Assets", "Assets", 0, "balance_sheet", "Total Assets", (1200, 1250, 1300)), "current": ("AssetsCurrent", "CurrentAssets", 0, "balance_sheet", "Current Assets", (300, 310, 320))}
+PER = {"eps": "/shares", "shares": None}
+YAHOO, SEC = {}, {"ticker_map": {}}
+
+
+def fact(d, tax, tag, unit, y, v, accn, flow, form, filed=None, end=None):
+    end = end or f"{y}-12-31"; start = str(datetime.date.fromisoformat(end) - datetime.timedelta(days=364))
+    d["facts"].setdefault(tax, {}).setdefault(tag, {"units": {}})["units"].setdefault(unit, []).append({"val": v, "end": end, "accn": accn, "form": form, "filed": filed or f"{int(accn[11:13]) + 2000}-02-20", **({"start": start} if flow else {})})
+
+
+def filing(cik, form="10-K", cur="USD", k=1, n=1, ifrs=False, drop=(), change=None, years=YEARS, titles=(("Common Stock, $0.01 par value", None),), sic="3711", number="001-1", ticker="T", all_shares=None, tickers=None):
+    """a false company at the SEC: k multiplies the money, n the shares; one report a year, each with the three years it compares"""
+    d = {"facts": {}}; tax = "ifrs-full" if ifrs else "us-gaap"
+    for name, (gaap, ifr, flow, _, _, vals) in LINES.items():
+        tag = ifr if ifrs else gaap
+        if not tag or name in drop: continue
+        vals = (change or {}).get(name, vals)
+        for i, y in enumerate(years):
+            if vals[i] is None: continue
+            unit = "shares" if name == "shares" else cur + PER.get(name, "")
+            fact(d, tax, tag, unit, y, vals[i] * (n if name == "shares" else k / n if name == "eps" else k), f"0000000001-{y + 1 - 2000}-{cik:06}", flow, form)
+    last = years[-1]; accn = f"0000000001-{last + 1 - 2000}-{cik:06}"
+    SEC["ticker_map"][str(len(SEC["ticker_map"]))] = {"cik_str": cik, "ticker": ticker, "title": "FALSE CO"}
+    SEC[f"companyfacts:{cik}"] = d
+    SEC[f"submissions:{cik}"] = {"sic": sic, "entityType": "operating", "tickers": tickers or [ticker], "filings": {"files": [], "recent": {
+        "form": ["8-K", form], "accessionNumber": ["0000000001-26-999999", accn], "filingDate": [f"{last + 1}-03-01", f"{last + 1}-02-20"], "reportDate": ["", f"{last}-12-31"], "isXBRL": [0, 1], "primaryDocument": ["x.htm", "annual.htm"], "fileNumber": ["001-1", number]}}}
+    rows = [("Document Type", form), ("Entity Common Stock, Shares Outstanding", f"{all_shares or 100 * n:,}")] + [r for t, s in titles for r in (("Title of 12(b) Security", t), ("Trading Symbol", s or ticker) if s != "" else ("No Trading Symbol Flag", "true"))]
+    SEC[f"cover:{accn}"] = "<table>" + "".join(f'<tr><td class="pl"><a>{a}</a></td><td class="text">{b}<span></span></td><td></td></tr>' for a, b in rows) + "</table>"
+    return d
+
+
+def market(ticker, cur="USD", fin="USD", k=1, n=1, price=20.0, cap=None, drop=(), change=None, years=YEARS, beta=1, **info):
+    """the same company at Yahoo Finance"""
+    st = {"income_stmt": {}, "balance_sheet": {}, "cashflow": {}}
+    for name, (_, _, _, stmt, row, vals) in LINES.items():
+        if name in drop: continue
+        vals = (change or {}).get(name, vals); st[stmt][row] = {pd.Timestamp(f"{y}-12-31"): None if v is None else v * (n if name == "shares" else k / n if name == "eps" else k) for y, v in reversed(list(zip(years, vals)))}
+    YAHOO[ticker] = {**{s: pd.DataFrame.from_dict(r, orient="index") for s, r in st.items()}, "beta": beta, "info": {
+        "quoteType": "EQUITY", "currency": cur, "financialCurrency": fin, "currentPrice": price, "marketCap": 2000 if cap is None else cap, "industry": "Auto Parts", "sector": "Consumer Cyclical", "regularMarketTime": 1797973200, "marketState": "CLOSED", **info}}
+
+
+DAYS = pd.bdate_range("2018-01-01", "2026-12-22")
+def path(beta):
+    p, out = 100.0, []
+    for i in range(len(DAYS)): p *= 1 + beta * ((i * 37 % 11) - 5) / 1500; out.append(p)
+    return pd.DataFrame({"Close": out}, index=DAYS)
+PATHS = {}
+class Ticker:
+    def __init__(self, t, session=None):
+        self.t = t
+        if t.endswith("=X") and t not in FX: self.f = None; return
+        self.f = YAHOO.get(t) or {"info": {}, "beta": 1}
+    info = property(lambda s: s.f["info"]); splits = property(lambda s: pd.Series(s.f.get("splits", {}), dtype=float))
+    income_stmt = property(lambda s: s.f.get("income_stmt", pd.DataFrame())); balance_sheet = property(lambda s: s.f.get("balance_sheet", pd.DataFrame())); cashflow = property(lambda s: s.f.get("cashflow", pd.DataFrame()))
+    def history(self, period=None, auto_adjust=True):
+        if self.t in FX: return pd.DataFrame({"Close": [FX[self.t]] * len(DAYS)}, index=DAYS)
+        if self.t.endswith("=X"): return pd.DataFrame({"Close": []}, index=DAYS[:0])
+        b = self.f["beta"]; h = PATHS.setdefault(b, path(b)); return h[-300:] if self.f.get("young") else h
+FX = {"USDCNY=X": 7.0, "USDCAD=X": 1.25}
+sys.modules["yfinance"] = types.SimpleNamespace(Ticker=Ticker, set_tz_cache_location=lambda p: None)
+V.start(); V.P._yf_session = lambda: None; V.yahoo_currency = lambda t: YAHOO[t].get("code", YAHOO[t]["info"].get("financialCurrency"))
+from compute import market_inputs
+from edgar.edgar_client import EdgarClient
+rate = lambda c, r=.04, **k: {"rf": r, "source": "sainhe macro.json", "currency": c, "field": "x", "proxy": False, **k}
+market_inputs._cache.update(macro={}, rf_USD=rate("USD"), rf_CNY=rate("CNY"), rf_CAD=rate("CAD"), rf_GBP=rate("GBP"), rf_BRL=rate("BRL", proxy=True, proxy_reason="no_source"), erp={"erp": .05, "date": "2026-12-01", "source": "Damodaran", "url": "u"})
+client = EdgarClient(":memory:", offline_fixtures=SEC)
+ALL = {}
+def val(t, c=None): ALL[t] = v = V.value(t, c or client, TODAY); return v
+num = lambda v, f: v["figures"][f]["value"]; why = lambda v, f: v["figures"][f]["reason"] or ""
+near = lambda v, H=HAND, only=None: [f"{f}: {num(v, f)} against {x:.6f} ({why(v, f)})" for f, x in H.items() if f in (only or H) and (num(v, f) is None or abs(num(v, f) - x) > 2e-4)]
+none = lambda v, *f: [f"{x} = {num(v, x)}" for x in f if num(v, x) is not None or not why(v, x)]
+PRICED = ("implied_growth", "wacc", "epv_vs_price_pct")
+
+# ---- the rule, on a company without a trap
+filing(1, ticker="PLAIN"); market("PLAIN"); v = val("PLAIN")
+ok(v["level"] == "filing" and not near(v), "a plain company: every figure is the one worked out by hand", near(v))
+ok(all((f["fiscal_year"], f["currency"], f["filing"]) == (2025, "USD", "https://www.sec.gov/Archives/edgar/data/1/000000000126000001/annual.htm") for f in [*v["figures"].values(), *v["accounts"].values()]), "each figure carries its fiscal year, its currency and the address of its filing", v["figures"]["roic"])
+ok(v["label"] == "automatic, not reviewed" and "automatic, not reviewed" in V.lines(v)[0]["text"] and "10-K" in V.lines(v)[0]["text"] and v["fiscal_year_end"] == "2025-12-31", "it says it is automatic and where it comes from", V.lines(v))
+ok({k: x["value"] for k, x in v["accounts"].items()} == {"revenue": 1000, "net_income": 152, "total_debt": 200, "shares_diluted": 100}, "the accounts behind them are given", v["accounts"])
+ok({"revenue", "total_debt", "fcf", "nopat", "capital"} <= set(v["checked"]), "and what was compared with a second source", v["checked"])
+
+# ---- the price and the accounts are not in the same money, one receipt is not one share
+adr = "American Depositary Shares, each representing eight Class A Ordinary Shares"
+d = filing(2, "20-F", "CNY", 7, 8, ticker="ADR", titles=(("Class A Ordinary Shares, par value US$0.0001", ""), (adr, "ADR")))
+for x in ("Assets", "Revenues", "NetIncomeLoss"): fact(d, "us-gaap", x, "USD", 2025, 1000, "0000000001-26-000002", x != "Assets", "20-F")
+market("ADR", fin="CNY", k=7, n=8); v = val("ADR")
+ok(not near(v) and v["currency"] == "CNY" and v["accounts"]["revenue"]["value"] == 7000, "accounts in yuan, price in dollars, 8 shares in a receipt, a translation in dollars beside: the same figures", near(v))
+FX.pop("USDCNY=X"); v = val("ADR"); FX["USDCNY=X"] = 7.0
+ok(not none(v, *PRICED) and "exchange rate" in why(v, "implied_growth") and num(v, "roic"), "no exchange rate today: nothing built on the price", v["figures"])
+for i, (title, word) in enumerate((("American Depositary Shares", "how many"), ("American Depositary Shares, two of which represent one Ordinary Share", "how many"), ("Depositary Shares, each representing 1/1,000th of a share of 5% Series A Preferred Stock", "not an ordinary share"),
+                                   ("Warrants, each exercisable for one share of Common Stock", "not an ordinary share"), ("Units, each consisting of one Class A ordinary share and one right", "not an ordinary share"), ("7.75% Senior Notes due 2029", "not an ordinary share"))):
+    filing(10 + i, "20-F", ticker=f"LINE{i}", titles=((title, None),)); market(f"LINE{i}"); v = val(f"LINE{i}")
+    ok(v["level"] == "none" and word in v["reason"] if "not an" in word else not none(v, *PRICED) and word in why(v, "wacc"), f"« {title[:60]} »: no figure for that line", v)
+for title, r in (("American Depositary Shares, each representing one-half of one ordinary share", .5), ("ADSs (each representing the right to receive 1/4 of a common share)", .25), ("American depositary shares (one American depositary share representing twenty (20) ordinary shares)", 20), ("American Depositary Shares, each representing 0.1 ordinary share", .1),
+                 ("Common Stock, par value $.01, and Preferred Stock Purchase Rights", 1), ("Common Units representing limited partner interests", 1), ("American Depositary Shares, every five of which represent two ordinary shares", None), ("American Depositary Shares, each representing approximately 3 shares", None)):
+    ok(V.ratio(title)[0] == r, f"« {title[:70]} » is {r}", V.ratio(title))
+filing(20, ticker="OTHER", titles=(("Class A Common Stock", "AAA"), ("Class B Common Stock", "BBB")), tickers=["AAA", "BBB", "OTHER"]); market("OTHER"); v = val("OTHER")
+ok(not none(v, *PRICED) and "does not name" in why(v, "wacc"), "a ticker the report does not name: nothing built on the price", v)
+filing(21, "40-F", "CAD", 1.25, ifrs=True, ticker="MAPLE", titles=(("Common Shares, no par value", None),)); market("MAPLE", fin="CAD", k=1.25); v = val("MAPLE")
+ok(not near(v) and v["currency"] == "CAD", "a 40-F in IFRS, in Canadian dollars", near(v))
+
+# ---- the shares
+filing(30, ticker="CLASSES"); market("CLASSES", cap=5200); v = val("CLASSES")
+ok(not none(v, *PRICED) and "2,000" in why(v, "wacc") and "5,200" in why(v, "wacc") and not near(v, only=("roic",)), "the shares of one class only: market value 2,000 against 5,200, the return on capital stays", v["figures"])
+filing(31, ticker="SPLIT"); market("SPLIT", price=5.0); YAHOO["SPLIT"]["splits"] = {pd.Timestamp("2026-06-01"): 4.0}; v = val("SPLIT")
+ok(not near(v), "a split after the report: the shares follow", near(v))
+
+# ---- the debt
+filing(40, ticker="NOLINE", drop=("ltd", "std")); market("NOLINE", drop=("ltd", "std", "debt")); v = val("NOLINE")
+ok(not none(v, *HAND) and "debt" in why(v, "roic"), "interest is paid and no debt is found: unknown, never zero", v["figures"])
+filing(41, ticker="HIDDEN", drop=("std",)); market("HIDDEN"); v = val("HIDDEN")
+ok(not none(v, *HAND), "a part of the debt that the filing does not tag and the second source shows: unknown", v["figures"])
+filing(42, ticker="ONE", drop=("std",), change={"ltd": (200, 200, 200)}); market("ONE", drop=("std",), change={"ltd": (200, 200, 200)}); v = val("ONE")
+ok(not near(v) and v["accounts"]["total_debt"]["value"] == 200, "no short-term debt in either source: zero is allowed", near(v))
+zero = {"interest": (None,) * 3, "pretax": (180, 190, 200), "tax": (36, 38, 40), "ni": (144, 152, 160)}; free = dict(drop=("ltd", "std", "interest"), change=zero)
+d = filing(43, ticker="FREE", **free); market("FREE", drop=("ltd", "std", "debt", "interest"), change=zero); v = val("FREE")
+ok(num(v, "wacc") is not None and abs(num(v, "wacc") - .09) < 1e-6 and abs(num(v, "roic") - 160 / 700) < 1e-4, "no debt, no interest, in either source: a company without debt", v["figures"])
+fact(d, "us-gaap", "NotesPayableRelatedPartiesClassifiedCurrent", "USD", 2025, 75, "0000000001-26-000043", 0, "10-K"); v = val("FREE")
+ok(not none(v, *HAND) and "debt" in why(v, "roic"), "the same with a loan under a tag the engine does not know: unknown", v["figures"])
+filing(44, ticker="ALONE"); market("ALONE", drop=("ltd", "std", "debt")); YAHOO["ALONE"]["balance_sheet"] = pd.DataFrame(); v = val("ALONE")
+ok(not none(v, "implied_growth", "roic", "wacc") and "second source" in why(v, "roic") and v["accounts"]["revenue"]["value"] == 1000, "a debt that nothing confirms: held back", v["figures"])
+d = filing(45, ticker="MIDYEAR", drop=("ltd",)); fact(d, "us-gaap", "LongTermDebtNoncurrent", "USD", 2025, 150, "0000000001-26-000045", 0, "10-K", end="2025-05-14"); market("MIDYEAR"); v = val("MIDYEAR")
+ok(not none(v, "roic", "implied_growth"), "the amount of a loan on the day it was signed is not the debt at the end of the year", v["figures"])
+filing(46, ticker="USURY", change={"interest": (10, 10, 90), "pretax": (170, 180, 110), "tax": (34, 36, 22), "ni": (136, 144, 88), "eps": (1.36, 1.44, .88)}); market("USURY", change={"interest": (10, 10, 90), "pretax": (170, 180, 110), "tax": (34, 36, 22), "ni": (136, 144, 88), "eps": (1.36, 1.44, .88)}); v = val("USURY")
+ok(not none(v, *PRICED) and "45.0%" in why(v, "wacc"), "interest of 45 % of the debt left at the end of the year: no cost of capital", v["figures"])
+
+# ---- the year
+filing(50, ticker="LATE", years=(2022, 2023, 2024)); market("LATE", years=(2022, 2023, 2024)); v = val("LATE")
+ok(v["level"] == "none" and "2024-12-31" in v["reason"] and "18 months" in v["reason"], "accounts older than 18 months: nothing", v)
+filing(51, ticker="LOST", change={"revenue": (900, None, None)}); market("LOST"); v = val("LOST")
+ok(v["fiscal_year"] == 2025 and v["accounts"]["revenue"]["value"] is None and "revenue" in v["accounts"]["revenue"]["reason"], "a revenue line lost since 2023 never brings back the year 2023", v)
+d = filing(52, ticker="FRESH", years=(2023, 2024)); accn = "0000000001-26-000077"; r = SEC["submissions:52"]["filings"]["recent"]
+for k, x in dict(form="10-K", accessionNumber=accn, filingDate="2026-02-20", reportDate="2025-12-31", isXBRL=1, primaryDocument="annual.htm", fileNumber="001-1").items(): r[k].insert(0, x)
+SEC[f"cover:{accn}"] = SEC["cover:0000000001-25-000052"]; SEC[f"index:{accn}"] = {"directory": {"item": [{"name": "t_htm.xml"}]}}
+ctx = "".join(f'<context id="f{y}"><entity><identifier scheme="s">1</identifier></entity><period><startDate>{y}-01-01</startDate><endDate>{y}-12-31</endDate></period></context><context id="i{y}"><entity><identifier scheme="s">1</identifier></entity><period><instant>{y}-12-31</instant></period></context>' for y in YEARS)
+SEC[f"instance:{accn}"] = ('<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:g="http://fasb.org/us-gaap/2025" xmlns:iso4217="http://www.xbrl.org/2003/iso4217" xmlns:xbrli="http://www.xbrl.org/2003/instance">' + ctx + '<unit id="USD"><measure>iso4217:USD</measure></unit><unit id="shares"><measure>xbrli:shares</measure></unit>'
+    + "".join(f'<g:{g} contextRef="{"f" if fl else "i"}{y}" unitRef="{"shares" if n == "shares" else "USD"}">{v_[i]}</g:{g}>' for n, (g, _, fl, _, _, v_) in LINES.items() if g and n != "eps" for i, y in enumerate(YEARS)) + "</xbrl>")
+market("FRESH"); v = val("FRESH")
+ok(v["fiscal_year"] == 2025 and not near(v) and v["filing"]["url"].endswith("/000000000126000077/annual.htm"), "a report the SEC has not put in its tables yet: read in the report itself", near(v) if v["figures"] else v)
+d = filing(53, ticker="AMENDED", change={"ocf": (200, 210, 400)}); fact(d, "us-gaap", "NetCashProvidedByUsedInOperatingActivities", "USD", 2025, 220, "0000000001-26-000099", 1, "10-K/A", filed="2026-06-01"); market("AMENDED"); v = val("AMENDED")
+ok(not near(v), "a figure corrected in an amended report: the corrected one", near(v))
+d = filing(54, ticker="AGENT", change={"ocf": (200, 210, 220)}); fact(d, "us-gaap", "StockholdersEquity", "USD", 2024, 999, "0009999999-24-000001", 0, "10-K", filed="2025-02-20"); market("AGENT"); v = val("AGENT")
+ok(not near(v), "the last filed wins, whatever the number of the agent who filed it", near(v))
+
+# ---- the cash
+burn = {"ocf": (-20, -30, -40)}; filing(60, ticker="BURN", change=burn); market("BURN", change=burn); v = val("BURN")
+ok(not none(v, "implied_growth") and "zero or negative" in why(v, "implied_growth") and not near(v, only=("roic", "wacc", "sgr", "epv_vs_price_pct")), "cash going out every year: no growth can be read, the rest stays", v["figures"])
+filing(61, ticker="STOCKPAY", drop=("sbc",)); market("STOCKPAY"); v = val("STOCKPAY")
+ok(not none(v, "implied_growth") and "160" in why(v, "implied_growth") and "150" in why(v, "implied_growth"), "share-based pay absent from the filing and present elsewhere: not taken as zero", v["figures"])
+filing(62, ticker="TREASURY"); market("TREASURY", change={"liquid": (80, 90, 400)}); v = val("TREASURY")
+ok(not none(v, "implied_growth", "roic"), "short-term investments the engine does not see: held back", v["figures"])
+
+# ---- the tags, the second source
+filing(70, ticker="UNKNOWN", drop=tuple(LINES)); market("UNKNOWN"); v = val("UNKNOWN")
+ok(v["level"] == "secondary" and not near(v) and "secondary source" in V.lines(v)[0]["text"] and "Yahoo" in v["source"] and v["why_secondary"], "a report whose lines are not known: Yahoo's accounts, said to be a secondary source", v)
+filing(71, ticker="WRONG", change={"ocf": (200, 210, 330)}); market("WRONG"); v = val("WRONG")
+ok(not none(v, "implied_growth") and "260" in why(v, "implied_growth") and "150" in why(v, "implied_growth") and not near(v, only=("roic", "wacc")), "two sources disagree: held back with both numbers, what does not depend on it stays", v["figures"])
+filing(72, ticker="NOEBIT", drop=("ebit",)); market("NOEBIT", drop=("ebit",)); v = val("NOEBIT")
+ok(not near(v) and any("pre-tax" in n for n in v["notes"]), "no operating income line: pre-tax income plus interest, and it is said", v)
+
+# ---- the cost of capital
+filing(80, ticker="WILD"); market("WILD", beta=6); v = val("WILD")
+ok(not none(v, *PRICED) and "20%" in why(v, "wacc") and "plausible" in why(v, "wacc") and not near(v, only=("roic", "sgr")), "a cost of capital outside the bounds: empty, never brought back to the bound", v["figures"])
+filing(81, ticker="YOUNG"); market("YOUNG"); YAHOO["YOUNG"]["young"] = True; v = val("YOUNG")
+ok(not none(v, *PRICED) and "beta" in why(v, "wacc"), "a price too young for a beta: no beta of 1 put in its place", v["figures"])
+filing(82, "20-F", "BRL", ticker="BRASIL"); market("BRASIL", cur="BRL", fin="BRL"); v = val("BRASIL")
+ok(not none(v, *PRICED) and "BRL" in why(v, "wacc"), "no 10-year rate followed for that currency: no dollar rate in its place", v["figures"])
+filing(83, ticker="FALLBACK"); market("FALLBACK"); keep = market_inputs._cache["erp"]; market_inputs._cache["erp"] = {"erp": .05, "date": None, "url": None, "source": "convention 5% (Damodaran file unavailable)"}; v = val("FALLBACK"); market_inputs._cache["erp"] = keep
+ok(not none(v, *PRICED) and "premium" in why(v, "wacc"), "the risk premium did not answer: no convention in its place", v["figures"])
+src = (ROOT / "scripts/measure_site.py").read_text(encoding="utf-8"); B = eval(re.search(r'\bB = (\{"wacc".*?\})\n', src)[1]); ok(V.BOUNDS == B, "the bounds are those of the audit of the site", (V.BOUNDS, B))
+
+# ---- nothing to value
+for t, i, word in (("ETF", {"quoteType": "ETF"}, "fund"), ("BTC-USD", {"quoteType": "CRYPTOCURRENCY"}, "crypto"), ("^IDX", {"quoteType": "INDEX"}, "index"), ("EURUSD=X", {"quoteType": "CURRENCY"}, "currency"), ("BANK.PA", {"industry": "Banks - Regional"}, "bank"), ("ASSUR.PA", {"industry": "Insurance - Life"}, "insurer"),
+                   ("TRUST.L", {"industry": "Asset Management"}, "fund"), ("VAGUE.L", {"industry": None}, "business")):
+    market(t, **i); FX.pop(t, None); v = val(t); ok(v["level"] == "none" and word in v["reason"] and not v["figures"] and "N/D" in V.lines(v)[0]["text"] and "automatic, not reviewed" in V.lines(v)[0]["text"], f"{t}: N/D, with the reason", v)
+for i, (t, k, word) in enumerate((("BANK", {"sic": "6022"}, "bank"), ("INSURER", {"sic": "6331"}, "insurer"), ("LENDER", {"sic": "6141"}, "lender"), ("BROKER", {"sic": "6211"}, "broker"), ("BDC", {"sic": "", "number": "814-00663"}, "fund"), ("BLANK", {"sic": "6770"}, "blank-check"))):
+    filing(90 + i, ticker=t, **k); market(t); v = val(t); ok(v["level"] == "none" and word in v["reason"], f"{t} in the register of the SEC: N/D, with the reason", v)
+filing(99, ticker="CEF"); SEC["submissions:99"]["filings"]["recent"]["form"] = ["N-CSR", "NPORT-P"]; market("CEF"); v = val("CEF"); ok(v["level"] == "none" and "fund" in v["reason"], "a closed-end fund, a share for Yahoo: N/D", v)
+
+# ---- Yahoo's accounts alone
+market("SUR.PA", cur="CNY", fin="CNY"); v = val("SUR.PA")
+ok(v["level"] == "secondary" and not near(v) and v["filing"]["url"].startswith("https://finance.yahoo.com/") and "secondary source" in V.lines(v)[0]["text"], "a company outside the SEC: the same figures, marked secondary source", near(v))
+market("TWO.PA", cur="CNY", fin="CNY"); YAHOO["TWO.PA"]["code"] = "USD"; v = val("TWO.PA"); ok(v["level"] == "none" and "CNY" in v["reason"] and "USD" in v["reason"], "two currencies given for the same accounts: nothing", v)
+market("ADR8.PA", cap=16000); v = val("ADR8.PA"); ok(not none(v, *PRICED), "a receipt of several shares outside the SEC: nothing built on the price", v["figures"])
+market("PENCE.L", cur="GBp", fin="GBP", price=2000.0); v = val("PENCE.L"); ok(not near(v), "a price in pence, accounts in pounds", near(v))
+market("LOAN.PA", cur="CNY", fin="CNY", drop=("ltd", "std", "debt")); v = val("LOAN.PA"); ok(not none(v, *HAND), "interest paid and no debt at Yahoo: unknown", v["figures"])
+market("OLD.PA", years=(2022, 2023, 2024)); v = val("OLD.PA"); ok(v["level"] == "none" and "18 months" in v["reason"], "Yahoo's accounts older than 18 months: nothing", v)
+
+# ---- a company of the site: the figures of the site
+row = next(r for r in json.loads((ROOT / "data/stock/valuation_map.json").read_text(encoding="utf-8"))["rows"] if r["ticker"] == "KO"); v = val("KO")
+ok(num(v, "wacc") == row["wacc"] and num(v, "implied_growth") == row["implied_growth"] and num(v, "roic") == row["roic_by_year"][str(row["rdcf"]["fiscal_year"])] and v["filing"]["url"].startswith("https://www.sec.gov/"), "a company of the site shows the figures of the site", v)
+
+# ---- the words
+T = json.dumps([[V.lines(v), v.get("reason"), v.get("notes"), v.get("why_secondary"), [f["reason"] for f in v["figures"].values()]] for v in ALL.values()], ensure_ascii=False).lower()
+ok(not (w := [w for w in ("buy", "sell", "attractive", "cheap", "expensive", "undervalued", "overvalued", "opportunity", "recommend", "should", "target") if re.search(rf"\b{w}", T)]), "facts only", w)
+ok(not re.search(r"[éèàçùê]|\bnone\b(?! at)|nan\b|n/d: n/d|could not be computed", T), "English, and a cause everywhere", re.findall(r".{60}(?:[éèàçùê]|\bnone\b(?! at)|nan\b|could not be computed).{30}", T)[:3])
+ok(not (e := [(t, k) for t, v in ALL.items() for k, f in v["figures"].items() if (f["value"] is None) != bool(f["reason"])]), "a value or a reason, never both, never neither", e)
+ok(all(v["label"] == "automatic, not reviewed" and len(V.lines(v)) >= 1 and all(set(x) == {"label", "text"} for x in V.lines(v)) for v in ALL.values()), "every result carries « automatic, not reviewed »")
+
+# ---- the sources that do not answer, the process of its own, the silence
+class Mute:
+    def __getattr__(self, n): return lambda *a, **k: (_ for _ in ()).throw(requests.ConnectionError("no answer for PLAIN at https://data.sec.gov/PLAIN"))
+try: V.value("PLAIN", Mute(), TODAY); ok(False, "a silent SEC is not « no filing »")
+except V.Again as e: ok("PLAIN" not in str(e), "a silent SEC is not « no filing »: asked again", e)
+YAHOO["GHOST"] = {"info": {}, "beta": 1}
+try: V.value("GHOST", client, TODAY); ok(False, "a silent Yahoo")
+except V.Again: ok(True, "a silent Yahoo: asked again")
+CHILD = ("import sys, json, time\nfor l in sys.stdin:\n t = json.loads(l)\n if t == 'SLOW': time.sleep(60)\n if t == 'CRASH': print('CRASH failed', file=sys.stderr); sys.exit(1)\n"
+         " print(json.dumps({'again': 1} if t == 'MUTE' else {'error': 'KeyError'} if t == 'ODD' else {'level': 'none', 'label': 'x', 'reason': 'a fund', 'figures': {}}), flush=True)")
+before = {"level": "filing", "label": "x", "as_of": datetime.date.today().isoformat(), "figures": {}}; old = {**before, "as_of": "2026-01-02"}
+with V.Engine([sys.executable, "-c", CHILD], timeout=3) as E:
+    got = {t: E(t, b) for t, b in (("FUND", before), ("MUTE", before), ("SLOW", None), ("CRASH", None), ("ODD", old), ("FUND2", None))}
+ok(got["FUND"]["reason"] == got["FUND2"]["reason"] == "a fund", "a ticker that hangs or crashes does not stop the next ones", got)
+ok(got["MUTE"] is before and "tomorrow" in got["SLOW"]["reason"] and "tomorrow" in got["CRASH"]["reason"] and "tomorrow" in got["ODD"]["reason"], "no answer tonight: the figures of last time with their date, for a month at most", got)
+ok(not re.search("FUND|MUTE|SLOW|CRASH|ODD", E.said()) and "KeyError" in E.said(), "what is said names no ticker", E.said())
+p = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts/user_valuation.py"), "--serve"], input='"a b"\n', capture_output=True, text=True, encoding="utf-8", timeout=90, env={**os.environ, "HTTPS_PROXY": "http://127.0.0.1:9", "HTTP_PROXY": "http://127.0.0.1:9"})
+ok(p.stderr == "" and len(p.stdout.splitlines()) == 1 and "a b" not in p.stdout, "the real process answers one line and nothing else, even without network", (p.stdout, p.stderr))
+clean = subprocess.run(["git", "status", "--porcelain", "--ignored", "--", "data", "sainhe_backend"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+ok(not (w := [x for x in clean if "__pycache__" not in x and ("data/" in x or "cache" in x)]), "nothing is written in data/ nor in the cache of the repository", w)
+
+# ---- the night job
+import sqlite3
+import user_tickers as U
+rows = [(str(d.date()), 100 + i % 7, 100 + i % 7) for i, d in enumerate(DAYS)]
+with tempfile.TemporaryDirectory() as tmp:
+    db = U.Local(Path(tmp) / "a.db"); db.c.executescript((ROOT / "edge/accounts.sql").read_text(encoding="utf-8"))
+    for t in ("PLAIN", "ETF"): db.q("INSERT INTO tickers (ticker, asked_at, result) VALUES (?, '', ?)", t, json.dumps({"valuation": {"as_of": "x", "of": t}}))
+    seen, said = {}, []
+    def fake(t, before): seen[t] = before; return ALL[t]
+    fake.said = lambda: "valuations: 1 from filings, 1 N/D"
+    U.run(db, lambda t: (None, rows, "USD"), {"us_3m": 4.0}, datetime.datetime(2026, 12, 23, 3, tzinfo=datetime.timezone.utc), said.append, value=fake)
+    R = {r["ticker"]: json.loads(r["result"]) for r in db.q("SELECT * FROM tickers")}; db.c.close()
+ok(R["PLAIN"]["valuation"]["figures"]["wacc"]["value"] and any("automatic, not reviewed" in x["text"] for x in R["PLAIN"]["lines"]) and any("N/D" in x["text"] and "fund" in x["text"] for x in R["ETF"]["lines"]), "the night job stores the valuation and writes its lines after the prices", R["PLAIN"]["lines"])
+ok(seen["PLAIN"] == {"as_of": "x", "of": "PLAIN"} and "valuations: 1 from filings, 1 N/D" in said[-1] and not any("PLAIN" in s or "ETF" in s for s in said), "it hands over the last valuation, and names nobody", (seen, said))
+print("user valuation:", f"{bad} to fix" if bad else "all good"); sys.exit(bool(bad))
