@@ -957,7 +957,7 @@ const FLAG_EN = {
   altman_distress: ['Altman Z-score in the distress zone', d => 'Z = ' + num(d.z, 2) + ', below 1.81.'],
   beneish_inconclusive: ['Earnings-manipulation screen inconclusive', d => 'Beneish M = ' + num(d.m, 2) + ' is above −1.78, but sales grew ×' + num(d.SGI, 2) + ' in a year: the model is not reliable in hyper-growth.'],
   corporate_action_after_filing: ['Corporate action after the last annual report', d => 'Share ratio ×' + num(d.ratio, 3) + ' on ' + esc((d.dates || []).join(', ')) + ', after the fiscal year ending ' + esc(d.fy_end) + '. The accounts describe the company before the event, so valuation is suspended.'],
-  nt_filing: ['Late-filing notice', d => 'NT filing: ' + esc((d.details || []).map(x => x.form + ' ' + x.date).join(', ')) + '. The company could not file on time.'],
+  nt_filing: ['Late-filing notice', d => 'NT filing: ' + esc((d.details || []).map(x => x.form + ' ' + x.date + (x.report_filed ? ' (the ' + x.form.slice(3) + ' came on ' + x.report_filed + ')' : '')).join(', ')) + '. The company could not file on time.'],
   restatement_2y: ['Restated accounts in the last two years', d => esc((d.details || []).map(x => x.form + ' ' + x.date).join(', ')) + '. Past figures were revised.'],
   goodwill_30pct: ['Goodwill above 30% of assets', d => 'Goodwill = ' + pct(d.goodwill_pct_assets, 0) + ' of total assets: growth bought through acquisitions.'],
   sbc_15pct_fcf: ['Stock-based pay above 15% of free cash flow', d => 'SBC = ' + pct(d.sbc_pct_fcf, 0) + ' of gross FCF. SAINHE deducts it from FCF before any valuation.'],
@@ -1146,7 +1146,7 @@ $('#sa-dr-close').addEventListener('click', closeDrawer);
 $('#sa-drawer-scrim').addEventListener('click', closeDrawer);
 onDoc('keydown', e => { if(e.key === 'Escape' && $('#sa-drawer').classList.contains('open')) closeDrawer(); });
 $('#sa-drawer').addEventListener('keydown', e => {   // focus trap (role=dialog, aria-modal)
-  if(e.key !== 'Tab') return;
+  if(e.key !== 'Tab' || !$('#sa-drawer').classList.contains('open')) return;
   const f = $$('#sa-drawer button, #sa-drawer a[href], #sa-drawer [tabindex="0"]').filter(x => x.offsetParent !== null);
   if(!f.length) return;
   const first = f[0], last = f[f.length - 1];
@@ -1570,13 +1570,14 @@ function updateSim(rescale){
   gR.value = (sim.g * 100).toFixed(1);
   const imp1 = simImplied(S, fcf, w), impF = fadeImplied(S, sim.gT, sim.N, w, fcf), imp = sim.mode === 'fade' ? impF : imp1;
   const val = curValue(sim.g), gap = isNum(imp) ? sim.g - imp : null;
+  const capped = isNum(imp) && imp > gmax && sim.g === gmax;   // the price asks for more than the slider can show: that is not the reader's opinion
   ffYou(val);
   const big_ = (l, v, sub, id) => '<div><div class="sa-big-l">' + l + '</div><div class="sa-big"' + (id ? ' id="' + id + '"' : '') + '>' + v + '</div><div class="sa-tile-s">' + sub + '</div></div>';
   const basisTxt = {last: 'FY ' + (S.fy || 'N/D') + ' FCF', ttm: 'FCF of the four quarters to ' + ((S.ttm || {}).period_end || 'N/D'), med: S.n5 + '-year median FCF'}[sim.basis];
   $('#sim-out').innerHTML =
     big_('The price requires', H(pct(imp1)), 'single stage: FCF growth a year, forever') +
     (sim.mode === 'fade' ? big_('…or, with a fade', H(pct(impF)), 'in year 1, falling to ' + esc(pct(sim.gT)) + ' over ' + sim.N + ' years') : '') +
-    big_('You believe', esc(pct(sim.g)), isNum(gap) ? (Math.abs(gap) < 0.0005 ? 'exactly what the price requires' : esc(pts(Math.abs(gap)).replace(/^[+±]/, '')) + (gap > 0 ? ' more' : ' less') + ' than the price requires — your disagreement with the market') : '') +
+    big_(capped ? 'The slider’s highest rate' : 'You believe', esc(pct(sim.g)), capped ? 'the slider stops one point below the cost of capital; the price requires ' + esc(pct(imp)) : isNum(gap) ? (Math.abs(gap) < 0.0005 ? 'exactly what the price requires' : esc(pts(Math.abs(gap)).replace(/^[+±]/, '')) + (gap > 0 ? ' more' : ' less') + ' than the price requires — your disagreement with the market') : '') +
     big_('Arithmetic value at your inputs', H(money(val, cur)) + dualSub(val, cur, 'money'), (isNum(val) ? esc(pctS(val / S.price - 1, 0)) : 'N/D') + ' vs price ' + esc(money(S.price, cur)) + ' (' + esc(S.priceDate || S.asOf || 'N/D') + ')');
   $('#sim-go').textContent = pct(sim.g); $('#sim-wo').textContent = pct(w); $('#sim-no').textContent = sim.N + ' years'; $('#sim-gto').textContent = pct(sim.gT);
   // anchors on the growth slider — every one in the same model, base and WACC as the slider
@@ -1697,10 +1698,10 @@ let growthChart = null, crisisChart = null, crisisSel = 'DotCom_2000';
 const CRISES = [['DotCom_2000', 'Dot-com bust 2000–02'], ['GFC_2008', 'Financial crisis 2008–09'],
                 ['COVID_2020', 'Covid crash 2020'], ['Rate_Shock_2022', 'Rate shock 2022']];
 const PRESET_TXT = {
-  equal: 'The same amount in every company. Use it when you have no view on which is better; it is the honest starting point and hard to beat.',
-  invvol: 'More money in the calm companies, less in the jumpy ones. Use it for a smoother ride without picking favourites.',
-  hrp: 'Groups companies that move together, then splits risk between the groups. Use it when your list holds several companies doing the same thing and you do not want to bet on that theme by accident.',
-  minvol: 'The mix that moved the least. Use it when sleeping well matters more than the last point of return.',
+  equal: 'The same amount in every company. It uses no view on which is better and no past figure: the usual point of comparison for the other mixes.',
+  invvol: 'More money in the calm companies, less in the jumpy ones. It looks at how much each price moved in the past, and at nothing else.',
+  hrp: 'Groups companies that move together, then splits risk between the groups. Several companies that move alike then count as one group.',
+  minvol: 'The mix that moved the least. It looks at the movements of the past, never at the return.',
   lowbeta: 'The mix that gave the most return per unit of wobble in the past, with its market beta held at 0.6 or less, so the result does not simply come from owning the market. Fitted to history: it flatters the past, which is why the out-of-sample check is shown with it.',
   mine: 'The weights you saved in this browser.'};
 const PRESET_NAME = {equal: 'Equal weight', invvol: 'Inverse volatility', hrp: 'Risk clusters (HRP)', minvol: 'Lowest volatility', lowbeta: 'Best Sharpe, low market beta', mine: 'My saved mix'};
@@ -1834,7 +1835,7 @@ function buildLab(){
       '<div class="sa-growth"><canvas id="sa-growth" role="img" aria-label="Growth of 100 over five years for your allocation, equal weight and MSCI ACWI"></canvas></div>' +
       '<div class="sa-h3">Where the risk comes from<em>bar = share of capital · blue = share of risk</em></div>' +
       '<div class="sa-bars" id="sa-risk"></div>' +
-      '<div class="sa-grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:4px">' +
+      '<div class="sa-expo">' +
         '<div><div class="sa-h3">Sectors</div><div class="sa-bars" id="sa-expo-s"></div></div>' +
         '<div><div class="sa-h3">Currencies</div><div class="sa-bars" id="sa-expo-c"></div></div></div>' +
     '</div></div>';

@@ -27,4 +27,10 @@ def get(url, params):
 ev, silent = o.calendar(get, "key", T)
 check("past dates are gone, a silent source is named", ([e["date"] for e in ev], silent), (["2027-01-13", "2027-01-13", "2027-01-28"], ["Interest rate decision"]))
 ev, silent = o.calendar(get, "", T); check("no key: the two lists are named as not read, no date invented", silent, ["Interest rate decision", "US consumer prices (CPI)", "US jobs report"])
+L = {"filings": {"recent": {"form": ["10-Q", "NT 10-Q", "10-Q"], "filingDate": ["2026-12-09", "2026-12-04", "2026-08-28"], "accessionNumber": ["0001-26-7", "0001-26-6", "0001-26-5"], "primaryDocument": ["q.htm", "n.htm", "p.htm"]}}}
+check("a notice of a late report is listed with the reports", [(x["form"], x["what"]) for x in o.filings_of("NVDA", 1, L, T)][:2], [("10-Q", "Quarterly report"), ("NT 10-Q", "Notice of a late quarterly report")])
+from edgar.metadata_flags import metadata_flags
+check("the late report, once filed, is named with its date", metadata_flags(L)["nt_filing"], {"triggered": True, "details": [{"form": "NT 10-Q", "date": "2026-12-04", "report_filed": "2026-12-09"}]})
+L["filings"]["recent"]["form"][0] = "8-K"
+check("... and nothing is said while it has not come", metadata_flags(L)["nt_filing"]["details"], [{"form": "NT 10-Q", "date": "2026-12-04"}])
 print("official:", "all passed" if not bad else f"{bad} failed"); sys.exit(1 if bad else 0)

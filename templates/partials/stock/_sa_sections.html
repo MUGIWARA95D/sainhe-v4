@@ -227,10 +227,10 @@
     <div class="card" id="sa-lab-card">
       <div class="sa-lab-bar" role="group" aria-label="Allocation presets and currency">
         <span class="sa-kicker">Start from</span>
-        <button class="sa-chip on" data-preset="equal" aria-pressed="true" data-tt="The same amount in every company. Use it when you have no view on which is better; it is the honest starting point and hard to beat.">Equal weight</button>
-        <button class="sa-chip" data-preset="invvol" aria-pressed="false" data-tt="More money in the calm companies, less in the jumpy ones. Use it for a smoother ride without picking favourites.">Inverse volatility</button>
-        <button class="sa-chip" data-preset="hrp" aria-pressed="false" data-tt="Groups companies that move together, then splits risk between the groups. Use it when your list holds several companies doing the same thing and you do not want to bet on that theme by accident.">Risk clusters (HRP)</button>
-        <button class="sa-chip" data-preset="minvol" aria-pressed="false" data-tt="The mix that moved the least. Use it when sleeping well matters more than the last point of return.">Lowest volatility</button>
+        <button class="sa-chip on" data-preset="equal" aria-pressed="true" data-tt="The same amount in every company. It uses no view on which is better and no past figure: the usual point of comparison for the other mixes.">Equal weight</button>
+        <button class="sa-chip" data-preset="invvol" aria-pressed="false" data-tt="More money in the calm companies, less in the jumpy ones. It looks at how much each price moved in the past, and at nothing else.">Inverse volatility</button>
+        <button class="sa-chip" data-preset="hrp" aria-pressed="false" data-tt="Groups companies that move together, then splits risk between the groups. Several companies that move alike then count as one group.">Risk clusters (HRP)</button>
+        <button class="sa-chip" data-preset="minvol" aria-pressed="false" data-tt="The mix that moved the least. It looks at the movements of the past, never at the return.">Lowest volatility</button>
         <button class="sa-chip" data-preset="lowbeta" aria-pressed="false" data-tt="The mix that gave the most return per unit of wobble in the past, with its market beta held at 0.6 or less, so the result does not simply come from owning the market. Fitted to history: it flatters the past, which is why the out-of-sample check is shown with it.">Best Sharpe, low market beta</button>
         <button class="sa-chip" data-preset="mine" id="sa-preset-mine" aria-pressed="false" hidden>My saved mix</button>
         <span class="sa-sep" aria-hidden="true"></span>

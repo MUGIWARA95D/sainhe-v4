@@ -21,7 +21,8 @@ def metadata_flags(submissions_json: dict, lookback_years: int = 2) -> dict:
         if date < cutoff:
             continue
         if form in ("NT 10-K", "NT 10-Q"):
-            nt_filed.append({"form": form, "date": date})
+            came = [d for f, d in zip(forms, dates) if f == form[3:] and d >= date]      # the report itself, once filed
+            nt_filed.append({"form": form, "date": date, **({"report_filed": min(came)} if came else {})})
         if form in ("10-K/A", "10-Q/A"):
             amendments.append({"form": form, "date": date})
 

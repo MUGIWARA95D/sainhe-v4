@@ -1,0 +1,57 @@
+/* Stock Analysis with the Tab key, and what a reader sees on arrival (23 Dec 2026: the closed panel kept the keyboard for good).
+ *   node tests_front/test_drawer.mjs [url]          No dependency: Node 22+ and Chrome. */
+import { openChrome } from "./content_contract.mjs";
+
+const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let fails = 0;
+const ok = (c, name, why = "") => { fails += !c; console.log(c ? "✓" : "✗", name, c ? "" : why); };
+const ch = await openChrome();
+async function tab(path, w, h) {
+  const { targetId } = await ch.send("Target.createTarget", { url: "about:blank" }), { sessionId } = await ch.send("Target.attachToTarget", { targetId, flatten: true });
+  const s = (m, p = {}) => ch.send(m, p, sessionId);
+  await s("Page.enable"); await s("Emulation.setFocusEmulationEnabled", { enabled: true });
+  await s("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 });
+  const js = async (e) => (await s("Runtime.evaluate", { expression: `(async()=>{const q=x=>document.querySelector(x),a=x=>[...document.querySelectorAll(x)];${e}})()`, awaitPromise: true, returnByValue: true })).result.value;
+  const until = async (e) => { for (let i = 0; i < 200; i++) { if (await js(`return !!(${e})`).catch(() => false)) return true; await sleep(100); } return false; };
+  const key = async (k, code, shift) => { for (const type of ["keyDown", "keyUp"]) await s("Input.dispatchKeyEvent", { type, key: k, code: k, windowsVirtualKeyCode: code, modifiers: shift ? 8 : 0 }); };
+  await s("Page.navigate", { url: URL0 + path }); await until(`q("#sa-rows .sa-row") || !q("#sa-sec-lab")`);
+  return { js, until, key };
+}
+try {
+  await Promise.all([
+    (async () => {                                                                                        // the whole page with the Tab key
+      const p = await tab("/stock-analysis#file=KO", 1440, 900); await p.until(`q("[data-srckey]")`);
+      const at = `const e=document.activeElement;return [!!e.closest("#sa-drawer"), !!e.closest("footer"), e===document.body]`;
+      await p.js(`a("main a[href], main button").filter(e=>e.offsetParent).at(-1).focus()`);
+      let trapped = false, foot = false, n = 0;
+      for (; n < 60; n++) { await p.key("Tab", 9); const [d, f, b] = await p.js(at); trapped ||= d; foot ||= f; if (b) break; }
+      ok(!trapped && n < 60, "past the end of the page, the Tab key never enters the closed panel and leaves the page", `trapped ${trapped}, ${n} stops`);
+      ok(await p.js(`q("#sa-dr-close").focus();return !document.activeElement.closest("#sa-drawer")`), "the closed panel cannot take the focus");
+      await p.js(`window._o=q("[data-srckey]");_o.focus();_o.click()`); await sleep(400);
+      ok(await p.js(`return document.activeElement.id==="sa-dr-close"&&q("#sa-drawer").getBoundingClientRect().right<=innerWidth+1`), "opened, the panel is on screen and holds the focus");
+      let out = 0; for (let i = 0; i < 12; i++) { await p.key("Tab", 9, i > 7); out += !(await p.js(at))[0]; }
+      ok(out === 0, "the Tab key stays in the open panel, both ways", `${out} stops outside`);
+      await p.key("Escape", 27); await sleep(400);
+      ok(await p.js(`return document.activeElement===_o&&getComputedStyle(q("#sa-drawer")).visibility==="hidden"`), "Escape closes it and goes back to the button that opened it");
+    })(),
+    (async () => {                                                                                        // nothing the reader did not say
+      const p = await tab("/stock-analysis#file=TSLA", 1440, 900); await p.until(`q("#sim-out")&&q("#sim-out").textContent`);
+      const [out, g, max] = await p.js(`return [q("#sim-out").textContent, +q("#sim-g").value, +q("#sim-g").max]`), need = +/The price requires\s*([\d.]+)%/.exec(out)?.[1];
+      ok(need > max ? g === max && !/You believe/.test(out) && /highest rate/.test(out) : /You believe/.test(out), "a rate the slider cannot reach is not given as the reader's belief", out.slice(0, 200));
+      await p.js(`const r=q("#sim-g");r.value=5;r.dispatchEvent(new Event("input",{bubbles:true}))`);
+      ok(/You believe\s*5\.0%/.test(await p.js(`return q("#sim-out").textContent`)), "once moved, it is what the reader believes");
+    })(),
+    (async () => {                                                                                        // the Lab's two columns on a phone
+      const p = await tab("/stock-analysis", 390, 844); await p.until(`a("#sa-expo-c .sa-bar").length`);
+      const bad = await p.js(`return a("#sa-expo-s .sa-bar,#sa-expo-c .sa-bar").filter(e=>{const v=e.querySelector(".sa-bar-v").getBoundingClientRect(),c=e.parentNode.getBoundingClientRect();
+        return v.right>c.right+1||v.right>innerWidth||[...e.children].some(x=>x.scrollWidth>x.clientWidth+1&&!x.matches(".sa-bar-l"))}).length+(q("#sa-expo-s").getBoundingClientRect().right>q("#sa-expo-c").getBoundingClientRect().left+1&&q("#sa-expo-s").getBoundingClientRect().bottom>q("#sa-expo-c").getBoundingClientRect().top?1:0)`);
+      ok(bad === 0, "phone: sectors and currencies do not overlap, every percentage is whole", `${bad} lines`);
+    })(),
+    (async () => {                                                                                        // the day of the price on a company card
+      const D = await (await fetch(`${URL0}/data/decks.json`)).json(), wrong = [];
+      await Promise.all(D.companies.map(async (c) => { const r = await (await fetch(`${URL0}/data/stock/${c.t}_report.json`)).json(); if ((r.meta?.price_date || null) !== (c.pd || null)) wrong.push(c.t); }));
+      ok(D.companies.length > 25 && !wrong.length, "each company card carries the day of its own price", wrong.join());
+    })(),
+  ]);
+} finally { await ch.close(); }
+console.log(fails ? `${fails} failed` : "all good"); process.exit(fails ? 1 : 0);
