@@ -549,7 +549,7 @@ function initSim(rep, cur){
       '<span class="sa-seg" id="sim-basis" role="group" aria-label="Cash-flow base">' + fb('last', 'Last year') +
         fb('ttm', 'Last four quarters', t4.available ? '' : 'Not available: ' + (t4.reason || 'no quarterly filing')) + fb('med', S.n5 + '-year median') + '</span></div>' +
     '<div class="sa-sim-out" id="sim-out"></div>' +
-    '<div class="sa-ctl"><div class="sa-ctl-h"><label for="sim-g" id="sim-g-l">Perpetual growth you believe</label><output id="sim-go" for="sim-g">—</output></div>' +
+    '<div class="sa-ctl"><div class="sa-ctl-h"><label for="sim-g" id="sim-g-l">Perpetual growth to test</label><output id="sim-go" for="sim-g">—</output></div>' +
       '<div class="sa-zone-wrap"><span class="sa-zone" id="sim-zone"></span><input type="range" class="sa-range" id="sim-g" step="0.1"></div>' +
       '<div class="sa-pins" id="sim-pins" role="group" aria-label="Reference growth rates: choose one to set the slider"></div><p class="sa-note" id="sim-pins-nd"></p></div>' +
     '<div class="sa-ctl" id="sim-fade" hidden>' +
@@ -573,7 +573,7 @@ function initSim(rep, cur){
     sim.basis = b.dataset.b; $$('#sim-basis button').forEach(x => x.classList.toggle('on', x === b)); sim.g = curImplied(); sim.own = false; updateSim(); });
   $('#sim-mode').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if(!b) return;
     sim.mode = b.dataset.m; $$('#sim-mode button').forEach(x => x.classList.toggle('on', x === b)); $('#sim-fade').hidden = sim.mode !== 'fade';
-    $('#sim-g-l').textContent = sim.mode === 'fade' ? 'Growth in year 1 (then fading)' : 'Perpetual growth you believe';
+    $('#sim-g-l').textContent = sim.mode === 'fade' ? 'Growth in year 1 (then fading)' : 'Perpetual growth to test';
     sim.g = curImplied(); if(!isNum(sim.g)) sim.g = sim.gT; sim.own = false; updateSim(true); });
   $('#sim-pins').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if(!b) return; sim.g = +b.dataset.g; sim.own = true; updateSim(); });
   $('#sim-view').addEventListener('click', e => {

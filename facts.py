@@ -478,7 +478,7 @@ def watchlist_facts(reg: Registry, data: Path) -> dict:
                  currency=x.get("native_devise"), as_of=x.get("price_date"),
                  source=f"Yahoo Finance close {t}" + (" (Moscow Exchange; source stopped)" if x.get("price_stale") else ""),
                  page=f"{SITE_URL}/", extra={"stale_source": bool(x.get("price_stale")),
-                                              **({"reason": "No close has been read for this company yet."} if x.get("close") is None else {})})
+                                              **({"reason": "No daily close has been collected for this company yet."} if x.get("close") is None else {})})
         f["display"] = display(x.get("close"), "per_share", x.get("native_devise"))
         reg.add(f)
         rows.append({"ticker": t, "name": x.get("nom"), "sector": x.get("secteur"), "close": f,

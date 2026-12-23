@@ -359,7 +359,7 @@
       var priceTd = tr.appendChild(mk("td"));
       priceTd.style.fontVariantNumeric = "tabular-nums";
       priceTd.innerHTML = fxSpan(p.close, nd);
-      if(p.close == null){ var why = priceTd.appendChild(mk("small", "sec-days", "No close read yet")); why.title = "No close has been read for this company yet."; }
+      if(p.close == null){ var why = priceTd.appendChild(mk("small", "sec-days", "No daily close yet")); why.style.width = "9ch"; why.style.whiteSpace = "normal"; why.title = "No daily close has been collected for this company yet."; }
       if(p.price_stale && p.price_date){
         /* the source stopped publishing: say how old the price is, and show no "day" move */
         var asOf = document.createElement('span');

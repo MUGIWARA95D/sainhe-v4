@@ -19,6 +19,9 @@ const why = (r) => [typeof r.implied_growth !== "number" && by[r.ticker].igw, r.
 ok(bare.every((r) => why(r).every(Boolean) && why(r)[0].length > 20), `${bare.length} cards with an N/D growth: each has its reason`, bare.filter((r) => !why(r).every(Boolean)).map((r) => r.ticker).join());
 ok(map.rows.filter((r) => !bare.includes(r)).every((r) => !by[r.ticker].igw), "no reason where no figure is missing");
 
+const few = map.rows.filter((r) => !/^\d+\/\d+$/.test(r.roic_years_above_wacc || ""));
+ok(few.every((r) => by[r.ticker].row), `${few.length} card(s) without a count of years: each has its reason`, few.map((r) => r.ticker).join());
+
 const Ch = await openChrome();
 for (const [name, w, h] of [["desktop", 1440, 900], ["phone", 390, 844], ["small phone", 360, 780]]) {
   console.log(`── ${name}`);
@@ -37,9 +40,13 @@ for (const [name, w, h] of [["desktop", 1440, 900], ["phone", 390, 844], ["small
     const c = await js(`const c=await until(()=>q('.dk-card[data-id="c:${r.ticker}"] .dk-f'));return c&&[c.innerText,c.scrollHeight-c.clientHeight]`);
     ok(c && why(r).every((x) => c[0].includes("N/D: " + x)) && c[1] <= 1, `${r.ticker}: the card says why the figure is missing, and its words fit`, JSON.stringify(c));
   }
+  for (const r of few) {
+    const c = await js(`const c=await until(()=>q('.dk-card[data-id="c:${r.ticker}"] .dk-f'));return c&&[c.innerText,c.scrollHeight-c.clientHeight]`);
+    ok(c && c[0].includes("cost of capital: N/D, " + by[r.ticker].row) && c[1] <= 1, `${r.ticker}: the card says why the years are not counted, and its words fit`, JSON.stringify(c));
+  }
   for (const r of none) {
     const c = await js(`const c=await until(()=>[...document.querySelectorAll("#pt-table tbody tr")].find(x=>x.innerText.includes("${r.ticker}")));return c&&c.innerText`);
-    ok(c && /No close read yet/.test(c), `${r.ticker}: its line of the watchlist says why it has no price`, c);
+    ok(c && /No daily close yet/.test(c), `${r.ticker}: its line of the watchlist says why it has no price`, c);
   }
   await go("/stock-analysis");
   const cut = await js(`await until(()=>q(".dk-card"));await z(1500);return [...document.querySelectorAll(".dk-card .dk-f")].filter(f=>f.scrollHeight>f.clientHeight+1).map(f=>f.querySelector("h3").textContent)`);

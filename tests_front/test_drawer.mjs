@@ -37,7 +37,7 @@ try {
     })(),
     ...["TSLA", "KO"].map(async (co) => {                                                                 // nothing the reader did not say
       const p = await tab("/stock-analysis#file=" + co, 1440, 900); await p.until(`q("#sim-out")&&q("#sim-out").textContent`);
-      const said = () => p.js(`return q("#sim-out").textContent+" | "+q("#sim-view").textContent+" | "+(q("#sa-ff-you-n")?.textContent||"")`), mine = /You believe|Your view|disagreement/;
+      const said = () => p.js(`return q("#sim-g-l").textContent+" | "+q("#sim-out").textContent+" | "+q("#sim-view").textContent+" | "+(q("#sa-ff-you-n")?.textContent||"")`), mine = /You believe|Your view|disagreement|growth you believe/;
       const single = await said(); await p.js(`q('#sim-mode [data-m="fade"]').click()`); const fade = await said();
       ok(!mine.test(single) && /highest rate|starts at/.test(single), `${co}: nothing is called the reader's view before a slider moves`, single.slice(0, 260));
       ok(!mine.test(fade), `${co}, two-stage fade: the same`, fade.slice(0, 260));
