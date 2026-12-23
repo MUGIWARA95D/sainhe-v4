@@ -747,6 +747,14 @@ function openDrill(t, opener){
   report(t).then(rep => { if(selected === t && $('#sa-drawer').classList.contains('open')) $('#sa-dr-body').innerHTML = drillHTML(row, rep); })
     .catch(err => { $('#sa-dr-body').innerHTML = '<p class="sa-note">Report unavailable (' + esc(err.message) + ').</p>'; });
 }
+/* the empty cells of the coverage table, first thing in the drawer a finger opens: one line per reason, with the columns it empties */
+const TABLE_COLS = [['implied_growth', 'Implied growth'], ['sgr', 'Sustainable growth'], ['implied_minus_sustainable_pts', 'Gap'], ['roic_years_above_wacc', 'ROIC > WACC'], ['epv_vs_price_pct', 'EPV vs price']];
+function emptyCellsHTML(row){
+  const by = {};
+  TABLE_COLS.forEach(([k, l]) => { const w = reasonOf(row, k); if(w) (by[w] = by[w] || []).push(l); });
+  const L = Object.entries(by);
+  return L.length ? '<div class="sa-dsec" id="sa-empty"><h4>Empty in the table, and why</h4>' + L.map(([w, l]) => '<p class="sa-note"><strong>' + esc(l.join(', ')) + '</strong>: ' + esc(w) + '</p>').join('') + '</div>' : '';
+}
 function drillHTML(row, rep){
   const A = objOf(rep.bloc_A_verdict), meta = objOf(rep.meta), dd = objOf(rep.drill_down), wd = objOf(dd.wacc_detail), sm = objOf(dd.source_map_per_tag);
   const cur = meta.reporting_currency || row.currency || 'USD', fy = rep.fiscal_year;
@@ -763,7 +771,7 @@ function drillHTML(row, rep){
       (meta.adr_ratio && meta.adr_ratio !== 1 ? ' × ADR ratio ' + esc(num(meta.adr_ratio, 0)) : '') : '';
   const ndSub = 'long-term debt ' + esc(big(n_(ndd.lt_debt))) + ' + short-term debt ' + esc(big(n_(ndd.st_debt))) + ' + finance leases ' + esc(big(n_(ndd.finance_leases))) +
     ' − cash ' + esc(big(n_(ndd.cash))) + ' − short-term investments ' + (ndd.st_investments_deducted ? esc(big(n_(ndd.st_investments))) : '<span class="sa-nd">N/D</span> (not filed this year, not deducted)') + inAcc(cur);
-  let h = curLine(cur) + '<div class="sa-dsec"><h4>What the price implies (reverse DCF)</h4><dl class="sa-kv">' +
+  let h = curLine(cur) + emptyCellsHTML(row) + '<div class="sa-dsec"><h4>What the price implies (reverse DCF)</h4><dl class="sa-kv">' +
     kv('Price (' + ((rep.meta || {}).price_date || rep.as_of || 'N/D') + ')', money(price, cur), listed, dualSub(price, cur, 'money')) +
     kv('× diluted shares', big(shares), tagLine(sh)) +
     kv('= market capitalisation', big(mc, cur), '', dualSub(mc, cur)) +

@@ -23,7 +23,9 @@ await Promise.all([...["KAP.IL", "CTVA", "AAPL", "GEV"].map(async (t) => {
     const lede=q(".sa-lede").textContent;if(/N\\/D(?!( for this company)?:)/.test(lede))bare.push("sentence: "+lede.slice(0,160));
     const pins=q("#sim-pins-nd")?.textContent||"";if(/n\\/m or N\\/D this year(?!: \\w)/.test(pins))bare.push("slider: "+pins);
     for(const k of ["price","implied","sgr","debt"]){const b=q('[data-srckey="'+k+'"]');if(!b)continue;b.click();await z(350);const d=q("#sa-dr-body"),v=d.querySelector(".sa-dr-v")?.textContent||"";if((/N\\/D/.test(v)||(k==="price"&&/N\\/D/.test(q("#sa-head .sa-tiles").textContent)&&${JSON.stringify(t)}==="CTVA"))&&!/Why N\\/D: \\w/.test(d.textContent))bare.push("drawer "+k);q("#sa-dr-close").click();await z(150)}
-    document.querySelectorAll('tr[data-t="${t}"] td').forEach((c,i)=>c.querySelectorAll(".sa-nd").forEach(n=>{if(!n.closest("[data-tt]"))bare.push("table column "+i)}));return bare`);
+    document.querySelectorAll('tr[data-t="${t}"] td').forEach((c,i)=>c.querySelectorAll(".sa-nd").forEach(n=>{if(!n.closest("[data-tt]"))bare.push("table column "+i)}));
+    /* a finger on an empty cell opens the audit trail: the reason must be there, nothing hovers on a phone */
+    for(const n of document.querySelectorAll('tr[data-t="${t}"] .sa-nd[data-tt]')){const w=n.dataset.tt;n.click();await until(()=>/What the price implies/.test(q("#sa-dr-body").textContent));if(!q("#sa-dr-body").textContent.includes(w))bare.push("audit trail, without: "+w.slice(0,60));q("#sa-dr-close").click();await z(150)}return bare`);
   ok(!w.length, `${t}: every N/D gives its reason where it is read`, JSON.stringify(w).slice(0, 600));
 }), (async () => {
   const p = await tab(390, 844); await p.go("/learn");
