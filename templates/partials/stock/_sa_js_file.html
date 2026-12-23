@@ -59,7 +59,7 @@ function openFile(t, scroll, quiet){
   { const pk = $('#sa-pick'), on = $('#sa-pick .sa-chip.on');   // phones: the picker is one scrolling row, keep the choice in view
     if(pk && on && pk.scrollWidth > pk.clientWidth) pk.scrollTo({left: Math.max(0, on.offsetLeft - (pk.clientWidth - on.offsetWidth) / 2), behavior: 'smooth'}); }
   syncSelected();
-  if(!quiet){ try{ history.replaceState(null, '', '#file=' + encodeURIComponent(t)); }catch(e){} }
+  if(!quiet){ try{ history.replaceState(history.state, '', '#file=' + encodeURIComponent(t)); }catch(e){} }
   if(scroll){ const s = $('#sa-sec-file'); if(s) s.scrollIntoView({behavior: 'smooth', block: 'start'}); }
   const tok = ++fileTok;
   $('#sa-head').innerHTML = '<div class="sa-loading">Loading ' + esc(t) + '…</div>';
@@ -164,7 +164,11 @@ function factHTML(fc){
     (/^https:\/\//.test(url) ? '<br><a href="' + esc(url) + '" target="_blank" rel="noopener">Open the filing ↗</a>' : '') + '</div>';
 }
 let drawerOpener = null, drawerState = null;
+/* the open panel is one step of the history: the browser's Back closes it instead of leaving the page (full screen on a phone) */
+const drawerStep = () => !!(history.state || {}).dr;
+onWin('popstate', () => { if(!drawerStep()) shutDrawer(); });
 function openDrawer(kicker, title, html, opener){
+  if(!drawerStep()) try{ history.pushState(Object.assign({}, history.state, {dr: 1}), ''); }catch(e){}
   drawerOpener = opener || document.activeElement;
   $('#sa-dr-kicker').textContent = kicker; $('#sa-dr-title').textContent = title; $('#sa-dr-body').innerHTML = html;
   $('#sa-drawer').classList.add('open'); $('#sa-drawer-scrim').classList.add('open');
@@ -174,7 +178,14 @@ function openDrawer(kicker, title, html, opener){
   $('#sa-drawer').setAttribute('aria-hidden', 'false'); $('#sa-dr-body').scrollTop = 0;
   $('#sa-dr-close').focus();
 }
-function closeDrawer(){
+/* closed by the reader: the step goes with it; closed to show something else on the page (stay): the step is kept, as an ordinary one */
+function closeDrawer(stay){
+  if(!$('#sa-drawer').classList.contains('open')) return;
+  shutDrawer();
+  if(!drawerStep()) return;
+  if(stay === true) history.replaceState(Object.assign({}, history.state, {dr: 0}), ''); else history.back();
+}
+function shutDrawer(){
   if(!$('#sa-drawer').classList.contains('open')) return;
   drawerState = null; document.documentElement.classList.remove('sa-sheet-open');
   $('#sa-drawer').classList.remove('open'); $('#sa-drawer-scrim').classList.remove('open');
@@ -456,7 +467,7 @@ onDoc('click', e => {   // shareable link to the open company file (it already w
   const b = e.target.closest && e.target.closest('[data-sharefile]'); if(!b) return;
   const url = location.origin + location.pathname + '#file=' + encodeURIComponent(b.dataset.sharefile);
   const done = t => { b.textContent = t; setTimeout(() => { b.textContent = 'Copy link'; }, 1800); };
-  try{ history.replaceState(null, '', '#file=' + encodeURIComponent(b.dataset.sharefile)); }catch(err){}
+  try{ history.replaceState(history.state, '', '#file=' + encodeURIComponent(b.dataset.sharefile)); }catch(err){}
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done('Link copied'), () => done('Link in address bar'));
   else done('Link in address bar');
 });
@@ -588,7 +599,7 @@ function initSim(rep, cur){
     if(e.target.closest('#sim-reset')){ sim.w = S.wacc; wR.value = (S.wacc * 100).toFixed(1); sim.g = curImplied(); sim.own = false; updateSim(true); return; }
     const cp = e.target.closest('#sim-copy'); if(!cp) return;
     const hs = '#file=' + encodeURIComponent(selected) + '&view=' + viewString(), url = location.origin + location.pathname + hs;
-    try{ history.replaceState(null, '', hs); }catch(err){}
+    try{ history.replaceState(history.state, '', hs); }catch(err){}
     const done = t => { cp.textContent = t; setTimeout(() => { cp.textContent = 'Copy link'; }, 1800); };
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done('Link copied'), () => done('Link in address bar'));
     else done('Link in address bar');
