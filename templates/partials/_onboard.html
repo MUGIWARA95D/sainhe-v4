@@ -132,7 +132,7 @@
       for(var j=0;j<nodes.length;j++){
         var n = nodes[j];
         var r = n.getBoundingClientRect();
-        if(r.width > 0 && r.height > 0 && getComputedStyle(n).visibility !== "hidden") return n;
+        if(r.width > 0 && r.height > 0 && getComputedStyle(n).visibility !== "hidden" && !n.closest("[inert]")) return n;   // inert: the back of a card not turned yet
       }
     }
     return null;
