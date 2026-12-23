@@ -88,21 +88,26 @@ function getJSON(name){
 }
 const report = t => getJSON(encodeURIComponent(t) + '_report.json');
 
-ROWS.forEach(r => {
+function readRow(r){
   const m = /^(\d+)\s*\/\s*(\d+)$/.exec(String(r.roic_years_above_wacc || ''));
   r.roic_share = m && +m[2] > 0 ? (+m[1]) / (+m[2]) : null;
   r.roic_txt = m ? m[1] + '/' + m[2] + ' yrs' : 'N/D';
-  r.src_kind = /Yahoo/.test(r.source || '') ? 'YF' : /20-F/.test(r.source || '') ? '20-F' : /ESEF/.test(r.source || '') ? 'ESEF' : '10-K';
+  const src = String(r.source || ''), form = /\b\d\d-[FK]\b/.exec(src);   // the form as filed: 10-K, 20-F, 40-F
+  r.src_kind = /Yahoo/.test(src) ? 'YF' : form ? form[0] : /ESEF/.test(src) ? 'ESEF' : '10-K';
   if(!isNum(r.price) && isNum(r.prix)) r.price = r.prix;                                      // schema 1.x
   if(!isNum(r.epv_vs_price_pct) && isNum(r.ecart_pct)) r.epv_vs_price_pct = r.ecart_pct;
   ['implied_growth', 'sgr', 'epv_vs_price_pct', 'price', 'epv_per_share', 're_per_share', 'rf', 'no_growth_multiple', 'wacc'].forEach(k => { if(!isNum(r[k])) r[k] = null; });
   r._own = {wacc: r.wacc, implied_growth: r.implied_growth, epv_vs_price_pct: r.epv_vs_price_pct,
             epv_per_share: r.epv_per_share, no_growth_multiple: r.no_growth_multiple, rf: r.rf};
-});
+  return r;
+}
+ROWS.forEach(readRow);
 const ROW = {}; ROWS.forEach(r => { ROW[r.ticker] = r; });
 /* The largest listed rival of each company (r.rival, from config.COMPETITORS). RIV: rivals known by their prices only.
  * A rival enters a comparison only beside its own competitor: no unrelated pair (owner, 23 Dec 2026). */
 const RIV = {}; ROWS.forEach(r => { if(r.rival && !ROW[r.rival.t]) RIV[r.rival.t] = {ticker: r.rival.t, name: r.rival.name, cur: r.rival.cur}; });
+/* their accounts (data/stock/rivals/rivals_map.json), loaded with the first comparison that needs them; READ: the rivals whose accounts are read */
+const READ = {};
 const facing = (a, b) => !!(ROW[a] && ROW[a].rival && ROW[a].rival.t === b);
 const related = l => l.filter(t => ROW[t] || l.some(o => facing(o, t)));
 const isPair = l => l.length === 2 && (facing(l[0], l[1]) || facing(l[1], l[0]));
@@ -114,14 +119,14 @@ const isPair = l => l.length === 2 && (facing(l[0], l[1]) || facing(l[1], l[0]))
 const CR = VM.common_rate || {};
 const crOf = r => (r.common_rate && typeof r.common_rate === 'object') ? r.common_rate : {};
 function applyRateView(v){
-  ROWS.forEach(r => {
+  ROWS.concat(Object.values(READ)).forEach(r => {
     const c = crOf(r), o = r._own, pick = k => v === 'common' ? (isNum(c[k]) ? c[k] : null) : o[k];
     ['wacc', 'implied_growth', 'epv_vs_price_pct', 'epv_per_share', 'no_growth_multiple'].forEach(k => { r[k] = pick(k); });
     r.rf = v === 'common' ? (isNum(CR.rf) ? CR.rf : null) : o.rf;
   });
 }
 const mult = v => isNum(v) ? v.toFixed(1) + '×' : 'N/D';
-const SRC_NAME = {'10-K': 'US 10-K', '20-F': 'Foreign 20-F', 'ESEF': 'Europe ESEF', 'YF': 'Yahoo (secondary)'};
+const SRC_NAME = {'10-K': 'US 10-K', '20-F': 'Foreign 20-F', '40-F': 'Foreign 40-F', 'ESEF': 'Europe ESEF', 'YF': 'Yahoo (secondary)'};
 const asOf = $('#sa-asof'); if(asOf && VM.as_of) asOf.textContent = 'as of ' + VM.as_of;
 
 /* ═════════════ 1 · QUALITY × PRICE — map + table, one shared state ═════════════
@@ -537,36 +542,65 @@ function drawPair(cols, P){
   pairChart = lineChart(cv, ix.map(i => P.dates[i]), ds, P.R);
 }
 restyle.push(() => { if(pairChart) renderCompare(); });
+/* the accounts of both sides: the map of the rivals, and the company's own report (same figures as rivals.py, accounts()) */
+const REP = {}; let rivalsMap = null, accErr = '', accJob = '';
+function loadAccounts(list){
+  const own = list.filter(t => ROW[t] && !REP[t]), job = own.join() + (rivalsMap ? '' : '|map');
+  if(!job || job === accJob) return;
+  accJob = job;
+  Promise.all([rivalsMap ? null : getJSON('rivals/rivals_map.json').then(m => { rivalsMap = m;
+      (m.rows || []).forEach(r => { if(RIV[r.ticker] && (r.status === 'ok' || r.status === 'kept')) READ[r.ticker] = readRow(r); }); applyRateView(st.rv); })
+      .catch(e => { delete cache['rivals/rivals_map.json']; accErr = e.message; rivalsMap = {}; })]
+    .concat(own.map(t => report(t).then(r => { REP[t] = r; }, () => { delete cache[encodeURIComponent(t) + '_report.json']; REP[t] = {}; }))))
+    .then(() => { accJob = ''; if(GEN === window._saGen) renderCompare(); });
+}
+function accountsOf(r){
+  if(READ[r.ticker]) return {a: r.accounts || {}, why: k => (r.reasons || {})[k], listed: r.price_listing, lcur: r.listing_currency, date: r.price_date, url: r.filing_url};
+  const rep = REP[r.ticker] || {}, dd = rep.drill_down || {}, fy = String(rep.fiscal_year), T = dd.three_statement_10y || {}, nd = dd.net_debt_detail || {}, S = dd.source_map_per_tag || {}, m = rep.meta || {};
+  const g = k => isNum((T[k] || {})[fy]) ? T[k][fy] : null, div = (x, y) => isNum(x) && isNum(y) && y ? x / y : null;
+  const tags = ['lt_debt', 'st_debt'].map(k => S[k] && String(S[k].fiscal_year) === fy ? S[k].xbrl_tag : '').join(' ').trim();
+  const M = Object.assign({}, rep.missing_reasons, r.missing_reasons);
+  return {a: {operating_margin: div(g('ebit'), g('revenue')), net_margin: div(g('net_income'), g('revenue')), net_debt_ebitda: (rep.bloc_E_health || {}).net_debt_ebitda, cash: g('cash'),
+      total_debt: isNum(nd.lt_debt) && isNum(nd.st_debt) ? nd.lt_debt + nd.st_debt : null,
+      // an IFRS « borrowings » line does not say whether the leases are inside: nothing is claimed then
+      leases_in_debt: /lease/i.test(tags) ? true : !tags || (/borrowings/i.test(tags) && r.src_kind !== '10-K') ? null : false},
+    why: k => M[k] || (k === 'implied_minus_risk_free' && M.implied_growth) || (k === 'accounts.net_debt_ebitda' && M['bloc_E_health.net_debt_ebitda']),
+    listed: m.price_listing, lcur: m.listing_currency, date: m.price_date, url: (S.revenue || {}).edgar_filing_url || dd.edgar_filings_index};
+}
 function renderCompareInto(el, list, prices){
   if(!el) return;
-  const all = list.map(t => ROW[t] || RIV[t]).filter(Boolean), cols = all.filter(r => ROW[r.ticker]), blind = all.filter(r => !ROW[r.ticker]);
+  const all = list.map(t => ROW[t] || READ[t] || RIV[t]).filter(Boolean), cols = all.filter(r => ROW[r.ticker] || READ[r.ticker]), blind = all.filter(r => cols.indexOf(r) < 0);
   if(prices && pairChart){ pairChart.destroy(); pairChart = null; }
   if(!all.length){ el.hidden = true; el.innerHTML = ''; return; }
   const duel = prices && list.some(a => list.some(b => facing(a, b)));
   if(duel && !PRICES && !labErr) labJSON().then(d => { PRICES = d; }, e => { labErr = e.message; }).then(() => { if(GEN === window._saGen) renderCompare(); });
+  if(duel) loadAccounts(list);
+  const ready = duel && rivalsMap && cols.every(r => READ[r.ticker] || REP[r.ticker]);
   const P = duel && PRICES ? pairPrices(all) : null, one = duel && isPair(list) ? (cols.find(r => r.rival && list.indexOf(r.rival.t) >= 0) || {}).rival : null;
   const table = (cs, rows, x) => '<div class="sa-tbl-wrap"><table class="sa-tbl sa-cmp-tbl" role="table" style="--n:' + cs.length + '"><thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Metric</th>' +
     cs.map(r => '<th class="l" scope="col" role="columnheader"><span class="sa-tk">' + esc(r.ticker) + '</span>' + (x ? '<button class="xb s sa-cmp-x" data-uncmp="' + esc(r.ticker) +
       '" aria-label="Remove ' + esc(r.name) + ' from the comparison"></button>' : '') + '<div class="sa-co" style="margin:2px 0 0">' + esc(r.name) + '</div></th>').join('') +
-    '</tr></thead><tbody role="rowgroup">' + rows.map(df => '<tr role="row"><th class="l" scope="row" role="rowheader">' + esc(df[0]) + (df[2] ? '<span class="sa-co sa-why">' + esc(df[2]) + '</span>' : '') + '</th>' +
+    '</tr></thead><tbody role="rowgroup">' + rows.map(df => df.length === 1 ? '<tr role="row" class="sa-cmp-h"><th class="l" scope="colgroup" role="columnheader" colspan="' + (cs.length + 1) + '">' + df[0] + '</th></tr>' : '<tr role="row"><th class="l" scope="row" role="rowheader">' + esc(df[0]) + (df[2] ? '<span class="sa-co sa-why">' + esc(df[2]) + '</span>' : '') + '</th>' +
       cs.map((r, i) => '<td class="l" role="cell">' + df[1](r, i) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
   const D = cols.map(r => derive(r, st.dW));
   const defs = [
-    ['Implied growth', (r, d) => H(pct(d.g)) + (cols.length > 1 && r !== cols[0] && isNum(d.g) && isNum(D[0].g) ? ' <span class="sa-co">' + esc(pts(d.g - D[0].g)) + ' vs ' + esc(cols[0].ticker) + '</span>' : ''), 'growth a year, forever, that today’s price assumes'],
-    ['Above risk-free', r => { const d = derive(r, st.dW), x = isNum(d.g) && isNum(r.rf) ? d.g - r.rf : null; return H(isNum(x) ? pts(x) : 'N/D'); }, 'the same growth, minus the rate of a ten-year government bond'],
-    ['Sustainable growth', (r, d) => sgrCell(r, d) + nmWhy(d.sgrNm, r), 'growth a year the accounts can finance by reinvesting'],
-    ['Gap (implied − sustainable)', (r, d) => gapCell(r, d) + nmWhy(d.gap === 'n/m', r), 'what the price assumes, minus what the accounts can finance'],
-    ['ROIC > WACC', (r, d) => sparkHTML(d), 'years when the return on invested capital (ROIC) beat the cost of that capital (WACC)'],
-    ['No-growth value (EPV) vs price', r => H(pctS(r.epv_vs_price_pct, 0)) + (st.rv === 'common' ? ' <span class="sa-co">common rate</span>' : ''), 'earnings power value: what the company is worth if its profits never grow'],
-    ['No-growth multiple (1 / WACC)', r => H(mult(r.no_growth_multiple)), 'what one unit of after-tax operating profit is worth if it never grows'],
-    ['WACC' + (st.dW ? ' (shifted ' + signed(st.dW, 2, ' pt') + ')' : ''), (r, d) => H(pct(d.w)), 'average cost of capital: the yearly return that lenders and shareholders ask for'],
+    ['Implied growth', (r, d) => H(pct(d.g)) + (!duel && cols.length > 1 && r !== cols[0] && isNum(d.g) && isNum(D[0].g) ? ' <span class="sa-co">' + esc(pts(d.g - D[0].g)) + ' vs ' + esc(cols[0].ticker) + '</span>' : ''), 'growth a year, forever, that today’s price assumes', 'implied_growth'],
+    ['Above risk-free', r => { const d = derive(r, st.dW), x = isNum(d.g) && isNum(r.rf) ? d.g - r.rf : null; return H(isNum(x) ? pts(x) : 'N/D'); }, 'the same growth, minus the rate of a ten-year government bond', 'implied_minus_risk_free'],
+    ['Sustainable growth', (r, d) => sgrCell(r, d) + nmWhy(d.sgrNm, r), 'growth a year the accounts can finance by reinvesting', 'sgr'],
+    ['Gap (implied − sustainable)', (r, d) => gapCell(r, d) + nmWhy(d.gap === 'n/m', r), 'what the price assumes, minus what the accounts can finance', 'implied_minus_sustainable_pts'],
+    ['ROIC > WACC', (r, d) => sparkHTML(d), 'years when the return on invested capital (ROIC) beat the cost of that capital (WACC)', 'roic_years_above_wacc'],
+    ['No-growth value (EPV) vs price', r => H(pctS(r.epv_vs_price_pct, 0)) + (st.rv === 'common' ? ' <span class="sa-co">common rate</span>' : ''), 'earnings power value: what the company is worth if its profits never grow', 'epv_vs_price_pct'],
+    ['No-growth multiple (1 / WACC)', r => H(mult(r.no_growth_multiple)), 'what one unit of after-tax operating profit is worth if it never grows', 'no_growth_multiple'],
+    ['WACC' + (st.dW ? ' (shifted ' + signed(st.dW, 2, ' pt') + ')' : ''), (r, d) => H(pct(d.w)), 'average cost of capital: the yearly return that lenders and shareholders ask for', 'wacc'],
     ['Risk-free', r => isNum(r.rf) ? (st.rv === 'common' ? esc((CR.currency || '') + ' ' + pct(r.rf)) + ' <span class="sa-co">common rate · own ' + esc((r.rf_currency || '') + ' ' + pct(r._own.rf)) + '</span>'
-      : esc((r.rf_currency || '') + ' ' + pct(r.rf)) + (r.rf_proxy ? ' <span class="sa-co">proxy</span>' : '')) : NDH, 'rate of a ten-year government bond, the starting point of the cost of capital'],
+      : esc((r.rf_currency || '') + ' ' + pct(r.rf)) + (r.rf_proxy ? ' <span class="sa-co">proxy</span>' : '')) : NDH, 'rate of a ten-year government bond, the starting point of the cost of capital', 'rf'],
     ['Price', r => H(money(r.price, r.currency)) + dualSub(r.price, r.currency, 'money'), 'last close; in small, the amount in the currency of the annual report'],
     ['Flags', r => (r.flags || []).length ? r.flags.map(f => esc(flagTitle(f.id))).join('<br>') : 'None raised', 'points of the accounts to read before trusting the figures; the company file explains each one'],
     ['Accounts', r => esc(SRC_NAME[r.src_kind]) + '<br>FY end ' + esc(r.fiscal_year_end || 'N/D') + (r.stale_financials ? ' <span class="badge badge-red">old</span>' : ''), 'the report the figures come from, and the last day of its fiscal year']
   ];
-  const accounts = defs.map(df => [df[0], (r, i) => df[1](r, D[i]), df[2]]), withAcc = !blind.length || cols.length > 1;
+  let accounts = defs.map(df => [df[0], (r, i) => df[1](r, D[i]), df[2]]), thin = '';
+  const withAcc = (!blind.length || cols.length > 1) && (!duel || !!ready);
+  if(duel && withAcc) [accounts, thin] = duelRows(cols, D, defs, isPair(list));
   const names = a => a.map(r => esc(r.name)).join(' and '), conv = P ? P.q.filter(x => x.cur !== P.R).map(x => x.name + ' from ' + x.cur) : [];
   el.hidden = false;
   el.innerHTML = '<div class="sa-h3"><span>Side by side</span><em>' + (one ? 'common market: ' + esc(one.market) : all.length + ' of 4 · kept while you filter') + '</em>' +
@@ -577,11 +611,49 @@ function renderCompareInto(el, list, prices){
       : '<p class="sa-note sa-pair-w" role="status">' + (labErr ? 'Price history unavailable (' + esc(labErr) + ').' : PRICES ? 'Fewer than a year of common prices: no figure is shown.' : 'Loading five years of daily prices…') + '</p>' : '') +
     (duel ? P || !withAcc ? table(all, P ? PRICE_ROWS(P.bench).map(df => [df[0], (r, i) => df[1](P.st[i]), df[2]]).concat(withAcc && !blind.length ? accounts : []) : [], true) : '' : '') +
     (withAcc && !(P && !blind.length) ? table(cols, accounts, !P) : '') +
-    (blind.length ? '<p class="sa-note sa-pair-w" style="margin-top:12px">SAINHE does not read the accounts of ' + names(blind) + ' yet: no figure from them is shown.' + (withAcc ? '' : ' Those of ' + names(cols) + ' are in the company file above.') + '</p>' : '') +
-    '<p class="sa-note" style="margin-top:8px">Side by side, not a ranking: the order is the order you picked. ' + (withAcc ? 'Valuation of ' + esc(VM.as_of || 'N/D') +
+    thin + (duel && !ready ? '<p class="sa-note sa-pair-w" role="status" style="margin-top:12px">Loading the accounts…</p>' : blind.length && accErr ? '<p class="sa-note sa-pair-w" style="margin-top:12px">The accounts of ' + names(blind) + ' could not be loaded (' + esc(accErr) + ').</p>' :
+      blind.length ? '<p class="sa-note sa-pair-w" style="margin-top:12px">SAINHE does not read the accounts of ' + names(blind) + ' yet: no figure from them is shown.' + (withAcc ? '' : ' Those of ' + names(cols) + ' are in the company file above.') + '</p>' : '') +
+    '<p class="sa-note" style="margin-top:8px">Side by side, not a ranking: the order is the order you picked. ' + (withAcc && duel ? 'Valuation of ' + cols.map(r => esc((READ[r.ticker] ? r.as_of : VM.as_of) || 'N/D') + ' for ' + esc(r.name)).join(', ') + '.' : withAcc ? 'Valuation of ' + esc(VM.as_of || 'N/D') +
     '; the date of each price is in its company file. « vs ' + esc(cols[0].ticker) + ' » measures from the first column only.' : '') +
     (P ? ' Source of the price history: Yahoo Finance daily closes' + (conv.length ? '; converted to ' + esc(P.R) + ' every day at that day’s rate (' + esc(conv.join(', ')) + ')' : '') + '. History, not a forecast.' : '') + '</p>';
   if(P) drawPair(all, P);
+}
+/* a company and its rival, from their accounts: margins and debt, then the figures of the valuation. No amount is converted; an empty figure says why. */
+function duelRows(cols, D, defs, pair){
+  const A = cols.map(accountsOf), acc = (k, f) => (r, d, i) => H(isNum(A[i].a[k]) ? f(A[i].a[k], r.currency) : 'N/D');
+  const lease = i => isNum(A[i].a.total_debt) && A[i].a.total_debt && A[i].a.leases_in_debt != null ? ' <span class="sa-co">leases ' + (A[i].a.leases_in_debt ? 'included' : 'not counted') + '</span>' : '';
+  const source = (r, d, i) => { const y = r.src_kind === 'YF', why = y && /— (.*)$/.exec(r.source || ''), u = String(A[i].url || '');
+    return '<span class="badge ' + (y ? 'sa-badge-info' : 'badge-gold') + '">' + esc(SRC_NAME[r.src_kind] || r.src_kind) + '</span><br>FY end ' + esc(r.fiscal_year_end || 'N/D') +
+      (r.stale_financials ? ' <span class="badge sa-badge-info">older than 15 months</span>' : '') + (why ? ' <span class="sa-co sa-cause">' + esc(why[1]) + '</span>' : '') +
+      (r.status === 'kept' ? ' <span class="sa-co sa-cause">last read on ' + esc(r.as_of || 'N/D') + (r.status_note ? ': ' + esc(r.status_note) : '') + '</span>' : '') +
+      (/^https:\/\//.test(u) ? ' <a class="sa-cause" href="' + esc(u) + '" target="_blank" rel="noopener">' + (y ? 'Open the statements' : 'Open the filing') + ' ↗</a>' : ''); };
+  const price = (r, d, i) => H(isNum(r.price) ? moneyOf(r.price, r.currency) : 'N/D') + (isNum(r.price) ? ' <span class="sa-co sa-cause">' +
+    (A[i].lcur && A[i].lcur !== r.currency && isNum(A[i].listed) ? 'quoted ' + esc(moneyOf(A[i].listed, A[i].lcur)) + ' · ' : '') + esc(A[i].date || 'N/D') + '</span>' : '');
+  const by = k => defs.find(d => d[0] === k), rows = [
+    ['Accounts', source, by('Accounts')[2]],
+    ['Operating margin', acc('operating_margin', v => pct(v)), 'operating profit out of 100 of sales', 'accounts.operating_margin'],
+    ['Net margin', acc('net_margin', v => pct(v)), 'net profit out of 100 of sales', 'accounts.net_margin'],
+    ['Net debt / EBITDA', acc('net_debt_ebitda', v => num(v, 1) + '×'), 'debt minus cash and short-term investments, in years of operating profit before depreciation; below zero, the cash is larger than the debt', 'accounts.net_debt_ebitda'],
+    ['Total debt', (r, d, i) => acc('total_debt', bigOf)(r, d, i) + lease(i), 'borrowings, short and long term', 'accounts.total_debt'],
+    ['Cash', acc('cash', bigOf), 'cash and equivalents on the last day of the fiscal year', 'accounts.cash']
+  ].concat(defs.filter(d => d[3]), [['Price', price, 'last close for one ordinary share, and its day', 'price'], ['Flags', by('Flags')[1], 'points of the accounts to read before trusting the figures']]);
+  const seen = cols.map(() => ({})), gone = cols.map(() => []);
+  const cells = rows.map(df => cols.map((r, i) => {
+    const html = df[1](r, D[i], i), empty = !!df[3] && (/^\s*N\/D/.test(html.replace(/<[^>]*>/g, '')) || (df[3] === 'roic_years_above_wacc' && !D[i].n));
+    if(!empty) return {html};
+    const why = String(A[i].why(df[3]) || 'not in the accounts read'), first = seen[i][why];
+    if(!first) seen[i][why] = df[0];
+    gone[i].push(df[0]);
+    return {empty, html: NDH + ' <span class="sa-co sa-cause">' + (first ? 'same cause as « ' + esc(first) + ' »' : esc(why)) + '</span>'};
+  }));
+  // more than half of a rival's figures empty: one sentence, not a wall of N/D
+  const half = rows.filter(d => d[3]).length / 2, w = pair ? cols.findIndex((r, i) => READ[r.ticker] && gone[i].length > half) : -1;
+  const kept = rows.map((d, k) => k).filter(k => w < 0 || !cells[k][w].empty), cur = Array.from(new Set(cols.map(r => r.currency)));
+  const head = 'From the accounts<span class="sa-co sa-why">' + (cur.length === 1 ? 'Amounts in ' + esc(cur[0]) + ', the currency of the accounts: nothing converted.'
+    : 'Amounts in the currency of each company’s accounts (' + cols.map(r => esc(r.currency) + ' for ' + esc(r.name)).join(', ') + '): nothing converted. Margins and debt ratios compare directly, amounts do not' + (st.rv === 'common' ? '' : '; growth and WACC follow the interest rate of each currency') + '.') + '</span>';
+  const thin = w < 0 ? '' : '<p class="sa-note sa-pair-w sa-thin" style="margin-top:12px"><strong>Not shown for ' + esc(cols[w].name) + ':</strong> ' + esc(gone[w].join(', ')) + '. Why: ' + esc(Object.keys(seen[w]).map(x => x.replace(/^not shown, /, '')).join('; ')) + '.' +
+    ' Those of ' + cols.filter((r, i) => i !== w).map(r => esc(r.name)).join(' and ') + ' are in the company file above.</p>';
+  return [[[head]].concat(kept.map(k => [rows[k][0], (r, i) => cells[k][i].html, rows[k][2]])), thin];
 }
 function syncCompareBoxes(){
   const full = st.compare.length >= 4;
@@ -612,7 +684,7 @@ function compareFromLink(){
   return true;
 }
 function setCompare(list, mode){
-  st.compare = list; st.cmpMode = mode; labErr = '';
+  st.compare = list; st.cmpMode = mode; labErr = ''; if(accErr){ accErr = ''; rivalsMap = null; }
   const mb = $('#sa-pick-cmp'); if(mb){ mb.classList.toggle('on', mode); mb.setAttribute('aria-pressed', mode); }
   syncCompareBoxes(); renderCompare(); syncPickChips();
 }
