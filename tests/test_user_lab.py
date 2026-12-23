@@ -27,8 +27,12 @@ every = [(d, 10 + i % 3, 10 + i % 3) for i, (d, _, _) in enumerate(rows)]; week 
 ok(measure(every, "USD", {})["lab"]["sessions_a_year"] == 365 and measure(week, "USD", {})["lab"]["sessions_a_year"] == 252, "a market open every day counts 365 sessions a year, the others 252")
 sun = [r for r in every if date.fromisoformat(r[0]).weekday() in (6, 0, 1, 2, 3)]; s = measure(sun, "SAR", {})["lab"]; v = np.array([r[2] for r in sun if r[0] >= s["from"]]); v = np.diff(v) / v[:-1]
 ok(s["sessions_a_year"] == 252 and abs(s["volatility"] - np.std(v) * np.sqrt(252)) < 1e-9, "a market open Sunday to Thursday (Riyadh, Doha, Cairo) counts 252 sessions, not 365", s)
+four = [r for r in every if date.fromisoformat(r[0]).weekday() < 4]; s = measure(four, "ILS", {})["lab"]; v = np.array([r[2] for r in four if r[0] >= s["from"]]); v = np.diff(v) / v[:-1]
+ok(205 <= s["sessions_a_year"] <= 212 and abs(s["volatility"] - np.std(v) * np.sqrt(s["sessions_a_year"])) < 1e-9, "a source that leaves one day a week empty (Tel Aviv on Yahoo): the sessions really there are counted", s)
+odd = sorted(sun + [r for r in every[-28:] if date.fromisoformat(r[0]).weekday() == 5][-2:]); ok(measure(odd, "SAR", {})["lab"]["sessions_a_year"] == 252, "two exceptional Saturdays do not make a market open every day")
 from user_tickers import lines
-said = " | ".join(f"{l['label']}: {l['text']}" for l in lines(measure([(r[0], 10 + i % 3, 10 + i % 3) for i, r in enumerate(week)], "USD", {"us_3m": 4.02})))
-ok("Yahoo Finance" in said and "3-month US Treasury at 4.02%" in said, "the lines name their source, and the rate the Sharpe is measured against", said)
+told = " | ".join(f"{l['label']}: {l['text']}" for l in lines(measure(four, "ILS", {}))); ok("sessions a year in its history" in told and "sessions a year" not in " | ".join(l["text"] for l in lines(measure(week, "USD", {}))), "and the line says how many when it is not 252", told)
+said = " | ".join(f"{l['label']}: {l['text']}" for l in lines(measure([(r[0], 10 + i % 3, 10 + i % 3) for i, r in enumerate(week)], "USD", {"us_3m": (4.02, "2026-12-22")})))
+ok("Yahoo Finance" in said and "3-month US Treasury at 4.02% on 2026-12-22" in said and "computed by SAINHE" in said, "the lines name their source, and the rate the Sharpe is measured against, with its day", said)
 gone = [r for r in rows if not "2025-11-20" < r[0] < "2026-02-01"]; ok("1 year" not in measure(gone, "USD", {})["returns"], "a start more than ten days off the date wanted gives no figure for that period")
 print("user lab:", f"{bad} to fix" if bad else "all good"); sys.exit(bool(bad))
