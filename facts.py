@@ -113,8 +113,8 @@ MACRO = {
 MACRO_MISSING = {
     "cape_us": "multpl.com, where this figure is read, refuses the connection. Professor Shiller's own file (shillerdata.com) is in an "
                "old Excel format that SAINHE does not read yet.",
-    "china_m2_yoy": "The People's Bank of China could not be read, and no figure of the last four months is on record.",
-    "pe_em": "Vanguard could not be read, and Yahoo Finance's figure for this fund (about 4) is outside the plausible range.",
+    "china_m2_yoy": "No figure of the last four months is on record from the People's Bank of China, which publishes it once a month.",
+    "pe_em": "No figure of the last four months is on record from Vanguard, which publishes this fund's P/E once a month.",
 }
 
 

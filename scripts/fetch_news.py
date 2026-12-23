@@ -84,6 +84,12 @@ def _md5(text: str) -> str:
     return hashlib.md5(text.encode("utf-8")).hexdigest()
 
 
+def _public_reason(e: Exception) -> str:
+    """Published in news.json: the HTTP status or the kind of failure, never the raw message (it can hold a local path or a proxy)."""
+    r = getattr(e, "response", None)
+    return f"HTTP {r.status_code}" if r is not None else "no answer in time" if isinstance(e, requests.exceptions.Timeout) else "no connection"
+
+
 def fetch_feed(source_id: int) -> tuple[list[dict], str | None]:
     """
     Fetch + parse un flux RSS. Retourne (articles normalisés, raison si le flux n'a rien donné).
@@ -101,13 +107,13 @@ def fetch_feed(source_id: int) -> tuple[list[dict], str | None]:
             feed = feedparser.parse(resp.content)
         except requests.exceptions.RequestException as e:
             log.warning("Source %d — réseau : %s (tentative %d)", source_id, e, attempt)
-            error = str(e)
+            error = _public_reason(e)
             if attempt < MAX_RETRIES:
                 time.sleep(SLEEP_SOURCE)
             continue
         except Exception as e:
             log.warning("Source %d — parse : %s (tentative %d)", source_id, e, attempt)
-            error = str(e)
+            error = "the answer could not be read"
             if attempt < MAX_RETRIES:
                 time.sleep(SLEEP_SOURCE)
             continue

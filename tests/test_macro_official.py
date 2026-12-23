@@ -37,6 +37,9 @@ check("Vanguard: 14.6 at 30 November", _vanguard_pe(V), (14.6, "2026-11-30"))
 for bad in ({}, {"equityCharacteristic": {"fund": {"priceEarningsRatio": "—", "priceEarningsRatioDate": "2026-11-30"}}}, {"equityCharacteristic": {"fund": {"priceEarningsRatio": "14.6x"}}},
             {"equityCharacteristic": {"fund": {"priceEarningsRatio": "4.4x", "priceEarningsRatioDate": "2026-11-30"}}}):
     check("unreadable, undated or implausible: empty", _vanguard_pe(bad), None)
+from scripts.fetch_macro_liquidity import _recent
+import datetime as _d
+check("a page that stopped moving is not published for ever", [_recent("2026-11", _d.date(2026, 12, 23)), _recent("2026-06", _d.date(2026, 12, 23)), _recent("2026-11-30", _d.date(2026, 12, 23)), _recent("2027-01-31", _d.date(2026, 12, 23))], [True, False, True, False])
 check("both are published with their own date", [m.get("date_path") for m in schema.MACRO_METRICS if m["key"] in ("china_m2_yoy", "pe_em")], [("liq", "china_m2_date"), ("liq", "pe_em_date")])
 check("a silent day keeps the dated figure, like every monthly series", sorted((v[0], d) for v, d, _ in CARRY if v[0] in ("china_m2_yoy", "pe_em")), [("china_m2_yoy", "china_m2_date"), ("pe_em", "pe_em_date")])
 print(f"official macro sources: {n - fails}/{n}"); sys.exit(1 if fails else 0)

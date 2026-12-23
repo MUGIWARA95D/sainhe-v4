@@ -110,7 +110,7 @@ def plant():
     _, o = cmd(sys.executable, "scripts/audit_values.py", "--site", A.data, "--n", "99999", "--plant", "100")
     m = re.search(r"self-test: (\d+)/(\d+)", o)
     if not m: raise RuntimeError(o[-300:])
-    res["planted_missed"] = {"value": int(m[2]) - int(m[1]), "where": [o.strip().splitlines()[-1][:200]]}
+    res["planted_missed"] = {"value": int(m[2]) - int(m[1]), "where": [l[:200] for l in o.strip().splitlines() if l.startswith(("self-test", "set aside"))]}
 
 
 def facts():
@@ -173,7 +173,7 @@ def calc():
 
 
 def engine():
-    T = [("sainhe_backend", "tests/test_pipeline.py"), ("sainhe_backend", "tests/test_crisis_fx.py"), (".", "tests/test_fetch_prices.py"), (".", "tests/test_workflow_queue.py"), (".", "tests/test_audit_values.py"), (".", "tests/test_measures_checks.py"), (".", "tests/test_missing_reasons.py"), (".", "tests/test_macro_official.py"), (".", "tests_front/test_measures.mjs")]
+    T = [("sainhe_backend", "tests/test_pipeline.py"), ("sainhe_backend", "tests/test_crisis_fx.py"), (".", "tests/test_fetch_prices.py"), (".", "tests/test_workflow_queue.py"), (".", "tests/test_audit_values.py"), (".", "tests/test_measures_checks.py"), (".", "tests/test_missing_reasons.py"), (".", "tests/test_macro_official.py"), (".", "tests/test_restore.py"), (".", "tests/test_silent_news.py"), (".", "tests/test_sector_dates.py"), ("sainhe_backend", "tests/test_last_day.py"), (".", "tests_front/test_measures.mjs")]
     with ThreadPoolExecutor(3) as ex: put("engine_failures", [f for (d, f), (c, _) in zip(T, ex.map(lambda t: cmd(NODE if t[1].endswith(".mjs") else sys.executable, t[1], cwd=ROOT / t[0]), T)) if c])
 
 

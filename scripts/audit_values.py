@@ -279,7 +279,7 @@ if ARGS.out:
                for x, vd, nt, _ in rows], open(ARGS.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 if ARGS.plant:
     missed = [x["id"] for x, vd, _, _ in rows if vd != "DIFF"]        # STALE is what a figure four days late says without any plant
-    if ASIDE: print(f"set aside, not right before the plant (the audit itself counts them): {len(ASIDE)} · {ASIDE}")
+    if ASIDE: print(f"set aside, not right before the plant (the audit without --plant counts them): {len(ASIDE)} · {ASIDE}")
     if n < ARGS.plant: print(f"only {n} figures right enough to plant on, {ARGS.plant} asked"); sys.exit(1)
     print(f"self-test: {n - len(missed)}/{n} planted errors caught" + (f" · missed {missed}" if missed else "")); sys.exit(1 if missed else 0)
 sys.exit(1 if bad else 0)

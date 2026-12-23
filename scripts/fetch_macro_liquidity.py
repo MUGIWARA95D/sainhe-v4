@@ -563,6 +563,13 @@ def _em_pe() -> tuple[float, str] | None:
         return None
 
 
+def _recent(day: str, today: dt.date | None = None, limit: int = 120) -> bool:
+    """A page that stopped moving still answers: its figure is not published for ever. Same limit as a kept figure (CARRY)."""
+    d = dt.date.fromisoformat(day if len(day) == 10 else day + "-01"); ok = 0 <= ((today or dt.date.today()) - d).days <= limit
+    if not ok: print(f"[age] a figure of {day} is not published as the latest")
+    return ok
+
+
 # ── Shiller CAPE ─────────────────────────────────────────────────────────────
 
 def _cape_multpl() -> float | None:
@@ -715,7 +722,7 @@ def run():
 
     # China M2: FRED MYAGM2CNM189N stopped in August 2019; the PBoC has no API but writes the figure in its monthly report.
     cn_m2 = _china_m2()
-    if cn_m2:
+    if cn_m2 and _recent(cn_m2[1]):
         row["china_m2_yoy"], row["china_m2_date"] = cn_m2
 
     # Japan M2 — Bank of Japan API (FRED MYAGM2JPM189N arrêtée en 2017-02)
@@ -880,7 +887,7 @@ def run():
 
     # Emerging markets P/E: Vanguard's own ratio for VWO, with its month-end
     em = _em_pe()
-    if em:
+    if em and _recent(em[1]):
         row["pe_em"], row["pe_em_date"] = em
 
     # ── 3d. Sources that did not answer: last known value, before anything is derived from it ──

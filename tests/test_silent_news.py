@@ -29,7 +29,7 @@ case("every feed has the name the site publishes", NAMES, ["Bloomberg", "CNBC", 
 class Answer:
     def __init__(self, status, body): self.status_code, self.content = status, body.encode()
     def raise_for_status(self):
-        if self.status_code >= 400: raise requests.exceptions.HTTPError(f"{self.status_code} Client Error: Forbidden")
+        if self.status_code >= 400: raise requests.exceptions.HTTPError(f"{self.status_code} Client Error: Forbidden for C:\\private", response=self)      # as requests does
 
 
 def rss(*titles):
@@ -60,6 +60,7 @@ case("headlines counted for a feed that answers", (rows.get("Bloomberg") or {}).
 for name, words in (("CNBC", "403"), ("MarketWatch", "news_filter"), ("SCMP", "not a feed"), ("FT", "no entry")):
     r = rows.get(name) or {}
     case(f"{name}: nothing given, reason recorded", (r.get("given"), words in str(r.get("reason"))), (0, True))
+    case(f"{name}: no raw message is published", "private" in str(r.get("reason")), False)
     case(f"{name}: named with its reason in the log", any(name in s and words in s for s in said), True)
 
 silent = getattr(measure_checks, "silent_sources", lambda news: "missing")

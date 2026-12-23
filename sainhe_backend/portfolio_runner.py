@@ -84,6 +84,21 @@ def load_competitors() -> dict:
         return {}
 
 
+LATE_SESSIONS = 5    # a price older than that is frozen (Gazprom), not late: it does not hold the others back
+
+
+def last_common_day(closes: dict[str, pd.Series], days: pd.DatetimeIndex) -> pd.Timestamp:
+    """
+    The last day known for every series. Yahoo gives some places' closes days late (21 Dec 2026: Paris, London): filled
+    forward, a close not known yet was counted as a day without a move, and compared with another company's real one.
+    A holiday is no such case: the place's next close is known, or its last one is the eve of the others'. When in doubt
+    the history ends a day earlier for all, never with an invented 0 %.
+    """
+    ends = [days.searchsorted(s.dropna().index[-1], side="right") - 1 for s in closes.values() if len(s.dropna())]
+    alive = [e for e in ends if len(days) - 1 - e <= LATE_SESSIONS]
+    return days[min(alive)] if alive else days[-1]
+
+
 def _enc(series: pd.Series) -> list:
     """Rendements → entiers en 1e-5 (≈ 6 octets/valeur au lieu de 20), None si absent."""
     return [None if v != v else int(round(v * 1e5)) for v in series.tolist()]
@@ -377,6 +392,9 @@ def main(currencies: list[str], n_sims: int) -> dict:
     comps = load_competitors()
     comp_tickers = [c[0] for c in comps.values() if c[0] not in wl]
     closes_long, infos = fetch(list(dict.fromkeys(list(wl) + BENCHMARKS + comp_tickers)), sess)
+    end = last_common_day({t: s for t, s in closes_long.items() if t in wl or t in BENCHMARKS or t in comp_tickers}, closes_long["SPY"].index)
+    log.info("History up to %s, the last day known for every series", end.date())
+    closes_long = {t: s.loc[:end] for t, s in closes_long.items()}
     closes = {t: s.loc[HISTORY_START:] for t, s in closes_long.items()}
     native = {}
     for t in wl:
