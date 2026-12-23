@@ -8,7 +8,8 @@ way calc.py documents them: in US dollars, by date. Read-only, no key needed.
   python scripts/audit_values.py [--site https://sainhe.com] [--n 100] [--seed 20261219] [--out audit.json]
 
 Verdicts: OK · STALE (right for an earlier close) · DIFF (does not match) · FROZEN (kept frozen on purpose) ·
-ND (the site says N/D) · NOSRC (no free source reachable here). Exit 1 if any DIFF, or more than 15 % STALE.
+ND (the site says N/D) · NOSRC (no free source reachable here, or a session that Yahoo
+lists without a close). Exit 1 if any DIFF, or more than 15 % STALE.
 """
 import json, random, io, csv, time
 from datetime import datetime, timezone
@@ -53,9 +54,9 @@ for grp in ("indicators", "rates", "fx", "indices"):
 for s in sectors["sectors"]:
     for reg, d in s["regions"].items():
         if not d or not d.get("etf"): continue
-        pop.append({"kind": "sector_close", "id": f"sector.{s['sector']}.{reg}.close", "ticker": d["etf"], "value": d.get("close"), "src": sectors["source"], "as_of": sectors["as_of"]})
+        pop.append({"kind": "sector_close", "id": f"sector.{s['sector']}.{reg}.close", "ticker": d["etf"], "session": d.get("close_date"), "value": d.get("close"), "src": sectors["source"], "as_of": sectors["as_of"]})
         for k, v in (d.get("returns") or {}).items():
-            pop.append({"kind": "sector_return", "id": f"sector.{s['sector']}.{reg}.{k}", "ticker": d["etf"], "win": k, "value": v, "src": sectors["source"], "as_of": sectors["as_of"]})
+            pop.append({"kind": "sector_return", "id": f"sector.{s['sector']}.{reg}.{k}", "ticker": d["etf"], "session": d.get("close_date"), "win": k, "value": v, "src": sectors["source"], "as_of": sectors["as_of"]})
 for r in watch["rows"]:
     c = r["close"]
     if r["ticker"] == "GAZP": c = dict(c, source=c["source"] + " (MOEX, frozen since 2026-11-20)")
@@ -67,7 +68,7 @@ sample = random.Random(ARGS.seed).sample(pop, min(ARGS.n, len(pop)))
 if ARGS.plant: sample = [x for x in sample if x.get("ticker") not in (None, "GAZP") and x["value"] is not None]
 
 # ── sources ──────────────────────────────────────────────────────────────────
-_yc, _m5, _mz, _other = {}, {}, {}, {}
+_yc, _m5, _mz, _other, _empty = {}, {}, {}, {}, {}
 def chart(t, q):
     for pause in (0, 3, 10):
         time.sleep(pause)
@@ -85,7 +86,15 @@ def yahoo(t):
     if t not in _yc:
         prev = chart(t, "range=1d&interval=1d")["meta"].get("chartPreviousClose")
         last = lambda d: next((c for ts, c in reversed(minutes(t)) if day(ts, _mz.get(t)) == d), None)
-        _yc[t] = finished(chart(t, "range=2y&interval=1d"), prev, time.time(), last, _other.setdefault(t, {}))
+        j = chart(t, "range=2y&interval=1d"); m = j["meta"]; same = lambda x: bool(x) and abs(prev / x - 1) < 1e-5
+        listed = [(day(ts, m), c) for ts, c in zip(j.get("timestamp") or [], j["indicators"]["quote"][0]["close"])]
+        before = max((d for d, _ in listed if d < day(m.get("regularMarketTime") or 0, m)), default="")
+        if prev and any(d < before and same(c) for d, c in listed[-7:]) and not same(last(before)):
+            prev = None                                        # still an older session's close (six indices on 23 Dec 2026): it says nothing of this one
+        _yc[t] = finished(j, prev, time.time(), last, _other.setdefault(t, {}))
+        # sessions listed without a close: they did take place. Not the Sunday bar of the dollar index, empty every week.
+        have, open_on = {r[0] for r in _yc[t]}, {date.fromisoformat(d).weekday() for d, c in listed if c is not None}
+        _empty[t] = [d for d, c in listed if c is None and d not in have and date.fromisoformat(d).weekday() in open_on]
     return _yc[t]
 def live(v, tol, f, *tickers):
     """A price read while markets trade has no close to be compared with: it must be one of the prices of the last 48 hours."""
@@ -113,7 +122,7 @@ CLOSES = {x["ticker"]: x["value"] for x in pop if x["kind"] == "sector_close"}
 CHANGE = {x["ticker"]: x["value"] for x in pop if x["kind"] == "sector_return" and x["win"] == "chg_pct"}
 def session_of(t, as_of):
     """Position of the session a published value belongs to. Never "whichever session fits": seven tries let 13 planted
-    errors out of 120 pass (21 Dec 2026). Sector funds are published without a date: their close says which one it is."""
+    errors out of 120 pass (21 Dec 2026). A sector fund published without its date (before 22 Dec 2026): its close says which one."""
     rows = yahoo(t)
     if as_of and len(as_of) == 10:
         return next((i for i, r in enumerate(rows) if r[0] == as_of), None)
@@ -128,6 +137,7 @@ def yclose(t, v, as_of):
     rows = yahoo(t); i = session_of(t, as_of)
     if i is None and t not in CLOSES and not as_of:                       # rates and VIX read without their date
         i = next((j for j in range(len(rows) - 1, len(rows) - 4, -1) if near(v, rows[j][1], 0.0006, True)), None)
+    if i is None and as_of in _empty[t]: return "NOSRC", f"not verifiable: Yahoo lists {as_of} without a close"
     if i is None: return "DIFF", f"no such close in Yahoo's last sessions {[(d, round(c, 4)) for d, c, _ in rows[-5:]]}" + (f", dated {as_of}" if as_of else "")
     d, c, _ = rows[i]
     ok = near(v, c, 0.0006, True) or near(v, _other[t].get(d, c), 0.0006, True)
@@ -158,12 +168,16 @@ def yret(t, win, v, as_of):
     import pandas as pd
     rows = yahoo(t); c = ycur(t) if MONTHS[win] else "USD"          # the day's change is in the listing's own currency
     dates = [d for d, _, _ in rows]; e = session_of(t, as_of)
+    if e is None and as_of in _empty[t]: return "NOSRC", f"not verifiable: Yahoo lists {as_of} without a close"
     if e is None: return "DIFF", "its close matches no session of Yahoo: see the close itself"
-    if MONTHS[win] == 0: s_i = e - 1
+    if MONTHS[win] == 0: s_i, gap = e - 1, [d for d in _empty[t] if dates[e - 1] < d < dates[e]]
     else:
         tgt = (pd.Timestamp(dates[e]) - pd.DateOffset(months=MONTHS[win])).strftime("%Y-%m-%d")
         s_i = max((i for i, d in enumerate(dates) if d <= tgt), default=None)
         if s_i is None: return "NOSRC", "Yahoo has no price that old"
+        gap = [d for d in _empty[t] if dates[s_i] < d <= tgt]
+    # the session it starts from has no close at Yahoo: a figure over one session more would look right (EXV1.DE +2.29 % for +1.02 %)
+    if gap: return "NOSRC", f"not verifiable: Yahoo lists {', '.join(gap)} without a close, between {dates[s_i]} and {dates[e]}"
     fe, fs = fx_on(c, dates[e]), fx_on(c, dates[s_i])
     if not fe or not fs: return "NOSRC", f"no ECB rate for {c}"
     r = (rows[e][2] / fe) / (rows[s_i][2] / fs) - 1
@@ -183,8 +197,8 @@ def check(x):
     v, i, k = x["value"], x["id"], x["kind"]
     if x.get("ticker") == "GAZP": return "FROZEN", "Moscow Exchange unreachable since 2026-11-20, frozen by the owner's decision"
     if v is None: return "ND", "site shows N/D: " + x["src"]
-    if k in ("watch_close", "sector_close"): return yclose(x["ticker"], v, x["as_of"] if k == "watch_close" else None)
-    if k in ("watch_return", "sector_return", "index_return"): return yret(x["ticker"], x["win"], v, x["as_of"] if k != "sector_return" else None)
+    if k in ("watch_close", "sector_close"): return yclose(x["ticker"], v, x["as_of"] if k == "watch_close" else x["session"])
+    if k in ("watch_return", "sector_return", "index_return"): return yret(x["ticker"], x["win"], v, x["as_of"] if k != "sector_return" else x["session"])
     if k == "indices": return yclose(i.split(".", 1)[1], v, x.get("obs"))
     if i == "macro.cnh_usd":                       # Yahoo keeps no daily history of CNH=X: only the quote of the moment
         q = S.get("https://query1.finance.yahoo.com/v8/finance/chart/CNH=X?range=5d&interval=1d", timeout=30).json()["chart"]["result"][0]["meta"]["regularMarketPrice"]
