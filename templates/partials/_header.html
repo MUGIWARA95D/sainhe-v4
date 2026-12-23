@@ -1,6 +1,6 @@
 <div id="scroll-prog"></div>
 <header id="hdr">
-  <span class="logo" style="cursor:pointer">{{ site_name }}</span>
+  <a class="logo" href="/">{{ site_name }}</a>
   {# The section links of the page: no longer shown here (the panel lists every page). The swipe engine rebuilds
      them and each page marks the section in view on them: the panel reads that mark. #}
   <nav class="hdr-nav" hidden>
@@ -25,13 +25,10 @@
   upd();
   window.addEventListener('scroll', upd, {passive:true});
   /* the name of the site: replays the opening book on the Dashboard, leads there from the other pages */
-  h.querySelector('.logo').addEventListener('click', function(){
-    if(document.getElementById('box-macro')){
-      window._sainheIntro && window._sainheIntro(false);
-    } else {
-      sessionStorage.setItem('sainhe_logo_nav','1');
-      location.href='/';
-    }
+  h.querySelector('.logo').addEventListener('click', function(e){
+    if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;       /* another tab: an ordinary link */
+    if(!document.getElementById('box-macro')){ sessionStorage.setItem('sainhe_logo_nav','1'); return; }
+    e.preventDefault(); window._sainheIntro && window._sainheIntro(false);
   });
 })();
 </script>

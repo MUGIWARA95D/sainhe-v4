@@ -184,7 +184,8 @@
 #box-portfolio thead th[data-dir="asc"]::before{content:"↑ ";opacity:1;color:var(--gold);font-size:9px;font-weight:700}
 #box-portfolio td{padding:7px 10px;border-bottom:1px solid var(--border-lt);vertical-align:middle}
 #box-portfolio tr:hover td{background:var(--hover)}
-#box-portfolio tbody tr{cursor:pointer}
+#box-portfolio tbody tr[tabindex]{cursor:pointer}
+#box-portfolio :is(th,tr,[role=button]):focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 /* ── Pulse bandeau */
 #pt-pulse{display:flex;border-bottom:1px solid var(--border);background:var(--card-alt)}
 .pt-pulse-col{flex:1;padding:10px 14px;border-right:1px solid var(--border-lt)}

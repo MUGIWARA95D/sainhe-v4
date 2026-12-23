@@ -69,8 +69,8 @@
 .sa-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .sa-tbl{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
 .sa-tbl th{text-align:right;padding:9px 12px;color:var(--muted);font-weight:500;font-size:10px;
-  text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);white-space:nowrap;
-  cursor:pointer;user-select:none}
+  text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);white-space:nowrap}
+.sa-tbl th[data-k]{cursor:pointer;user-select:none}
 .sa-tbl th:first-child,.sa-tbl td:first-child,.sa-tbl th.l,.sa-tbl td.l{text-align:left}
 .sa-tbl th[aria-sort="ascending"]::after{content:" ↑";color:var(--gold)}
 .sa-tbl th[aria-sort="descending"]::after{content:" ↓";color:var(--gold)}
@@ -353,7 +353,7 @@ html.sa-sheet-open #hdr{margin-left:calc(var(--sa-sbw,0px) / -2)}
 .sa-details summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .sa-details-b{padding:0 0 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
 @media(max-width:900px){.sa-details-b{grid-template-columns:minmax(0,1fr)}}
-.sa-details-b h4{font-family:var(--serif);font-size:13.5px;color:var(--h);margin:12px 0 4px;font-weight:400}
+.sa-details-b :is(h3,h4){font-family:var(--serif);font-size:13.5px;color:var(--h);margin:12px 0 4px;font-weight:400}
 .sa-details-b p{font-size:12px;line-height:1.65;color:var(--p);margin:0}
 #sa-drawer{width:min(520px,100vw)}
 .sa-dsec{margin:0 0 20px}
@@ -486,7 +486,7 @@ html.sa-sheet-open #hdr{margin-left:calc(var(--sa-sbw,0px) / -2)}
   .sa .sa-swap{min-width:44px;min-height:44px}
   .sa .sa-range{min-height:44px}
   .sa #sa-quality-badge{min-height:44px;display:inline-flex;align-items:center}
-  .sa .sa-td-cmp{cursor:pointer;min-width:44px}
+  .sa td.sa-td-cmp{cursor:pointer}.sa .sa-td-cmp{min-width:44px}
   .sa .sa-pin{padding-top:14px}
 }
 /* phones: the audit panel is a full-screen sheet with its own header; the site header is hidden meanwhile */

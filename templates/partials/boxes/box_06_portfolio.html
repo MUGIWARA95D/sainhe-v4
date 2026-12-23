@@ -38,11 +38,11 @@
         <th data-sort="ticker" id="th-ticker"></th>
         <th></th>
         <th data-sort="close" id="pth-price"></th>
-        <th data-sort="chg_pct" class="pt-ret-parent" style="white-space:nowrap" id="th-today"><span id="pt-ret-btn" class="pt-ret-toggle"></span></th>
+        <th data-sort="chg_pct" class="pt-ret-parent" style="white-space:nowrap" id="th-today"><span id="pt-ret-btn" class="pt-ret-toggle" role="button" aria-expanded="false" aria-label="1M, 3M and 1Y columns"></span></th>
         <th class="pt-ret" data-sort="ret_1m" id="th-1m"></th>
         <th class="pt-ret" data-sort="ret_3m" id="th-3m"></th>
         <th class="pt-ret" data-sort="ret_1y" id="th-1y"></th>
-        <th class="pt-sig-parent" style="white-space:nowrap" id="th-momentum"><span id="pt-sig-btn" class="pt-sig-toggle"></span></th>
+        <th class="pt-sig-parent" style="white-space:nowrap" id="th-momentum"><span id="pt-sig-btn" class="pt-sig-toggle" role="button" aria-expanded="false" aria-label="MFI, RVOL and DMA200 columns"></span></th>
         <th class="pt-sig" data-sort="mfi" id="th-mfi"></th>
         <th class="pt-sig" data-sort="rvol" id="pth-rvol"></th>
         <th class="pt-sig" data-sort="above_dma200" id="th-dma200"></th>
@@ -186,6 +186,12 @@
     });
   }
 
+  /* what a click does here, Enter and Space do too, once the element has the focus */
+  function keyed(el){
+    el.tabIndex=0;
+    el.addEventListener("keydown",function(e){ if(e.target===el&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); el.click(); } });
+    return el;
+  }
   var expandTr=null, expandPanelTr=null, expandChart=null;
   function closeExpand(){
     if(expandPanelTr){expandPanelTr.remove();expandPanelTr=null;}
@@ -328,6 +334,7 @@
       th.classList.toggle("pt-sort-active",col===sortCol);
       if(col===sortCol) th.setAttribute("data-dir",sortDir===-1?"desc":"asc");
       else th.removeAttribute("data-dir");
+      th.setAttribute("aria-sort",col!==sortCol?"none":sortDir===-1?"descending":"ascending");
     });
     var sorted=sortedPort();
     clear(tb);
@@ -341,7 +348,7 @@
     }
     sorted.forEach(function(p){
       var tr=tb.appendChild(mk("tr"));
-      tr.addEventListener("click",function(){toggleExpand(tr,p);});
+      keyed(tr).addEventListener("click",function(){toggleExpand(tr,p);});
       var catTxt=(I18N.sectors&&I18N.sectors[p.secteur])||p.secteur||"—";
       tr.appendChild(mk("td","pt-cat",catTxt)).style.color="var(--muted)";
       var nd = p.native_devise || 'USD';
@@ -414,9 +421,11 @@
       var hiddenN = sorted.length - PT_PREVIEW;
       ttd.innerHTML = '<i class="chev ' + (ptExpanded ? 'up' : 'dn') + '"></i> ';
       ttd.appendChild(document.createTextNode(ptExpanded ? "Show less" : "Show " + hiddenN + " more"));
-      ttr.addEventListener("click", function(){
+      keyed(ttr).addEventListener("click", function(){
+        var had = document.activeElement === ttr;
         ptExpanded = !ptExpanded;
         renderTable();
+        if(had) tb.querySelector(".pt-toggle-row").focus();
         if(retCollapsed) ptTable.classList.add("pt-ret-collapsed");
         if(sigCollapsed)  ptTable.classList.add("pt-sig-collapsed");
       });
@@ -433,7 +442,7 @@
   }
 
   document.querySelectorAll("#pt-head [data-sort]").forEach(function(th){
-    th.addEventListener("click",function(){
+    keyed(th).addEventListener("click",function(){
       var col=th.dataset.sort;
       if(sortCol===col) sortDir*=-1; else {sortCol=col;sortDir=-1;}
       renderTable();
@@ -444,7 +453,7 @@
   var ptTable=document.getElementById("pt-table");
   var retBtn=document.getElementById("pt-ret-btn");
   if(retBtn){
-    retBtn.addEventListener("click",function(e){
+    keyed(retBtn).addEventListener("click",function(e){
       e.stopPropagation();
       retCollapsed=!retCollapsed;
       ptTable.classList.toggle("pt-ret-collapsed",retCollapsed);
@@ -454,7 +463,7 @@
   var sigCollapsed=true;
   var sigBtn=document.getElementById("pt-sig-btn");
   if(sigBtn){
-    sigBtn.addEventListener("click",function(e){
+    keyed(sigBtn).addEventListener("click",function(e){
       e.stopPropagation();
       sigCollapsed=!sigCollapsed;
       ptTable.classList.toggle("pt-sig-collapsed",sigCollapsed);

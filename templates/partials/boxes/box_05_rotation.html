@@ -55,6 +55,7 @@
              box-shadow .25s, border-color .25s, top .35s, left .35s, width .35s, height .35s;
   overflow:hidden;
 }
+.sm-cell:focus-visible{outline:3px solid var(--gold);outline-offset:2px;z-index:2}
 .sm-cell.alpha-pos{background:var(--cell-bg, var(--green-bg)); border-color:var(--green-border)}
 .sm-cell.alpha-neg{background:var(--cell-bg, var(--red-bg));   border-color:var(--red-border)}
 .sm-cell.alpha-pos,.sm-cell.alpha-neg{--muted:#5F4A38;--green:#175A80;--red:#8A4A1E}
@@ -594,7 +595,9 @@
     recto.appendChild(buildSigsTrio(cell));
     c.appendChild(recto);
 
-    // VERSO (built on demand)
+    // VERSO (built on demand): a click, or Enter and Space once the square has the focus
+    c.tabIndex = 0; c.setAttribute("role", "button"); c.setAttribute("aria-expanded", "false");
+    c.addEventListener("keydown", (ev) => { if(ev.target === c && (ev.key === "Enter" || ev.key === " ")){ ev.preventDefault(); c.click(); } });
     c.addEventListener("click", (ev) => {
       // If this cell is already zoomed, ANY click on it closes the zoom.
       // (The × button has its own handler with stopPropagation already.)
@@ -636,7 +639,7 @@
     cell.style.left  = zLeft + "px";
     cell.style.width = zW + "px";
     cell.style.height = zH + "px";
-    cell.classList.add("zoomed");
+    cell.classList.add("zoomed"); cell.setAttribute("aria-expanded", "true");
     grid.classList.add("has-zoomed");
     zoomedKey = cell.dataset.key;
   }
@@ -645,7 +648,7 @@
     if(z){
       const verso = z.querySelector(".sm-c-verso");
       if(verso) verso.remove();
-      z.classList.remove("zoomed");
+      z.classList.remove("zoomed"); z.setAttribute("aria-expanded", "false");
       z.style.position = "";
       z.style.top = z.style.left = z.style.width = z.style.height = "";
     }
