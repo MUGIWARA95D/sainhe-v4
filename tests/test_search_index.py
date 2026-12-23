@@ -45,13 +45,16 @@ LEARN = ('<div class="section-lbl" id="learn-dashboard"></div><button class="lrn
 with tempfile.TemporaryDirectory() as d:
     out = Path(d); (out / "data").mkdir()
     for p in PAGES: (out / p["output"]).write_text("<p></p>", encoding="utf-8")
-    (out / "index.html").write_text('<h2 id="nav-macro"></h2><script>addCard("ind-vix")</script>', encoding="utf-8"); (out / "learn.html").write_text(LEARN, encoding="utf-8")
+    (out / "index.html").write_text('<h2 id="nav-macro"></h2><h2 id="nav-indices"></h2><h2 id="nav-portfolio"></h2><script>addCard("ind-vix")</script>', encoding="utf-8"); (out / "learn.html").write_text(LEARN, encoding="utf-8")
     (out / "stock-analysis.html").write_text('<div id="nav-sa-file"></div>', encoding="utf-8")
+    (out / "data/indices.json").write_text(json.dumps({"data": {"par_region": {"EU": [{"ticker": "^FCHI", "nom": "CAC 40"}, {"ticker": "^VIX", "nom": "VIX"}]}}}), encoding="utf-8")
+    (out / "data/portfolio.json").write_text(json.dumps({"data": {"tickers": [{"ticker": "NESN.SW", "nom": "Nestlé"}, {"ticker": "LMT", "nom": "Lockheed Martin"}]}}), encoding="utf-8")
     (out / "data/decks.json").write_text(json.dumps({"companies": [{"t": "NESN.SW", "n": "Nestlé"}]}), encoding="utf-8")
     info = search_index.build(out); d1 = json.loads((out / "data/search.json").read_text(encoding="utf-8")); got = [[d1["kinds"][x[0]], *x[1:]] for x in d1["items"]]
     (out / "stock-analysis.html").write_text("<p>Coming soon</p>", encoding="utf-8"); search_index.build(out); closed = json.loads((out / "data/search.json").read_text(encoding="utf-8"))["items"]
 check("the company, with its ticker", [x for x in got if x[0] == "Company"], [["Company", 1, "Nestlé", "file=NESN.SW", "NESN.SW"]])
-check("a section only if the page has it, a note does not count", [x[2] for x in got if x[0] == "Section" and x[3] and "lrn-" not in x[3]], ["Macro", "Company file", "Dashboard"])
+check("a section only if the page has it, a note does not count", [x[2] for x in got if x[0] == "Section" and x[3] and "lrn-" not in x[3]], ["Macro", "Indices", "Portfolio", "Company file", "Dashboard"])
+check("a row of a table, unless it has its own box or company file", [x[2:] for x in got if x[0] == "Market"], [["CAC 40", "nav-indices", "^FCHI", "Indices"], ["Lockheed Martin", "nav-portfolio", "LMT", "Portfolio"]])
 check("the box that is drawn, not the others", [x[2:4] for x in got if x[0] == "Indicator"], [["VIX", "ind-vix"]])
 check("a topic, with the titles that are its own", [x[2:5] for x in got if "open-lrn" in x[3] and "--" not in x[3] and x[0] == "Section"], [["Dashboard overview", "open-lrn-overview", "Ticker tape"], ["Macro & rates", "open-lrn-macro", ""]])
 check("the word, then the rows no word leads to", [x[2:4] for x in got if x[0] == "Term"], [["VIX", "open-lrn-macro--vix"], ["FX Rate", "open-lrn-macro--fx"]])

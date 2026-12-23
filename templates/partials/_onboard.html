@@ -145,7 +145,7 @@
 
   // ── Layer 1: welcome bar ───────────────────────────────
   function showBar(){
-    if(!location.hash) window.scrollTo({top:0, behavior:"smooth"});   // a deep link keeps its place
+    if(!location.hash) window.scrollTo({top:0, behavior: window._sainheMove()});   // a deep link keeps its place
     // contextual translation hint: only if the browser language isn't English
     var lang = (navigator.language || "en").toLowerCase();
     if(lang.indexOf("en") !== 0){ document.getElementById("onb-trans").style.display = "flex"; }

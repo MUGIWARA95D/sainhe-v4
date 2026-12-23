@@ -1,5 +1,5 @@
 /* The menu on the right, used as a reader would: real clicks and keys, on a desktop and on a phone.
- *   node tests_front/test_menu.mjs [url]          No dependency: Node 22+ and Chrome. */
+ *   node tests_front/test_menu.mjs [url]          No dependency: Node 22+ and Chrome. CASE=back: the cases of that name alone. */
 import { openChrome } from "./content_contract.mjs";
 
 const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -21,9 +21,9 @@ async function run(name, w, h) {
     const click = async (sel) => { const p = await js(`const e=q(${JSON.stringify(sel)});if(!vis(e))return null;e.scrollIntoView({block:"nearest",behavior:"instant"});await new Promise(r=>setTimeout(r,120));const b=e.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2,t=document.elementFromPoint(x,y);return{x,y,hit:!!t&&(e===t||e.contains(t)||t.contains(e))}`);
       if (!p) throw new Error("absent or hidden: " + sel); if (!p.hit) throw new Error("covered: " + sel);
       for (const type of ["mousePressed", "mouseReleased"]) await s("Input.dispatchMouseEvent", { type, x: p.x, y: p.y, button: "left", clickCount: 1 }); await sleep(450); };
-    const key = async (k, mod = 0) => { for (const type of ["keyDown", "keyUp"]) await s("Input.dispatchKeyEvent", { type, key: k, code: k, modifiers: mod, windowsVirtualKeyCode: { Escape: 27, Tab: 9, Enter: 13, ArrowRight: 39 }[k], text: k === "Enter" ? "\r" : undefined }); await sleep(250); };
+    const key = async (k, mod = 0) => { for (const type of ["keyDown", "keyUp"]) await s("Input.dispatchKeyEvent", { type, key: k, code: k, modifiers: mod, windowsVirtualKeyCode: { Escape: 27, Tab: 9, Enter: 13, ArrowLeft: 37, ArrowRight: 39 }[k], text: k === "Enter" ? "\r" : undefined }); await sleep(250); };
     const ok = (t, c, info = "") => { if (!c) bad++; out.push(`${c ? "✓" : "✗"} ${t}${c ? "" : "  → " + JSON.stringify(info)}`); };
-    const tryIt = async (t, f) => { try { await f(); } catch (e) { ok(t, false, e.message); } };
+    const tryIt = async (t, f) => { if (process.env.CASE && !t.startsWith(process.env.CASE)) return; try { await f(); } catch (e) { ok(t, false, e.message); } };
     const isOpen = `document.documentElement.classList.contains("nav-open")`;
 
     for (const [path, n] of Object.entries(PAGES)) await tryIt("header " + path, async () => {
@@ -61,6 +61,22 @@ async function run(name, w, h) {
       await click("#mb"); await click("#np-x"); await sleep(400); await click("#mb"); await click('#nav-panel a[href="/stock-analysis#nav-sa-lab"]'); await until(`location.pathname==="/stock-analysis"&&q("#nav-sa-lab")`); await sleep(900);
       const m = await js("return history.length"); await js("history.back()"); await until(`q("#mm-wrap")`); await sleep(500); const one = await js(`return location.pathname`); await js("history.back()");
       ok("opened, closed, then a section of another page: no dead step, each Back shows another page", m === n + 1 && one === "/learn" && await until(`location.pathname==="/"&&q("#box-macro")`), [n, m, one, await js("return location.href")]); });
+    await tryIt("back, again and again", async () => { await open("/learn"); await open("/"); const seen = [];
+      for (let i = 0; i < 5; i++) { await click("#mb"); await click('#nav-panel .np-cat h2 a[href="/learn"]'); await until(`location.pathname==="/learn"&&q("#mm-wrap")`); await sleep(700); await js("history.back()").catch(() => 0); await until(`location.pathname==="/"&&q("#box-macro")`, 4000); await sleep(700); seen.push(await js("return location.pathname").catch(() => "left")); }
+      ok("menu, Learn, Back, five times: always the Dashboard, never out of the site", seen.join() === "/,/,/,/,/", seen); });
+    await tryIt("back, forward and reload", async () => { await open("/learn"); await click("#mb"); const n = await js("return history.length"); await js("history.back()"); await sleep(500); const shut = await js(`return !${isOpen}`); await js("history.forward()"); await sleep(500);
+      ok("Forward opens the menu that Back has closed", shut && await js(`return ${isOpen}&&history.length===${n}`));
+      await s("Page.reload"); await until(`document.readyState==="complete"&&q("#hdr")`); await sleep(1500); ok("reloaded with the menu open: the page, without a dead step", await js(`return !${isOpen}&&!(history.state||{}).mn&&location.pathname==="/learn"`), await js("return JSON.stringify(history.state)")); });
+    await tryIt("back, pages of their own", async () => { for (const path of ["/profile", "/404"]) { await open(path); await click("#mb"); await click('#nav-panel a[href="/stock-analysis#nav-sa-lab"]');
+      ok(`${path}: a link of the menu leads to its section`, await until(`location.pathname==="/stock-analysis"&&location.hash==="#nav-sa-lab"&&q("#nav-sa-lab")`), await js("return location.href")); } });
+    await tryIt("back, long walk", async () => { const at = (p) => until(`location.pathname==="${p}"&&+document.documentElement.dataset.pageIndex===${Object.keys(PAGES).indexOf(p)}`), seen = [];
+      await open("/"); for (const p of ["/learn", "/contact", "/", "/stock-analysis"]) { await click("#mb"); await click(`#nav-panel .np-cat h2 a[href="${p}"]`); await at(p); await sleep(900); }
+      for (const p of ["/", "/contact", "/learn", "/"]) { await js("history.back()"); await at(p); await sleep(900); seen.push(await js("return location.pathname")); }
+      ok("four pages chosen one after the other: each Back shows the one before", seen.join() === "/,/contact,/learn,/", seen);
+      await click("#mb"); await click('#nav-panel .np-cat h2 a[href="/contact"]'); await at("/contact"); await sleep(900); const n = await js("return history.length");
+      for (const [k, p] of [["ArrowLeft", "/learn"], ["ArrowLeft", "/stock-analysis"], ["ArrowLeft", "/"], ["ArrowRight", "/stock-analysis"], ["ArrowRight", "/learn"]]) { await js("document.activeElement.blur()"); await key(k); await at(p); await sleep(900); }
+      const m = await js("return history.length"), end = await js("return location.pathname"); for (let i = 0; i < 3; i++) { await js("history.back()"); await sleep(1100); }
+      ok("five pages turned with the arrows: three steps at most, and the page chosen before them is still there", end === "/learn" && m === n + 3 && await js(`return location.pathname==="/contact"`), [n, m, end, await js("return location.href")]); });
     await tryIt("shared link", async () => { await open("/learn#learn-mindmap"); await sleep(1500); const t = await js(`return Math.round(q("#learn-mindmap").getBoundingClientRect().top)`); ok("a shared section link opens at the section", t > 0 && t < h * 0.6, t); });
     await tryIt("settings", async () => { for (const path of Object.keys(PAGES)) {
       await open(path); await js(`localStorage.sainhe_theme="light"`); await open(path); await click("#mb"); await click("#np-theme button[data-theme-set=dark]");

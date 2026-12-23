@@ -5,7 +5,7 @@
 import { openChrome } from "./content_contract.mjs";
 
 const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NONE = "Nothing on SAINHE by that name.", LABEL = "Find a company, a term or a section", KINDS = ["Company", "Section", "Indicator", "Term"];
+const NONE = "No company, market, figure, section or explained word has that name.", LABEL = "Find a company, a term or a section", KINDS = ["Company", "Section", "Indicator", "Market", "Term"];
 let bad = 0, n = 0;
 const ok = (t, c, info = "") => { n++; if (!c) { bad++; console.log(`✗ ${t}  → ${(typeof info === "string" ? info : JSON.stringify(info) ?? "").slice(0, 700)}`); } };
 const tryIt = async (t, f) => { try { await f(); } catch (e) { ok(t, false, e.message); } };
@@ -19,7 +19,7 @@ await tryIt("index", async () => {
   IX = JSON.parse(raw); const items = IX.items.map(([k, p, name, id, words = ""]) => ({ k: IX.kinds[k], p, name, id, words })), of = (k) => items.filter((x) => x.k === k), kb = Buffer.byteLength(raw + code) / 1024;
   console.log(`   index: ${items.length} entries (${KINDS.map((k) => of(k).length + " " + k).join(", ")}), ${(Buffer.byteLength(raw) / 1024).toFixed(1)} KB, with its script ${kb.toFixed(1)} KB`);
   ok("under 25 KB, script included", kb < 25, kb);
-  ok("four kinds, no other", IX.kinds.join() === KINDS.join() && items.every((x) => x.k), IX.kinds);
+  ok("five kinds, no other", IX.kinds.join() === KINDS.join() && items.every((x) => x.k), IX.kinds);
   const co = JSON.parse(decks).companies.map((c) => c.n + " " + c.t).sort();
   ok("the companies are those of the deck, name and ticker", co.length > 0 && of("Company").map((x) => x.name + " " + x.words).sort().join() === co.join(), of("Company").length + " against " + co.length);
   /* the pages without their notes: an id quoted in a comment is not a place */
@@ -88,11 +88,13 @@ async function reader([name, w, h, theme, motion]) {
     ok(T + "« wac » shows WACC first, a term, whole on the screen", /WACC/.test(r.opts[0]?.t) && /^Term/.test(r.opts[0]?.k) && await js(`const p=q("#nav-panel").getBoundingClientRect();return a("#np-rs [role=option]").every(e=>{const b=e.getBoundingClientRect();return b.left>=p.left&&b.right<=p.right&&e.scrollWidth<=e.clientWidth})`), r);
     ok(T + "open list, first result active, its number said", r.ex === "true" && r.act && await js(`return q("#np-q").getAttribute("aria-activedescendant")===q("#np-rs [aria-selected=true]").id`) && r.say === `${r.opts.length} results` && r.opts.filter((o) => o.on === "true").length === 1 && await js(`return q("#np-say").getAttribute("role")==="status"`), r);
     ok(T + "each result is a target of 44 px", r.opts.every((o) => o.h >= 44), r.opts);
-    const want = { nestle: "Nestlé|Company", "NESTLÉ": "Nestlé|Company", rms: "Hermès|Company", 2222: "Saudi Aramco|Company", her: "Hermès|Company", vix: "VIX|Indicator", rot: "Rotation|Section", "sp500": "S&P 500 P/E|Indicator", "discount rate": "Weighted average cost of capital (WACC)|Term", "cost capital": "Weighted average cost of capital (WACC)|Term", KO: "Coca-Cola|Company", tsmc: "Taiwan Semi (TSMC)|Company", "eur/usd": "EUR/USD|Indicator" };
+    const want = { nestle: "Nestlé|Company", "NESTLÉ": "Nestlé|Company", rms: "Hermès|Company", 2222: "Saudi Aramco|Company", her: "Hermès|Company", vix: "VIX|Indicator", rot: "Rotation|Section", "sp500": "S&P 500|Market", cac: "CAC 40|Market", nikkei: "Nikkei 225|Market", smi: "SMI|Market", dax: "DAX|Market", ftse: "FTSE 100|Market", pe: "S&P 500 P/E|Indicator", "p/e": "S&P 500 P/E|Indicator", a: "Alphabet (Google)|Company", "discount rate": "Weighted average cost of capital (WACC)|Term", "cost capital": "Weighted average cost of capital (WACC)|Term", KO: "Coca-Cola|Company", tsmc: "Taiwan Semi (TSMC)|Company", "eur/usd": "EUR/USD|Indicator" };
     for (const [k, v] of Object.entries(want)) { await type(k); const o = (await seen()).opts, [a, b] = v.split("|"); ok(T + `« ${k} » shows ${a} first`, o[0]?.t.startsWith(a) && o[0].k.startsWith(b), o.map((x) => x.t + "|" + x.k)); }
     await type("vix"); ok(T + "« vix » also shows the explained word", (await seen()).opts.some((o) => o.t.startsWith("VIX") && /^Term/.test(o.k)));
     for (const k of ["a", "e", "cap", "ra", "ta", "eta"]) { await type(k); const o = (await seen()).opts, fold = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), start = o.map((x) => +new RegExp("(^|[^a-z0-9])" + k).test(fold(x.t + " " + x.k)));
       ok(T + `« ${k} »: 8 at most, the start of a word before the middle of one, each with its kind`, o.length > 0 && o.length <= 8 && start.join("") === [...start].sort().reverse().join("") && o.every((x) => KINDS.some((z) => x.k.startsWith(z))), o.map((x) => x.t)); }
+    await type("a"); const cut = await js(`return[q("#np-rs").dataset.more,q("#np-say").textContent,getComputedStyle(q("#np-rs"),"::after").content]`); ok(T + "a list cut at 8 says how many more", /^\d+ more: /.test(cut[0]) && cut[1] === `8 of ${parseInt(cut[0]) + 8} results` && cut[2].includes("more"), cut);
+    await type("nestle"); ok(T + "a whole list says nothing more", await js(`return q("#np-rs").dataset.more===""`));
     for (const k of ["zzqxv", "建", "★"]) { await type(k); const z = await seen(); ok(T + `« ${k} »: one sentence, no other suggestion`, z.say === NONE && !z.opts.length && z.ex === "false" && !z.act && await js(`return vis(q("#np-say"))`), z); }
     await type(" "); const e = await seen(); ok(T + "a space alone is not a question", !e.opts.length && !e.say, e);
     await type("nestle"); await sleep(300);
@@ -113,6 +115,7 @@ async function reader([name, w, h, theme, motion]) {
     await menu(); await type("nestle"); await until(`q("#np-rs [role=option]")`); await key("Enter");
     ok(T + "Enter: Nestlé's file is open", await until(`location.pathname==="/stock-analysis"&&location.hash==="#file=NESN.SW"&&/Nestlé/.test(q("#sa-head")?.textContent)`) && await still("#sa-sec-file") && await js(`return !document.documentElement.classList.contains("nav-open")`), await js("return location.href"));
     ok(T + "and in view", (await inView("#sa-sec-file")) === true, await inView("#sa-sec-file"));
+    ok(T + "the keyboard goes on from the file, not from the menu", await until(`document.activeElement.id==="sa-sec-file"`, 7000) && await (async () => { await key("Tab"); return js(`return q("#sa-sec-file").contains(document.activeElement)&&document.activeElement.id!=="sa-sec-file"`); })(), await js("return document.activeElement.id||document.activeElement.outerHTML.slice(0,120)"));
     const chips = await js(`return a("#sa-pick [data-pick]").map(b=>b.dataset.pick)`), gone = IX.items.filter((x) => !x[0] && !chips.includes(decodeURIComponent(x[3].slice(5)))).map((x) => x[2]); ok(T + "every company of the index has its file", chips.length > 0 && !gone.length, gone);
     const y = await js("return Math.round(scrollY)"); await tap(await find("rms", "Hermès"));
     ok(T + "on the same page: Hermès replaces it", await until(`location.hash==="#file=RMS.PA"&&/Hermès/.test(q("#sa-head").textContent)`) && await still("#sa-sec-file") && (await inView("#sa-sec-file")) === true, [await js("return location.href"), await inView("#sa-sec-file")]);
@@ -138,6 +141,8 @@ async function reader([name, w, h, theme, motion]) {
     await js("history.back()"); ok(T + "back: the box before", await until(`location.hash==="#ind-vix"`) && await still("#ind-vix") && (await inView("#ind-vix")) === true, await inView("#ind-vix"));
     await find("bund", "German 10-year"); await js(`q("#np-rs li").click();await new Promise(r=>setTimeout(r,120));history.back()`); const l = []; for (let i = 0; i < 12; i++) { await sleep(150); l.push(await js("return Math.round(scrollY)+(document.documentElement.dataset.navScroll||'')")); }
     ok(T + "back at once, before the scroll has settled: not pulled away again", (await js("return location.hash")) === "#ind-vix" && (await inView("#ind-vix")) === true, [await inView("#ind-vix"), l.join(" ")]);
+    const rows = IX.items.filter((x) => IX.kinds[x[0]] === "Market").map((x) => [x[3], x[2]]), away = await js(`const F=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,""),in_=id=>{const e=document.getElementById(id);return F((e.closest("section,.box-wrap")||e.parentElement).textContent+(e.nextElementSibling?.textContent||""))};return ${JSON.stringify(rows)}.filter(([id,n])=>!in_(id).includes(F(n))).map(x=>x.join())`);
+    ok(T + "every index, sector and company of the tables is where the search leads", rows.length > 30 && !away.length, [rows.length, away]);
     const boxes = IX.items.filter((x) => IX.kinds[x[0]] === "Indicator").map((x) => [x[3], [x[2], ...x[4].split(";")]]), fold = `const F=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"")`;
     const off = await js(`${fold},T=e=>{const c=e.cloneNode(true);c.querySelectorAll(".ci").forEach(x=>x.remove());return c.textContent};return ${JSON.stringify(boxes)}.filter(([id,w])=>{const e=document.getElementById(id);return !vis(e)||!w.some(x=>F((e.closest(".region-card")?T(e.closest(".region-card").querySelector(".rc-header")):"")+T(e)).includes(F(x)))}).map(x=>x[0])`);
     ok(T + "every figure of the index has its box, and the box says its name", boxes.length > 25 && !off.length, [boxes.length, off]);

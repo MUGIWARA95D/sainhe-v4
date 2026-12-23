@@ -92,6 +92,7 @@
 /* ═══════════════════ RESET ═══════════════════ */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{font-family:var(--sans);background:var(--bg);color:var(--p);font-size:13px;line-height:1.5;
   transition:background .3s,color .3s}
 a{color:var(--gold);text-decoration:none}
@@ -737,6 +738,8 @@ code,pre,kbd{font-variant-numeric:slashed-zero}
   <script>
   (function(){
     if(window._sainheGoTo) return;
+    /* how every scroll of the site moves: at once for a reader who asked their device for less motion */
+    window._sainheMove = function(){ return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'; };
     /* Each new scroll gets a number; a retry of an older one sees it is stale and stops.
        Before this, a second header click while the first smooth scroll was still running
        let the first one's retry pull the page back to its own target (the up-and-down jump). */
@@ -768,12 +771,11 @@ code,pre,kbd{font-variant-numeric:slashed-zero}
       o = o || {};
       stop();
       var g = gen, tries = o.tries == null ? 1 : o.tries;
-      var smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
       if(o.id) root.dataset.navScroll = o.id;      /* the header highlight waits for the end of the scroll */
       function top(){ return Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - offset(el, o.center))); }
       function go(){
         if(g !== gen || !document.contains(el)) return;
-        window.scrollTo({top: top(), behavior: smooth ? 'smooth' : 'instant'});
+        window.scrollTo({top: top(), behavior: window._sainheMove()});
         settled(g, function(){
           if(g !== gen) return;
           if(tries-- > 0 && Math.abs(window.scrollY - top()) > 40) go();

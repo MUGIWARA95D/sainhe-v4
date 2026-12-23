@@ -7,22 +7,24 @@
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
   /* « Hermès » = « hermes » · « S&P 500 » = « sp500 » */
   const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), flat = (s) => fold(s).replace(/[^a-z0-9]+/g, "");
-  const MAX = 8, NONE = "Nothing on SAINHE by that name.";
+  const MAX = 8, NONE = "No company, market, figure, section or explained word has that name.";
   let IX, hits = [], on = -1;
 
   /* where a word of `t` starts with `w`, or -1 */
   const start = (t, w) => { for (let i = t.indexOf(w); i >= 0; i = t.indexOf(w, i + 1)) if (!i || !/[a-z0-9]/.test(t[i - 1])) return i; return -1; };
 
-  /* 0 the ticker · 1 the name begins so · 2 a word of the name · 3 another name of it · 4 several words, each the start of one · 5 the middle of a word */
+  /* 0 the ticker, or the whole name · 1 a whole word of the name (« pe » = « P/E ») · 2 the name begins so · 3 the start of a word of the name
+     4 another name of it · 5 several words, each the start of one · 6 the middle of a word */
   function rank(x, w, f) {
-    if (!x.k && (flat(x.also[0]) === f || flat(x.also[0].split(".")[0]) === f)) return [0];
-    if (flat(x.name).startsWith(f)) return [1];
-    if (start(x.fold, w) >= 0) return [2];
+    if (flat(x.name) === f || (!x.k && (flat(x.also[0]) === f || flat(x.also[0].split(".")[0]) === f))) return [0];
+    if (f.length > 1 && x.name.split(/\s+/).some((s) => flat(s) === f)) return [1];
+    if (flat(x.name).startsWith(f)) return [2];
+    if (start(x.fold, w) >= 0) return [3];
     const a = x.also.find((s) => flat(s).startsWith(f)) || x.also.find((s) => start(fold(s), w) >= 0);
-    if (a) return [3, a];
+    if (a) return [4, a];
     const all = x.fold + " " + fold(x.also.join(" ")), ws = w.split(/\s+/);
-    if (ws.length > 1 && ws.every((s) => start(all, s) >= 0)) return [4];
-    return x.fold.includes(w) ? [5] : null;
+    if (ws.length > 1 && ws.every((s) => start(all, s) >= 0)) return [5];
+    return x.fold.includes(w) ? [6] : null;
   }
 
   function show(i) {                                    /* the active result: seen, and said by a screen reader */
@@ -34,32 +36,44 @@
 
   function look() {
     const w = fold(q.value).trim(), f = flat(w);
-    hits = !w ? [] : IX.items.map((x) => [f ? rank(x, w, f) : null, x]).filter((h) => h[0]).sort((a, b) => a[0][0] - b[0][0]).slice(0, MAX);
+    const all = !w ? [] : IX.items.map((x) => [f ? rank(x, w, f) : null, x]).filter((h) => h[0]).sort((a, b) => a[0][0] - b[0][0]), more = all.length - MAX;
+    hits = all.slice(0, MAX); list.dataset.more = more > 0 ? more + " more: one more letter narrows the list" : "";
     list.replaceChildren(...hits.map(([r, x], i) => {
-      const o = el("li"), n = el("span", "np-n"), at = r[0] === 5 ? x.fold.indexOf(w) : start(x.fold, w), kind = IX.kinds[x.k] + " · " + x.where;
+      const o = el("li"), n = el("span", "np-n"), at = r[0] === 6 ? x.fold.indexOf(w) : start(x.fold, w), kind = IX.kinds[x.k] + " · " + x.where;
       o.id = "np-r" + i; o.setAttribute("role", "option");
       if (at < 0 || r[1]) n.append(x.name); else n.append(x.name.slice(0, at), el("b", "", x.name.slice(at, at + w.length)), x.name.slice(at + w.length));
       if (r[1] && x.k) n.append(" ", el("i", "", r[1]));  /* found by another of its names: that name is shown */
       o.setAttribute("aria-label", n.textContent + ", " + kind.replace(" · ", ", ")); o.append(n, el("small", "", kind)); return o;
     }));
     open(hits.length > 0); if (hits.length) show(0);
-    say.className = hits.length ? "np-sr" : ""; say.textContent = !w ? "" : !hits.length ? NONE : hits.length + (hits.length > 1 ? " results" : " result");
+    say.className = hits.length ? "np-sr" : ""; say.textContent = !w ? "" : !hits.length ? NONE : (more > 0 ? MAX + " of " + all.length : hits.length) + (all.length > 1 ? " results" : " result");
   }
 
-  function go(x) {
+  function go(x, byKey) {
     window._sainheMenu(false); $("mb").focus({ preventScroll: true });
-    window._sainheAfter(() => reach(x));                                         /* the menu was a step of the history: it goes first */
+    window._sainheAfter(() => { reach(x); if (byKey) arrive(x); });                                         /* the menu was a step of the history: it goes first */
   }
   function reach(x) {
     const [path] = IX.pages[x.p], url = path + (x.id && "#" + x.id), from = location.href;
     if (!window._sainheOpen) { location.href = url; return; }                    /* « page not found »: no swipe engine there */
-    if (+root.dataset.pageIndex !== x.p) return window._sainheOpen(x.p, x.id, true);
+    if (+root.dataset.pageIndex !== x.p) return window._sainheOpen(x.p, x.id);
     /* on the page already open: one more step for the back button, which knows the height left; then the page's own way to follow a link */
     history.replaceState({ ...history.state, page: x.p, y: scrollY }, "");
     history.pushState({ page: x.p }, "", url);
     const e = x.id && $(x.id);
     if (!x.id || (e && e.getClientRects().length)) window._sainheOpen(x.p, x.id);
     else dispatchEvent(new HashChangeEvent("hashchange", { oldURL: from, newURL: location.href }));
+  }
+
+  /* with the keyboard, the next Tab starts from the place reached, not from the menu button: the focus follows once the place is drawn */
+  function arrive(x) {
+    const m = /^open-lrn-(.+?)(?:--(.+))?$/.exec(x.id), id = m ? (m[2] ? "lrn-row-" + m[2] : "lrn-" + m[1]) : x.id.startsWith("file=") ? "sa-sec-file" : x.id || "main", t0 = Date.now();
+    const iv = setInterval(() => {
+      const e = $(id), at = document.activeElement;
+      if (Date.now() - t0 > 6000 || (at && at !== document.body && at !== $("mb"))) return clearInterval(iv);      /* the reader has moved on */
+      if (+root.dataset.pageIndex !== x.p || root.dataset.navScroll || !e || !e.getClientRects().length) return;
+      clearInterval(iv); if (!e.matches("a,button,input,select,[tabindex]")) { e.tabIndex = -1; e.style.outline = "none"; } e.focus({ preventScroll: true });
+    }, 150);
   }
 
   /* the browser gives up on its own return when the page is still moving. The height serves once: the reader may move after that */
@@ -82,6 +96,7 @@
 .np-n i{font-size:14px;color:var(--muted)}
 #np-rs small{flex:none;font-size:13px;color:var(--muted)}
 #np-rs li[aria-selected="true"] :is(small,i){color:var(--p)}
+#np-rs[data-more]:not([data-more=""])::after{content:attr(data-more);display:block;padding:8px 12px 6px;font-size:13px;color:var(--muted)}
 .np-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}`));
     q.addEventListener("input", look);
     q.addEventListener("focus", () => { if (q.value && list.hidden) look(); });
@@ -89,7 +104,7 @@
       if (e.isComposing || !hits.length) return;
       const s = { ArrowDown: 1, ArrowUp: -1 }[e.key];
       if (s) { e.preventDefault(); if (list.hidden) open(true); show((on + s + hits.length) % hits.length); }
-      else if (e.key === "Enter" && on >= 0) { e.preventDefault(); const x = hits[on][1]; setTimeout(() => go(x)); }     /* once the key is over: a page stops following a link when a key is pressed */
+      else if (e.key === "Enter" && on >= 0) { e.preventDefault(); const x = hits[on][1]; setTimeout(() => go(x, true)); }     /* once the key is over: a page stops following a link when a key is pressed */
     });
     list.addEventListener("mousedown", (e) => e.preventDefault());                /* the focus stays in the field */
     list.addEventListener("click", (e) => { const o = e.target.closest("li"); if (o) go(hits[[...list.children].indexOf(o)][1]); });

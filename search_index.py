@@ -1,7 +1,8 @@
 """The names a reader can look for in the menu: data/search.json (23 Dec 2026).
 
 Built last, from what the same build has just published: the companies of the deck (decks.json), the sections of the menu
-(config.PAGES), the topics and the words explained on Learn and Legal, the boxes of figures of the Dashboard. No name is written here
+(config.PAGES), the topics and the words explained on Learn and Legal, the boxes of figures of the Dashboard, the indices, sectors and
+other companies of its tables. No name is written here
 that a page does not show, no figure is copied, and a name whose place is not in the built page is left out, and said in the log.
 Read by static/search.js, when the field of the menu is touched. Tests: tests/test_search_index.py, tests_front/test_i7.mjs"""
 import html
@@ -13,7 +14,7 @@ from config import PAGES
 from decks import WHAT
 from glossary import GLOSSARY
 
-KINDS = ["Company", "Section", "Indicator", "Term"]                  # also the order of two names that answer equally well
+KINDS = ["Company", "Section", "Indicator", "Market", "Term"]                  # also the order of two names that answer equally well
 
 # word of glossary.py → the place of Learn that explains it: topic, or topic--row. A word Learn does not explain is not listed.
 WHERE = {
@@ -60,6 +61,15 @@ def guides(page: str) -> list[dict]:
     return out
 
 
+def markets(data: Path, known: set) -> list[tuple]:
+    """The rows of the Dashboard's tables that have neither a company file nor a box of their own: (section, name, ticker)"""
+    def rows(name, key):
+        f = data / f"{name}.json"
+        return (json.loads(f.read_text(encoding="utf-8")).get("data") or {}).get(key) or [] if f.exists() else []
+    found = [("nav-indices", x) for r in dict(rows("indices", "par_region") or {}).values() for x in r] + [("nav-sectors", x) for x in rows("sectors", "secteurs")] + [("nav-portfolio", x) for x in rows("portfolio", "tickers")]
+    return [(where, x["nom"], x.get("ticker") or "") for where, x in found if x.get("nom") and x["nom"] not in known and (x.get("ticker") or "-") not in known]
+
+
 def build(out: Path) -> dict:
     out = Path(out); items, lost = [], []
     pages = [re.sub(r"<!--.*?-->", "", (out / p["output"]).read_text(encoding="utf-8"), flags=re.S) for p in PAGES]
@@ -77,6 +87,9 @@ def build(out: Path) -> dict:
         for l in p["nav"]: add("Section", i, l["label"], l["href"][1:], there=l["href"][1:] in ids[i])
     for k, words in BOXES.items():
         add("Indicator", 0, NAMES.get(k) or WHAT[k][0], "ind-" + k, words.split(";"), there=f'"ind-{k}"' in pages[0])
+    label = {l["href"][1:]: l["label"] for l in PAGES[0]["nav"]}
+    for where, name, ticker in markets(out / "data", {x[2] for x in items if x[0] == 2} | {x[4] for x in items if x[0] == 0}):
+        add("Market", 0, name, where, [ticker], label[where], where in ids[0])
 
     topics = {i: guides(pages[i]) for i, p in enumerate(PAGES) if p["id"] in ("learn", "contact")}
     learn = next(i for i, p in enumerate(PAGES) if p["id"] == "learn")

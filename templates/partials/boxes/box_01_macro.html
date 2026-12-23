@@ -397,7 +397,7 @@
 
       function goTo(idx){
         var w = wrap.offsetWidth;
-        if(w) wrap.scrollTo({left: idx * w, behavior: "smooth"});
+        if(w) wrap.scrollTo({left: idx * w, behavior: window._sainheMove()});
       }
 
       wrap.addEventListener("scroll", function(){
@@ -732,7 +732,7 @@
     }
     function goTo(idx){
       var w = grid.offsetWidth;
-      if(w) grid.scrollTo({left: idx * w, behavior: "smooth"});
+      if(w) grid.scrollTo({left: idx * w, behavior: window._sainheMove()});
     }
     grid.addEventListener("scroll", function(){
       var w = grid.offsetWidth;

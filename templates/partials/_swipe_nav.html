@@ -19,8 +19,8 @@
   var cache = {};       /* index → { dom: HTMLElement, meta: object } */
   var currentPage = 0;
   var navigating  = false;
-  var pushCount   = 0;  /* cap real history entries so back-stack never bloats */
-  var MAX_PUSH    = 3;  /* after 3 URL changes, overwrite instead of stacking  */
+  var pushCount   = 0;  /* pages turned by a gesture (finger, ← →) since the last page chosen */
+  var MAX_PUSH    = 3;  /* after 3 of them, the next one overwrites the last instead of stacking */
 
   /* ── Init ───────────────────────────────────────────── */
   function init() {
@@ -177,14 +177,14 @@
     }
     window._sainheGoTo(el, { id: id, center: box, tries: 3 });
   }
-  window._sainheOpen = function(index, id, keep) { {# keep: the back button returns from here, whatever the cap below (search) #}
-    if (index !== currentPage) { navigate(index, true, id, keep); return; }
+  window._sainheOpen = function(index, id) {
+    if (index !== currentPage) { navigate(index, true, id); return; }
     history.replaceState(history.state, '', location.pathname + location.search + (id ? '#' + id : ''));
-    if (id) goTo(id); else window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (id) goTo(id); else window.scrollTo({ top: 0, behavior: window._sainheMove() });
   };
 
   /* ── Navigate ───────────────────────────────────────── */
-  function navigate(targetIndex, pushState, anchor, keep) {
+  function navigate(targetIndex, pushState, anchor, gesture) {
     if (navigating) return;
     if (targetIndex < 0 || targetIndex >= PAGES.length) return; /* elastic stop */
     if (targetIndex === currentPage) return;
@@ -222,14 +222,12 @@
 
         var url = PAGES[targetIndex].path + (anchor ? '#' + anchor : '');
         if (pushState) {
-          /* Keep at most MAX_PUSH entries in the back-stack: stack the first
-             few URL changes, then overwrite so memory never grows unbounded. */
-          if (keep || pushCount < MAX_PUSH) {
-            history.pushState({ page: targetIndex }, meta.title || '', url);
-            pushCount++;
-          } else {
-            history.replaceState({ page: targetIndex }, meta.title || '', url);
-          }
+          /* A page chosen (link, menu, dot, search) is always one step: Back shows the page before it, never one further, never
+             another site (23 Dec 2026). Pages turned by a gesture stack three steps, then the last one is overwritten; a gesture
+             never overwrites a page that was chosen. */
+          var over = gesture && pushCount >= MAX_PUSH && (history.state || {}).g;
+          history[over ? 'replaceState' : 'pushState'](gesture ? { page: targetIndex, g: 1 } : { page: targetIndex }, meta.title || '', url);
+          pushCount = gesture ? pushCount + 1 : 0;
         }
 
         currentPage = targetIndex;
@@ -306,7 +304,7 @@
     var dy = e.changedTouches[0].clientY - touchY;
     /* horizontal must be ≥50px and > 1.5× vertical to avoid conflict with scroll */
     if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-      navigate(currentPage + (dx > 0 ? -1 : 1));
+      navigate(currentPage + (dx > 0 ? -1 : 1), true, '', true);
     }
   }, { passive: true });
 
@@ -320,8 +318,8 @@
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     var tag = document.activeElement && document.activeElement.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if (e.key === 'ArrowRight') navigate(currentPage + 1);
-    if (e.key === 'ArrowLeft')  navigate(currentPage - 1);
+    if (e.key === 'ArrowRight') navigate(currentPage + 1, true, '', true);
+    if (e.key === 'ArrowLeft')  navigate(currentPage - 1, true, '', true);
   });
 
   /* ── Dot clicks ── */

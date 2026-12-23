@@ -57,10 +57,10 @@ function openFile(t, scroll, quiet){
   selected = t; renderRival();
   $$('#sa-pick .sa-chip').forEach(b => { const on = b.dataset.pick === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   { const pk = $('#sa-pick'), on = $('#sa-pick .sa-chip.on');   // phones: the picker is one scrolling row, keep the choice in view
-    if(pk && on && pk.scrollWidth > pk.clientWidth) pk.scrollTo({left: Math.max(0, on.offsetLeft - (pk.clientWidth - on.offsetWidth) / 2), behavior: 'smooth'}); }
+    if(pk && on && pk.scrollWidth > pk.clientWidth) pk.scrollTo({left: Math.max(0, on.offsetLeft - (pk.clientWidth - on.offsetWidth) / 2), behavior: window._sainheMove()}); }
   syncSelected();
   if(!quiet){ try{ history.replaceState(history.state, '', '#file=' + encodeURIComponent(t)); }catch(e){} }
-  if(scroll){ const s = $('#sa-sec-file'); if(s) s.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+  if(scroll){ const s = $('#sa-sec-file'); if(s) s.scrollIntoView({behavior: window._sainheMove(), block: 'start'}); }
   const tok = ++fileTok;
   $('#sa-head').innerHTML = '<div class="sa-loading">Loading ' + esc(t) + '…</div>';
   report(t).then(rep => { if(tok === fileTok) renderFile(ROW[t], rep); })
@@ -441,7 +441,7 @@ function ffYou(val, name){
 }
 onDoc('click', e => {
   const b = e.target.closest && e.target.closest('[data-onmap]'); if(!b) return;
-  const t = b.dataset.onmap; st.hover = t; const sec = $('#sa-sec-map'); if(sec) sec.scrollIntoView({behavior: 'smooth', block: 'start'});
+  const t = b.dataset.onmap; st.hover = t; const sec = $('#sa-sec-map'); if(sec) sec.scrollIntoView({behavior: window._sainheMove(), block: 'start'});
   renderMap(); hlRow(true);
 });
 onDoc('click', e => {   // ✕ of the side-by-side table in the company file (it only worked in section 01's)

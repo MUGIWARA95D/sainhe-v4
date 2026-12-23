@@ -102,7 +102,10 @@
      on a phone). Closed any other way, the step is taken back, and what follows (a link, a result) waits for that: no dead step. */
   function step(){ return !!(history.state || {}).mn; }
   window._sainheAfter = function(fn){ step() ? addEventListener('popstate', function(){ setTimeout(fn); }, {once: true}) : fn(); };
-  addEventListener('popstate', function(){ if(!step() && root.classList.contains('nav-open') && !document.querySelector('#onb-ov.on')) close(); });
+  addEventListener('popstate', function(){
+    var open = root.classList.contains('nav-open'); if(open === step() || document.querySelector('#onb-ov.on')) return;
+    open ? close() : menu(true); });             /* Back closes it, Forward opens it again */
+  if(step()) history.back();                     /* reloaded with the menu open: the page is there, without its dead step */
   function menu(open){
     if(open === root.classList.contains('nav-open')) return;
     root.classList.toggle('nav-open', open);
@@ -139,7 +142,8 @@
     else if(b && b.dataset.ciSet){ root.dataset.ci = b.dataset.ciSet; try{ localStorage.setItem('sainhe_ci', b.dataset.ciSet); }catch(x){} marks(); }
     else if(a && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)){
       e.preventDefault(); menu(false);
-      window._sainheAfter(function(){ window._sainheOpen(+a.closest('.np-cat').querySelector('h2 a').dataset.page, a.hash.slice(1)); }); }
+      var cat = a.closest('.np-cat');            /* « My profile » and « page not found » have no swipe engine: the link loads its page */
+      window._sainheAfter(function(){ cat && window._sainheOpen ? window._sainheOpen(+cat.querySelector('h2 a').dataset.page, a.hash.slice(1)) : location.href = a.href; }); }
   });
 })();
 </script>
