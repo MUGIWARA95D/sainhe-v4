@@ -32,6 +32,7 @@ Stratégie backfill :
 import random
 import sqlite3
 import statistics
+import sys
 import time
 import logging
 import argparse
@@ -499,18 +500,20 @@ def insert_prices(con: sqlite3.Connection, rows: list[tuple]) -> int:
 CATCH_UP_MAX     = 25     # tickers asked in one pass: it runs every two hours, and must leave the database quickly
 CATCH_UP_DAYS    = 10     # how far back a missing close is looked for
 CATCH_UP_HOUR    = 6      # before 06:00 UTC, last night's closes still belong to the full fetch
-CATCH_UP_SECONDS = 240    # no new ticker after that
+CATCH_UP_SECONDS = 150    # no new ticker after that
+CATCH_UP_SHARED  = 0.5    # a day missing for more than this share of the tickers is a holiday or a failed full fetch: not ours
 
 
 def missing_closes(con: sqlite3.Connection, tickers: list[str], now: datetime) -> dict[str, list[str]]:
     """
     {ticker: the recent days without a close}. A ticker's trading days are the weekdays of its own last two months: Bitcoin
-    trades on Sunday, Riyadh is closed on Friday. A holiday looks like a missing day: Yahoo is asked, answers nothing, and
-    nothing is written. Left out: prices frozen for a month, tickers too new (the full fetch's business), other sources (MOEX).
+    trades on Sunday, Riyadh is closed on Friday. Left out: prices frozen for a month, tickers too new (the full fetch's
+    business), other sources (MOEX), and a day that most tickers miss (a holiday, or a full fetch that failed: filling a few
+    tickers of it would compare returns that do not end on the same day).
     """
     last = now.date() - timedelta(days=1 if now.hour >= CATCH_UP_HOUR else 2)
     first = last - timedelta(days=CATCH_UP_DAYS - 1)
-    out = {}
+    out, usual_on, missed_on = {}, {}, {}
     for t in tickers:
         if t in PRICE_SOURCES:
             continue
@@ -520,31 +523,61 @@ def missing_closes(con: sqlite3.Connection, tickers: list[str], now: datetime) -
             continue
         seen = [datetime.strptime(d, "%Y-%m-%d").weekday() for d in have if d < first.isoformat()]
         usual = {w for w in range(7) if seen.count(w) >= 4}
-        days = [d for d in (first + timedelta(days=i) for i in range(CATCH_UP_DAYS)) if d.weekday() in usual and d.isoformat() not in have]
-        if days:
-            out[t] = [d.isoformat() for d in days]
-    return out
+        for d in (first + timedelta(days=i) for i in range(CATCH_UP_DAYS)):
+            if d.weekday() in usual:
+                k = d.isoformat(); usual_on[k] = usual_on.get(k, 0) + 1
+                if k not in have:
+                    missed_on[k] = missed_on.get(k, 0) + 1
+                    out.setdefault(t, []).append(k)
+    shared = {k for k, n in missed_on.items() if usual_on[k] >= 10 and n > CATCH_UP_SHARED * usual_on[k]}
+    return {t: days for t, ds in out.items() if (days := [d for d in ds if d not in shared])}
+
+
+def _due(con: sqlite3.Connection, t: str, days: list[str], now: datetime) -> bool:
+    """A day asked for in vain is asked again later and later (2, 4, 8, 16, 24 h); one that Yahoo does not list, every other day."""
+    for d in days:
+        r = con.execute("SELECT asks, last, listed FROM missing_asks WHERE ticker=? AND date=?", (t, d)).fetchone()
+        wait = 0 if not r else 48 if not r[2] else min(24, 2 ** r[0])
+        if not r or now - datetime.fromisoformat(r[1]) >= timedelta(hours=wait, minutes=-20):
+            return True
+    return False
 
 
 def catch_up(con: sqlite3.Connection, tickers: list[str], now: datetime) -> int:
-    """Asks Yahoo again, only for the tickers that miss a close. Returns how many missing closes were found. Nothing is deleted."""
+    """
+    Asks Yahoo again, only for the tickers that miss a close. Writes the missing days, and the dividend-adjusted price of
+    the days already stored (nothing else of them: their volume stays). Deletes nothing. Returns how many closes were found.
+    """
+    con.execute("CREATE TABLE IF NOT EXISTS missing_asks (ticker TEXT, date TEXT, asks INTEGER, last TEXT, listed INTEGER, PRIMARY KEY(ticker, date))")
+    con.execute("DELETE FROM missing_asks WHERE date < ?", ((now - timedelta(days=30)).strftime("%Y-%m-%d"),))
     missing = missing_closes(con, tickers, now)
-    todo = random.sample(sorted(missing), min(CATCH_UP_MAX, len(missing)))      # drawn: a holiday's false holes must not always go first
-    log.info("Catch-up: %d tickers miss a recent close, %d asked now", len(missing), len(todo))
-    today, start, found = now.strftime("%Y-%m-%d"), time.monotonic(), 0
+    due = [t for t in sorted(missing) if _due(con, t, missing[t], now)]
+    todo = random.sample(due, min(CATCH_UP_MAX, len(due)))
+    log.info("Catch-up: %d tickers miss a recent close, %d due, %d asked now", len(missing), len(due), len(todo))
+    today, start, found, refused = now.strftime("%Y-%m-%d"), time.monotonic(), 0, 0
     for i, t in enumerate(todo):
-        if time.monotonic() - start > CATCH_UP_SECONDS:
-            log.warning("Catch-up: time is up, %d tickers left for the next pass", len(todo) - i)
+        if time.monotonic() - start > CATCH_UP_SECONDS or refused == 2:
+            log.warning("Catch-up: %s, %d tickers left for the next pass", "Yahoo refuses" if refused == 2 else "time is up", len(todo) - i)
             break
         if i:
             time.sleep(random.uniform(SLEEP_FLOOR, 2 * SLEEP_FLOOR))
-        rows = [r for r in fetch_one(t, *_periods_for_mode("update"))[0] or [] if r[1] < today]     # today's session may still move
+        rows, _, listed = fetch_one(t, *_periods_for_mode("update"))
+        refused = 0 if rows else refused + 1
+        rows = [r for r in rows or [] if r[1] < today]                   # today's session may still move
         if not rows:
             continue
-        _rebase_if_needed(con, t, rows)
-        insert_prices(con, rows)
-        got = sorted(set(missing[t]) & {r[1] for r in rows}); found += len(got)
-        log.info("Catch-up %s: found %s, still missing %s", t, got or "nothing", sorted(set(missing[t]) - set(got)) or "nothing")
+        if _rebase_if_needed(con, t, rows):                              # split: the whole window changes scale
+            insert_prices(con, rows)
+        else:
+            insert_prices(con, [r for r in rows if r[1] in missing[t]])
+            con.executemany("UPDATE prices SET adj_close=? WHERE ticker=? AND date=? AND close IS NOT NULL",
+                            [(r[6], t, r[1]) for r in rows if r[1] not in missing[t] and r[6] is not None and r[7] is not None])
+        got = sorted(set(missing[t]) & {r[1] for r in rows}); found += len(got); left = sorted(set(missing[t]) - set(got))
+        con.executemany("INSERT INTO missing_asks VALUES (?,?,1,?,?) ON CONFLICT(ticker, date) DO UPDATE SET asks=asks+1, last=excluded.last, listed=excluded.listed",
+                        [(t, d, now.isoformat(), int(d in listed)) for d in left])
+        con.commit()
+        log.info("Catch-up %s: found %s, still missing %s", t, got or "nothing", left or "nothing")
+    con.commit()
     log.info("Catch-up: %d missing closes found", found)
     return found
 

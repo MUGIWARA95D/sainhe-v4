@@ -1,8 +1,11 @@
 """Closes that Yahoo gave late are asked for again, only for the tickers that miss one.   python tests/test_missing_closes.py
 No network: Yahoo's answer is replaced. Asked by the owner on 23 Dec 2026 (18 Dec was missing for 19 funds, and Bitcoin,
 Aramco and the dollar index waited from Friday to Monday night)."""
+import os
 import sqlite3
+import subprocess
 import sys
+import tempfile
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -61,16 +64,42 @@ check("the hole is filled with Yahoo's close", row("HOLE", "2026-12-18"), (2.0,)
 check("today's row, still moving, is not stored", row("HOLE", "2026-12-22"), None)
 check("the count is of closes really found", found, 1 + 1 + 1)          # HOLE 18 · COIN 21 · ARAMCO 21
 check("no stored close disappears", con.execute("SELECT COUNT(*) FROM prices WHERE ticker='FULL'").fetchone()[0] > 70, True)
-asked.clear(); many = base({f"T{i}": (WEEK, "2026-12-17", ()) for i in range(60)})
-fp.catch_up(many, [f"T{i}" for i in range(60)], at("2026-12-22T08:23"))
+check("an existing row keeps its volume and its close, only its adjusted price follows Yahoo",
+      con.execute("SELECT close, adj_close, volume FROM prices WHERE ticker='HOLE' AND date='2026-12-17'").fetchone(), (1.0, 2.0, 1.0))
+asked.clear(); names = [f"T{i}" for i in range(60)] + [f"F{i}" for i in range(70)]
+many = base({**{f"T{i}": (WEEK, "2026-12-21", ("2026-12-18",)) for i in range(60)}, **{f"F{i}": (WEEK, "2026-12-21", ()) for i in range(70)}})
+fp.catch_up(many, names, at("2026-12-22T08:23"))
 check("never more than CATCH_UP_MAX tickers in one pass", len(asked), fp.CATCH_UP_MAX)
-first = set(asked); asked.clear(); fp.catch_up(many, [f"T{i}" for i in range(60)], at("2026-12-22T10:23"))
-check("a holiday (nothing to find) does not hide the other tickers: the next pass asks others too", bool(set(asked) - first), True)
+check("a day that most tickers miss (holiday, failed full fetch) is left alone",
+      fp.missing_closes(base({f"T{i}": (WEEK, "2026-12-24", ()) for i in range(20)}), names, at("2026-12-26T08:23")), {})
+
+# ── Yahoo has nothing yet: asked again later and later; not listed (closed that day): every other day
+def nothing(listed):
+    def f(t, p1, p2):
+        asked.append(t); return [(t, "2026-12-17", 2, 2, 2, 2.0, 2.0, 5)], "EUR", {"2026-12-17"} | listed
+    return f
+def passes(listed, hours):
+    c = base({"HOLE": (WEEK, "2026-12-25", ("2026-12-18",))}); asked.clear(); fp.fetch_one = nothing(listed)
+    for h in range(0, hours, 2): fp.catch_up(c, ["HOLE"], at("2026-12-22T08:23") + timedelta(hours=h))
+    return len(asked)
+check("an empty bar: 5 asks in two days, not 24", passes({"2026-12-18"}, 48), 5)
+check("a day the place was closed: once in two days", passes(set(), 48), 1)
+asked.clear(); fp.fetch_one = lambda t, *_: (asked.append(t), (None, None, set()))[1]
+fp.catch_up(base({**{f"T{i}": (WEEK, "2026-12-21", ("2026-12-18",)) for i in range(9)}, **{f"F{i}": (WEEK, "2026-12-21", ()) for i in range(12)}}), names, at("2026-12-22T08:23"))
+check("Yahoo refuses twice in a row: the pass stops", len(asked), 2)
+
+# ── the command itself, as the job runs it (an empty base: nothing to ask, no network)
+root = Path(__file__).resolve().parent.parent
+with tempfile.TemporaryDirectory() as d:
+    env = os.environ | {"DB_PATH": str(Path(d) / "t.db"), "PYTHONPATH": str(root), "PYTHONUTF8": "1"}
+    subprocess.run([sys.executable, "scripts/db_init.py"], cwd=root, env=env, check=True, capture_output=True)
+    r = subprocess.run([sys.executable, "scripts/fetch_prices.py", "--missing"], cwd=root, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    check("the command ends without error", (r.returncode, "Traceback" in r.stderr), (0, False))
 
 # ── the job that runs it every two hours
 yml = (Path(__file__).resolve().parent.parent / ".github/workflows/sainhe.yml").read_text(encoding="utf-8")
 news = yml.split("\n  news:\n")[1].split("\n  fx:\n")[0]; step = news.split("fetch_prices.py --missing")
 check("the news job, every two hours and at weekends, asks again before computing", len(step) == 2 and "calc.py" in step[1] and "calc.py" not in step[0], True)
 block = news[news.rfind("- name:", 0, news.find("fetch_prices.py --missing")):].split("\n\n")[0] if len(step) == 2 else ""
-check("it can neither stop the news nor hold the database for long", "continue-on-error: true" in block and "timeout-minutes: 6" in block, True)
+check("it can neither stop the news nor hold the database for long", "continue-on-error: true" in block and "timeout-minutes: 8" in block, True)
 print(f"missing closes: {n - fails}/{n}"); sys.exit(1 if fails else 0)

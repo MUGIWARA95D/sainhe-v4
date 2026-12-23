@@ -261,7 +261,7 @@ jobs:
       - name: Ask again for the missing closes
         run: python scripts/fetch_prices.py --missing
         continue-on-error: true
-        timeout-minutes: 6
+        timeout-minutes: 8
 
       - name: Calculate indicators
         run: python scripts/calc.py
