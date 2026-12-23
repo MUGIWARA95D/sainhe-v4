@@ -678,7 +678,7 @@ function buildTip(d) {
 }
 
 function showHoverTip(ev, d) {
-  if(_pinned) return;
+  if(_pinned || MM_COARSE) return;      /* a finger does not hover: the card came under it and took the tap */
   buildTip(d);
   tipEl.classList.remove('mm-tip-pinned');
   tipEl.style.display = 'block';
