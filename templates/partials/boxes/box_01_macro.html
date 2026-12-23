@@ -675,12 +675,12 @@
   // ── DXY ──────────────────────────────────────────────────────────────────
   const dxy=M.dxy||{};const dxyV=dxy.valeur;
   // read on one month, not one day: a dollar up 3% in a month is rising even on a flat day (audit, 12 Dec 2026)
-  const dxyChg=dxy.ret_1m!=null?dxy.ret_1m:(dxy.chg_pct||0);
+  const dxyChg=dxy.ret_1m||0, dxyNo=dxy.ret_1m==null;   // no month, no trend: the day change is not one
   const dxyZ=window.SAINHE_FMT.zero(dxyChg*100,2);  // written 0.00%: no colour
-  const dxyC=dxyZ?"var(--muted)":dxyChg>0?"var(--red)":"var(--green)";
-  const dxyS=dxyV==null?"N/A":dxyZ?"Flat over 1 month":dxyChg>0?"Rising over 1 month":"Falling over 1 month";
-  const dxySC=dxyZ?"":dxyChg>0?"law-r":"law-g";
-  const dxyCh=dxy.chg_pct!=null?window.SAINHE_FMT.pc(dxy.chg_pct*100,2,true):"—";
+  const dxyC=dxyZ||dxyNo?"var(--muted)":dxyChg>0?"var(--red)":"var(--green)";
+  const dxyS=dxyV==null?"N/A":dxyNo?"1 month: N/D":dxyZ?"Flat over 1 month":dxyChg>0?"Rising over 1 month":"Falling over 1 month";
+  const dxySC=dxyZ||dxyNo?"":dxyChg>0?"law-r":"law-g";
+  const dxyCh=dxy.chg_pct!=null?window.SAINHE_FMT.pc(dxy.chg_pct*100,2,true)+(dxy.change_days?" ("+dxy.change_days+")":""):"—";
   const retM=dxy.ret_1m!=null?window.SAINHE_FMT.pc(dxy.ret_1m*100,2,true):"—";
   addCard(I18N.dxy_title||"DXY — US Dollar Index",dxyV!=null?fmt(dxyV):"—",dxyC,
     (I18N.col_today||"Today")+": "+dxyCh+" · "+(I18N.col_1m||"1 month")+": "+retM,

@@ -183,6 +183,7 @@ CREATE TABLE IF NOT EXISTS macro_liquidity (
     pe_jp               REAL,
     pe_em               REAL,
     pe_em_date          TEXT,
+    kept_read_at        TEXT,
     pe_cn               REAL,
     japan_m2_yoy        REAL,
     japan_m2_date       TEXT,
@@ -363,6 +364,7 @@ def init_db():
     _add_col_if_missing(cur, "macro_liquidity", "jpy_usd",             "REAL")
     _add_col_if_missing(cur, "macro_liquidity", "pe_cn",               "REAL")
     _add_col_if_missing(cur, "macro_liquidity", "pe_em_date",          "TEXT")
+    _add_col_if_missing(cur, "macro_liquidity", "kept_read_at",        "TEXT")      # {column: hour} of the figures kept from a silent source
     _add_col_if_missing(cur, "macro_liquidity", "japan_m2_yoy",        "REAL")
     _add_col_if_missing(cur, "macro_liquidity", "japan_m2_date",       "TEXT")
     con.commit()

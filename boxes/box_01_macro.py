@@ -7,6 +7,7 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
+from boxes._base import day_span, last_two_days
 from config import VIX_THRESHOLDS, ERP_THRESHOLDS
 
 # ════════════════════════════════════════════════════════════
@@ -434,6 +435,8 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
     macro  = _fetch_macro(con)
     sp500  = _fetch_index_snapshot(con, "^GSPC")
     dxy    = _fetch_index_snapshot(con, "DX-Y.NYB")
+    before, last = last_two_days(con, ["DX-Y.NYB"]).get("DX-Y.NYB", (None, None))
+    dxy_days = day_span(before, last) if before else None      # the two days its day change compares
     liq    = _fetch_liquidity(con)
     _usd_eur = _fetch_fx_pair(con, "USD_EUR")
     _usd_aud = _fetch_fx_pair(con, "USD_AUD")
@@ -501,7 +504,7 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
             "erp"        : {"valeur": erp_val, "regime": erp_regime, "sp500_pe": macro.get("sp500_pe"),
                             "pe_read_at": _pe_read_at(con, macro.get("sp500_pe")), "text": erp_text},
             "dxy"        : {
-                "valeur": dxy.get("close"), "chg_pct": dxy.get("chg_pct"),
+                "valeur": dxy.get("close"), "chg_pct": dxy.get("chg_pct"), "change_days": dxy_days,
                 "ret_1m": dxy.get("ret_1m"), "sparkline": dxy.get("sparkline_json"), "text": dxy_text,
             },
             "sp500"      : {

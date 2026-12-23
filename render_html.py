@@ -198,7 +198,8 @@ def _build_macro_dataset(macro_data: dict, ts_render: str) -> dict:
             obj["obs_date"] = str(_dig(macro_data, m["date_path"]))[:10]   # date of the observation, not of the fetch
         read_path = m.get("read_path") or (("liq", "ts") if m["path"][0] == "liq" else None)
         if read_path and _dig(macro_data, read_path):
-            obj["read_at"] = _dig(macro_data, read_path)   # hour it was read at its source, which can be days before the build
+            kept = (macro_data.get("liq") or {}).get("kept_read_at") if m["path"][0] == "liq" else None
+            obj["read_at"] = (json.loads(kept) if kept else {}).get(m["path"][1]) or _dig(macro_data, read_path)   # hour it was read at its source, which can be days before the build
         if m.get("thresholds"):
             obj["thresholds"] = m["thresholds"]
         regime_path = schema.MACRO_REGIME_PATHS.get(m["key"])

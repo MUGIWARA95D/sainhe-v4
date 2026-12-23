@@ -70,7 +70,7 @@ function datasetStale(m, name, now) {
   const d = (m.datasets || {})[name];
   if (!d) return { as_of: null, stale: true, age_hours: null };
   const age = ageHours(d.as_of, now);
-  return { as_of: d.as_of, age_hours: age, stale_after_hours: d.stale_after_hours, stale: age === null || age > d.stale_after_hours };
+  return { as_of: d.as_of, age_hours: age, stale_after_hours: d.stale_after_hours, stale: age === null || age > d.stale_after_hours, ...(d.lines ? { lines: d.lines } : {}) };
 }
 function envelope(m, data, { dataset, as_of, stale, now, extra = {} }) {
   const fr = dataset ? datasetStale(m, dataset, now) : { as_of, stale: !!stale };

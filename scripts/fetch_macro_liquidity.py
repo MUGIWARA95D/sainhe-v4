@@ -14,6 +14,7 @@ Requires: FRED_API_KEY in environment (free at fred.stlouisfed.org/docs/api/api_
 """
 
 import html
+import json
 import os
 import re
 import sys
@@ -679,6 +680,15 @@ def _carry_last_known(con: sqlite3.Connection, row: dict, today: dt.date) -> Non
         print(f"[carry] {values[0]}: source silent → last known {old[0]} (as of {old[-1]})")
 
 
+def _read_hours(con: sqlite3.Connection, kept: set) -> dict:
+    """{column: hour of its last real reading} for the figures kept: the hour the row they come from gives, or that row's own."""
+    out = {}
+    for c in sorted(kept):
+        ts, before = con.execute(f"SELECT ts, kept_read_at FROM macro_liquidity WHERE {c} IS NOT NULL ORDER BY date DESC LIMIT 1").fetchone()
+        out[c] = json.loads(before or "{}").get(c) or ts
+    return out
+
+
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def run():
@@ -929,6 +939,9 @@ def run():
     if not any(v is not None for k, v in row.items() if k not in kept and k != "global_cb_trend"):       # the trend is derived, maybe from kept figures
         now = con.execute("SELECT MAX(ts) FROM macro_liquidity").fetchone()[0]
         print(f"[macro_liq] No source answered: the figures kept stay read at {now}")
+
+    # a figure kept from a silent source keeps the hour it was really read, run after run
+    row["kept_read_at"] = json.dumps(_read_hours(con, kept)) if kept else None
 
     # Build INSERT with only the columns we have data for
     fixed_cols  = ["date", "ts"]

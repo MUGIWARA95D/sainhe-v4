@@ -77,7 +77,7 @@
         const chg = x.chg_pct || 0;
         const rv  = x.rvol;
         const z   = window.SAINHE_FMT.zero(chg * 100, 2);  /* written 0.00%: no sign, no colour */
-        const c   = z ? "p-flat" : chg >= 0 ? "p-up" : "p-dn";
+        const c   = z || x.chg_pct == null ? "p-flat" : chg >= 0 ? "p-up" : "p-dn";
         const s   = z ? "" : chg >= 0 ? "+" : "−";   /* the sign is written, not only coloured */
         const rvTxt = rv != null ? rv.toFixed(2) : "—";
         const rvCls = rv != null && rv > 1.2 ? "rvol-hot" : "";
@@ -112,7 +112,7 @@
           </td>
           <td><canvas class="idx-spark" id="isp_${esc(uid)}" width="56" height="22"></canvas></td>
           <td style="font-variant-numeric:tabular-nums">${priceTxt}</td>
-          <td class="${c}" style="font-weight:600">${s}${window.SAINHE_FMT.pc(Math.abs(chg) * 100, 2)}${x.change_days ? `<small class="sec-days">${esc(x.change_days)}</small>` : ""}</td>
+          <td class="${c}" style="font-weight:600">${x.chg_pct == null ? "N/D" : s + window.SAINHE_FMT.pc(Math.abs(chg) * 100, 2)}${x.change_days ? `<small class="sec-days">${esc(x.change_days)}</small>` : ""}</td>
           <td style="font-variant-numeric:tabular-nums"><span class="${rvCls}">${esc(rvTxt)}</span></td>
           <td>${sc ? `<span class="smb ${sc}">${sm}</span>` : esc(sm)}</td>
         </tr>`;
@@ -144,8 +144,8 @@
       hub += `<span><strong>${I18N.hub_vix||"VIX:"}</strong> ${fmt(vix.close)} — ${reg}</span>`;
     }
     if (dxy && dxy.close != null) {
-      const tr = window.SAINHE_FMT.zero((dxy.chg_pct||0) * 100, 2) ? "Dollar flat on the day" : dxy.chg_pct > 0 ? "Dollar up on the day" : "Dollar down on the day";
-      hub += `<span><strong>${I18N.hub_dxy||"DXY:"}</strong> ${fmt(dxy.close)} (${window.SAINHE_FMT.pc((dxy.chg_pct||0) * 100, 2, true)}${dxy.change_days ? ", " + esc(dxy.change_days) : ""}) — ${tr}</span>`;
+      const tr = dxy.chg_pct == null ? "day change N/D" : window.SAINHE_FMT.zero((dxy.chg_pct||0) * 100, 2) ? "Dollar flat on the day" : dxy.chg_pct > 0 ? "Dollar up on the day" : "Dollar down on the day";
+      hub += `<span><strong>${I18N.hub_dxy||"DXY:"}</strong> ${fmt(dxy.close)} (${dxy.chg_pct == null ? "N/D" : window.SAINHE_FMT.pc(dxy.chg_pct * 100, 2, true)}${dxy.change_days ? ", " + esc(dxy.change_days) : ""}) — ${tr}</span>`;
     }
     document.getElementById("shub").innerHTML = hub;
   }

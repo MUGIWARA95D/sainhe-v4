@@ -181,7 +181,8 @@ SILENT = {"_fred_obs": [], "_boj_obs": [], "_bundesbank_yield": [], "_ecb_obs": 
           "_pe_proxies": {}, "_gold_stocks_ratio": None, "_cnh_usd": None, "_copper_gold": (None, None, None), "_fast_price": None, "_cape_shiller": None}
 
 
-def fetched(before=True, **answers):
+KEPT, FIRST = {}, "2026-12-01T06:00:00+00:00"
+def fetched(before=True, already=None, **answers):
     """The row written by the real script when only `answers` spoke; the row before it was read six days ago."""
     real = datetime.now(timezone.utc); old = real - timedelta(days=6); keep = {k: getattr(fetch_macro_liquidity, k) for k in ("DB_PATH", *SILENT)}
     with tempfile.TemporaryDirectory() as d:
@@ -189,6 +190,7 @@ def fetched(before=True, **answers):
         for c in sorted({c for v, k, _ in fetch_macro_liquidity.CARRY for c in (*v, k)} | {"copper_price", "copper_gold_ratio", "jpy_usd", "pe_cn"}):
             if c not in have: con.execute(f"ALTER TABLE macro_liquidity ADD COLUMN {c}")
         if before: con.execute("INSERT INTO macro_liquidity (date, ts, hy_oas_us, hy_oas_us_date) VALUES (?,?,280,?)", (old.strftime("%Y-%m-%d"), old.isoformat(), old.strftime("%Y-%m-%d")))
+        if already: con.execute("UPDATE macro_liquidity SET kept_read_at = ?", (json.dumps(already),))
         con.commit(); con.close()
         try:
             fetch_macro_liquidity.DB_PATH = str(db)
@@ -196,13 +198,21 @@ def fetched(before=True, **answers):
             with contextlib.redirect_stdout(io.StringIO()): fetch_macro_liquidity.run()
         finally:
             for k, v in keep.items(): setattr(fetch_macro_liquidity, k, v)
-        con = sqlite3.connect(db); ts, hy = con.execute("SELECT ts, hy_oas_us FROM macro_liquidity ORDER BY date DESC LIMIT 1").fetchone(); con.close()
+        con = sqlite3.connect(db); ts, hy, kept = con.execute("SELECT ts, hy_oas_us, kept_read_at FROM macro_liquidity ORDER BY date DESC LIMIT 1").fetchone(); con.close()
+        KEPT.clear(); KEPT.update({k: "old" if v == old.isoformat() else "first" if v == FIRST else v for k, v in json.loads(kept or "{}").items() if not k.endswith("_date")})
     return "old" if ts == old.isoformat() else ts and ("now" if ts >= real.isoformat() else ts), hy
 
 
 check("no source answered: the figures kept keep the hour of the last answer", fetched(), ("old", 280))
 check("no source ever answered: no hour at all", fetched(before=False), (None, None))
 check("one source answered: the hour of this run", (fetched(_cnh_usd=6.7), fetched(_cape_shiller=(40.1, datetime.now().strftime("%Y-%m-%d")))[0]), (("now", 280), "now"))
+
+check("one source answered: the figure kept beside it says when it was really read", (fetched(_cnh_usd=6.7), dict(KEPT))[1], {"hy_oas_us": "old"})
+check("kept a second time: still the hour of the only real reading", (fetched(already={"hy_oas_us": FIRST}, _cnh_usd=6.7), dict(KEPT))[1], {"hy_oas_us": "first"})
+check("every source spoke for it: nothing is said to be kept", (fetched(_fred_obs=[{"value": 2.8, "date": datetime.now().strftime("%Y-%m-%d")}] * 60), dict(KEPT))[1], {})
+liq = {"ts": "2026-12-23T06:00:00Z", "hy_oas_us": 280, "cnh_usd": 6.7, "kept_read_at": json.dumps({"hy_oas_us": "2026-12-17T06:00:00Z"})}
+F = _build_macro_dataset({"liq": liq}, "x"); F = F.get("data") or F.get("fields") or F
+check("the page's data carries that hour, figure by figure", (F["hy_oas_us"]["read_at"], F["cnh_usd"]["read_at"]), ("2026-12-17T06:00:00Z", "2026-12-23T06:00:00Z"))
 
 # ── a figure that rounds to zero has no sign ──
 check("text tables: no -0.00%, no -0 bp", [ai_layer.UNIT_FMT[u](v) for u, v in (("pct", -0.001), ("pct", -0.0), ("bps", -0.3), ("pct", -0.42), ("bps", -12.0), ("pct", 4.936), ("bps", 281.0))],
