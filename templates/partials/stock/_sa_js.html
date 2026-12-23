@@ -2213,7 +2213,7 @@ const hf = /^#file=([^&]+)(?:&view=(.*))?$/.exec(location.hash);
 const first = hf && ROW[decodeURIComponent(hf[1])] ? decodeURIComponent(hf[1]) : (ROW.NVDA ? 'NVDA' : (ROWS[0] || {}).ticker);
 if(hf && hf[2] && first === decodeURIComponent(hf[1])){ let raw = hf[2]; try{ raw = decodeURIComponent(raw); }catch(e){} pendingView = {t: first, v: parseView(raw)}; }
 if(first) openFile(first, false, !hf || !!hf[2]);   // a shared view keeps its link in the address bar
-if(hf){ const s = $('#sa-sec-file'); if(s) setTimeout(() => s.scrollIntoView({block: 'start'}), 50); }
+if(hf) holdInView($('#sa-sec-file'), 20000);
 if(!hf && compareFromLink()) holdInView($('#sa-fcmp-card'), 6000);
 /* keep a linked section in view while what sits above it loads (company file, route), until the reader moves */
 function holdInView(el, ms){
@@ -2238,7 +2238,7 @@ labJSON().then(d => {
   if(!fromHash) presetWeights('equal');
   else $$('#sa-lab-card .sa-chip[data-preset]').forEach(b => b.classList.remove('on'));
   renderLens(); buildLab(); syncSliders(); renderPresetDesc(); renderLabStats(); renderCrisis(); renderMC();
-  if(fromHash){ const s = $('#sa-sec-lab'); if(s) setTimeout(() => s.scrollIntoView({block: 'start'}), 50); }
+  if(fromHash) holdInView($('#sa-sec-lab'), 20000);
 }).catch(err => {
   const m = '<div class="sa-loading">Lab data unavailable (' + esc(err.message) + ').</div>';
   $('#sa-lab').innerHTML = m; const t = $('#sa-crisis-tbl tbody'); if(t) t.innerHTML = '<tr><td colspan="8" class="l">' + m + '</td></tr>';
