@@ -290,13 +290,17 @@ const SORTV = {
 };
 const flagTitle = id => (FLAG_EN[id] || [String(id || '').replace(/_/g, ' ')])[0];
 function nmHTML(t){ return '<span class="sa-nm" tabindex="0" data-tt="' + esc(t) + '">n/m</span>'; }
-function sgrCell(r, d){ return d.sgrOk ? esc(pct(r.sgr)) : d.sgrNm ? nmHTML(NM_TXT[r.sgr_nm_reason] || 'n/m') : NDH; }
+/* an empty figure says why where it is read, in the engine's own words: whole in a bubble, up to its colon in a tile (23 Dec 2026) */
+const reasonOf = (r, k) => { const w = ((r || {}).missing_reasons || {})[k]; return w && !/^Not applicable/.test(w) ? w : ''; };
+const briefly = w => String(w || 'not in the accounts read').split(': ')[0].replace(/\.$/, '');
+const ndWhy = (r, k) => reasonOf(r, k) ? '<span class="sa-nm sa-nd" tabindex="0" data-tt="' + esc(reasonOf(r, k)) + '">N/D</span>' : NDH;
+function sgrCell(r, d){ return d.sgrOk ? esc(pct(r.sgr)) : d.sgrNm ? nmHTML(NM_TXT[r.sgr_nm_reason] || 'n/m') : ndWhy(r, 'sgr'); }
 /* the same reasons as on the cards (decks.py, SGR_WHY) */
 const NM_WHY = {negative_net_reinvestment: 'the capital it uses shrank instead of growing', reinvestment_exceeds_nopat: 'it put more into the business than its operations earned after tax', invested_capital_near_zero: 'it uses almost no capital to measure it on'};
 const nmWhy = (nm, r) => nm && NM_WHY[r.sgr_nm_reason] ? ' <span class="sa-co">not meaningful: ' + NM_WHY[r.sgr_nm_reason] + '</span>' : '';
 function gapCell(r, d){
   if(isNum(d.gap)) return esc(pts(d.gap));
-  return d.gap === 'n/m' ? nmHTML('n/m — sustainable growth is not meaningful for this company, so the gap is not computed.') : NDH;
+  return d.gap === 'n/m' ? nmHTML('n/m — sustainable growth is not meaningful for this company, so the gap is not computed.') : ndWhy(r, 'implied_minus_sustainable_pts');
 }
 function cellTip(c, w){
   if(c.s === 'nm') return c.y + ' · ROIC ' + pct(c.v) + ' — not meaningful: invested capital below ' + icTxt + ' of total assets';
@@ -332,11 +336,11 @@ function rowHTML(r, d){
       (full ? ' disabled' : '') + ' aria-label="Compare ' + esc(r.name) + '"></td>' +
     '<td class="sa-td-co"><span class="sa-tk">' + esc(r.ticker) + '</span><span class="sa-co">' + esc(r.name) + '</span></td>' +
     '<td class="l sa-col-sector">' + esc(r.sector) + '</td>' +
-    '<td>' + H(pct(d.g)) + '</td>' +
+    '<td>' + (isNum(d.g) ? esc(pct(d.g)) : ndWhy(r, 'implied_growth')) + '</td>' +
     '<td>' + sgrCell(r, d) + '</td>' +
     '<td>' + gapCell(r, d) + '</td>' +
     '<td class="l">' + sparkHTML(d) + '</td>' +
-    '<td>' + H(pctS(r.epv_vs_price_pct, 0)) + '</td>' +
+    '<td>' + (isNum(r.epv_vs_price_pct) ? esc(pctS(r.epv_vs_price_pct, 0)) : ndWhy(r, 'epv_vs_price_pct')) + '</td>' +
     '<td>' + flagsHTML(r) + '</td>' +
     '<td class="l">' + (r.src_kind === 'YF' ? '<span class="sa-nm" tabindex="0" data-tt="' + esc('Secondary source: ' + String(r.source || '').replace(/^.*— /, '') +
       '. Figures come from Yahoo Finance statements, not from the filing itself; they are tested for accounting identities, and against the ESEF report where one exists.') + '">' + esc(SRC_NAME[r.src_kind]) + '</span>' : esc(SRC_NAME[r.src_kind])) +

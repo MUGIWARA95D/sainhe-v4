@@ -11,12 +11,20 @@ const tab = async (w, h) => {
   const js = async (e) => { const r = await s("Runtime.evaluate", { expression: `(async()=>{const z=ms=>new Promise(r=>setTimeout(r,ms)),q=x=>document.querySelector(x),until=async f=>{for(let i=0;i<100;i++){try{const v=f();if(v)return v}catch(e){}await z(100)}return null};${e}})()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description); return r.result.value; };
   return { s, js, go: async (u) => { await s("Page.navigate", { url: "about:blank" }); await s("Page.navigate", { url: URL0 + u }); await new Promise((r) => setTimeout(r, 1500)); } };
 };
-await Promise.all([...["KAP.IL", "CTVA", "AAPL"].map(async (t) => {
+await Promise.all([...["KAP.IL", "CTVA", "AAPL", "GEV"].map(async (t) => {
   const p = await tab(1440, 900), rep = await (await fetch(`${URL0}/data/stock/${t}_report.json`)).json(); await p.go(`/stock-analysis#file=${t}`);
   const r = await p.js(`const d=await until(()=>q("#sa-missing"));if(!d)return null;d.open=true;return{n:d.querySelectorAll("li").length,sum:d.querySelector("summary").textContent,txt:d.textContent}`);
   const want = [...new Set(Object.entries(rep.missing_reasons).filter(([k, v]) => /^bloc_[AEH]/.test(k) && !/^Not applicable/.test(v)).map(([, v]) => v))];
-  ok(r && r.n > 0 && want.every((v) => r.txt.includes(v)), `${t}: every reason of the report is on the company file (${want.length})`, JSON.stringify(r).slice(0, 300));
-  ok(r && !/undefined|null|\b(?:bloc_|_)/.test(r.txt) && !/Not applicable/.test(r.txt), `${t}: in plain words`);
+  ok((r && r.n > 0 && want.every((v) => r.txt.includes(v))) || (!r && !want.length), `${t}: every reason of the report is on the company file (${want.length})`, JSON.stringify(r).slice(0, 300));
+  ok(!r || !/undefined|null|\b(?:bloc_|_)/.test(r.txt) && !/Not applicable/.test(r.txt), `${t}: in plain words`);
+  // where it is read: the tiles, their drawer, the sentence at the top, the line under the slider, the coverage table (23 Dec 2026)
+  const w = await p.js(`await until(()=>q("#sa-table tbody tr, .sa-tbl tr[data-t]"));const bare=[];
+    await until(()=>q("#sa-facts .sa-tile"));document.querySelectorAll("#sa-head .sa-tile,#sa-facts .sa-tile").forEach(x=>{if(/N\\/D/.test(x.querySelector(".sa-tile-v").textContent)&&!/N\\/D: |not meaningful/.test(x.querySelector(".sa-tile-s")?.textContent||""))bare.push("tile "+x.querySelector(".sa-tile-l").textContent)});
+    const lede=q(".sa-lede").textContent;if(/N\\/D(?!( for this company)?:)/.test(lede))bare.push("sentence: "+lede.slice(0,160));
+    const pins=q("#sim-pins-nd")?.textContent||"";if(/n\\/m or N\\/D this year(?!: \\w)/.test(pins))bare.push("slider: "+pins);
+    for(const k of ["price","implied","sgr","debt"]){const b=q('[data-srckey="'+k+'"]');if(!b)continue;b.click();await z(350);const d=q("#sa-dr-body"),v=d.querySelector(".sa-dr-v")?.textContent||"";if((/N\\/D/.test(v)||(k==="price"&&/N\\/D/.test(q("#sa-head .sa-tiles").textContent)&&${JSON.stringify(t)}==="CTVA"))&&!/Why N\\/D: \\w/.test(d.textContent))bare.push("drawer "+k);q("#sa-dr-close").click();await z(150)}
+    document.querySelectorAll('tr[data-t="${t}"] td').forEach((c,i)=>c.querySelectorAll(".sa-nd").forEach(n=>{if(!n.closest("[data-tt]"))bare.push("table column "+i)}));return bare`);
+  ok(!w.length, `${t}: every N/D gives its reason where it is read`, JSON.stringify(w).slice(0, 600));
 }), (async () => {
   const p = await tab(390, 844); await p.go("/learn");
   const names = await p.js(`await until(()=>q(".tp-card button"));return [...document.querySelectorAll(".tp-deck")].map(d=>d.querySelectorAll(".tp-card").length)`), cut = [];

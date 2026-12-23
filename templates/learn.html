@@ -435,7 +435,7 @@ function bring(){
   var s = document.createElement('script');
   s.src = '/d3.v7.min.js';
   s.onload = draw;
-  s.onerror = function(){ var p = document.createElement('p'); p.className = 'mm-list-intro'; p.textContent = 'The drawing did not load. The list below holds the same ideas.'; wrap.insertBefore(p, svgEl); svgEl.style.display = 'none'; };
+  s.onerror = function(){ var p = document.createElement('p'); p.className = 'mm-list-intro'; p.textContent = 'The drawing did not load. The list below holds the same ideas.'; p.style.padding = '18px 20px'; wrap.insertBefore(p, svgEl); svgEl.style.display = document.getElementById('mm-bar').style.display = 'none'; };
   document.head.appendChild(s);
 }
 if('IntersectionObserver' in window){

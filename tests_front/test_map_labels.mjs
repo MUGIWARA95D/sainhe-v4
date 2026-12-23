@@ -66,8 +66,8 @@ async function silent() {
   const js = async (e) => (await s("Runtime.evaluate", { expression: `(()=>{${e}})()`, returnByValue: true })).result.value;
   await s("Network.enable"); await s("Network.setBlockedURLs", { urls: ["*d3.v7*"] }); await s("Page.navigate", { url: BASE + "/learn" }); for (let i = 0; i < 100 && !(await js(`return document.readyState==="complete"&&!!document.querySelector("#mm-list")`).catch(() => false)); i++) await sleep(100);
   await js(`document.getElementById("mm-wrap").scrollIntoView({behavior:"instant"})`); await sleep(1500);
-  const r = await js(`return [/drawing did not load/.test(document.getElementById("mm-wrap").innerText),document.querySelectorAll("#mm-list summary,#mm-list b").length]`);
-  ok("the library does not answer: the page says so and the list keeps the ideas", r[0] && r[1] >= 164, r);
+  const r = await js(`return [/drawing did not load/.test(document.getElementById("mm-wrap").innerText),document.querySelectorAll("#mm-list summary,#mm-list b").length,[...document.querySelectorAll("#mm-wrap button")].filter(b=>b.checkVisibility()).length]`);
+  ok("the library does not answer: the page says so and the list keeps the ideas, no dead button stays", r[0] && r[1] >= 164 && !r[2], r);
 }
 try {
   await Promise.all([silent(), look("phone light", 390, 844, "light", true), look("phone dark", 390, 844, "dark"), look("small phone", 360, 740, "light"), look("tablet", 820, 1180, "light"), look("desktop", 1440, 900, "light"), look("desktop dark", 1440, 900, "dark")]);

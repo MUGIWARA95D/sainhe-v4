@@ -43,6 +43,12 @@ function missingHTML(rep){
   const why = [...new Set(Object.entries(rep.missing_reasons || {}).filter(e => /^bloc_[AEH]/.test(e[0]) && !/^Not applicable/.test(e[1])).map(e => e[1]))];
   return why.length ? '<details class="sa-read" id="sa-missing" style="margin-top:14px"><summary>Why some figures are empty (' + why.length + ')</summary><ul>' + why.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul></details>' : '';
 }
+/* the reason of an empty figure of the open file, by the drawer that shows it */
+const WHY_KEY = {price: ['drill_down.wacc_detail.E'], implied: ['implied_growth'], sgr: ['bloc_A_verdict.SGR.sgr', 'sgr'], debt: ['bloc_E_health.net_debt_ebitda'], epv: ['epv_per_share'], re: ['re_per_share'], roic: ['roic_years_above_wacc']};
+function whyEmpty(key){
+  const rep = curRep || {}, row = ROW[rep.ticker] || {}, w = (WHY_KEY[key] || []).map(k => reasonOf(rep, k) || reasonOf(row, k)).find(Boolean);
+  return w || (key === 'sgr' && NM_WHY[row.sgr_nm_reason] ? 'not meaningful this year, ' + NM_WHY[row.sgr_nm_reason] + '.' : '');
+}
 let fileTok = 0, sim = null, simChart = null, trendCharts = [], SPECS = {}, curRep = null;
 
 function openFile(t, scroll, quiet){
@@ -102,7 +108,7 @@ function buildSpecs(row, rep){
       formula: 'Solve EV = FCF × (1 + g) / (WACC − g)\n→ g = (WACC × EV − FCF) / (EV + FCF)\nEV = price × diluted shares + net debt' + (rdi.stakes ? ' − shares of unlisted companies (' + big(rdi.stakes, cur) + ')' : ''),
       inputs: [{l: 'Enterprise value EV', v: big(rdi.ev, cur), open: 'price'},
                {l: 'Adjusted FCF', v: big(rdi.fcf_adj, cur), open: 'fcf'},
-               {l: 'WACC', v: pct(rdi.wacc), open: 'wacc'}],
+               {l: 'WACC', v: pct(isNum(rdi.wacc) ? rdi.wacc : wd.wacc), open: 'wacc'}],
       note: rd.flag_unrealistic ? 'Flag: implied growth above 15% a year, forever.' : 'A growth rate, not a forecast: it is what the price already assumes.'},
     sgr: {k: 'Computed', t: 'Sustainable growth rate', v: pct(S.sgr),
       formula: 'SGR = ROIC × reinvestment rate\nreinvestment = (CapEx − D&A + ΔNWC) / NOPAT ; NWC = receivables + inventory − payables',
@@ -178,8 +184,9 @@ function closeDrawer(){
 function openSource(key){
   const s = SPECS[key]; if(!s) return;
   const acc = ((curRep || {}).meta || {}).reporting_currency || 'USD';
-  const wasOpen = $('#sa-drawer').classList.contains('open');
+  const wasOpen = $('#sa-drawer').classList.contains('open'), why = s.v === 'N/D' || key === 'price' ? whyEmpty(key) : '';
   openDrawer(s.k + ' · ' + (selected || ''), s.t, (s.d ? curLine(acc) : '') + '<div class="sa-dr-v">' + H(s.v) + (s.d ? dualSub(s.d[0], acc, s.d[1]) : '') + '</div>' +
+    (why ? '<p class="sa-note">' + (key === 'price' ? 'Market value: N/D. ' : '') + 'Why N/D: ' + esc(why) + '</p>' : '') +
     (s.formula ? '<pre class="sa-formula">' + esc(s.formula) + '</pre>' : '') +
     (s.inputs || []).map(i => '<div class="sa-in"><div class="sa-in-h"><span>' + esc(i.l) + '</span><span>' +
       (i.open ? '<button class="sa-src" data-srckey="' + i.open + '">' + H(i.v) + '</button>' : H(i.v)) + '</span></div>' +
@@ -319,12 +326,12 @@ function renderHead(row, rep){
   const A = rep.bloc_A_verdict || {}, meta = rep.meta || {}, wd = (rep.drill_down || {}).wacc_detail || {};
   const cur = meta.reporting_currency || row.currency || 'USD';
   const ig = isNum((A.reverse_dcf || {}).implied_g) ? A.reverse_dcf.implied_g : null;
-  const rev5 = cagr((rep.bloc_D_trends || {}).revenue_10y, 5);
+  const rev5 = cagr((rep.bloc_D_trends || {}).revenue_10y, 5), years = Object.values((rep.bloc_D_trends || {}).revenue_10y || {}).filter(isNum).length;
   const idx = (rep.drill_down || {}).edgar_filings_index, fr = freshness(rep), d0 = derive(row, 0);
   let lede;
   if(isNum(ig)) lede = 'At <strong>' + esc(money(meta.price_in_reporting_currency, cur)) + '</strong>, the price implies free cash flow growing <strong>' +
       esc(pct(ig)) + '</strong> a year, forever, discounted at a <strong>' + esc(pct(wd.wacc)) + '</strong> cost of capital. ' +
-      (isNum(rev5) ? 'Revenue grew ' + esc(pct(rev5)) + ' a year over the last five years' : 'Five-year revenue growth is N/D') +
+      (isNum(rev5) ? 'Revenue grew ' + esc(pct(rev5)) + ' a year over the last five years' : 'Five-year revenue growth is N/D: ' + (years < 6 ? 'the accounts read give ' + years + ' year' + (years === 1 ? '' : 's') + ' of revenue, six are needed' : 'one of the two years compared gives no usable figure')) +
       ((A.SGR || {}).status === 'n/m' ? '; its sustainable growth rate is not meaningful this year (see flags).'
         : isNum((A.SGR || {}).sgr) ? '; its sustainable growth rate (ROIC × reinvestment, last year) is ' + esc(pct(A.SGR.sgr)) + '.' : '.');
   else lede = 'Implied growth is <strong>N/D</strong> for this company: ' + esc(((ROW[rep.ticker] || {}).missing_reasons || {}).implied_growth || 'the reverse DCF needs positive adjusted free cash flow and a known net debt.') + ' ' +
@@ -347,9 +354,9 @@ function renderHead(row, rep){
     curLine(cur) + '<p class="sa-lede" style="margin-top:12px">' + lede + '</p>' +
     '<div class="sa-tiles sa-keys">' +
       key('Price (' + esc((rep.meta || {}).price_date || rep.as_of || 'N/D') + ')', '<button class="sa-src" data-srckey="price">' + H(money(price, cur)) + '</button>', dualSub(price, cur, 'money')) +
-      key('Market value', '<button class="sa-src" data-srckey="price">' + H(big(mc, cur)) + '</button>', dualSub(mc, cur)) +
-      key('Implied growth, last year\'s FCF', '<button class="sa-src" data-srckey="implied">' + H(pct(ig)) + '</button>', 'nominal, in ' + esc(cur)) +
-      key('ROIC above WACC', sparkHTML(d0), 'years, vs today\'s WACC') +
+      key('Market value', '<button class="sa-src" data-srckey="price">' + H(big(mc, cur)) + '</button>', isNum(mc) ? dualSub(mc, cur) : 'N/D: ' + esc(briefly(whyEmpty('price')))) +
+      key('Implied growth, last year\'s FCF', '<button class="sa-src" data-srckey="implied">' + H(pct(ig)) + '</button>', isNum(ig) ? 'nominal, in ' + esc(cur) : 'N/D: ' + esc(briefly(whyEmpty('implied')))) +
+      key('ROIC above WACC', sparkHTML(d0), d0.n ? 'years, vs today\'s WACC' : 'N/D: ' + esc(briefly(reasonOf(row, 'roic_years_above_wacc')))) +
     '</div>' + valuationBar(row, rep) +
     '<div style="margin-top:14px">' + flagsListHTML(rep) + '</div>' + missingHTML(rep);
 }
@@ -463,7 +470,8 @@ onDoc('sainhe:currency', () => {
 });
 
 function renderFacts(row, rep, cur){
-  const tile = (key, label, sub, tt, dual) => { const s = SPECS[key];
+  const tile = (key, label, sub, tt, dual) => { const s = SPECS[key], why = s.v !== 'N/D' ? '' : key === 'consensus' ? 'no published consensus' : whyEmpty(key);
+    if(why) sub = 'N/D: ' + esc(briefly(why)) + (key === 'debt' ? '<br>' + sub : '');
     return '<div class="sa-tile"><div class="sa-tile-l">' + esc(label) + (tt ? window._ciHTML(tt) : '') + '</div>' +
       '<div class="sa-tile-v"><button class="sa-src" data-srckey="' + key + '">' + H(s.v) + '</button></div>' + (dual || '') +
       (sub ? '<div class="sa-tile-s">' + sub + '</div>' : '') + '</div>'; };
@@ -648,7 +656,7 @@ function updateSim(rescale){
   if(!isNum(S.hist5)) nd.push('5-year FCF growth N/D (free cash flow missing or not positive at one end)');
   if(!isNum(S.target)) nd.push('analyst target N/D (no published consensus)');
   else if(!isNum(gA)) nd.push('analyst target growth N/D in this model');
-  if(!S.sgrOk) nd.push('SGR n/m or N/D this year');
+  if(!S.sgrOk) nd.push('SGR n/m or N/D this year' + ': ' + briefly(whyEmpty('sgr')).replace(/^S/, 's'));
   $('#sim-pins-nd').textContent = nd.length ? 'Not on the slider: ' + nd.join(' · ') + '. Nothing is estimated in their place.' : '';
   // your view
   const vEl = $('#sim-view'), here = atPrice();
