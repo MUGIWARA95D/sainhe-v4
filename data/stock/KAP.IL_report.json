@@ -60,7 +60,8 @@
     "SGR": {
       "sgr": "N/D",
       "rr": "N/D",
-      "note": "inputs manquants"
+      "roic": 0.300589,
+      "note": "Absent from the accounts of fiscal year 2025: total depreciation and amortisation."
     },
     "flag_growth_unfinanceable": "N/D"
   },
@@ -177,15 +178,15 @@
     "accruals_pct_rev": -0.132767,
     "retained_earnings_test": {
       "ratio": "N/D",
-      "note": "moins de 6 ans de données"
+      "note": "Needs 6 fiscal years of net income: the accounts read give 4."
     }
   },
   "bloc_F_peers": {
-    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+    "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
     "value": "N/D",
-    "note": "pas de dépôts d'initiés accessibles pour cette source"
+    "note": "Insider filings (Forms 3, 4 and 5) exist only at the US regulator, where this company does not file its accounts."
   },
   "bloc_H_sensitivity": {
     "margin_axis": [
@@ -251,7 +252,7 @@
       "non_us_pct": "N/D",
       "source": "yfinance country (HQ)",
       "country": "Kazakhstan",
-      "note": "HQ Kazakhstan ; ventilation US/non-US indisponible en v1"
+      "note": "Head office: Kazakhstan. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
     }
   },
   "drill_down": {
@@ -890,5 +891,16 @@
   "ttm": {
     "available": false,
     "reason": "secondary source: quarterly statements not used"
+  },
+  "missing_reasons": {
+    "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth needs total depreciation and amortisation: the Yahoo Finance statements used for this company do not give it for fiscal year 2025.",
+    "bloc_A_verdict.SGR.sgr": "Sustainable growth needs total depreciation and amortisation: the Yahoo Finance statements used for this company do not give it for fiscal year 2025.",
+    "bloc_A_verdict.SGR.rr": "Sustainable growth needs total depreciation and amortisation: the Yahoo Finance statements used for this company do not give it for fiscal year 2025.",
+    "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth needs total depreciation and amortisation: the Yahoo Finance statements used for this company do not give it for fiscal year 2025.",
+    "bloc_E_health.net_debt_ebitda": "Net debt / EBITDA needs total depreciation and amortisation: the Yahoo Finance statements used for this company do not give it for fiscal year 2025.",
+    "bloc_E_health.retained_earnings_test.ratio": "Needs 6 fiscal years of net income: the accounts read give 4.",
+    "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
+    "bloc_I_macro.geographic_exposure.us_pct": "Head office: Kazakhstan. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: Kazakhstan. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
   }
 }

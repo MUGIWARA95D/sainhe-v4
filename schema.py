@@ -73,7 +73,7 @@ MACRO_METRICS = [
      "thresholds": {"mean": 17, "elevated": 25, "extreme": 34}},
     {"key": "pe_eu", "path": ("liq", "pe_eu"), "unit": "ratio", "thresholds": None},
     {"key": "pe_jp", "path": ("liq", "pe_jp"), "unit": "ratio", "thresholds": None},
-    {"key": "pe_em", "path": ("liq", "pe_em"), "unit": "ratio", "thresholds": None},
+    {"key": "pe_em", "path": ("liq", "pe_em"), "date_path": ("liq", "pe_em_date"), "unit": "ratio", "thresholds": None},
     {"key": "pe_cn", "path": ("liq", "pe_cn"), "unit": "ratio", "thresholds": None},
 
     # Real economy & cross-asset

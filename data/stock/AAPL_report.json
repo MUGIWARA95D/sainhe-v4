@@ -220,7 +220,7 @@
     }
   },
   "bloc_F_peers": {
-    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+    "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
     "n_insider_filings_6m": 30,
@@ -306,7 +306,7 @@
         "date": "2026-09-29"
       }
     ],
-    "note": "détail buy/sell = Phase 6 (parsing Form 4 XML)"
+    "note": "Number and dates of the filings only: what was bought or sold is not read from the forms."
   },
   "bloc_H_sensitivity": {
     "margin_axis": [
@@ -372,7 +372,7 @@
       "non_us_pct": "N/D",
       "source": "yfinance country (HQ)",
       "country": "United States",
-      "note": "HQ US ; ventilation revenus géographiques non disponible sans parsing dimensionnel XBRL (Phase 6) — voir 10-K Item 1"
+      "note": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
     }
   },
   "drill_down": {
@@ -395,7 +395,7 @@
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 1.03416,
       "beta_raw": 1.050984,
-      "mode": "Kd N/D → all-equity (prudent : WACC surestimé)",
+      "mode": "all-equity: cost of debt N/D (cautious: the WACC is overstated)",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
     "adjustments": {
@@ -1411,5 +1411,16 @@
   "ttm": {
     "available": false,
     "reason": "no 10-Q after the last annual report"
+  },
+  "missing_reasons": {
+    "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth is not meaningful for fiscal year 2026: net reinvestment is negative.",
+    "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth is not meaningful for fiscal year 2026: net reinvestment is negative.",
+    "bloc_E_health.interest_coverage": "Interest coverage needs interest expense: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2026.",
+    "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
+    "bloc_I_macro.geographic_exposure.us_pct": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "drill_down.wacc_detail.kd": "The cost of debt needs interest expense: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2026.",
+    "drill_down.wacc_detail.rf_proxy_reason": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.wacc_detail.rf_inflation": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment."
   }
 }

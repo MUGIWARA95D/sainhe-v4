@@ -170,20 +170,20 @@
     "accruals_pct_rev": -0.002706,
     "retained_earnings_test": {
       "ratio": "N/D",
-      "note": "moins de 6 ans de données"
+      "note": "Needs 6 fiscal years of net income: the accounts read give 4."
     }
   },
   "bloc_F_peers": {
-    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+    "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
     "n_insider_filings_6m": 0,
     "recent": [],
-    "note": "détail buy/sell = Phase 6 (parsing Form 4 XML)"
+    "note": "Number and dates of the filings only: what was bought or sold is not read from the forms."
   },
   "bloc_H_sensitivity": {
     "matrix": "N/D",
-    "note": "données insuffisantes"
+    "note": "The table needs three fiscal years with an after-tax operating margin: the accounts read give 2."
   },
   "bloc_I_macro": {
     "leading_indicator": {
@@ -196,7 +196,7 @@
       "non_us_pct": "N/D",
       "source": "yfinance country (HQ)",
       "country": "United States",
-      "note": "HQ US ; ventilation revenus géographiques non disponible sans parsing dimensionnel XBRL (Phase 6) — voir 10-K Item 1"
+      "note": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
     }
   },
   "drill_down": {
@@ -219,7 +219,7 @@
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 1.339855,
       "beta_raw": 1.507246,
-      "mode": "Kd N/D → all-equity (prudent : WACC surestimé)",
+      "mode": "all-equity: cost of debt N/D (cautious: the WACC is overstated)",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 143 weeks"
     },
     "adjustments": {
@@ -849,5 +849,24 @@
     "fcf_adj": 17115000000.0,
     "sbc_deducted": false,
     "revenue_growth_vs_fy": 0.1568771671745297
+  },
+  "missing_reasons": {
+    "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth is not meaningful for fiscal year 2025: invested capital is close to zero.",
+    "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth is not meaningful for fiscal year 2025: invested capital is close to zero.",
+    "bloc_E_health.interest_coverage": "Interest coverage needs interest expense: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "bloc_E_health.lt_debt_payback.years": "The debt payback time needs long-term debt: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "bloc_E_health.lt_debt_payback.passes": "The debt payback time needs long-term debt: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "bloc_E_health.ccc.dpo": "Days of payables needs accounts payable: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "bloc_E_health.ccc.ccc": "The cash conversion cycle needs accounts payable: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "bloc_E_health.retained_earnings_test.ratio": "Needs 6 fiscal years of net income: the accounts read give 4.",
+    "bloc_H_sensitivity.matrix": "The table needs three fiscal years with an after-tax operating margin: the accounts read give 2.",
+    "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
+    "bloc_I_macro.geographic_exposure.us_pct": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "drill_down.wacc_detail.kd": "The cost of debt needs interest expense: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "drill_down.wacc_detail.rf_proxy_reason": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.wacc_detail.rf_inflation": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.net_debt_detail.st_investments": "Short-term investments are not filed for fiscal year 2025 under the lines SAINHE reads: nothing is deducted from the debt.",
+    "ttm.values.sbc": "Stock-based pay is not tagged for these four quarters in the quarterly reports: nothing is deducted for it."
   }
 }

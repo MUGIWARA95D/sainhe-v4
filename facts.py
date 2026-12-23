@@ -86,7 +86,7 @@ MACRO = {
     "global_cb_trend": ("category", "computed: direction of the Fed and ECB balance sheets", None),
     "us_m2_yoy": ("percent", "FRED M2SL, change on a year earlier", None),
     "eu_m3_yoy": ("percent", "ECB Data Portal BSI M3, change on a year earlier", None),
-    "china_m2_yoy": ("percent", "no free source since 2019 (N/D)", None),
+    "china_m2_yoy": ("percent", "People's Bank of China, Financial Statistics Report (monthly): M2, change on a year earlier", None),
     "japan_m2_yoy": ("percent", "Bank of Japan MD02 M2, change on a year earlier", None),
     "hy_oas_us": ("bps", "FRED BAMLH0A0HYM2 (ICE BofA US High Yield OAS)", "hy_oas"),
     "hy_oas_eu": ("bps", "FRED BAMLHE00EHYIOAS (ICE BofA Euro High Yield OAS)", "hy_oas"),
@@ -102,13 +102,26 @@ MACRO = {
     "cape_us": ("multiple", "multpl.com, Shiller CAPE (monthly)", "cape"),
     "pe_eu": ("multiple", "Yahoo Finance, VGK trailing P/E (Europe proxy)", None),
     "pe_jp": ("multiple", "Yahoo Finance, EWJ trailing P/E (Japan proxy)", None),
-    "pe_em": ("multiple", "Yahoo Finance, VWO trailing P/E (emerging markets proxy)", None),
+    "pe_em": ("multiple", "Vanguard, price/earnings ratio of its emerging markets ETF, VWO (monthly, emerging markets proxy)", None),
     "pe_cn": ("multiple", "Yahoo Finance, MCHI trailing P/E (China proxy)", None),
     "copper_gold_ratio": ("ratio", "computed: copper (HG=F, USD/lb) × 100 / gold (GC=F, USD/oz), Yahoo Finance", None),
     "jpy_usd": ("per_usd", "Yahoo Finance JPY=X (yen per dollar)", None),
     "cnh_usd": ("per_usd", "Yahoo Finance CNH=X (offshore yuan per dollar)", None),
     "gold_stocks": ("ratio", "computed: GLD × 10 / S&P 500 (^GSPC), Yahoo Finance", None),
 }
+# Why an indicator is empty: said on the Dashboard, in macro.json and in the facts. The others share the last sentence.
+MACRO_MISSING = {
+    "cape_us": "multpl.com, where this figure is read, refuses the connection. Professor Shiller's own file (shillerdata.com) is in an "
+               "old Excel format that SAINHE does not read yet.",
+    "china_m2_yoy": "The People's Bank of China could not be read, and no figure of the last four months is on record.",
+    "pe_em": "Vanguard could not be read, and Yahoo Finance's figure for this fund (about 4) is outside the plausible range.",
+}
+
+
+def macro_missing(k: str) -> str:
+    return (MACRO_MISSING.get(k) or "The source gave no usable figure at the last reading.") + " No estimate is put in its place."
+
+
 FX_PEGS = {"SAR": 3.75}  # same official peg as scripts/fetch_fx.py FX_PEGS and sainhe_backend config.FX_FIXED_PEGS
 ECB_CURRENCIES = {"AUD", "BGN", "BRL", "CAD", "CHF", "CNY", "CZK", "DKK", "EUR", "GBP", "HKD", "HUF", "IDR", "ILS", "INR",
                   "ISK", "JPY", "KRW", "MXN", "MYR", "NOK", "NZD", "PHP", "PLN", "RON", "SEK", "SGD", "THB", "TRY", "ZAR"}
@@ -303,7 +316,7 @@ def market_facts(reg: Registry, data: Path, fx_rows: list[tuple] | None, vmap: d
         if m.get("obs_date"):
             extra["observation_date"] = m["obs_date"]
         out["indicators"].append(reg.add(fact(f"macro.{k}", _macro_label(k), m.get("value"), unit, as_of=m.get("read_at") or m_asof,
-                                              source=source, term=term, page=f"{SITE_URL}/", extra=extra)))
+                                              note=macro_missing(k) if m.get("value") is None else None, source=source, term=term, page=f"{SITE_URL}/", extra=extra)))
 
     # Rates: latest (Dashboard) and on the valuation date (Stock Analysis) are two facts with two dates.
     mv = {k: (m or {}).get("value") for k, m in (macro.get("data") or {}).items()}
@@ -311,7 +324,7 @@ def market_facts(reg: Registry, data: Path, fx_rows: list[tuple] | None, vmap: d
     for cur, (k, lbl) in latest.items():
         out["rates"].append(reg.add(fact(f"rate.{cur}.10y.latest", f"{lbl}, latest", mv.get(k), "percent", as_of=m_asof,
                                          source=MACRO[k][1], term="risk_free_rate", page=f"{SITE_URL}/",
-                                         note="Latest observation, shown on the Dashboard.")))
+                                         note="Latest observation, shown on the Dashboard." if mv.get(k) is not None else macro_missing(k))))
     if vmap:
         by_cur: dict[str, list] = {}
         for r in vmap.get("rows", []):
@@ -392,7 +405,7 @@ def market_facts(reg: Registry, data: Path, fx_rows: list[tuple] | None, vmap: d
 def _macro_label(k: str) -> str:
     try:
         from ai_layer import MACRO_LABELS
-        return MACRO_LABELS.get(k, k)
+        return MACRO_LABELS.get(k) or {"china_m2_yoy": "China M2 growth y/y"}.get(k, k)
     except Exception:
         return k
 
@@ -472,6 +485,15 @@ def watchlist_facts(reg: Registry, data: Path) -> dict:
 
 
 # ───────────────────────────── companies ─────────────────────────────
+# fact → field of the valuation map or of the report whose emptiness explains it
+FACT_FIELD = {"valuation.implied_growth": "implied_growth", "valuation.sgr": "sgr", "valuation.roic_latest": "sgr",
+              "valuation.roic_years_above_wacc": "roic_years_above_wacc", "valuation.epv_per_share": "epv_per_share",
+              "valuation.epv_vs_price": "epv_vs_price_pct", "valuation.common_rate.epv_per_share": "common_rate.epv_per_share",
+              "valuation.common_rate.epv_vs_price": "common_rate.epv_vs_price_pct", "valuation.common_rate.implied_growth": "common_rate.implied_growth",
+              "valuation.residual_earnings_per_share": "re_per_share", "health.net_debt_to_ebitda": "bloc_E_health.net_debt_ebitda",
+              "health.interest_coverage": "bloc_E_health.interest_coverage", "health.current_ratio": "bloc_E_health.current_ratio"}
+
+
 def company_facts(reg: Registry, data: Path, vmap: dict, watch: dict) -> tuple[list[dict], dict[str, dict]]:
     names = {t: w.get("nom", t) for t, w in WATCHLIST.items()}
     sectors = {t: w.get("secteur") for t, w in WATCHLIST.items()}
@@ -489,12 +511,15 @@ def company_facts(reg: Registry, data: Path, vmap: dict, watch: dict) -> tuple[l
         acc = row.get("source") or meta.get("source") or "filings"
         page = f"{SITE_URL}/stock-analysis"
         P = f"company.{t}."
+        no_value = {**(rep.get("missing_reasons") or {}), **(row.get("missing_reasons") or {})}   # reasons written by the engine (output/missing.py)
         fs = []
 
         def add(key, label, value, unit, **kw):
             kw.setdefault("as_of", v_asof)
             kw.setdefault("source", f"SAINHE valuation engine on {acc} accounts")
             kw.setdefault("page", page)
+            if _nd(value) is None and not kw.get("note"):
+                kw["note"] = no_value.get(FACT_FIELD.get(key))
             f = reg.add(fact(P + key, label, value, unit, **kw))
             fs.append(f)
             return f

@@ -280,11 +280,11 @@
       'fx':    'Regional FX as macro signal. Click for details.',
       'dxy':   'ICE Dollar Index vs 6 major currencies.',
     };
-    function mkRcRow(label, val, cls, src, learn){
+    function mkRcRow(label, val, cls, src, learn, why){
       const row = document.createElement("div");
       row.className = "rc-row";
       const lbl = row.appendChild(mk("span","rc-label",label));
-      if(learn && window._ci) lbl.appendChild(window._ci(RC_TIPS[learn]||'', 'macro', learn));
+      if(learn && window._ci) lbl.appendChild(window._ci((!val && why ? 'Empty: ' + why + ' ' : '') + (RC_TIPS[learn]||''), 'macro', learn));   // an empty figure says why
       const right = row.appendChild(mk("div","rc-right"));
       right.appendChild(mk("span","rc-val"+(val?(" "+cls):" rc-na"), val||"—"));
       const srcEl = right.appendChild(mk("span","rc-src"));
@@ -298,7 +298,7 @@
       card.className = "region-card";
       const hdr = card.appendChild(mk("div","rc-header",name));
       if(hdrTip && window._ci) hdr.appendChild(window._ci(hdrTip, 'macro', null));
-      rows.forEach(r => card.appendChild(mkRcRow(r.label, r.val, r.cls||"", r.src||"", r.learn||"")));
+      rows.forEach(r => card.appendChild(mkRcRow(r.label, r.val, r.cls||"", r.src||"", r.learn||"", r.why||"")));
       return card;
     }
 
@@ -331,7 +331,7 @@
       { label:"Curve",     val: fmtSpr(L.jgb_spread),  cls:sprSig(L.jgb_spread), src:"JGB 10Y−2Y · MoF",                                        learn:"curve" },
       { label:"P/E",       val: fmtPE(L.pe_jp),        cls:peSig(L.pe_jp),       src:"EWJ ETF",                                                  learn:"pe" },
       { label:"M2 YoY",    val: fmtM2(L.japan_m2_yoy),  cls:m2Sig(L.japan_m2_yoy), src:"FRED"+(L.japan_m2_date?" · "+asOf(L.japan_m2_date):""),   learn:"m2" },
-      { label:"HY Spread", val: null,                  cls:"",                    src:null,                                                        learn:"hy" },
+      { label:"HY Spread", val: null,                  cls:"",                    src:null,                                                        why:"SAINHE reads no free index of high-yield bonds for this market.", learn:"hy" },
       { label:"JPY/USD",   val: fmtJpy(L.jpy_usd),     cls:jpySig(L.jpy_usd),    src:"yfinance JPY=X",                                            learn:"fx" },
     ], "JPY is the global carry funding currency. JGB near BOJ YCC limits. Carry unwind = global risk-off."));
 
@@ -340,20 +340,20 @@
     // CNH/USD: PBOC managed float, capital controls, devaluation risk signal.
     wrap.appendChild(mkRegionCard("China", [
       { label:"CGB 10Y",   val: fmtYld(L.cgb_10y),     cls:"",                    src:(L.cgb_date?"FRED · "+asOf(L.cgb_date):"FRED fallback"), learn:"10y" },
-      { label:"Curve",     val: fmtSpr(L.cgb_spread),   cls:sprSig(L.cgb_spread), src:"CGB 10Y−2Y",                                             learn:"curve" },
+      { label:"Curve",     val: fmtSpr(L.cgb_spread),   cls:sprSig(L.cgb_spread), src:"CGB 10Y−2Y",                                             why:"ChinaBond does not publish the 2-year yield, so its gap with the 10-year cannot be computed.", learn:"curve" },
       { label:"P/E",       val: fmtPE(L.pe_cn),          cls:peSig(L.pe_cn),       src:"MCHI ETF",                                                learn:"pe" },
-      { label:"M2 YoY",    val: fmtM2(L.china_m2_yoy),  cls:m2Sig(L.china_m2_yoy), src:"FRED"+(L.china_m2_date?" · "+asOf(L.china_m2_date):""),  learn:"m2" },
-      { label:"HY Spread", val: null,                   cls:"",                    src:null,                                                       learn:"hy" },
+      { label:"M2 YoY",    val: fmtM2(L.china_m2_yoy),  cls:m2Sig(L.china_m2_yoy), src:"PBoC"+(L.china_m2_date?" · "+asOf(L.china_m2_date):""),  why:(L.missing||{}).china_m2_yoy, learn:"m2" },
+      { label:"HY Spread", val: null,                   cls:"",                    src:null,                                                       why:"SAINHE reads no free index of high-yield bonds for this market.", learn:"hy" },
       { label:"CNH/USD",   val: L.cnh_usd!=null?L.cnh_usd.toFixed(4):null, cls:(L.cnh_usd&&L.cnh_usd>7.3)?"sig-y":"", src:"yfinance CNH=X",   learn:"fx" },
     ], "PBOC-managed rates & capital controls. CNH/USD above 7.3 = depreciation policy signal."));
 
     // ── EM ───────────────────────────────────────────────────────────
     // AUD/USD: commodity cycle + China activity proxy for EM risk appetite.
     wrap.appendChild(mkRegionCard("EM", [
-      { label:"10Y Yield", val: null,                  cls:"",                  src:null,                                                          learn:"10y" },
-      { label:"Curve",     val: null,                  cls:"",                  src:null,                                                          learn:"curve" },
-      { label:"P/E",       val: fmtPE(L.pe_em),        cls:peSig(L.pe_em),      src:"VWO ETF",                                                    learn:"pe" },
-      { label:"M2 YoY",    val: null,                  cls:"",                  src:null,                                                          learn:"m2" },
+      { label:"10Y Yield", val: null,                  cls:"",                  src:null,                                                          why:"Emerging markets as a group have no government bond of their own.", learn:"10y" },
+      { label:"Curve",     val: null,                  cls:"",                  src:null,                                                          why:"Emerging markets as a group have no government bond of their own.", learn:"curve" },
+      { label:"P/E",       val: fmtPE(L.pe_em),        cls:peSig(L.pe_em),      src:"VWO ETF"+(L.pe_em_date?" · "+asOf(L.pe_em_date):""), why:(L.missing||{}).pe_em,                                              learn:"pe" },
+      { label:"M2 YoY",    val: null,                  cls:"",                  src:null,                                                          why:"Emerging markets as a group have no money supply of their own.", learn:"m2" },
       { label:"HY Spread", val: fmtOAS(L.hy_oas_em),  cls:hySig(L.hy_oas_em),  src:"ICE BofA EM"+(L.hy_oas_em_date?" · "+asOf(L.hy_oas_em_date):""), learn:"hy" },
       { label:"AUD/USD",   val: fmtAud(L.aud_usd),     cls:audSig(L.aud_usd),   src:"Frankfurter · China proxy",                                learn:"fx" },
     ], "No single benchmark. EM HY OAS + AUD/USD serve as composite risk appetite proxies."));
@@ -595,7 +595,7 @@
     mkSection("Valuation — multpl.com / yfinance", [
       mkCard("Shiller CAPE — US",
         L.cape_us!=null?L.cape_us.toFixed(1):"—", capeSig(L.cape_us),
-        L.cape_date?asOf2(L.cape_date):null,
+        L.cape_us==null?((L.missing||{}).cape_us||null):L.cape_date?asOf2(L.cape_date):null,
         "val"),
 
       mkCard("Gold / S&P 500 Ratio",
@@ -609,7 +609,7 @@
     ]);
 
     const ft=ls.appendChild(mk("div","liq-footer"));
-    ft.textContent="Sources: FRED API, ECB SDW, MoF Japan, ChinaBond CCDC, multpl.com, yfinance · as of "+L.date;
+    ft.textContent="Sources: FRED API, ECB SDW, MoF Japan, ChinaBond CCDC, multpl.com, yfinance · as of "+L.date+" · China M2: PBoC · emerging markets P/E: Vanguard";
   }
   }
 

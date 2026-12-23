@@ -2,15 +2,18 @@
 fetch_macro_liquidity.py — Global macro liquidity & valuation data.
 
 Sources (zero paid APIs):
-  FRED API (free key)   : Fed/RRP/TGA, US M2, China M2, HY OAS, JGB/UK yields
+  FRED API (free key)   : Fed/RRP/TGA, US M2, HY OAS, JGB/UK yields
+  PBoC (no key)         : China M2, yearly change as written in the monthly Financial Statistics Report
+  Vanguard (no key)     : emerging markets P/E, the fund manager's own month-end ratio (VWO)
   ECB SDW (no key)      : ECB balance sheet, EU M3, Bund 10Y/2Y
-  yfinance              : P/E proxies (VGK/EWJ/EEM), GLD/^GSPC ratio, CNH/USD
+  yfinance              : P/E proxies (VGK/EWJ/MCHI), GLD/^GSPC ratio, CNH/USD
   multpl.com (scraping) : Shiller CAPE US
 
 Run: python scripts/fetch_macro_liquidity.py
 Requires: FRED_API_KEY in environment (free at fred.stlouisfed.org/docs/api/api_key.html)
 """
 
+import html
 import os
 import re
 import sys
@@ -18,6 +21,7 @@ import time
 import datetime as dt
 import sqlite3
 from pathlib import Path
+from urllib.parse import urljoin
 
 import requests
 import yfinance as yf
@@ -433,8 +437,8 @@ def _yf_info(ticker: str) -> dict:
 
 def _pe_proxies() -> dict:
     """P/E ratios from ETF proxies via yfinance .info."""
-    # Émergents : VWO, pas EEM — Yahoo publie pour EEM (et IEMG) un P/E de 4,2 (12 déc. 2026), VWO 13,2.
-    proxies = {"pe_eu": "VGK", "pe_jp": "EWJ", "pe_em": "VWO", "pe_cn": "MCHI"}
+    # Émergents : plus chez Yahoo, qui donne 4,2 à 4,4 pour EEM, IEMG et VWO (22 déc. 2026) → _vanguard_pe().
+    proxies = {"pe_eu": "VGK", "pe_jp": "EWJ", "pe_cn": "MCHI"}
     result  = {}
     lo, hi = PE_PLAUSIBLE_RANGE
     for col, ticker in proxies.items():
@@ -495,6 +499,68 @@ def _cnh_usd() -> float | None:
     """USD/CNH exchange rate as yuan stress indicator."""
     v = _fast_price("CNH=X")
     return round(v, 4) if v else None
+
+
+
+# ── Published by the source itself: China M2, emerging markets P/E ────────────
+
+PBOC_REPORTS = "https://www.pbc.gov.cn/en/3688247/3688978/3709137/index.html"
+VANGUARD_VWO = "https://investor.vanguard.com/vmf/api/VWO/characteristic"
+_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+_UP, _DOWN = {"rising", "increasing", "growing", "up"}, {"falling", "decreasing", "declining", "down"}
+
+
+def _pboc_latest(page: str) -> tuple[str, int] | None:
+    """(address, year) of the newest Financial Statistics Report, the first of the PBoC list."""
+    for a, label in re.findall(r'<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>', page, re.S):
+        m = re.search(r"Financial Statistics Report \([^)]*(\d{4})\)", html.unescape(re.sub(r"<[^>]+>", "", label)).replace("\xa0", " "))
+        if m:
+            return urljoin(PBOC_REPORTS, a), int(m[1])
+    return None
+
+
+def _pboc_m2(page: str, year: int) -> tuple[float, str] | None:
+    """(yearly change of M2 in percent, month) as the PBoC writes it. A sentence it has never used gives nothing."""
+    t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", page)))
+    m = re.search(r"At end-(\w+), broad money supply \(M2\) stood at RMB[\d.,]+ trillion, (\w+) by ([\d.]+) percent year on year", t)
+    if not m or m[1] not in _MONTHS or m[2] not in _UP | _DOWN:
+        return None
+    return float(m[3]) * (-1 if m[2] in _DOWN else 1), f"{year}-{_MONTHS.index(m[1]) + 1:02d}"
+
+
+def _china_m2() -> tuple[float, str] | None:
+    try:
+        r = requests.get(PBOC_REPORTS, headers=HEADERS, timeout=TIMEOUT); r.raise_for_status(); r.encoding = "utf-8"
+        last = _pboc_latest(r.text)
+        if not last:
+            print("[pboc] no Financial Statistics Report in the list"); return None
+        r = requests.get(last[0], headers=HEADERS, timeout=TIMEOUT); r.raise_for_status(); r.encoding = "utf-8"
+        got = _pboc_m2(r.text, last[1])
+        print(f"[pboc] China M2 YoY = {got[0]}% (as of {got[1]})" if got else f"[pboc] M2 sentence not found in {last[0]}")
+        return got
+    except Exception as e:
+        print(f"[pboc] error: {e}")
+        return None
+
+
+def _vanguard_pe(j: dict) -> tuple[float, str] | None:
+    """(P/E, month-end) published by Vanguard for its own fund; None if unreadable, undated or outside PE_PLAUSIBLE_RANGE."""
+    f = ((j or {}).get("equityCharacteristic") or {}).get("fund") or {}
+    m, day = re.fullmatch(r"([\d.]+)x", str(f.get("priceEarningsRatio") or "")), str(f.get("priceEarningsRatioDate") or "")[:10]
+    if not m or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) or not PE_PLAUSIBLE_RANGE[0] <= float(m[1]) <= PE_PLAUSIBLE_RANGE[1]:
+        return None
+    return float(m[1]), day
+
+
+def _em_pe() -> tuple[float, str] | None:
+    try:
+        r = requests.get(VANGUARD_VWO, headers=HEADERS, timeout=TIMEOUT); r.raise_for_status()
+        got = _vanguard_pe(r.json())
+        print(f"[vanguard] VWO P/E = {got[0]} (as of {got[1]})" if got else "[vanguard] VWO: no usable P/E → N/D")
+        return got
+    except Exception as e:
+        print(f"[vanguard] error: {e}")
+        return None
 
 
 # ── Shiller CAPE ─────────────────────────────────────────────────────────────
@@ -563,7 +629,7 @@ def _cape_multpl() -> float | None:
 
 # (values kept together, their date, age in days past which they are left empty). The first value decides.
 # Daily figures 10 days, weekly 21, monthly 120: a month's figure is dated by its first day and stays the latest
-# one until about three months later. Undated figures (P/E, copper, currencies) are not kept: the site could not
+# one until about three months later. Undated figures (P/E read at Yahoo, copper, currencies) are not kept: the site could not
 # say how old they are.
 CARRY = [
     (("fed_walcl_t", "fed_walcl_wk_pct"), "fed_walcl_date", 21),
@@ -573,6 +639,8 @@ CARRY = [
     (("us_m2_yoy",), "us_m2_date", 120),
     (("eu_m3_yoy",), "eu_m3_date", 120),
     (("japan_m2_yoy",), "japan_m2_date", 120),
+    (("china_m2_yoy",), "china_m2_date", 120),
+    (("pe_em",), "pe_em_date", 120),
     (("hy_oas_us",), "hy_oas_us_date", 10),
     (("hy_oas_eu",), "hy_oas_eu_date", 10),
     (("hy_oas_em",), "hy_oas_em_date", 10),
@@ -645,9 +713,10 @@ def run():
         row["us_m2_yoy"]  = _yoy(m2_obs)
         row["us_m2_date"] = m2_obs[0]["date"]
 
-    # China M2 — aucune source gratuite active : FRED MYAGM2CNM189N est arrêtée depuis
-    # 2019-08 (vérifié 2026-11-20), la PBoC n'expose pas d'API. Reste N/D (jamais interpolé).
-    print("[m2] China M2 : pas de source gratuite active (FRED arrêtée en 2019) → N/D")
+    # China M2: FRED MYAGM2CNM189N stopped in August 2019; the PBoC has no API but writes the figure in its monthly report.
+    cn_m2 = _china_m2()
+    if cn_m2:
+        row["china_m2_yoy"], row["china_m2_date"] = cn_m2
 
     # Japan M2 — Bank of Japan API (FRED MYAGM2JPM189N arrêtée en 2017-02)
     jp_m2_obs = _boj_obs(BOJ_M2_DB, BOJ_M2_CODE, n=14)
@@ -808,6 +877,11 @@ def run():
         row["cgb_spread"] = cgb_spr
         row["cgb_signal"] = _yc_signal(cgb_spr)
         print(f"[cgb] spread 10Y-2Y = {cgb_spr:+.3f}% -> {row['cgb_signal']}")
+
+    # Emerging markets P/E: Vanguard's own ratio for VWO, with its month-end
+    em = _em_pe()
+    if em:
+        row["pe_em"], row["pe_em_date"] = em
 
     # ── 3d. Sources that did not answer: last known value, before anything is derived from it ──
     con = sqlite3.connect(DB_PATH, timeout=30)

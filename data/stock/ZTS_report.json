@@ -209,7 +209,7 @@
     }
   },
   "bloc_F_peers": {
-    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+    "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
     "n_insider_filings_6m": 23,
@@ -295,7 +295,7 @@
         "date": "2026-07-14"
       }
     ],
-    "note": "détail buy/sell = Phase 6 (parsing Form 4 XML)"
+    "note": "Number and dates of the filings only: what was bought or sold is not read from the forms."
   },
   "bloc_H_sensitivity": {
     "margin_axis": [
@@ -361,7 +361,7 @@
       "non_us_pct": "N/D",
       "source": "yfinance country (HQ)",
       "country": "United States",
-      "note": "HQ US ; ventilation revenus géographiques non disponible sans parsing dimensionnel XBRL (Phase 6) — voir 10-K Item 1"
+      "note": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
     }
   },
   "drill_down": {
@@ -1324,5 +1324,14 @@
     "fcf_adj": 2135000000.0,
     "sbc_deducted": true,
     "revenue_growth_vs_fy": 0.0028520122530897307
+  },
+  "missing_reasons": {
+    "bloc_A_verdict.SGR.nm_reason": "Not applicable: sustainable growth is meaningful for this fiscal year.",
+    "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
+    "bloc_I_macro.geographic_exposure.us_pct": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "drill_down.wacc_detail.rf_proxy_reason": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.wacc_detail.rf_inflation": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.net_debt_detail.st_investments": "Short-term investments are not filed for fiscal year 2025 under the lines SAINHE reads: nothing is deducted from the debt."
   }
 }

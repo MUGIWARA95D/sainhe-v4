@@ -42,11 +42,11 @@ def wacc(cd: CompanyData, price: float | None, beta: float | None = None,
 
     if e is None or (e + d) == 0:
         w = ke  # fallback all-equity, documenté dans l'output
-        detail = "fallback all-equity (prix ou shares indisponible)"
+        detail = "all-equity: share price or share count N/D"
     elif kd is None and d > 0:
         # Avant : (kd or 0.0) → dette gratuite → WACC artificiellement bas (KO 5,5 %).
         w = ke
-        detail = "Kd N/D → all-equity (prudent : WACC surestimé)"
+        detail = "all-equity: cost of debt N/D (cautious: the WACC is overstated)"
     else:
         v = e + d
         w = ke * (e / v) + (kd or 0.0) * (1 - t) * (d / v)
@@ -66,12 +66,12 @@ def epv(cd: CompanyData, wacc_value: float, fy: int | None = None) -> dict:
     ebit_adj = adj["ebit_adj"]
     if ebit_adj is None or not wacc_value or t is None:   # avant : impôt N/D → 0 %
         return {"epv_ev": None, "epv_equity": None, "epv_per_share": None,
-                "note": "EBIT ajusté, WACC ou taux d'impôt N/D"}
+                "note": "EPV needs operating income, a cost of capital and a tax rate: one of them is absent this year."}
     ev = ebit_adj * (1 - t) / wacc_value
     nd = metrics.net_debt(cd, fy)
     if nd is None:   # avant : `or 0.0` → dette nette inconnue traitée comme nulle
         return {"epv_ev": ev, "epv_equity": None, "epv_per_share": None,
-                "note": "dette nette N/D pour l'exercice → EPV equity N/D",
+                "note": "Net debt is absent from the accounts of this year, so the value left to shareholders cannot be computed.",
                 "inputs": {"ebit_adj": ebit_adj, "tax": t, "wacc": wacc_value, "net_debt": None}}
     eq_val = ev - nd
     shares = cd.value("shares_diluted", fy) or cd.value("shares_outstanding", fy)
@@ -101,7 +101,7 @@ def reverse_dcf(cd: CompanyData, price: float, wacc_value: float) -> dict:
             fcf, basis, years = med, "median_5y", [y for y, v in hist if v is not None]
     if None in (fcf, shares, nd) or price is None or fcf <= 0:
         return {"implied_g": None, "flag_unrealistic": False,
-                "note": "FCF ajusté ≤ 0 (y compris en médiane) ou inputs manquants (dont dette nette)"}
+                "note": "The reverse DCF needs a positive free cash flow (this year or in the median of the last years), a share count and a known net debt."}
     ev = price * shares + nd
     g = (wacc_value * ev - fcf) / (ev + fcf)
     return {"implied_g": g, "flag_unrealistic": g > config.REVERSE_DCF_IMPLIED_G_FLAG,
@@ -119,7 +119,7 @@ def sgr(cd: CompanyData, fy: int | None = None) -> dict:
     years = cd.years("revenue") or cd.years("ar")
     prev = max((y for y in years if y < fy), default=None) if fy else None
     if prev is None:
-        return {"sgr": None, "rr": None, "note": "pas d'année précédente pour ΔNWC"}
+        return {"sgr": None, "rr": None, "note": "Sustainable growth needs two fiscal years of accounts: only one could be read."}
 
     def nwc(y):
         ar, inv, ap = cd.value("ar", y), cd.value("inventory", y), cd.value("ap", y)
@@ -130,7 +130,10 @@ def sgr(cd: CompanyData, fy: int | None = None) -> dict:
     nwc_now, nwc_prev = nwc(fy), nwc(prev)
     capex, da, nopat = cd.value("capex", fy), cd.value("dep_amort", fy), m.get("nopat")
     if None in (nwc_now, nwc_prev, capex, da) or nopat in (None, 0):
-        return {"sgr": None, "rr": None, "note": "inputs manquants"}
+        gone = [n for n, v in (("receivables, inventory and payables", nwc_now), (f"the same lines for {prev}", nwc_prev),
+                               ("capital expenditure", capex), ("total depreciation and amortisation", da),
+                               ("after-tax operating profit", nopat or None)) if v is None]
+        return {"sgr": None, "rr": None, "roic": m.get("roic"), "note": f"Absent from the accounts of fiscal year {fy}: {'; '.join(gone)}."}
     rr = (capex - da + (nwc_now - nwc_prev)) / nopat
     roic = m.get("roic")
     status, reason = sgr_status(rr, m.get("invested_capital"), cd.value("total_assets", fy))
@@ -227,8 +230,10 @@ def sensitivity_matrix(cd: CompanyData, ke: float, sgr_value: float | None,
     shares = cd.value("shares_diluted", fy) or cd.value("shares_outstanding", fy)
     margins_hist = [m for m in (metrics.derive(cd, y).get("nopat_margin")
                     for y in cd.years("revenue")[-10:]) if m is not None]
-    if None in (rev, b0, shares) or len(margins_hist) < 3 or not ke:
-        return {"matrix": None, "note": "données insuffisantes"}
+    if None in (rev, b0, shares) or not ke:
+        return {"matrix": None, "note": "The table needs revenue, equity and a share count: one of them is absent from the last fiscal year."}
+    if len(margins_hist) < 3:
+        return {"matrix": None, "note": f"The table needs three fiscal years with an after-tax operating margin: the accounts read give {len(margins_hist)}."}
     qs = statistics.quantiles(margins_hist, n=10)  # déciles
     margin_axis = [qs[0], qs[1], statistics.median(margins_hist), qs[6], qs[8]]  # ~p10..p90
     cap = terminal_g_cap(ke, rf)

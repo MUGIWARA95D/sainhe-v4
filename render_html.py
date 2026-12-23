@@ -37,6 +37,7 @@ from config import (
     WATCHLIST,
 )
 import schema
+from facts import macro_missing
 
 logging.basicConfig(
     level=logging.INFO,
@@ -174,6 +175,19 @@ def _round_floats(obj):
     return obj
 
 
+def _add_liquidity_dates(con, macro_data: dict) -> None:
+    """What the macro box does not carry: the month-end of the emerging markets P/E, and why a figure of its table is empty."""
+    liq = macro_data.get("liq")
+    if not liq:
+        return
+    try:
+        row = con.execute("SELECT pe_em_date FROM macro_liquidity ORDER BY date DESC LIMIT 1").fetchone()
+        liq["pe_em_date"] = row[0] if row else None
+    except Exception as e:                      # base read before db_init.py added the column
+        log.warning("pe_em_date: %s", e)
+    liq["missing"] = {m["key"]: macro_missing(m["key"]) for m in schema.MACRO_METRICS if m["path"][0] == "liq" and liq.get(m["path"][1]) is None}
+
+
 def _build_macro_dataset(macro_data: dict, ts_render: str) -> dict:
     """Rich per-field macro dataset: each metric carries value, unit, thresholds, regime."""
     fields = {}
@@ -191,6 +205,8 @@ def _build_macro_dataset(macro_data: dict, ts_render: str) -> dict:
             reg = _dig(macro_data, regime_path)
             if reg is not None:
                 obj["regime"] = reg
+        if obj["value"] is None:
+            obj["reason"] = macro_missing(m["key"])
         fields[m["key"]] = obj
     return {
         "dataset": "macro",
@@ -416,6 +432,8 @@ def render(currency: str = DEFAULT_CURRENCY):
 
     boxes_by_id = {b["meta"]["id"]: b for b in boxes}
     def _data(bid): return boxes_by_id.get(bid, {}).get("data", {})
+
+    _add_liquidity_dates(con, _data("box_01_macro"))
 
     # ── Agent-facing JSON data layer (/data/*.json + llms.txt) ──
     write_data_layer(boxes_by_id, ts_render)

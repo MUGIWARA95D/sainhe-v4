@@ -23,7 +23,7 @@ from compute import market_inputs
 from secondary import yahoo_statements
 from edgar.xbrl_parser import parse_companyfacts, DataPoint
 from edgar.metadata_flags import metadata_flags
-from output import report_builder
+from output import missing, report_builder
 
 logging.basicConfig(level=logging.INFO, format="%(name)s %(levelname)s %(message)s")
 log = logging.getLogger("sainhe.pipeline")
@@ -527,7 +527,7 @@ def run_ticker(client: EdgarClient, ticker: str, esef=None) -> dict:
     )
     if ca and not ca["integer"]:
         va = report["bloc_A_verdict"]
-        note = "N/D — comptes antérieurs à une opération sur titres (spin-off)"
+        note = missing.SPIN_OFF
         for k in ("EPV", "EPV_wacc_sensitivity", "RE_valuation", "reverse_dcf", "SGR"):
             va[k] = {"value": "N/D", "note": note}
         va["prix"] = price
@@ -579,16 +579,16 @@ def run_ticker(client: EdgarClient, ticker: str, esef=None) -> dict:
     if getattr(cd, "esef_overlap", None):
         report["drill_down"]["esef_overlap"] = cd.esef_overlap
     if source.startswith(yahoo_statements.SOURCE):
-        report["bloc_G_smart_money"] = {"value": "N/D", "note": "pas de dépôts d'initiés accessibles pour cette source"}
+        report["bloc_G_smart_money"] = {"value": "N/D", "note": "Insider filings (Forms 3, 4 and 5) exist only at the US regulator, where this company does not file its accounts."}
         report["drill_down"]["edgar_filings_index"] = yahoo_statements.page_url(ticker)
     if source.startswith("ESEF"):
         report["bloc_G_smart_money"] = {"value": "N/D",
-                                        "note": "Forms 3/4/5 et 13F : obligations SEC, sans équivalent ESEF"}
+                                        "note": "Insider filings (Forms 3, 4 and 5) exist only at the US regulator, where this company does not file its accounts."}
         report["drill_down"]["edgar_filings_index"] = (
             f"https://filings.xbrl.org/api/entities/{config.ESEF_ENTITIES[ticker]}/filings")
     os.makedirs(OUT_DIR, exist_ok=True)
     path = os.path.join(OUT_DIR, f"{ticker}_report.json")
-    report_builder.save(report, path)
+    report_builder.save(missing.annotate(report), path)
     log.info("OK %s -> %s", ticker, path)
     return report
 
@@ -610,6 +610,7 @@ def main(tickers: list[str]) -> dict:
     if reports:
         vmap = report_builder.build_valuation_map(reports)
         report_builder.apply_universe_flags(reports, vmap)
+        missing.annotate_map(vmap, [missing.annotate(r) for r in reports])
         for r in reports:   # le flag d'écart de taux dépend de l'univers : rapports réécrits
             report_builder.save(r, os.path.join(OUT_DIR, f"{r['ticker']}_report.json"))
         vmap["disclaimer"] = config.DISCLAIMER

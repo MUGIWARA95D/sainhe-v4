@@ -234,7 +234,7 @@
     }
   },
   "bloc_F_peers": {
-    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+    "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
     "n_insider_filings_6m": 188,
@@ -320,7 +320,7 @@
         "date": "2026-11-10"
       }
     ],
-    "note": "détail buy/sell = Phase 6 (parsing Form 4 XML)"
+    "note": "Number and dates of the filings only: what was bought or sold is not read from the forms."
   },
   "bloc_H_sensitivity": {
     "margin_axis": [
@@ -386,7 +386,7 @@
       "non_us_pct": "N/D",
       "source": "yfinance country (HQ)",
       "country": "Taiwan",
-      "note": "HQ Taiwan ; ventilation US/non-US indisponible en v1"
+      "note": "Head office: Taiwan. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
     }
   },
   "drill_down": {
@@ -1132,5 +1132,15 @@
   "ttm": {
     "available": false,
     "reason": "foreign private issuers file no 10-Q"
+  },
+  "missing_reasons": {
+    "bloc_A_verdict.SGR.nm_reason": "Not applicable: sustainable growth is meaningful for this fiscal year.",
+    "bloc_E_health.ccc.dso": "Days of sales outstanding needs accounts receivable: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "bloc_E_health.ccc.dpo": "Days of payables needs accounts payable: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "bloc_E_health.ccc.ccc": "The cash conversion cycle needs accounts receivable and accounts payable: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
+    "bloc_I_macro.geographic_exposure.us_pct": "Head office: Taiwan. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: Taiwan. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "drill_down.net_debt_detail.st_investments": "Short-term investments are not filed for fiscal year 2025 under the lines SAINHE reads: nothing is deducted from the debt."
   }
 }
