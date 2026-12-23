@@ -62,7 +62,7 @@ def macro_card(x: dict, label: str, what: str) -> dict:
     v, show = _num(x["value"]), x["display"]
     if show != "N/D":
         show = (show.capitalize() if isinstance(x["value"], str) else show).replace(" pts", " pt").replace(" per USD", "")
-    return {"l": label, "w": what, "v": show, "s": x["source"], "d": x.get("observation_date") or "read " + x["as_of"][:10],
+    return {"l": label, "w": what, "v": show, "s": x["source"], **({"y": x["note"]} if show == "N/D" and x.get("note") else {}), "d": x.get("observation_date") or "read " + x["as_of"][:10],
             "n": None if v is None else round(v * f, 4),
             "t": [[a.replace("_", " "), round(b * f, 4)] for a, b in (x.get("thresholds") or {}).items()]}
 
@@ -102,7 +102,8 @@ def build(out: Path) -> dict:
         "sec": info.get(r["ticker"], {}).get("sector"), "reg": region(r["ticker"]), "a": info.get(r["ticker"], {}).get("above_200d_average"),
         "ad": info.get(r["ticker"], {}).get("day"),
         "t": r["ticker"], "n": names.get(r["ticker"], r["ticker"]), "p": _num(r.get("price")),
-        "pd": (load(f"stock/{r['ticker']}_report.json").get("meta") or {}).get("price_date"),        # the day of this price, not the day of the calculation "c": r.get("currency"),
+        "c": r.get("currency"),
+        "pd": (load(f"stock/{r['ticker']}_report.json").get("meta") or {}).get("price_date"),        # the day of this price, not the day of the calculation
         "ig": _num(r.get("implied_growth")), "sg": _num(r.get("sgr")) if r.get("sgr_status") == "ok" else None,
         "sgn": "not meaningful" if r.get("sgr_status") == "n/m" else "N/D",
         **({"sgw": SGR_WHY[r["sgr_nm_reason"]]} if r.get("sgr_status") == "n/m" and r.get("sgr_nm_reason") in SGR_WHY else {}),

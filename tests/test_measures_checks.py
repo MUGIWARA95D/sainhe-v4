@@ -44,6 +44,7 @@ for words in ("Bearish pressure on equities", "Supportive for equities", "Fallin
     case(f"« {words} »", advice("/", f"<p>{words}</p>"), True)
 BAD_PAGE = (Path(__file__).resolve().parent.parent / "tests_front/bad_page/index.html").read_text(encoding="utf-8")
 case("the bad page: five pieces of advice seen", len(advice("/bad", BAD_PAGE)) == 5, True)
+case("« deserves attention », « worth investigating », « treat as… »", all(advice("/", f"<p>{x}</p>") for x in ("Either way, it deserves attention.", "a signal worth investigating further", "crossovers that require attention", "treat it as noise")), True)
 case("a level, a direction: facts", advice("/", "Above 2% · 1% to 2% · Below 1% · Dollar up on the day · above its 200-day average"), False)
 case("a definition is not advice", advice("/learn", "Debt is cheaper after tax; equity is flexible but expensive. REITs are attractive yield vehicles. A finger-friendly target."), False)
 case("a headline is the press speaking", advice("/", '{"titre": "Bulls say \\"buy now\\", a bullish call", "lien": "x"}'), False)

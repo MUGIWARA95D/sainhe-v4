@@ -108,8 +108,8 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Price rules (last session, live bars, orphans)
-        run: python tests/test_fetch_prices.py && python tests/test_wrong_dates.py && python tests/test_upload_guard.py
+      - name: Price rules (last session, live bars, orphans; currency of the cards)
+        run: python tests/test_fetch_prices.py && python tests/test_wrong_dates.py && python tests/test_upload_guard.py && python tests/test_decks.py
 
       - name: Download DB from Google Drive
         run: python scripts/gdrive_sync.py download

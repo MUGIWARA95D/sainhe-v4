@@ -39,8 +39,11 @@ try {
       const p = await tab("/stock-analysis#file=TSLA", 1440, 900); await p.until(`q("#sim-out")&&q("#sim-out").textContent`);
       const [out, g, max] = await p.js(`return [q("#sim-out").textContent, +q("#sim-g").value, +q("#sim-g").max]`), need = +/The price requires\s*([\d.]+)%/.exec(out)?.[1];
       ok(need > max ? g === max && !/You believe/.test(out) && /highest rate/.test(out) : /You believe/.test(out), "a rate the slider cannot reach is not given as the reader's belief", out.slice(0, 200));
+      const view = await p.js(`return q("#sim-view").textContent+" | "+(q("#sa-ff-you-n")?.textContent||"")`);
+      ok(need > max ? !/Your view|disagreement/.test(view) && /highest rate/.test(view) : true, "nothing is called « your view » before the reader touches a slider", view.slice(0, 220));
       await p.js(`const r=q("#sim-g");r.value=5;r.dispatchEvent(new Event("input",{bubbles:true}))`);
       ok(/You believe\s*5\.0%/.test(await p.js(`return q("#sim-out").textContent`)), "once moved, it is what the reader believes");
+      ok(/Your view:/.test(await p.js(`return q("#sim-view").textContent`)), "once moved, « Your view » is there");
     })(),
     (async () => {                                                                                        // the Lab's two columns on a phone
       const p = await tab("/stock-analysis", 390, 844); await p.until(`(q("#sa-sec-lab").scrollIntoView(), a("#sa-expo-c .sa-bar").length)`);
