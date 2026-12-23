@@ -71,6 +71,12 @@ def _fetch_multi_sparklines(con: sqlite3.Connection, tickers: list[str]) -> dict
     return result
 
 
+def _fetch_price_dates(con: sqlite3.Connection, tickers: list[str]) -> dict[str, str]:
+    """Day of the last close of each ETF. Beside the rows, not inside: the page embeds the rows, only /data/sectors.json needs the days."""
+    ph = ",".join("?" * len(tickers))
+    return dict(con.execute(f"SELECT ticker, MAX(date) FROM prices WHERE ticker IN ({ph}) GROUP BY ticker ORDER BY ticker", tickers).fetchall())
+
+
 def _fetch_etf_snapshots(con: sqlite3.Connection) -> dict[tuple, dict]:
     """
     Lit snapshot + ticker_info pour tous les ETFs sectoriels.
@@ -226,5 +232,6 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
         "data": {
             "secteurs"      : secteurs_out,
             "regions_ordre" : REGIONS_ORDRE,
+            "price_dates"   : _fetch_price_dates(con, all_tickers),
         },
     }

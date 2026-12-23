@@ -273,8 +273,9 @@
     var up=PORT.filter(function(p){return p.signal==="UPTREND";}).length;
     var neut=PORT.filter(function(p){return p.signal==="MIXED";}).length;
     var dn=PORT.filter(function(p){return p.signal==="DOWNTREND";}).length;
-    var avgColor=avg3m==null?"var(--muted)":avg3m>0?"var(--green)":"var(--red)";
-    var avgArrow=avg3m==null?"":avg3m>0?"▲ ":"▼ ";
+    var avgZ=avg3m!=null&&window.SAINHE_FMT.zero(avg3m*100,2);
+    var avgColor=avg3m==null||avgZ?"var(--muted)":avg3m>0?"var(--green)":"var(--red)";
+    var avgArrow=avg3m==null||avgZ?"":avg3m>0?"▲ ":"▼ ";
     var dmaRatio=total>0?above/total:0;
     var dmaColor=dmaRatio>0.6?"var(--green)":dmaRatio<0.4?"var(--red)":"var(--gold)";
     clear(el);
@@ -367,10 +368,10 @@
       }
       var chgTd=tr.appendChild(mk("td",null,p.price_stale ? "—" : pct(p.chg_pct)));
       chgTd.style.fontWeight="600";
-      chgTd.className=p.price_stale ? "p-flat" : ((p.chg_pct||0)>=0?"p-up":"p-dn");
+      chgTd.className=p.price_stale ? "p-flat" : window.SAINHE_FMT.zero((p.chg_pct||0)*100,2) ? "p-flat" : ((p.chg_pct||0)>=0?"p-up":"p-dn");
       [p.ret_1m,p.ret_3m,p.ret_1y].forEach(function(v){
         var td=tr.appendChild(mk("td",null,pct(v)));
-        td.className="pt-ret"+(v==null?"":(v>=0?" p-up":" p-dn"));
+        td.className="pt-ret"+(v==null?"":window.SAINHE_FMT.zero(v*100,2)?" p-flat":(v>=0?" p-up":" p-dn"));
       });
       tr.appendChild(mk("td")).appendChild(mk("span","sig "+sigCls(p.signal),sigLabel(p.signal)));
       var mfiTd=tr.appendChild(mk("td","pt-sig"));
@@ -392,7 +393,7 @@
         arr.style.cssText="font-weight:700;color:"+(upDma?"var(--green)":"var(--red)");
         dmaTd.appendChild(arr);
         if(p.close!=null&&p.dma_200!=null&&p.dma_200>0){
-          var dist=((p.close-p.dma_200)/p.dma_200*100).toFixed(1)+"%";
+          var dist=window.SAINHE_FMT.pc((p.close-p.dma_200)/p.dma_200*100,1);
           var ds=mk("span",null," "+dist);
           ds.style.cssText="font-size:9px;color:var(--muted)";
           dmaTd.appendChild(ds);

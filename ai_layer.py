@@ -43,11 +43,15 @@ def _num(v, d=2):
     return "N/D" if not isinstance(v, (int, float)) else f"{v:,.{d}f}"
 
 
+def _sign(x, d, plus=True):
+    """The sign of x written with d decimals; none when it rounds to zero, as on the pages."""
+    return "" if float(f"{x:.{d}f}") == 0 else "−" if x < 0 else "+" if plus else ""
+
+
 def _pct(v, d=1, signed=True):
     if not isinstance(v, (int, float)):
         return "N/D"
-    s = f"{abs(v) * 100:.{d}f}%"
-    return ("−" if v < 0 else ("+" if signed and v > 0 else "")) + s
+    return _sign(v * 100, d, signed) + f"{abs(v) * 100:.{d}f}%"
 
 
 def _esc(s):
@@ -103,7 +107,7 @@ MACRO_LABELS = {
     "ecb_balance_sheet_wow": "ECB balance sheet, week on week",
 }
 UNIT_FMT = {
-    "pct": lambda v: f"{v:.2f}%", "pct_points": lambda v: f"{v:+.2f} pts", "bps": lambda v: f"{v:.0f} bp",
+    "pct": lambda v: f"{v:.2f}%", "pct_points": lambda v: f"{v:+.2f} pts" if _sign(v, 2) else "0.00 pts", "bps": lambda v: f"{v:.0f} bp",
     "ratio": lambda v: f"{v:.4g}", "index": lambda v: f"{v:,.2f}", "trillion_usd": lambda v: f"${v:.2f} T",
     "trillion_eur": lambda v: f"€{v:.2f} T", "billion_usd": lambda v: f"${v:,.1f} bn", "fx_per_usd": lambda v: f"{v:,.4g} per USD",
 }
@@ -118,7 +122,7 @@ def dashboard_tables(data: Path) -> tuple[str, list[Table]]:
         if v is None:
             continue
         if k == "erp":
-            shown = f"{v * 100:+.2f}%"
+            shown = f"{v * 100:+.2f}%" if _sign(v * 100, 2) else "0.00%"
         else:
             shown = UNIT_FMT.get(u, lambda x: str(x))(v) if isinstance(v, (int, float)) else str(v)
         th = m.get("thresholds")
@@ -185,7 +189,7 @@ def stock_tables(data: Path) -> tuple[str, list[Table], dict]:
             and r.get("sgr_status") != "n/m" else None
         rows.append([r["ticker"], names.get(r["ticker"], ""), r.get("source", "").split(" — ")[0], r.get("fiscal_year_end") or "",
                      f"{_num(r.get('price', r.get('prix')))} {r.get('currency', '')}", _pct(r.get("implied_growth"), 1, False), sgr_txt,
-                     ("N/D" if gap is None else ("−" if gap < 0 else "+") + f"{abs(gap) * 100:.1f} pts"), r.get("roic_years_above_wacc") or "N/D",
+                     ("N/D" if gap is None else _sign(gap * 100, 1) + f"{abs(gap) * 100:.1f} pts"), r.get("roic_years_above_wacc") or "N/D",
                      _pct(r.get("wacc"), 1, False), f"{r.get('rf_currency', '')} {_pct(r.get('rf'), 2, False)}",
                      f"{_num(r.get('epv_per_share'))} {r.get('currency', '')}" if isinstance(r.get("epv_per_share"), (int, float)) else "N/D",
                      _pct(r.get("epv_vs_price_pct", r.get("ecart_pct")), 0),

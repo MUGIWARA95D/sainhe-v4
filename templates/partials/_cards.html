@@ -78,7 +78,7 @@ Object.assign(SainheCards, {
   REG: {MONDE: "World", USA: "USA", EU: "Europe", ASIE: "Asia"},
   esc: s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),
   num: x => typeof x === "number" && isFinite(x),
-  pc: (x, s) => SainheCards.num(x) ? (x < 0 ? "−" : s ? "+" : "") + Math.abs(x * 100).toFixed(1) + "%" : "N/D",
+  pc: (x, s) => SainheCards.num(x) ? (+(x * 100).toFixed(1) === 0 ? "" : x < 0 ? "−" : s ? "+" : "") + Math.abs(x * 100).toFixed(1) + "%" : "N/D",
   neg: x => String(x).replace("-", "−"),
   /* the reader's desk, in this browser only. read: null when nothing was ever kept · write: false when the browser refuses */
   read: () => { try{ const v = JSON.parse(localStorage.getItem("sainhe_desk")); return Array.isArray(v) ? v.filter(x => typeof x === "string") : null; }catch(e){ return null; } },

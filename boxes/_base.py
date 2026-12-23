@@ -47,7 +47,8 @@ def fmt_pct(value: float | None, decimals: int = 2) -> str | None:
     """Formate un float en pourcentage lisible (ex: +2.34%)."""
     if value is None:
         return None
-    return f"{value * 100:+.{decimals}f}%"
+    v = round(value * 100, decimals)
+    return f"{v:+.{decimals}f}%" if v else f"{0:.{decimals}f}%"
 
 
 def fmt_number(value: float | None, decimals: int = 2) -> str | None:

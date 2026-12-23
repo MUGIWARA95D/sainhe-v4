@@ -112,6 +112,6 @@ def build(out: Path) -> dict:
     decks = [[k, t, ["m:" + i for i in ids if i in macro]] for k, t, ids in DECKS]
     decks += [["sector", "Sectors", ["s:" + s["n"] for s in sectors]], ["company", "Companies", ["c:" + c["t"] for c in companies]]]
     out_ = {"decks": [d for d in decks if d[2]], "macro": macro, "sectors": sectors, "companies": companies,
-            "sectors_as_of": (sec.get("as_of") or "")[:10], "sectors_source": sec.get("source"), "companies_as_of": vmap.get("as_of")}
+            "sectors_as_of": (load("sectors.json").get("as_of") or "")[:10], "sectors_source": sec.get("source"), "companies_as_of": vmap.get("as_of")}
     (data / "decks.json").write_text(json.dumps(out_, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return {d[0]: len(d[2]) for d in out_["decks"]}

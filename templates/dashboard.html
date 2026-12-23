@@ -207,13 +207,13 @@ if(_TB) _TB.addEventListener("click",function(){setTheme(_H.dataset.theme==="dar
   const frag = document.createDocumentFragment();
   for(let r=0;r<2;r++){
     all.forEach(x=>{
-      const chg=x.chg_pct||0, s=chg>=0?"+":"";
+      const chg=x.chg_pct||0, z=window.SAINHE_FMT.zero(chg,2), s=chg>0&&!z?"+":"";
       const pr=x.close!=null?x.close.toLocaleString(loc,{minimumFractionDigits:2,maximumFractionDigits:2}):"—";
       const item=document.createElement("div"); item.className="tk-item";
       const name=document.createElement("span"); name.className="tk-name"; name.textContent=x.ticker||"";
       const price=document.createElement("span"); price.textContent=pr;
-      const change=document.createElement("span"); change.className=chg>=0?"tk-up":"tk-dn";
-      change.textContent=s+Math.abs(chg).toFixed(2)+"%";
+      const change=document.createElement("span"); change.className=z?"":chg>=0?"tk-up":"tk-dn";
+      change.textContent=s+window.SAINHE_FMT.pc(Math.abs(chg),2);
       item.appendChild(name); item.appendChild(price); item.appendChild(change);
       frag.appendChild(item);
     });

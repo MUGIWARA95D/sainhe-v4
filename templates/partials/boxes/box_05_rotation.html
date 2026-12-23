@@ -252,7 +252,7 @@
   const ALPHA_CAP = 0.05;
 
   function el(tag, cls, txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
-  function fmtPct(v, d){ if(v==null||!isFinite(v)) return "—"; const p = v*100; return (p>=0?"+":"") + p.toFixed(d==null?1:d) + "%"; }
+  function fmtPct(v, d){ if(v==null||!isFinite(v)) return "—"; return window.SAINHE_FMT.pc(v*100, d==null?1:d, true); }
   function fmtScore(v){ if(v==null||!isFinite(v)) return "—"; return (v>=0?"+":"") + v.toFixed(2); }
   function fmtNum(v, d){ if(v==null||!isFinite(v)) return "—"; return Number(v).toFixed(d==null?2:d); }
   function fmtVol(v){
@@ -313,7 +313,7 @@
       r.label === "NEUTRAL"  ? "neutral" : "na");
     const parts = [];
     if(r.vix    != null) parts.push(`VIX ${r.vix}`);
-    if(r.curve  != null) parts.push(`10Y-3M ${r.curve >= 0 ? "+" : ""}${r.curve}%`);
+    if(r.curve  != null) parts.push(`10Y-3M ${r.curve > 0 ? "+" : ""}${r.curve || 0}%`);
     if(r.hy_oas != null) parts.push(`HY ${r.hy_oas}bps`);
     rSub.textContent = parts.join(" · ");
   }
@@ -441,8 +441,7 @@
         let txt = "";
         if(cell.vol_cur != null && cell.vol_90d != null){
           const pct = cell.vol_90d !== 0 ? ((cell.vol_cur - cell.vol_90d) / cell.vol_90d * 100) : 0;
-          const sign = pct >= 0 ? "+" : "";
-          txt = `${fmtVol(cell.vol_cur)}/j · 90d: ${fmtVol(cell.vol_90d)} (${sign}${pct.toFixed(0)}%)`;
+          txt = `${fmtVol(cell.vol_cur)}/j · 90d: ${fmtVol(cell.vol_90d)} (${window.SAINHE_FMT.pc(pct, 0, true)})`;
         } else if(cell.vol_cur != null){
           txt = `Vol/j: ${fmtVol(cell.vol_cur)}`;
         } else {

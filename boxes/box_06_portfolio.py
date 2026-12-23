@@ -180,7 +180,7 @@ def _build_evidence(item: dict) -> str:
     parts = []
     r3 = item.get("ret_3m")
     if r3 is not None:
-        parts.append(f"3M: {r3*100:+.1f}%")
+        parts.append("3M: 0.0%" if round(r3 * 100, 1) == 0 else f"3M: {r3*100:+.1f}%")
     if item.get("above_dma200") is not None:
         parts.append("DMA200: " + ("↑" if item["above_dma200"] else "↓"))
     obv = item.get("obv_dir")
