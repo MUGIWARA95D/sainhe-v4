@@ -10,6 +10,8 @@ const nm = map.rows.filter((r) => r.sgr_status === "n/m"), by = Object.fromEntri
 ok(nm.length > 0, `${nm.length} companies have a growth figure without meaning today`);
 ok(nm.every((r) => by[r.ticker].sg === null && (by[r.ticker].sgw || "").length > 20), "each of them says why, in the data of the cards", nm.filter((r) => !by[r.ticker].sgw).map((r) => r.ticker).join());
 ok(new Set(nm.map((r) => r.sgr_nm_reason)).size === new Set(nm.map((r) => by[r.ticker].sgw)).size, "one sentence for each reason of the valuation map, never one for all");
+const unit = map.rows.filter((r) => by[r.ticker]?.c !== r.currency || by[r.ticker]?.p !== r.price).map((r) => r.ticker);
+ok(map.rows.length > 0 && !unit.length, `each card has the price AND the currency of the valuation map (${map.rows.length} companies)`, unit.join());
 ok(map.rows.filter((r) => r.sgr_status === "ok").every((r) => by[r.ticker].sg === r.sgr && !by[r.ticker].sgw), "the other figures did not move");
 
 const Ch = await openChrome();
