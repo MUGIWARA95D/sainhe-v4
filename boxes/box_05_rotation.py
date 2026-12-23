@@ -16,6 +16,7 @@ No new fetcher required.
 
 import sqlite3
 
+from boxes._base import day_span, last_two_days
 from config import SECTOR_TICKERS
 
 
@@ -177,6 +178,7 @@ def _fetch_grid(con: sqlite3.Connection) -> dict:
 
     # Raw historical values for MFI/OBV comparison displayed in the 3×3 verso
     hist = _fetch_indicator_history(con, list(snap_by_ticker.keys()))
+    days = last_two_days(con, list(snap_by_ticker))
 
     grid = {r: {} for r in REGIONS}
     for sector in SECTORS:
@@ -248,6 +250,7 @@ def _fetch_grid(con: sqlite3.Connection) -> dict:
                 "close"  : snap.get("close"),
                 "cur"    : snap.get("devise") or "USD",     # quote currency: the page converts to the reader's
                 "chg_pct": snap.get("chg_pct"),
+                "change_days": day_span(*days.get(ticker, (None, None))),   # the two days chg_pct compares
                 "dma_50" : snap.get("dma_50"),
                 "dma_200": snap.get("dma_200"),
                 # RVOL — relative volume vs 20-day average (standard liquidity gauge)

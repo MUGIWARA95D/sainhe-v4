@@ -72,7 +72,7 @@ for k in ("sectors", "watchlist", "market"):
     check(f"{k}: yesterday's closes → not stale", stale(D[k]), False)
 check("sectors, watchlist: dated by their closes", [D[k]["as_of"] for k in ("sectors", "watchlist")], [day(1)] * 2)
 check("market: dated by its slowest fetch", D["market"]["as_of"], day(1) + "T21:04:00Z")
-check("the sector cards of the pages keep the date they show", deck["sectors_as_of"], day(0))
+check("the sector cards of the pages show the day of their closes, not of the build", deck["sectors_as_of"], day(1))
 D, F, deck = built(day(10), BUILD)
 check("market: exchange rates read today do not hide closes 10 days old", (D["market"]["as_of"], stale(D["market"])), (day(10), True))
 D, F, deck = built(day(1), day(10) + "T21:04:00Z")

@@ -144,9 +144,11 @@ def dashboard_tables(data: Path) -> tuple[str, list[Table]]:
     for s in sec.get("secteurs", []):
         w = (s.get("regions") or {}).get("MONDE") or {}
         if w:
-            rows.append([s.get("nom"), w.get("ticker"), _pct(w.get("chg_pct"), 2), _pct(w.get("ret_1m")),
+            a, z = ((sec.get(k) or {}).get(w.get("ticker")) for k in ("previous_price_dates", "price_dates"))
+            rows.append([s.get("nom"), w.get("ticker"), _pct(w.get("chg_pct"), 2), f"{a} → {z}" if a and z else z or "N/D", _pct(w.get("ret_1m")),
                          _pct(w.get("ret_3m")), _pct(w.get("ret_1y")), {1: "above", 0: "below"}.get(w.get("above_dma200"), "N/D")])
-    tables.append(Table("Sectors, world (sector ETFs)", ["Sector", "ETF", "Day", "1 month", "3 months", "1 year", "vs 200-day average"], rows,
+    tables.append(Table("Sectors, world (sector ETFs)", ["Sector", "ETF", "Day", "Closes compared", "1 month", "3 months", "1 year", "vs 200-day average"], rows,
+                        "Day = last close against the close before it; « Closes compared » gives their two dates. "
                         "Regional splits (USA, Europe, Asia) are in /data/sectors.json."))
 
     sen = (_load(data / "rotation.json") or {}).get("data", {})
