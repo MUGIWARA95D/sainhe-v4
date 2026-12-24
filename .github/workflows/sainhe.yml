@@ -92,7 +92,8 @@ jobs:
       queue: max          # waiting jobs are kept, never cancelled by a newer one (tests/test_workflow_queue.py)
     if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/preview' || github.ref == 'refs/heads/night')
     # The key that can publish sainhe.com lives in the GitHub environment « production », open to the branches dev and main only.
-    environment: ${{ github.ref == 'refs/heads/dev' && 'production' || '' }}
+    # night and preview run in an environment of their own name, which GitHub creates by itself and which holds no key.
+    environment: ${{ github.ref == 'refs/heads/dev' && 'production' || github.ref_name }}
     env:
       HAS_NIGHT_KEY: ${{ secrets.CF_API_TOKEN_NIGHT != '' }}
 
