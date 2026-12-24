@@ -16,6 +16,7 @@ function derive(r, dW){
   let g = null;
   if(dW === 0) g = isNum(r.implied_growth) ? r.implied_growth : null;
   else if(isNum(w) && isNum(R.ev) && isNum(R.fcf_adj) && R.fcf_adj > 0) g = (w * R.ev - R.fcf_adj) / (R.ev + R.fcf_adj);
+  const q = r.last_quarters || {}, gq = isNum(w) && isNum(R.ev) && isNum(q.fcf_adj) && q.fcf_adj > 0 ? (w * R.ev - q.fcf_adj) / (R.ev + q.fcf_adj) : null;   // the same on the last four quarters
   const nm = new Set(r.roic_nm_years || []), by = r.roic_by_year || {};
   const cells = Object.keys(by).sort().map(y => {
     const v = by[y];
@@ -28,7 +29,7 @@ function derive(r, dW){
   const spread = ds.length ? (ds.length % 2 ? ds[mid] : (ds[mid - 1] + ds[mid]) / 2) : null;   // median ROIC − WACC
   const sgrOk = r.sgr_status === 'ok' && isNum(r.sgr), sgrNm = r.sgr_status === 'n/m';
   const gap = isNum(g) && sgrOk ? g - r.sgr : (sgrNm ? 'n/m' : null);
-  return {w, g, cells, up, n: valid.length, share: valid.length ? up / valid.length : null, spread, sgrOk, sgrNm, gap};
+  return {w, g, gq, cells, up, n: valid.length, share: valid.length ? up / valid.length : null, spread, sgrOk, sgrNm, gap};
 }
 
 /* — section 02: reverse DCF on the user's inputs — */

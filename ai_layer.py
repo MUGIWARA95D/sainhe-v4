@@ -96,7 +96,7 @@ MACRO_LABELS = {
     "dxy": "US dollar index (DXY)", "sp500_pe": "S&P 500 trailing P/E", "cape_us": "Shiller CAPE (US)",
     "fed_balance_sheet": "Fed balance sheet", "ecb_balance_sheet": "ECB balance sheet", "reverse_repo": "Fed reverse repo",
     "treasury_general_acct": "US Treasury General Account", "us_m2_yoy": "US M2 growth y/y", "eu_m3_yoy": "Euro area M3 growth y/y",
-    "japan_m2_yoy": "Japan M2 growth y/y", "hy_oas_us": "US high-yield spread (ICE BofA OAS)",
+    "japan_m2_yoy": "Japan M2 growth y/y", "china_m2_yoy": "China M2 growth y/y", "hy_oas_us": "US high-yield spread (ICE BofA OAS)",
     "hy_oas_eu": "Euro high-yield spread (ICE BofA OAS)", "hy_oas_em": "EM high-yield spread (ICE BofA OAS)",
     "bund_10y": "German Bund 10Y (Bundesbank)", "bund_2y": "German Bund 2Y (Bundesbank)", "jgb_10y": "Japan JGB 10Y",
     "jgb_2y": "Japan JGB 2Y", "cgb_10y": "China government bond 10Y", "uk_10y": "UK Gilt 10Y",
@@ -205,7 +205,8 @@ def stock_tables(data: Path) -> tuple[str, list[Table], dict]:
         gap = (r["implied_growth"] - sg) if isinstance(r.get("implied_growth"), (int, float)) and isinstance(sg, (int, float)) \
             and r.get("sgr_status") != "n/m" else None
         rows.append([r["ticker"], names.get(r["ticker"], ""), r.get("source", "").split(" — ")[0], r.get("fiscal_year_end") or "",
-                     f"{_num(r.get('price', r.get('prix')))} {r.get('currency', '')}", _pct(r.get("implied_growth"), 1, False), sgr_txt,
+                     f"{_num(r.get('price', r.get('prix')))} {r.get('currency', '')}", _pct(r.get("implied_growth"), 1, False),
+                     _pct((r.get("last_quarters") or {}).get("implied_growth"), 1, False), sgr_txt,
                      ("N/D" if gap is None else _sign(gap * 100, 1) + f"{abs(gap) * 100:.1f} pts"), r.get("roic_years_above_wacc") or "N/D",
                      _pct(r.get("wacc"), 1, False), f"{r.get('rf_currency', '')} {_pct(r.get('rf'), 2, False)}",
                      f"{_num(r.get('epv_per_share'))} {r.get('currency', '')}" if isinstance(r.get("epv_per_share"), (int, float)) else "N/D",
@@ -214,7 +215,7 @@ def stock_tables(data: Path) -> tuple[str, list[Table], dict]:
                      ", ".join(f["id"] for f in r.get("flags", [])) or "—"])
     erp = v.get("erp") or {}
     t1 = Table("Quality × Price — every company", [
-        "Ticker", "Company", "Accounts", "Fiscal year end", "Price (accounts currency)", "Implied growth (reverse DCF)",
+        "Ticker", "Company", "Accounts", "Fiscal year end", "Price (accounts currency)", "Implied growth (reverse DCF)", "Implied growth on the last four quarters",
         "Sustainable growth (ROIC × reinvestment)", "Gap", "Years ROIC > WACC", "WACC", "Risk-free (10Y)", "EPV per share",
         "EPV vs price", "EPV vs price at the common rate", "Flags"], rows,
         f"Implied growth = perpetual free-cash-flow growth that the market price assumes, solved from EV = FCF×(1+g)/(WACC−g). "
@@ -223,7 +224,9 @@ def stock_tables(data: Path) -> tuple[str, list[Table], dict]:
         f"{_pct((v.get('common_rate') or {}).get('rf'), 2, False)} (beta, debt and tax unchanged) and is the one to rank across currencies. "
         f"EPV = earnings power value (no growth). Equity risk premium in the WACC: {_pct(erp.get('erp'), 2, False)} "
         f"(Damodaran implied ERP, {erp.get('date', '')}). n/m = not meaningful (e.g. negative net reinvestment); "
-        f"N/D = not available in the filings, never imputed.")
+        f"N/D = not available in the filings, never imputed.\n\n"
+        f"The first implied growth rests on the free cash flow of the last fiscal year, the second on that of the last four quarters: "
+        f"N/D when that cash flow is below zero or when no quarterly accounts are read.")
     oos = v.get("out_of_scope") or {}
     t2 = Table("Watchlist names outside the valuation scope", ["Ticker", "Reason"], [[k, x] for k, x in oos.items()])
     lab = _load(data / "stock" / "lab_data.json") or {}

@@ -4,7 +4,7 @@ Rf = taux souverain 10 ans de la DEVISE DES COMPTES, publié par le dashboard
 (/data/macro.json, en %) : USD us_10y, EUR bund_10y, GBP uk_10y, JPY jgb_10y, CNY cgb_10y
 (config.RF_FIELD_BY_CURRENCY). Devise sans taux publié (TWD) → US 10Y en SUBSTITUT SIGNALÉ
 (proxy=True, flag rf_currency_proxy dans le rapport), jamais en silence.
-Repli documenté : config.DEFAULT_RISK_FREE si le site est injoignable ou la valeur absente.
+Site injoignable ou taux américain absent : arrêt (RuntimeError), jamais un taux par défaut sans le dire.
 macro.json est lu une seule fois par exécution (cache en mémoire).
 """
 from __future__ import annotations
@@ -24,13 +24,15 @@ def _macro_data() -> dict | None:
         return _cache["macro"]
     data = None
     if os.environ.get("SAINHE_RF_LIVE", "1") != "0":
-        try:
-            r = requests.get(config.MACRO_JSON_URL, timeout=10)
-            r.raise_for_status()
-            data = r.json().get("data", {})
-        except Exception as e:  # réseau absent : repli documenté, jamais d'exception silencieuse
-            log.warning("macro.json indisponible (%s) → repli %.2f %%", type(e).__name__,
-                        config.DEFAULT_RISK_FREE * 100)
+        for pause in config.FRED_RETRY_PAUSES:
+            time.sleep(pause)
+            try:
+                r = requests.get(config.MACRO_JSON_URL, timeout=10)
+                r.raise_for_status()
+                data = r.json().get("data", {})
+                break
+            except Exception as e:
+                log.warning("macro.json indisponible (%s)", type(e).__name__)
     _cache["macro"] = data
     return data
 
@@ -155,8 +157,8 @@ def risk_free_info(currency: str | None = "USD") -> dict:
                                f"PROXY : aucun taux 10 ans {cur} publié → US 10Y (sainhe macro.json us_10y)")
                     if cur != "USD" else f"sainhe macro.json us_10y ({config.MACRO_JSON_URL})"}
         else:
-            info = {"rf": config.DEFAULT_RISK_FREE, "currency": cur, "field": None, "proxy": cur != "USD",
-                    "source": "config.DEFAULT_RISK_FREE (repli, macro.json indisponible)"}
+            raise RuntimeError(f"no 10-year rate for {cur}: {config.MACRO_JSON_URL} cannot be read or has no US rate. "
+                               "Nothing is computed; the figures of the day before stay.")
     _cache[key] = info
     return info
 

@@ -320,7 +320,7 @@ SENSITIVITY_G_SHARES_OF_CAP = (0.0, 0.25, 0.5, 0.75, 1.0)   # axe g de bloc_H : 
 # → WACC des sociétés en EUR / TWD gonflé (flux en EUR actualisés à un taux en USD).
 # Devise sans taux publié (TWD : aucune source gratuite de rendement de marché, l'OpenAPI TPEx
 # ne donne que les coupons d'émission) → substitut US 10Y SIGNALÉ (flag rf_currency_proxy).
-# DEFAULT_RISK_FREE = repli si le site est injoignable.
+# DEFAULT_RISK_FREE = tests sans réseau seulement ; tableau de bord illisible → arrêt (24 déc. 2026), les chiffres de la veille restent.
 MACRO_JSON_URL = "https://sainhe.pages.dev/data/macro.json"
 RF_FIELD_BY_CURRENCY = {"USD": "us_10y", "EUR": "bund_10y", "GBP": "uk_10y",
                         "JPY": "jgb_10y", "CNY": "cgb_10y"}
@@ -330,7 +330,7 @@ RF_FRED_SERIES_BY_CURRENCY = {"CHF": "IRLTLT01CHM156N", "KRW": "IRLTLT01KRM156N"
                               "NOK": "IRLTLT01NOM156N", "DKK": "IRLTLT01DKM156N", "AUD": "IRLTLT01AUM156N",
                               "CAD": "IRLTLT01CAM156N"}
 FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
-FRED_RETRY_PAUSES = (0, 10, 30, 60)    # seconds before each try: FRED refuses bursts
+FRED_RETRY_PAUSES = (0, 10, 30, 60)    # seconds before each try: FRED refuses bursts; macro.json too
 # Devises ancrées au dollar : le US 10Y est un substitut défendable (signalé comme tel)
 RF_USD_PEGS = {"SAR": "riyal pegged to the dollar at 3.75", "HKD": "Hong Kong dollar pegged to the dollar",
                "AED": "dirham pegged to the dollar"}

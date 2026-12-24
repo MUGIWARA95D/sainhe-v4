@@ -25,6 +25,7 @@ from jinja2 import Environment, FileSystemLoader
 
 import calendar_feed
 import db
+import last_quarters
 from config import (
     SITE_URL,
     OUTPUT_DIR,
@@ -301,6 +302,13 @@ def write_data_layer(boxes_by_id: dict, ts_render: str) -> list[dict]:
 STOCK_DATA_SRC = Path(__file__).parent / "data" / "stock"
 
 
+def _stock_report(ticker: str) -> dict:
+    try:
+        return json.loads((STOCK_DATA_SRC / f"{ticker}_report.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
 def load_stock_valuation_map() -> dict | None:
     """data/stock/valuation_map.json enrichi (nom, secteur, beta/rf/erp), ou None."""
     vmap_path = STOCK_DATA_SRC / "valuation_map.json"
@@ -312,6 +320,7 @@ def load_stock_valuation_map() -> dict | None:
     except Exception as e:  # JSON corrompu : on le dit, la page reste en placeholder
         log.warning("Stock: lecture valuation_map.json échouée (%s)", e)
         return None
+    last_quarters.add(vmap, _stock_report)
     try:   # largest listed rival (config.COMPETITORS), only those whose prices the Lab holds: {t, name, market, cur}
         rivals = json.loads((STOCK_DATA_SRC / "lab_data.json").read_text(encoding="utf-8")).get("competitors", {})
     except Exception as e:
@@ -392,6 +401,9 @@ def publish_stock_data(live: bool) -> int:
     for src in STOCK_DATA_SRC.glob("*.json"):
         shutil.copyfile(src, dest / src.name)
         n += 1
+    if (dest / "valuation_map.json").exists():               # the published map also says the implied growth on the last four quarters
+        vm = last_quarters.add(json.loads((dest / "valuation_map.json").read_text(encoding="utf-8")), _stock_report)
+        (dest / "valuation_map.json").write_text(json.dumps(vm, ensure_ascii=False, indent=2), encoding="utf-8")
     rivals = STOCK_DATA_SRC / "rivals" / "rivals_map.json"   # the map only: a figure held back by the engine is still inside its report
     if rivals.exists():
         (dest / "rivals").mkdir(exist_ok=True)

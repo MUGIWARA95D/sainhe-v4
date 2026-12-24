@@ -229,14 +229,16 @@ def load_weights(tickers: list[str]) -> tuple[dict, str]:
 
 
 def macro_rates() -> dict:
-    try:
-        import requests
-        d = requests.get(config.MACRO_JSON_URL, timeout=15).json().get("data", {})
-        val = lambda k: (d.get(k) or {}).get("value") if isinstance(d.get(k), dict) else d.get(k)
-        return {"USD": val("us_3m"), "EUR_proxy": val("bund_2y")}
-    except Exception as e:
-        log.warning("macro.json indisponible (%s)", e)
-        return {}
+    """Short rates, as fractions, from the Dashboard. One is missing: stop, never a default rate without a word (24 Dec 2026)."""
+    from compute import market_inputs
+    if os.environ.get("SAINHE_RF_LIVE", "1") == "0":   # tests without network
+        return {"USD": config.DEFAULT_RISK_FREE, "EUR_proxy": config.DEFAULT_RISK_FREE}
+    data = market_inputs._macro_data() or {}
+    val = lambda k: (data.get(k) or {}).get("value")      # may be zero or negative, like the Bund in 2021
+    rates = {k: val(f) / 100 if isinstance(val(f), (int, float)) else None for k, f in (("USD", "us_3m"), ("EUR_proxy", "bund_2y"))}
+    if None in rates.values():
+        raise RuntimeError(f"short rates missing in {config.MACRO_JSON_URL}: {[k for k, v in rates.items() if v is None]}")
+    return rates
 
 
 def _moex_close(t: str, sess) -> pd.Series:
@@ -449,11 +451,10 @@ def main(currencies: list[str], n_sims: int) -> dict:
             fxb = fx_cache.setdefault(("USD", ref), fx_series("USD", ref, sess))
             bench = bench_usd.mul(fxb.reindex(us_days).ffill(), axis=0) if fxb is not None else bench_usd
         bench = bench.reindex(prices.index)
-        rf_pct = rates.get("USD") if ref == "USD" else (rates.get("EUR_proxy") if ref == "EUR" else rates.get("USD"))
+        rf = rates["EUR_proxy"] if ref == "EUR" else rates["USD"]
         rf_note = {"USD": "US 3M T-bill (macro SAINHE)",
                    "EUR": "Bund 2Y comme proxy du taux court EUR (macro SAINHE)"}.get(
             ref, f"aucun taux court {ref} publié par le dashboard → US 3M (approximation signalée)")
-        rf = (rf_pct / 100) if isinstance(rf_pct, (int, float)) else config.DEFAULT_RISK_FREE
         w_ref = {t: w for t, w in weights.items() if t in prices.columns}
         # Fenêtre courante (5 ans) pour rendements / risque / HRP / Monte Carlo ;
         # historique complet (≥ 2007) seulement pour rejouer les stress tests.
