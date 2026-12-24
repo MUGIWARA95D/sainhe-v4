@@ -23,7 +23,7 @@ def last_quarters(row: dict, report: dict) -> dict:
     if _num(row.get("implied_growth")) is None and (ev is None or w is None):
         why = "same reason as for the last year"
     elif not ttm.get("available"):
-        why = next((v for k, v in WHY.items() if (ttm.get("reason") or "").startswith(k)), "no quarterly accounts read")
+        why = next((v for k, v in WHY.items() if (ttm.get("reason") or "").startswith(k)), "no quarterly accounts are read for it")
     elif f is None:
         why = "its quarterly accounts give no free cash flow"
     elif f <= 0:

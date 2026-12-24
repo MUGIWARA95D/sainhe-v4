@@ -36,6 +36,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
+import last_quarters
 from config import FX_SOURCES, PRICE_SOURCES, SITE_URL, WATCHLIST
 from glossary import GLOSSARY
 
@@ -586,7 +587,7 @@ def company_facts(reg: Registry, data: Path, vmap: dict, watch: dict) -> tuple[l
             "fraction", term="implied_growth", method="EV = FCF × (1 + g) / (WACC − g), solved for g",
             extra={"inputs": {"ev": ri.get("ev"), "fcf_adj": ri.get("fcf_adj"), "wacc": ri.get("wacc"), "fcf_basis": ri.get("fcf_basis"),
                               "fcf_years": ri.get("fcf_years"), "currency": cur}})
-        lq = row.get("last_quarters") or {}
+        lq = row.get("last_quarters") or last_quarters.last_quarters(row, rep)
         add("valuation.implied_growth_last_quarters", "Implied growth on the free cash flow of the last four quarters (valuation.implied_growth uses the last fiscal year)", lq.get("implied_growth"),
             "fraction", term="implied_growth", method="EV = FCF × (1 + g) / (WACC − g), solved for g; same EV and WACC as valuation.implied_growth", note=lq.get("why"),
             extra={"inputs": {"fcf_adj": lq.get("fcf_adj"), "period_end": lq.get("period_end"), "currency": cur}})

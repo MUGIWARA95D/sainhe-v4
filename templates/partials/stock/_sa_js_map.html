@@ -299,9 +299,9 @@ function sgrCell(r, d){ return d.sgrOk ? esc(pct(r.sgr)) : d.sgrNm ? nmHTML(NM_T
 const NM_WHY = {negative_net_reinvestment: 'the capital it uses shrank instead of growing', reinvestment_exceeds_nopat: 'it put more into the business than its operations earned after tax', invested_capital_near_zero: 'it uses almost no capital to measure it on'};
 const nmWhy = (nm, r) => nm && NM_WHY[r.sgr_nm_reason] ? ' <span class="sa-co">not meaningful: ' + NM_WHY[r.sgr_nm_reason] + '</span>' : '';
 /* the second figure of the column: the same growth on the last four quarters */
-const quarterWhy = r => (r.last_quarters || {}).why || 'no quarterly accounts read';
+const quarterWhy = r => (r.last_quarters || {}).why || 'no quarterly accounts are read for it';
 const quarterTo = r => 'On the free cash flow of its last four quarters' + ((r.last_quarters || {}).period_end ? ', to ' + r.last_quarters.period_end : '');
-const quarterHTML = (r, d) => ' <span class="sa-co sa-q" title="' + esc(quarterTo(r) + (isNum(d.gq) ? '' : ': N/D, ' + quarterWhy(r))) + '">· ' + (isNum(d.gq) ? esc(pct(d.gq)) : 'N/D') + '</span>';
+const quarterHTML = (r, d) => ' <span class="sa-co sa-q" title="' + esc(quarterTo(r) + (isNum(d.gq) ? '' : ', N/D: ' + quarterWhy(r))) + '">· ' + (isNum(d.gq) ? esc(pct(d.gq)) : 'N/D') + '</span>';
 function gapCell(r, d){
   if(isNum(d.gap)) return esc(pts(d.gap));
   return d.gap === 'n/m' ? nmHTML('n/m — sustainable growth is not meaningful for this company, so the gap is not computed.') : ndWhy(r, 'implied_minus_sustainable_pts');
@@ -791,7 +791,7 @@ function drillHTML(row, rep){
       ' − stock-based pay ' + (fv('sbc') === null ? '<span class="sa-nd">N/D</span> (not filed: nothing deducted)' : esc(big(fv('sbc')))) + inAcc(cur) + (sm.ocf ? ' · ' + tagLine(sm.ocf) : ''), dualSub(fcf, cur)) +
     kv('Discount rate (WACC)', pct(w, 2)) + '</dl>' +
     '<pre class="sa-formula">' + inAccPre(cur) + 'g = (WACC × EV − FCF) / (EV + FCF)\n  = (' + pct(w, 2) + ' × ' + big(ev) + ' − ' + big(fcf) + ') / (' + big(ev) + ' + ' + big(fcf) + ')\n  = ' + pct(g, 2) + '</pre>' +
-    '<p class="sa-note">' + esc(quarterTo(row)) + (isNum(derive(row, 0).gq) ? ' (' + esc(big(row.last_quarters.fcf_adj, cur)) + '), the same price implies <strong>' + esc(pct(derive(row, 0).gq, 2)) + '</strong>.' : ': N/D, ' + esc(quarterWhy(row)) + '.') + '</p>' +
+    '<p class="sa-note">' + esc(quarterTo(row)) + (isNum(derive(row, 0).gq) ? ' (' + esc(big(row.last_quarters.fcf_adj, cur)) + '), the same price implies <strong>' + esc(pct(derive(row, 0).gq, 2)) + '</strong>.' : ', N/D: ' + esc(quarterWhy(row)) + '.') + '</p>' +
     bandHTML([[-0.01, gw(-0.01)], [0, gw(0)], [0.01, gw(0.01)]]) +
     (st.dW ? '<p class="sa-note">The map is shifted by ' + esc(signed(st.dW, 2, ' pt')) + ': implied growth there is ' + esc(pct(gw(st.dW))) + '.</p>' : '') +
     '<p class="sa-note">Above the ' + esc(wd.rf_currency || cur) + ' risk-free rate (' + esc(pct(wd.rf)) + ', the proxy for long-run nominal growth), a perpetual rate is not literally possible — read it as relative intensity, not a forecast.</p></div>';

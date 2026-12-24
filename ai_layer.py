@@ -218,13 +218,15 @@ def stock_tables(data: Path) -> tuple[str, list[Table], dict]:
         "Ticker", "Company", "Accounts", "Fiscal year end", "Price (accounts currency)", "Implied growth (reverse DCF)", "Implied growth on the last four quarters",
         "Sustainable growth (ROIC × reinvestment)", "Gap", "Years ROIC > WACC", "WACC", "Risk-free (10Y)", "EPV per share",
         "EPV vs price", "EPV vs price at the common rate", "Flags"], rows,
-        f"Implied growth = perpetual free-cash-flow growth that the market price assumes, solved from EV = FCF×(1+g)/(WACC−g), on the last fiscal year, then on the last four quarters (N/D when that cash flow is below zero or not published by quarter). "
+        f"Implied growth = perpetual free-cash-flow growth that the market price assumes, solved from EV = FCF×(1+g)/(WACC−g). "
         f"Each WACC uses the risk-free rate of the currency of the accounts, so a low-rate currency (CHF) mechanically raises the "
         f"no-growth value. The common-rate column swaps that rate for the {(v.get('common_rate') or {}).get('currency', 'USD')} "
         f"{_pct((v.get('common_rate') or {}).get('rf'), 2, False)} (beta, debt and tax unchanged) and is the one to rank across currencies. "
         f"EPV = earnings power value (no growth). Equity risk premium in the WACC: {_pct(erp.get('erp'), 2, False)} "
         f"(Damodaran implied ERP, {erp.get('date', '')}). n/m = not meaningful (e.g. negative net reinvestment); "
-        f"N/D = not available in the filings, never imputed.")
+        f"N/D = not available in the filings, never imputed.\n\n"
+        f"The first implied growth rests on the free cash flow of the last fiscal year, the second on that of the last four quarters: "
+        f"N/D when that cash flow is below zero or when no quarterly accounts are read.")
     oos = v.get("out_of_scope") or {}
     t2 = Table("Watchlist names outside the valuation scope", ["Ticker", "Reason"], [[k, x] for k, x in oos.items()])
     lab = _load(data / "stock" / "lab_data.json") or {}

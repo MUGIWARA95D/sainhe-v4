@@ -342,7 +342,7 @@ function renderHead(row, rep){
   let lede;
   if(isNum(ig)) lede = 'At <strong>' + esc(money(meta.price_in_reporting_currency, cur)) + '</strong>, the price implies free cash flow growing <strong>' +
       esc(pct(ig)) + '</strong> a year, forever, discounted at a <strong>' + esc(pct(wd.wacc)) + '</strong> cost of capital. ' +
-      (isNum(d0.gq) ? esc(quarterTo(row)) + ', it implies <strong>' + esc(pct(d0.gq)) + '</strong>. ' : esc(quarterTo(row)) + ': N/D, ' + esc(quarterWhy(row)) + '. ') +
+      (isNum(d0.gq) ? esc(quarterTo(row)) + ', it implies <strong>' + esc(pct(d0.gq)) + '</strong>. ' : esc(quarterTo(row)) + ', N/D: ' + esc(quarterWhy(row)) + '. ') +
       (isNum(rev5) ? 'Revenue grew ' + esc(pct(rev5)) + ' a year over the last five years' : 'Five-year revenue growth is N/D: ' + (years < 6 ? 'the accounts read give ' + years + ' year' + (years === 1 ? '' : 's') + ' of revenue, six are needed' : 'one of the two years compared gives no usable figure')) +
       ((A.SGR || {}).status === 'n/m' ? '; its sustainable growth rate is not meaningful this year (see flags).'
         : isNum((A.SGR || {}).sgr) ? '; its sustainable growth rate (ROIC × reinvestment, last year) is ' + esc(pct(A.SGR.sgr)) + '.' : '.');
