@@ -125,7 +125,8 @@ def _closes(a, z) -> str:
     return f"{a} → {z}" if a and z else z or "N/D"
 
 
-COMPARED = "Day = last close against the close before it; « Closes compared » gives their two dates. "
+COMPARED = ("Day = last close against the close before it, in the line's own currency; « Closes compared » gives their two dates. "
+            "Returns over a month or more are in US dollars (calc.py converts them at the reference rate of each day). ")
 
 
 def dashboard_tables(data: Path) -> tuple[str, list[Table]]:
@@ -152,7 +153,7 @@ def dashboard_tables(data: Path) -> tuple[str, list[Table]]:
              {1: "above", 0: "below"}.get(x.get("above_dma200"), "N/D")]
             for reg in ind.values() for x in reg]
     tables.append(Table("Global indices", ["Index", "Ticker", "Level / close", "Quote currency", "Day", "Closes compared", "1 month", "1 year", "vs 200-day average"], rows,
-                        COMPARED + "Index levels are in points (native); returns in local terms. Source: Yahoo Finance."))
+                        COMPARED + "Index levels are in points, never converted. Source: Yahoo Finance."))
 
     sec = (_load(data / "sectors.json") or {}).get("data", {})
     rows = []

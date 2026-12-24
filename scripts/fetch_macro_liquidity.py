@@ -6,7 +6,7 @@ Sources (zero paid APIs):
   PBoC (no key)         : China M2, yearly change as written in the monthly Financial Statistics Report
   Vanguard (no key)     : emerging markets P/E, the fund manager's own month-end ratio (VWO)
   ECB SDW (no key)      : ECB balance sheet, EU M3, Bund 10Y/2Y
-  yfinance              : P/E proxies (VGK/EWJ/MCHI), GLD/^GSPC ratio, CNH/USD
+  yfinance              : P/E proxies (VGK/EWJ/MCHI), GC=F/^GSPC ratio, USD/CNH
   shillerdata.com (author's workbook) : Shiller CAPE US
 
 Run: python scripts/fetch_macro_liquidity.py
@@ -472,6 +472,18 @@ def _fast_price(ticker: str) -> float | None:
     return None
 
 
+def _daily_closes(ticker: str) -> dict[str, float]:
+    """{day: close} of the last sessions; empty when Yahoo does not answer."""
+    for attempt in range(3):
+        try:
+            time.sleep(2 + attempt * 3)
+            closes = yf.Ticker(ticker).history(period="5d")["Close"].dropna()
+            return {d.strftime("%Y-%m-%d"): float(c) for d, c in closes.items() if c > 0}
+        except Exception as e:
+            print(f"[yf] {ticker} history error ({attempt + 1}/3): {e}")
+    return {}
+
+
 def _copper_gold() -> tuple:
     """
     Returns (copper_price_lbr, gold_oz, copper_gold_ratio).
@@ -488,12 +500,11 @@ def _copper_gold() -> tuple:
 
 
 def _gold_stocks_ratio() -> float | None:
-    """Gold-to-Stocks ratio: (GLD × 10) / S&P500."""
-    gld = _fast_price("GLD")
-    sp  = _fast_price("^GSPC")
-    if gld and sp and sp > 0:
-        return round(gld * 10 / sp, 4)
-    return None
+    """Price of an ounce of gold (GC=F, front-month future) / S&P 500, on the last day both have: gold trades at night, the index
+    does not. Until 24 Dec 2026 ten GLD shares stood for an ounce; the fund's fees have eaten 8 % of it since 2004."""
+    gold, sp = _daily_closes("GC=F"), _daily_closes("^GSPC")
+    day = max(gold.keys() & sp.keys(), default=None)
+    return round(gold[day] / sp[day], 4) if day else None
 
 
 def _cnh_usd() -> float | None:
@@ -920,11 +931,11 @@ def run():
         row["copper_gold_ratio"] = cu_au_ratio
         print(f"[yf] Copper = ${copper_price:.4f}/lb  Cu/Au = {cu_au_ratio}")
 
-    # JPY/USD — yen carry trade risk indicator
+    # USD/JPY — yen carry trade risk indicator
     jpy = _fast_price("JPY=X")
     if jpy:
         row["jpy_usd"] = round(jpy, 2)
-        print(f"[yf] JPY/USD = {row['jpy_usd']}")
+        print(f"[yf] USD/JPY = {row['jpy_usd']}")
 
     # ── 6. CAPE ───────────────────────────────────────────────────────────────
     print("[macro_liq] Fetching CAPE (shillerdata.com)...")
@@ -984,7 +995,7 @@ def _print_summary(row: dict):
     print(f"  UK 10Y: {row.get('uk_10y','N/A')}%  (as of {row.get('uk_10y_date','?')})")
     print("\n--- Real Economy ---")
     print(f"  Copper: ${row.get('copper_price','N/A')}/lb  Cu/Au ratio: {row.get('copper_gold_ratio','N/A')}")
-    print(f"  JPY/USD: {row.get('jpy_usd','N/A')}")
+    print(f"  USD/JPY: {row.get('jpy_usd','N/A')}")
     print("\n--- Valuation & Credit ---")
     print(f"  CAPE US: {row.get('cape_us','N/A')}  P/E EU: {row.get('pe_eu','N/A')}  P/E JP: {row.get('pe_jp','N/A')}  P/E EM: {row.get('pe_em','N/A')}")
     print(f"  HY OAS US: {row.get('hy_oas_us','N/A')}bp  HY OAS EU: {row.get('hy_oas_eu','N/A')}bp  HY OAS EM: {row.get('hy_oas_em','N/A')}bp")

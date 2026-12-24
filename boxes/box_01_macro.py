@@ -286,15 +286,15 @@ def _cnh_text(rate):
     if rate is None:
         return ""
     if rate < 6.5:
-        return (f"{rate:.4f} CNH/USD — strong yuan. "
+        return (f"{rate:.4f} USD/CNH — strong yuan. "
                 f"Consistent with PBOC appreciation bias or capital inflows.")
     if rate < 7.0:
-        return (f"{rate:.4f} CNH/USD — within PBOC managed band (6.1–7.35). "
+        return (f"{rate:.4f} USD/CNH — within PBOC managed band (6.1–7.35). "
                 f"No currency stress signal. FX reserve drawdown pressure absent.")
     if rate < 7.3:
-        return (f"{rate:.4f} CNH/USD — approaching '7.3' psychological threshold. "
+        return (f"{rate:.4f} USD/CNH — approaching '7.3' psychological threshold. "
                 f"PBOC historically intervenes near this level (2019: 7.19, 2022: 7.35). Watch FX reserves.")
-    return (f"{rate:.4f} CNH/USD — above 7.3 threshold. "
+    return (f"{rate:.4f} USD/CNH — above 7.3 threshold. "
             f"Consistent with yuan depreciation episodes (trade war 2019, 2022 selloff). "
             f"PBOC intervention risk elevated.")
 
@@ -319,15 +319,15 @@ def _gold_ratio_text(ratio):
     if ratio is None:
         return ""
     if ratio > 1.0:
-        return (f"{ratio:.3f} oz/pt — elevated vs recent range (2019–2023 avg: ~0.42–0.55). "
+        return (f"{ratio:.3f} — elevated vs recent range (2019–2023 avg: ~0.42–0.55). "
                 f"Gold meaningfully outperforming equities. Consistent with macro uncertainty peaks (2011: 1.73).")
     if ratio > 0.6:
-        return (f"{ratio:.3f} oz/pt — above recent norm (2019–2022 avg: ~0.42–0.55). "
+        return (f"{ratio:.3f} — above recent norm (2019–2022 avg: ~0.42–0.55). "
                 f"Gold outperforming equities; mild defensive rotation underway.")
     if ratio > 0.42:
-        return (f"{ratio:.3f} oz/pt — within recent historical range (2019–2023: 0.42–0.55). "
+        return (f"{ratio:.3f} — within recent historical range (2019–2023: 0.42–0.55). "
                 f"Balanced allocation between risk assets and gold; no strong directional signal.")
-    return (f"{ratio:.3f} oz/pt — below recent historical range. "
+    return (f"{ratio:.3f} — below recent historical range. "
             f"Equities strongly outperforming gold; risk-on dominant regime.")
 
 

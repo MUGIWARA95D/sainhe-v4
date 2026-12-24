@@ -221,7 +221,7 @@ def check(x):
     if i == "macro.erp":
         c = 1 / MF["macro.sp500_pe"]["value"] - MF["macro.us_10y"]["value"] / 100; return ("OK" if near(v, c, 0.0002) else "DIFF"), f"1/{MF['macro.sp500_pe']['value']} - {MF['macro.us_10y']['value']}% = {c:.5f}"
     if i == "macro.copper_gold_ratio": return live(v, 0.003, lambda hg, gc: hg * 100 / gc, "HG=F", "GC=F")
-    if i == "macro.gold_stocks": return live(v, 0.002, lambda g, s: g * 10 / s, "GLD", "^GSPC")
+    if i == "macro.gold_stocks": return live(v, 0.002, lambda g, s: g / s, "GC=F", "^GSPC")
     if i == "macro.jpy_usd": return live(v, 0.0006, lambda x: x, "JPY=X")
     if i in ("macro.pe_em", "macro.china_m2_yoy"):             # read again where the publisher writes it, with its date
         from fetch_macro_liquidity import _china_m2, _em_pe
