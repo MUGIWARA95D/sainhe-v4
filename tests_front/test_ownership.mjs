@@ -42,6 +42,30 @@ async function look(name, w, h, theme) {
   for (const c of M.companies) { await pick(c.name); await sleep(60); const r = await see(); if (r.out.length) wrong.push([c.name, ...r.out.slice(0, 2)]);
     for (const [x, weight, stake] of want[c.name]) if (!r.names.some((n) => n.replace(/[\s-]/g, "").startsWith(x.replace(/[\s-]/g, "")) && n.replace(/\s/g, "").includes(`Weight${weight}Stake${stake}`.replace(/\s/g, "")))) wrong.push([c.name, x, weight, stake]); }
   ok(`${name}: each company opened: its investments with their weight and their stake, as worked out here`, !wrong.length, wrong);
+  // further, and moved: the map is not fixed (asked on 24 Dec 2026)
+  await pick(""); await js(`q("#ow-wrap").scrollIntoView({block:"start",behavior:"instant"})`); await sleep(150);
+  const map = () => js(`const m=(q("#ow-svg g").getAttribute("transform")||"").match(/-?[\\d.]+(?:e-?\\d+)?/g)||[0,0,1];return m.map(Number)`), press = async (k) => { await js(`q('[data-ow="${k}"]').click()`); await sleep(120); };
+  const far = []; for (let i = 0; i < 3; i++) { await press("0.7"); const r = await see(), [, , k] = await map(), low = await js(`return Math.min(...a("#ow-svg text").filter(t=>t.checkVisibility({visibilityProperty:true})).map(t=>parseFloat(getComputedStyle(t.querySelector("tspan")).fontSize)*(+(/scale\\(([\\d.]+)/.exec(t.getAttribute("transform"))||[0,1])[1])))`);
+    const out = r.out.filter((x) => !x.startsWith("cut ")); if (out.length || low < 8 || !M.companies.every((c) => r.names.includes(c.name))) far.push([k, low, ...out.slice(0, 6)]); }
+  const [, , least] = await map(); ok(`${name}: zoomed out down to ${least.toFixed(2)}: every company is still named, nothing overlaps`, least < 0.6 && !far.length, far);
+  await press("fit"); const rest = await map(); ok(`${name}: the third button brings the map back`, rest[2] === 1 && !rest[0] && !rest[1], rest);
+  await press("fit"); const whole = await js(`const h=innerHeight,b=a("#ow-svg circle").filter(c=>c.checkVisibility()).map(c=>c.getBoundingClientRect());return [Math.min(...b.map(x=>x.top)),Math.max(...b.map(x=>x.bottom)),h]`); ok(`${name}: the third button again: the whole map in one screen`, whole[0] > 0 && whole[1] <= whole[2], whole);
+  await press("fit"); await js(`q("#ow-wrap").scrollIntoView({block:"start",behavior:"instant"})`); await sleep(100);
+  const empty = await js(`const S=q("#ow-svg").getBoundingClientRect();for(let y=Math.max(S.top,90)+30;y<Math.min(S.bottom,innerHeight)-60;y+=14)for(let x=S.left+30;x<S.right-120;x+=14){if([[0,0],[-24,0],[24,0],[0,-24],[0,24]].every(([i,j])=>document.elementFromPoint(x+i,y+j)?.id==="ow-svg"))return [x,y]}return null`), [ex, ey] = empty;
+  const wheel = async () => { await s("Input.dispatchMouseEvent", { type: "mouseWheel", x: ex, y: ey, deltaX: 0, deltaY: 120 }); await sleep(250); };
+  if (touch) {
+    const fingers = async (...steps) => { for (const [i, pts] of steps.entries()) await s("Input.dispatchTouchEvent", { type: i ? "touchMove" : "touchStart", touchPoints: pts.map(([x, y], id) => ({ x, y, id })) }); await s("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(200); };
+    await fingers([[ex, ey]], [[ex, ey - 20]], [[ex, ey - 60]]); ok(`${name}: one finger scrolls the page, the map does not move`, (await map()).join() === "0,0,1", await map());
+    await js(`q("#ow-wrap").scrollIntoView({block:"start",behavior:"instant"})`); await sleep(150);
+    await fingers([[80, 300], [300, 500]], [[110, 330], [270, 470]], [[150, 370], [230, 430]]); const [, , k] = await map(); ok(`${name}: two fingers zoom out`, k < 0.7, k);
+  } else {
+    const y0 = await js(`return scrollY`); await wheel(); ok(`${name}: the wheel over the map scrolls the page`, (await map())[2] === 1 && (await js(`return scrollY`)) > y0, await map());
+    await js(`scrollTo({top:${y0},behavior:"instant"})`); await sleep(100);
+    for (const [type, x, y] of [["mouseMoved", ex, ey], ["mousePressed", ex, ey], ["mouseMoved", ex + 40, ey + 30], ["mouseMoved", ex + 90, ey + 60], ["mouseReleased", ex + 90, ey + 60]]) await s("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
+    await sleep(150); const [x, y, k] = await map(); ok(`${name}: the mouse drags the map without a zoom`, Math.abs(x - 90) < 3 && Math.abs(y - 60) < 3 && k === 1, [x, y, k]);
+    await wheel(); ok(`${name}: once touched, the wheel zooms out`, (await map())[2] < 1 && (await js(`return scrollY`)) === y0, await map());
+  }
+  await press("fit"); if ((await map())[2] !== 1) await press("fit");
   // the finger, or the mouse
   await pick(""); await sleep(100); await tap(await middle("Rheinmetall")); ok(`${name}: a tap on a company opens it`, (await js(`return q("#ow-pick").value`)) === "Rheinmetall");
   await tap(await middle("4iG")); const card = await js(`const t=q("#ow-tip"),b=t.getBoundingClientRect();return[t.checkVisibility()&&b.left>=-1&&b.right<=innerWidth+1,t.innerText,a("#ow-tip a").every(x=>x.href.startsWith("https://")),a("#ow-tip a").length]`);

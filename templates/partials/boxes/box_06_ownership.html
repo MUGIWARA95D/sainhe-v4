@@ -14,6 +14,7 @@
 #ow-bar button:hover{background:var(--hover)}
 #ow-sectors button[aria-pressed="true"]{background:var(--ow-own);border-color:var(--ow-own);color:#FBF3E2}
 [data-theme="dark"] #ow-sectors button[aria-pressed="true"]{color:#2E1608}
+#ow-lead .ow-touch{display:none}@media(pointer:coarse){ #ow-lead .ow-mouse{display:none} #ow-lead .ow-touch{display:inline} }
 #ow-zoom{display:flex;gap:4px;margin-left:auto}
 #ow-zoom button{width:44px;padding:0;border-radius:50%;font:17px sans-serif}
 #ow-wrap{scroll-margin-top:70px}
@@ -48,7 +49,7 @@
 </style>
 <div class="card" id="ow-card" role="group" aria-label="What these companies own">
   <div class="card-h"><span class="card-t">What these companies own</span><span class="badge badge-gold">as published</span></div>
-  <p id="ow-lead">Each company is linked to its five largest published investments, plus any it shares with another company of the map, and to one dot for the others. <b>Weight</b> is what the investment represents in the company's total stakes. <b>Stake</b> is the share of the other company it owns. Choose a company to read every figure.</p>
+  <p id="ow-lead">Each company is linked to its five largest published investments, plus any it shares with another company of the map, and to one dot for the others. <b>Weight</b> is what the investment represents in the company's total stakes. <b>Stake</b> is the share of the other company it owns. Choose a company to read every figure. <span class="ow-mouse">Drag the map to move it; to zoom, use + and −, or click the map and turn the wheel.</span><span class="ow-touch">Two fingers move and zoom the map.</span></p>
   <div id="ow-wrap" data-no-swipe>
     <div id="ow-bar">
       <div id="ow-sectors" role="group" aria-label="Sector of the map"></div>
@@ -131,10 +132,21 @@ let grow = 1; const R = n => n.type === 'own' ? 13*Math.max(grow, .8) : size(wei
 // ── Drawing ──
 const svg = d3.select(svgEl), g = svg.append('g'), names = svg.append('g');
 let T = d3.zoomIdentity, focus = null, sect = null, lit = new Set(), written = [];
-/* At rest everything fits and nothing overlaps: one can only come closer. Until then a finger or the wheel scrolls the page over the map; two fingers, or Ctrl, zoom */
-const closer = () => T.k > 1.03;
-const zoom = d3.zoom().scaleExtent([1, 8]).filter(e => !e.button && (e.type !== 'wheel' || e.ctrlKey || closer()) && (!e.touches || e.touches.length > 1 || closer()))
+/* The mouse moves the map at any size. The wheel scrolls the page over it, until one clicks or drags the map: then it zooms, until the pointer leaves.
+   On a phone one finger scrolls the page and two move or zoom; once closer, one finger moves the map */
+let awake = false; const closer = () => T.k > 1.01, least = () => W < 820 ? .56 : .45;   /* smaller, two names would touch */
+const hold = (at, size, k) => { const m = Math.min(size*k/2, size*.35); return Math.max(m - size*k, Math.min(size - m, at)); };   /* a good part of the map stays in its window */
+const zoom = d3.zoom().scaleExtent([least(), 8]).constrain(t => d3.zoomIdentity.translate(hold(t.x, W, t.k), hold(t.y, H, t.k)).scale(t.k))
+  .filter(e => !e.button && (e.type !== 'wheel' || e.ctrlKey || awake || closer()) && (!e.touches || e.touches.length > 1 || closer()))
   .on('zoom', e => { T = e.transform; g.attr('transform', T); svgEl.style.touchAction = closer() ? 'none' : 'pan-y'; follow(); });
+svgEl.addEventListener('pointerdown', e => { awake = e.pointerType === 'mouse'; }); wrap.addEventListener('pointerleave', () => { awake = false; });
+/* the part of the map that is on the screen: its middle and its height */
+const seenPart = () => { const b = svgEl.getBoundingClientRect(), a = Math.max(0, 76-b.top), z = Math.min(b.height, innerHeight-b.top); return z-a > 120 ? [(a+z)/2, z-a] : [H/2, H]; };
+function whole(){   /* the whole map in one screen; again: the size at which everything is read */
+  const [mid, high] = seenPart(), k = Math.max(least(), (high-16)/H);
+  if(focus || sect || T.k !== 1 || T.x || T.y || k >= 1) show(null, null);
+  else svg.transition().duration(still() ? 0 : 350).call(zoom.transform, d3.zoomIdentity.translate(W/2*(1-k), mid - H/2*k).scale(k));
+}
 svg.call(zoom).on('dblclick.zoom', null);
 const curve = l => {
   const a = l.source, b = l.target, narrow = focus && W < 820, dx = b.x-a.x, dy = b.y-a.y;
@@ -154,7 +166,12 @@ const nodeSel = g.append('g').selectAll('circle').data(nodes).join('circle').att
   .call(d3.drag().filter(e => !phone && !e.button).clickDistance(12).on('drag', (e, d) => { d.x = e.x; d.y = e.y; paint(); }));
 const VAR = {own: 'var(--ow-own)', inv: 'var(--ow-inv)', oth: 'var(--ow-oth)'}, hollow = d => d.type !== 'own' && weightOf(d) == null;
 const paint = () => { linkSel.attr('d', curve); nodeSel.attr('cx', d => d.x).attr('cy', d => d.y); follow(); };
-function follow(){ written.forEach(f => { const r = f.d ? R(f.d)*T.k : 0; f.el.setAttribute('transform', `translate(${T.applyX(f.d ? f.d.x : f.x) + f.dx(r)},${T.applyY(f.d ? f.d.y : f.y) + f.dy(r)})`); }); }
+/* Closer, the words keep their size. Further, they shrink with the map, so that nothing overlaps; under two thirds only the names of the companies stay, still readable */
+function follow(){
+  const k = T.k, far = k < .68;
+  written.forEach(f => { const own = f.d && f.d.type === 'own', s = Math.min(1, own ? Math.max(k, .66) : k), r = f.d ? R(f.d)*k/s : 0; f.el.style.display = far && !own ? 'none' : '';
+    f.el.setAttribute('transform', `translate(${T.applyX(f.d ? f.d.x : f.x) + f.dx(r)*s},${T.applyY(f.d ? f.d.y : f.y) + f.dy(r)*s})` + (s < 1 ? ` scale(${s})` : '')); });
+}
 function hit(d){ if(d.type === 'own' && focus !== d.id) show(d.id, null); else card(d, true); }
 /* a finger is wider than a dot: the nearest one answers; on the whole map, the nearest company opens */
 svg.on('click', e => {
@@ -311,7 +328,7 @@ function show(company, sector, now){
   nodeSel.style('display', d => lit.has(d) ? '' : 'none').attr('tabindex', d => lit.has(d) && (d.type === 'own' || company) ? 0 : -1).style('fill', d => hollow(d) ? 'var(--card)' : VAR[d.type]).style('stroke', d => hollow(d) ? VAR[d.type] : 'var(--card)');
   const quick = now || still(), from = new Map([...view.to].map(([d, p]) => [d, quick || d.x == null ? p : [d.x, d.y]]));
   const at = k => { view.to.forEach((p, d) => { const q = from.get(d); d.x = q[0] + (p[0]-q[0])*k; d.y = q[1] + (p[1]-q[1])*k; }); paint(); };
-  zoom.translateExtent([[-30, -30], [W+30, H+30]]); svg.interrupt('move'); svg.interrupt(); nodeSel.attr('r', R); at(quick ? 1 : 0); svg.call(zoom.transform, d3.zoomIdentity);
+  zoom.scaleExtent([least(), 8]); svg.interrupt('move'); svg.interrupt(); nodeSel.attr('r', R); at(quick ? 1 : 0); svg.call(zoom.transform, d3.zoomIdentity);
   if(!quick) svg.transition('move').duration(600).tween('move', () => at);
   document.querySelectorAll('#ow-sectors button').forEach(b => b.setAttribute('aria-pressed', b.textContent === sect)); $('#ow-pick').value = focus || '';
 }
@@ -320,7 +337,7 @@ function show(company, sector, now){
 SECTORS.forEach(name => { const b = mk('button', name); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => show(null, sect === name ? null : name)); $('#ow-sectors').append(b); });
 DATA.companies.map(c => c.name).sort((a, b) => a.localeCompare(b)).forEach(n => { const o = mk('option', n); o.value = n; $('#ow-pick').append(o); });
 $('#ow-pick').addEventListener('change', e => show(e.target.value || null, null));
-document.querySelectorAll('[data-ow]').forEach(b => b.addEventListener('click', () => b.dataset.ow === 'fit' ? show(null, null) : svg.transition().duration(still() ? 0 : 250).call(zoom.scaleBy, +b.dataset.ow)));
+document.querySelectorAll('[data-ow]').forEach(b => b.addEventListener('click', () => b.dataset.ow === 'fit' ? whole() : svg.transition().duration(still() ? 0 : 250).call(zoom.scaleBy, +b.dataset.ow, [W/2, seenPart()[0]])));
 wrap.addEventListener('keydown', e => { if(e.key !== 'Escape') return; if(tip.classList.contains('ow-pin')) shut(); else if(focus || sect) show(null, null); });
 
 // ── Card of a dot ──
