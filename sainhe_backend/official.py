@@ -1,11 +1,13 @@
-"""Three files of official facts for the site, each with its date and its link. Nothing is computed, estimated or deduced here.
+"""Four files of official facts for the site, each with its date and its link. Nothing is computed, estimated or deduced here.
 
-    python official.py            writes data/stock/filings.json, data/stock/stakes.json and data/calendar.json
+    python official.py            writes data/stock/filings.json, data/stock/stakes.json, data/stock/results.json and data/calendar.json
 
 filings.json   what the companies of SAINHE filed at the SEC in the last 90 days, the day it lands
 stakes.json    what they hold in other companies: amounts of their own accounts, and named stakes read in a filing (config.NAMED_STAKES)
-calendar.json  the next official dates: rate decisions (Federal Reserve), GDP and consumer spending (BEA), prices and jobs (FRED's
-               calendar of the releases of the Bureau of Labor Statistics). A date not announced yet is left out.
+results.json   the next results of the companies: read on their own calendar where it can be, else written by hand from their page or a
+               filing (config.RESULTS_DATES). A company that published no date is listed with the reason, never with a guess.
+calendar.json  the next official dates: rate decisions (Federal Reserve), GDP and consumer spending (BEA), prices and jobs (Bureau of
+               Labor Statistics). A date not announced yet is left out.
 A source that does not answer keeps the last list, with the day it was read.
 """
 from __future__ import annotations
@@ -96,26 +98,60 @@ def fed_dates(page: str) -> list[str]:
     return sorted(set(out))
 
 
-def calendar(get, fred_key: str, today: dt.date) -> tuple[list[dict], list[str]]:
+def bls_dates(page: str) -> list[str]:
+    """The release dates of the table: « Jan. 13, 2027 » followed by its hour. The month a figure is about has no day."""
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
+    return [f"{y}-{next(i for n, i in MONTHS.items() if n.startswith(m)):02d}-{int(d):02d}" for m, d, y in re.findall(r"\b([A-Z][a-z]{2})[a-z]*\.? (\d{1,2}), (\d{4}) \d{1,2}:\d\d [AP]M", text)]
+
+
+def calendar(get, today: dt.date) -> tuple[list[dict], list[str]]:
     """(events to come, sources that gave nothing). get(url, params) → text."""
     ev, silent = [], []
     def add(name, by, url, read):
         try: days = [d for d in read() if d >= today.isoformat()]
-        except Exception as e: log.warning("%s: %s", by, type(e).__name__); days = None
-        if days is None: silent.append(name)
-        for d in days or []: ev.append({"date": d, "what": name, "by": by, "url": url})
+        except Exception as e: log.warning("%s: %s", by, type(e).__name__); days = []
+        if not days: silent.append(name)      # an empty list is a source that gave nothing, not a year without news
+        for d in days: ev.append({"date": d, "what": name, "by": by, "url": url})
     add("Interest rate decision", "Federal Reserve", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", lambda: fed_dates(get("https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", None)))
     try: bea = json.loads(get("https://apps.bea.gov/API/signup/release_dates.json", None))
     except Exception as e: log.warning("BEA: %s", type(e).__name__); bea = None
     for key, name in (("Gross Domestic Product", "US gross domestic product"), ("Personal Income and Outlays", "US consumer spending and PCE prices")):
         add(name, "Bureau of Economic Analysis", "https://www.bea.gov/news/schedule", lambda k=key: [d[:10] for d in bea[k]["release_dates"]])
-    for rid, name in ((10, "US consumer prices (CPI)"), (50, "US jobs report")):
-        def read(rid=rid):
-            if not fred_key: raise RuntimeError("no key")
-            d = json.loads(get("https://api.stlouisfed.org/fred/release/dates", {"release_id": rid, "api_key": fred_key, "file_type": "json", "sort_order": "desc", "limit": 40, "include_release_dates_with_no_data": "true"}))
-            return [x["date"] for x in d["release_dates"]]
-        add(name, "Bureau of Labor Statistics, dates given by FRED", f"https://fred.stlouisfed.org/releases/calendar?rid={rid}", read)
+    for page, name in (("cpi", "US consumer prices (CPI)"), ("empsit", "US jobs report")):
+        url = f"https://www.bls.gov/schedule/news_release/{page}.htm"
+        add(name, "Bureau of Labor Statistics", url, lambda u=url: bls_dates(get(u, None)))
     return sorted(ev, key=lambda e: (e["date"], e["what"])), silent
+
+
+NO_DATE = "no date on its calendar yet"
+
+
+def IS_RESULT(title: str) -> bool:
+    return bool(re.search(r"\b(quarter(ly)?|q[1-4]|[1-4]q|full[- ]year|annual)\b", title, re.I) and re.search(r"\b(results?|earnings|performance)\b", title, re.I))
+
+
+def feed_results(text: str, host: str, today: dt.date) -> list[dict]:
+    """The results to come on the events list of a company's own site (the same list its page shows)."""
+    out = []
+    for e in json.loads(text)["GetEventListResult"]:
+        day = dt.datetime.strptime(e["StartDate"][:10], "%m/%d/%Y").date()
+        if day >= today and IS_RESULT(e["Title"]):
+            out.append({"date": day.isoformat(), "what": re.sub(r"\s+", " ", e["Title"]).strip(), "url": f"https://{host}{e['LinkToDetailPage']}"})
+    return out
+
+
+def results(get, hosts: dict, by_hand: list[dict], not_yet: dict, tickers: list[str], old: dict, today: dt.date) -> dict:
+    day, found, silent = today.isoformat(), [], []
+    for t, host in hosts.items():
+        try: found += [{"ticker": t, **e, "by": host, "read_on": day, "auto": True} for e in feed_results(get(f"https://{host}/feed/Event.svc/GetEventList", {"LanguageId": 1, "eventSelection": 1, "eventDateFilter": 3, "pageSize": -1, "pageNumber": 0, "year": -1, "excludeSelection": 1}), host, today)]
+        except Exception as e:
+            log.warning("%s: calendar not read: %s", t, type(e).__name__); silent.append(t)
+            found += [x for x in old.get("results", []) if x["ticker"] == t and x.get("auto") and x["date"] >= day]
+    read = {e["ticker"] for e in found}
+    found += [e for e in by_hand if e["ticker"] not in read and e["date"] >= day]
+    have = {e["ticker"] for e in found}
+    none = [{"ticker": t, "why": w, "url": u} for t in tickers if t not in have for w, u in [not_yet.get(t) or (NO_DATE, f"https://{hosts[t]}" if t in hosts else "")]]
+    return {"read_on": day, "not_read_today": silent, "results": sorted(found, key=lambda e: (e["date"], e["ticker"])), "none": none}
 
 
 def main() -> int:
@@ -145,10 +181,12 @@ def main() -> int:
     s = requests.Session(); s.headers["User-Agent"] = "Mozilla/5.0 (compatible; SAINHE; +https://sainhe.com)"
     def get(url, params):
         r = s.get(url, params=params, timeout=30); r.raise_for_status(); return r.text
-    ev, silent = calendar(get, os.environ.get("FRED_API_KEY", ""), today)
+    ev, silent = calendar(get, today)
     old = _read(DATA / "calendar.json"); ev += [e for e in old.get("events", []) if e["what"] in silent and e["date"] >= today.isoformat()]
     _write(DATA / "calendar.json", {"read_on": today.isoformat(), "not_read_today": silent, "events": sorted(ev, key=lambda e: (e["date"], e["what"]))})
-    log.info("%d filings, %d amounts, %d dates; not read: %s", len(filings), len(stakes), len(ev), ", ".join(unread + silent) or "none")
+    res = results(get, config.RESULTS_FEEDS, config.RESULTS_DATES, config.RESULTS_NOT_YET, config.COVERAGE_TICKERS + ["ANT", "SPCX", "GAZP"], _read(DATA / "stock/results.json"), today)
+    _write(DATA / "stock/results.json", res); unread += res["not_read_today"]
+    log.info("%d filings, %d amounts, %d dates, %d results to come; not read: %s", len(filings), len(stakes), len(ev), len(res["results"]), ", ".join(unread + silent) or "none")
     return 0
 
 

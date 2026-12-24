@@ -18,11 +18,12 @@ import shutil
 import sqlite3
 import importlib
 import logging
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
 
+import calendar_feed
 import db
 from config import (
     SITE_URL,
@@ -352,6 +353,30 @@ def _manifest_add_valuation_map() -> None:
     path.write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def newer_accounts(company: dict, filings: list[dict], today: date) -> dict | None:
+    """What the reader must know before trusting an entry of the ownership map: the accounts filed at the SEC since it was read,
+    or, for the companies that file elsewhere, a last figure older than any annual report allows. The figures themselves never change here."""
+    since = [f for f in filings if f["ticker"] == company["ticker"] and f["form"].split("/")[0] in ("10-K", "10-Q", "20-F") and f["date"] > company["read_on"]]
+    if since:
+        last = max(since, key=lambda f: f["date"])
+        return {"form": last["form"], "date": last["date"], "url": last["url"]}
+    days = [datetime.strptime(d, "%d %b %Y").date() for s in [company["total_date"] or "", *(x["date"] or "" for x in company["stakes"])] for d in re.findall(r"\d{1,2} [A-Z][a-z]{2} \d{4}", s)]
+    return {"last_figure": max(days).isoformat()} if days and (today - max(days)).days > 400 else None
+
+
+def publish_ownership_map(today: date | None = None) -> int:
+    """data/ownership_map.json (read by hand in the filings) → output/data, with, for each company, what was published since."""
+    m = json.loads((STOCK_DATA_SRC.parent / "ownership_map.json").read_text(encoding="utf-8"))
+    try:
+        filings = json.loads((STOCK_DATA_SRC / "filings.json").read_text(encoding="utf-8"))["filings"]
+    except (OSError, ValueError, KeyError) as e:
+        log.warning("Ownership map: filings.json not read (%s)", e); filings = []
+    for c in m["companies"]:
+        c["newer"] = newer_accounts(c, filings, today or datetime.now(timezone.utc).date())
+    (OUTPUT_DIR / "data" / "ownership_map.json").write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
+    return sum(bool(c["newer"]) for c in m["companies"])
+
+
 def publish_stock_data(live: bool) -> int:
     """live → copie data/stock/*.json dans output/data/stock ; sinon supprime ce dossier."""
     dest = OUTPUT_DIR / "data" / "stock"
@@ -464,6 +489,7 @@ def render(currency: str = DEFAULT_CURRENCY):
     # Feature flags
     stock_analysis_live = os.getenv("STOCK_ANALYSIS_LIVE", "false").strip().lower() == "true"
     log.info("STOCK_ANALYSIS_LIVE = %s", stock_analysis_live)
+    log.info("Ownership map: %d companies have published since they were read", publish_ownership_map())
     if publish_stock_data(stock_analysis_live):
         _manifest_add_valuation_map()
     stock_vmap = load_stock_valuation_map() if stock_analysis_live else None
@@ -492,6 +518,10 @@ def render(currency: str = DEFAULT_CURRENCY):
         "build_date"         : ts_render[:10],
     }
 
+    # The next official dates, also written as calendars that a visitor adds to a phone (calendar_feed.py)
+    names, next_results = {t: v["nom"] for t, v in WATCHLIST.items()}, calendar_feed.read("stock/results.json")
+    log.info("Calendar: %d dates", calendar_feed.write(OUTPUT_DIR, next_results, calendar_feed.read("calendar.json"), names))
+
     # ── Dashboard (index 0) — special: needs box data ────────
     dash = PAGES[0]
     _render_page(env, dash["template"], OUTPUT_DIR / dash["output"], {
@@ -503,6 +533,7 @@ def render(currency: str = DEFAULT_CURRENCY):
         "page_description": _page_description(dash),
         "page_nav"        : dash["nav"],
         "box_macro"       : _data("box_01_macro"),
+        "next_results"    : calendar_feed.view(next_results, names),
         "box_indices"     : _data("box_02_indices"),
         "box_news"        : _data("box_03_news"),
         "box_sectors"     : _data("box_04_sectors"),

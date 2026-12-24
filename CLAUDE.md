@@ -239,6 +239,11 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   `content_exceptions.json` (page, kind, item, raison, date de l'accord). `selftest output` abîme le site exprès (8 dégâts).
   Le Dashboard se contrôle sur la préversion : la base locale est vide. Nouvelle référence : `baseline https://sainhe.com`
   suivi d'anciens déploiements Cloudflare (même code, autres jours), qui révèlent ce qui n'est que donnée du jour.
+- **Calendrier (24 déc. 2026)** : `sainhe_backend/official.py` écrit `data/calendar.json` (Fed, BEA, BLS sur leurs propres pages ; une source
+  sans date à venir est nommée dans `not_read_today`) et `data/stock/results.json` (prochains résultats : agenda des sociétés lu chaque jour,
+  `config.RESULTS_FEEDS`, sinon dates recopiées avec source et jour de lecture, `config.RESULTS_DATES` ; sans date → `RESULTS_NOT_YET`, jamais
+  d'estimation). `calendar_feed.py` en fait `/calendar/{all,companies,institutions}.ics`, l'abonnement Apple (`webcal://`) et Google (`?cid=`).
+  `RESULTS_DATES` est à relire à la main en janvier, avril, juillet et octobre.
 
 ## Tickers
 

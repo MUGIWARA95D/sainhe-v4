@@ -89,6 +89,13 @@
 .liq-card-val.na{color:var(--muted)}
 .liq-card-sub{font-size:13px;color:var(--muted);line-height:1.5;word-break:break-word}
 .liq-card-inf{font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px;font-style:italic;opacity:.85;word-break:break-word}
+.cal-more{margin-top:9px;font-size:13px}.cal-more summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 9px;border:solid;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}.cal-more[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.cal-more summary{cursor:pointer;min-height:32px;display:flex;align-items:center;color:var(--gold)}
+.cal-list{columns:2;column-gap:28px;margin:6px 0 12px}.cal-row{display:grid;grid-template-columns:88px minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;break-inside:avoid;border-bottom:1px solid var(--border-lt)}
+.cal-src{color:var(--gold);display:inline-flex;align-items:center;min-height:28px}.cal-none{color:var(--muted);line-height:1.6;margin:0 0 4px}
+.cal-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:16px;font-size:13px}.cal-add-t{font-weight:700}.cal-add-s{color:var(--muted)}
+.cal-btn{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid var(--border);border-radius:var(--r-s);color:var(--gold);text-decoration:none}.cal-btn:hover{background:var(--card-alt)}
+@media(max-width:700px){.cal-list{columns:1}.cal-btn{min-height:44px}.cal-add-t{flex-basis:100%}}
 .liq-footer{font-size:12px;color:var(--muted);text-align:right;padding:2px 16px 10px}
 .liq-divider-label{
   font-size:13px;font-weight:700;text-transform:uppercase;
@@ -188,6 +195,7 @@
 <script>
 (function(){
   const M    = {{ box_macro | tojson }};
+  const RES  = {{ next_results | tojson }};   // next results of the companies (calendar_feed.py)
   const grid = document.getElementById("mgrid");
 
   window._sainheRenderMacro = function(){
@@ -613,10 +621,38 @@
 
     // ── Next official dates — given by the institutions themselves (data/calendar.json) ──
     const now=new Date().toISOString().slice(0,10), next={};
+    const dayOf=(d,y)=>new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:y?"numeric":undefined,timeZone:"UTC"});
     (L.calendar||[]).forEach(e=>{ if(e.date>=now && !next[e.what]) next[e.what]=e; });
     const dates=Object.values(next).sort((a,b)=>a.date<b.date?-1:1);
     if(dates.length) mkSection("Next official dates — given by the institutions", dates.map(e=>
-      mkCard(e.what, new Date(e.date+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"}), null, e.by, null)));
+      mkCard(e.what, dayOf(e.date), null, e.by, null)));
+
+    // ── Next results — dates given by the companies (data/stock/results.json); six cards, the rest folded ──
+    const link=(cls,txt,href,title)=>{const x=mk("a",cls,txt);x.href=href;if(title)x.title=title;if(/^https/.test(href)){x.target="_blank";x.rel="noopener";}return x;};
+    const coming=RES.results.filter(e=>e.date>=now), first={};
+    coming.forEach(e=>{ if(!first[e.ticker]) first[e.ticker]=e; });
+    if(coming.length || RES.none.length){
+      mkSection("Next results — dates given by the companies", Object.values(first).slice(0,6).map(e=>{
+        const c=mkCard(e.name, dayOf(e.date), null, e.what+" ", null);
+        c.querySelector(".liq-card-sub").appendChild(link("cal-src","source",e.url,e.by+", read on "+e.read_on)); return c; }));
+      const sec=ls.lastElementChild; sec.id="next-results";
+      const d=sec.appendChild(mk("details","cal-more"));
+      d.appendChild(mk("summary",null,"All "+coming.length+" dates, and "+RES.none.length+" companies without one"));
+      const list=d.appendChild(mk("div","cal-list"));
+      coming.forEach(e=>{const r=list.appendChild(mk("div","cal-row"));r.appendChild(mk("time",null,dayOf(e.date,true)));r.appendChild(link("cal-src",e.name,e.url,e.by+", read on "+e.read_on));r.appendChild(mk("span",null,e.what));});
+      const why={}; RES.none.forEach(e=>(why[e.why]=why[e.why]||[]).push(e));
+      Object.entries(why).forEach(([w,L2])=>{const p=d.appendChild(mk("p","cal-none","N/D, "+w+": "));L2.forEach((e,i)=>{if(i)p.append(", ");p.appendChild(e.url?link("cal-src",e.name,e.url):mk("span",null,e.name));});});
+    }
+
+    // ── One link that puts every date in the visitor's own calendar, and keeps them up to date there ──
+    if(dates.length || coming.length){
+      const at=location.host+"/calendar/all.ics", add=ls.appendChild(mk("div","cal-add"));
+      add.appendChild(mk("span","cal-add-t","Put these dates in your calendar"));
+      add.appendChild(link("cal-btn","Apple","webcal://"+at));
+      add.appendChild(link("cal-btn","Google","https://calendar.google.com/calendar/render?cid="+encodeURIComponent("webcal://"+at)));
+      add.appendChild(link("cal-btn","File (.ics)","/calendar/all.ics"));
+      add.appendChild(mk("span","cal-add-s","New dates arrive on their own with Apple and Google. Google: open this page on a computer."));
+    }
 
     const ft=ls.appendChild(mk("div","liq-footer"));
     ft.textContent="Sources: FRED API, ECB SDW, MoF Japan, ChinaBond CCDC, shillerdata.com, yfinance · as of "+L.date+(L.china_m2_yoy!=null?" · China M2: PBoC":" · China M2: N/D, no recent figure on record from the PBoC")+" · emerging markets P/E: Vanguard";
