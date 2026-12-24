@@ -3,7 +3,7 @@
  *   node tests_front/test_home.mjs [url]          No dependency: Node 22+ and Chrome. */
 import { openChrome } from "./content_contract.mjs";
 
-const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const URL0 = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LOCAL = /127\.0\.0\.1|localhost/.test(URL0);           // a local render has no market data: figures are checked online only
 let bad = 0;
 const J = async (p) => (await fetch(URL0 + p)).json();

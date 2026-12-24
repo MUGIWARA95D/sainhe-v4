@@ -1,7 +1,7 @@
 /* A figure left empty says why where it is read, and a card reached with the keyboard is seen whole (23 Dec 2026).
  *   node tests_front/test_missing_shown.mjs [url] */
 import { openChrome } from "./content_contract.mjs";
-const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, "");
+const URL0 = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, "");
 let fails = 0; const ok = (c, m, d = "") => { if (!c) fails++; console.log(`${c ? "✓" : "✗"} ${m}${c || !d ? "" : " — " + d}`); };
 const Ch = await openChrome();
 const tab = async (w, h) => {

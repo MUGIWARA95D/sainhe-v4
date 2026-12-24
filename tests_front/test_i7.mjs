@@ -4,7 +4,7 @@
  * 1. the index: true names, every target there; 2. a reader on four screens, light and dark; 3. when the index does not come. */
 import { openChrome } from "./content_contract.mjs";
 
-const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const URL0 = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const NONE = "No company, market, figure, section or explained word has that name.", LABEL = "Find a company, a term or a section", KINDS = ["Company", "Section", "Indicator", "Market", "Term"];
 let bad = 0, n = 0;
 const ok = (t, c, info = "") => { n++; if (!c) { bad++; console.log(`✗ ${t}  → ${(typeof info === "string" ? info : JSON.stringify(info) ?? "").slice(0, 700)}`); } };

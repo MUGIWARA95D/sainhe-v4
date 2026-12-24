@@ -3,7 +3,7 @@
  * The figures themselves do not move: the card is compared with /data/stock/valuation_map.json. */
 import { openChrome } from "./content_contract.mjs";
 
-const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, "");
+const URL0 = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, "");
 let fails = 0; const ok = (c, m, d = "") => { if (!c) fails++; console.log(`${c ? "✓" : "✗"} ${m}${c || !d ? "" : " — " + d}`); };
 const map = await (await fetch(URL0 + "/data/stock/valuation_map.json")).json(), deck = await (await fetch(URL0 + "/data/decks.json")).json();
 const nm = map.rows.filter((r) => r.sgr_status === "n/m"), by = Object.fromEntries(deck.companies.map((c) => [c.t, c]));

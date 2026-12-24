@@ -3,7 +3,7 @@
  *   node tests_front/test_route.mjs [url]          No dependency: Node 22+ and Chrome. */
 import { openChrome } from "./content_contract.mjs";
 
-const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const URL0 = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let bad = 0;
 const J = async (p) => (await fetch(URL0 + p)).json();
 const [D, S, W, C, V] = await Promise.all(["/data/decks.json", "/data/facts/sectors.json", "/data/facts/watchlist.json", "/data/facts/companies.json", "/data/stock/valuation_map.json"].map(J)).catch(() => [null]);

@@ -4,7 +4,7 @@
  *   node tests_front/test_rival.mjs [url]          No dependency: Node 22+ and Chrome. */
 import { openChrome } from "./content_contract.mjs";
 
-const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, "");
+const URL0 = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, "");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LAB = await (await fetch(`${URL0}/data/stock/lab_data.json`)).json();
 const MAP = await (await fetch(`${URL0}/data/stock/rivals/rivals_map.json`)).json(), isNum = (v) => typeof v === "number";

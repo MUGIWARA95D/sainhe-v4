@@ -172,8 +172,8 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
 - **Mise en ligne** : `STOCK_ANALYSIS_LIVE` du rendu production dans `sainhe.yml` sur dev ET main (les jobs
   planifiés lisent le fichier de main et redéploient sainhe.com plusieurs fois par jour).
 - **Relecture avant mise en ligne** : tout push sur `dev` part sur sainhe.com. Pour faire relire l'utilisateur,
-  pousser sur la branche `preview` → https://preview.sainhe.pages.dev (job deploy, étapes production sautées),
-  puis, après son accord, `git merge preview` dans dev et push. Les (i) « Read more » de Stock Analysis
+  pousser sur la branche `night` → https://night.sainhe.workers.dev (job deploy, étapes production sautées),
+  puis, après son accord, `git merge night` dans dev et push. Les (i) « Read more » de Stock Analysis
   pointent vers `/learn#open-lrn-sa-…` (sujet ouvert directement).
 - **Audit du 22 nov. 2026** (`G:\Mon Drive\PROJET SAINHE\AUDIT_SAINHE_2026-11-22.md`, hors dépôt) : 0 valeur inventée.
   Corrigé : Bund = Bundesbank (stooq renvoie une page HTML aux robots ; repli BCE AAA puis FRED, journalisés) ;

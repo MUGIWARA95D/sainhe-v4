@@ -1,7 +1,7 @@
 """Two sets of forty measures: each one a number, a limit, and where it hurts. A change without a measure is not progress.
 A, here: is it right, does it work? B, measure_site_b.py: does it serve, hold, get found, stay simple?
 
-  python scripts/measure_site.py [--set A|B] [--data https://sainhe.com] [--pages https://night.sainhe.pages.dev] [--out m.json]
+  python scripts/measure_site.py [--set A|B] [--data https://sainhe.com] [--pages https://night.sainhe.workers.dev] [--out m.json]
   python scripts/measure_site.py --only contrast_dark --max 200      proof of a repair: exit 0 if the measure is at 200 or less
 
 Figures are read on the live site (night is only rebuilt when something is pushed), pages on night (repairs land there).
@@ -17,7 +17,7 @@ from curl_cffi import requests as cr
 
 ROOT = Path(__file__).resolve().parent.parent
 ap = argparse.ArgumentParser()
-ap.add_argument("--data", default="https://sainhe.com"); ap.add_argument("--pages", default="https://night.sainhe.pages.dev")
+ap.add_argument("--data", default="https://sainhe.com"); ap.add_argument("--pages", default="https://night.sainhe.workers.dev")
 ap.add_argument("--set", choices=("A", "B"), default="A"); ap.add_argument("--out"); ap.add_argument("--only"); ap.add_argument("--max", type=float)
 A = ap.parse_args()
 

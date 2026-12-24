@@ -1,9 +1,9 @@
 /* A figure that rounds to zero is written without a sign: "-0.0%" says it moved (22 Dec 2026).
-   node tests_front/test_zero_sign.mjs [https://night.sainhe.pages.dev]
+   node tests_front/test_zero_sign.mjs [https://night.sainhe.workers.dev]
    On each page: no signed zero percentage in the text (every Rotation view), the reachable formatting functions
    tried with tiny values, and no script that builds a signed percentage without the shared helper. */
 import { openChrome } from "./content_contract.mjs";
-const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, "");
+const URL0 = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, "");
 const PAGES = ["/", "/stock-analysis#file=ASML", "/learn", "/contact"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); let bad = 0;
 const ok = (t, c, info = "") => { if (!c) bad++; console.log(`${c ? "✓" : "✗"} ${t}${c ? "" : "  → " + JSON.stringify(info).slice(0, 900)}`); };

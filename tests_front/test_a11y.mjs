@@ -4,7 +4,7 @@
  * the keyboard; 4. every stop of the Tab key is seen, itself and its ring; 5. the heat map of Rotation and the table of Portfolio answer to the keyboard. */
 import { openChrome } from "./content_contract.mjs";
 
-const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), T0 = Date.now();
+const URL0 = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), T0 = Date.now();
 /* pressed with a mouse, and with another way beside them: the ideas of the map (its list, #mm-list), the dots under a row that slides */
 const BESIDE = "#mm-svg *,.rc-dot", FOCUS = "a[href],button,input,select,textarea,summary,[tabindex],label";
 const NAMED = new Set(["button", "link", "textbox", "slider", "combobox", "checkbox", "radio", "tab", "searchbox", "switch", "image", "img"]);
