@@ -45,8 +45,8 @@ on:
       - night     # → night.sainhe.workers.dev (and night.sainhe.pages.dev until it is retired), never sainhe.com
 
   schedule:
-    # News, about every two hours. GitHub skips most schedules (39 readings out of about 178 from 10 to 24 Dec 2026), so
-    # it is asked three times an hour and the job « news_due » stops at once when a reading is less than 100 minutes old.
+    # News, every four hours (the owner, 24 Dec 2026). GitHub skips most schedules (39 readings out of about 178 from 10 to 24 Dec 2026), so
+    # it is asked three times an hour and the job « news_due » stops at once when a reading is less than four hours old.
     - cron: "3,23,43 * * * *"
     # FX — midi Paris (CEST UTC+2) + 21h UTC (décalé de 22h pour éviter collision full pipeline)
     - cron: "37 10,21 * * *"
@@ -259,15 +259,15 @@ jobs:
           python3 - <<'PY'
           import os, subprocess
           from datetime import datetime, timedelta, timezone
-          EVERY_MIN = 100
+          EVERY_MIN = 230        # four hours, less the wait for the next slot
           now = datetime.now(timezone.utc)
           def gh(path, jq):
               return subprocess.run(["gh", "api", path, "--jq", jq], capture_output=True, text=True).stdout.splitlines()
           def due():
               if os.environ["EVENT"] != "schedule":
                   return True
-              since = (now - timedelta(hours=4)).strftime("%Y-%m-%dT%H:%M:%SZ")
-              for rid in gh(f"{os.environ['RUNS']}/workflows/sainhe.yml/runs?per_page=50&created=>={since}", ".workflow_runs[].id"):
+              since = (now - timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ")
+              for rid in gh(f"{os.environ['RUNS']}/workflows/sainhe.yml/runs?per_page=100&created=>={since}", ".workflow_runs[].id"):
                   if rid == os.environ["SELF"]:
                       continue
                   for line in gh(f"{os.environ['RUNS']}/runs/{rid}/jobs", '.jobs[] | select(.name=="Fetch News") | [.status, .conclusion // "", .completed_at // ""] | join(" ")'):
@@ -635,7 +635,8 @@ jobs:
       REPO: ${{ github.repository }}
       FAIL_TITLE: "[auto] Data Pipeline — exécution en échec"
       FAILED: ${{ contains(needs.*.result, 'failure') }}
-      ANY_OK: ${{ contains(needs.*.result, 'success') }}
+      # The jobs that publish: the check of the news hour succeeds every twenty minutes and proves nothing.
+      ANY_OK: ${{ needs.deploy.result == 'success' || needs.news.result == 'success' || needs.fx.result == 'success' || needs.pipeline.result == 'success' }}
     steps:
       - name: Ouvrir, commenter ou fermer l'alerte
         run: |

@@ -1,4 +1,4 @@
-"""The news are read about every two hours, whatever GitHub skips: the check of sainhe.yml, run on invented runs.   python tests/test_news_due.py"""
+"""The news are read every four hours, whatever GitHub skips: the check of sainhe.yml, run on invented runs.   python tests/test_news_due.py"""
 import os, re, subprocess, sys, tempfile, textwrap
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -27,10 +27,12 @@ def check(what, got, want):
 ago = lambda m: (datetime.now(timezone.utc) - timedelta(minutes=m)).strftime("%Y-%m-%dT%H:%M:%SZ")
 check("no reading in the last hours: due", due([]), "due=true")
 check("read 30 minutes ago: not again", due([f"completed success {ago(30)}"]), "due=false")
-check("read two hours ago: due", due([f"completed success {ago(120)}"]), "due=true")
+check("read three hours ago: not again", due([f"completed success {ago(180)}"]), "due=false")
+check("read four hours ago: due", due([f"completed success {ago(240)}"]), "due=true")
 check("the last one failed: due at once", due([f"completed failure {ago(20)}"]), "due=true")
-check("one skipped as too early does not count as a reading", due([f"completed skipped {ago(5)}", f"completed success {ago(130)}"]), "due=true")
+check("one skipped as too early does not count as a reading", due([f"completed skipped {ago(5)}", f"completed success {ago(250)}"]), "due=true")
 check("one is waiting for the database: not a second one", due(["queued  "]), "due=false")
 check("asked by hand: always", due([f"completed success {ago(3)}"], "workflow_dispatch"), "due=true")
 check("the schedule and the condition of the job name the same hours", len(re.findall(r"3,23,43 \* \* \* \*", text)), 2)
+check("this check alone never closes the alert of a failure", "news_due" in re.search(r"ANY_OK: (.*)", text)[1] or "needs.*" in re.search(r"ANY_OK: (.*)", text)[1], False)
 sys.exit(1 if bad else 0)
