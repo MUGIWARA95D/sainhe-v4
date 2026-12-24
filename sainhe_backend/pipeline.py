@@ -250,20 +250,20 @@ def _parse_with_fallback(client: EdgarClient, ticker: str, cik: int, forms):
     subs = client.submissions(cik)
     cd, facts = _with_newer_instance(client, ticker, cik, facts, subs, forms)
     _add_custom_tags(client, ticker, cik, cd, subs, forms)
-    if forms == ("10-K",):
-        try:   # 4 derniers trimestres à partir des 10-Q (edgar/ttm.py)
-            cd.ttm = ttm.compute(facts, cd)
-        except Exception as e:
-            log.warning("%s : TTM 10-Q indisponible (%s)", ticker, e)
     fb = config.CIK_FALLBACK.get(ticker)
-    if fb and fb != cik and not (cd.series.get("revenue") and cd.series.get("ebit")):
-        log.warning("%s : CIK %s sans historique %s → CIK historique %s", ticker, cik, forms, fb)
+    if fb and fb != cik:   # toujours réuni : le premier 10-K de la nouvelle entité ne porte que trois exercices
+        log.info("%s : CIK %s, exercices antérieurs lus sous le CIK historique %s", ticker, cik, fb)
         legacy = parse_companyfacts(ticker, fb, client.companyfacts(fb), forms=forms)
         for name, s in legacy.series.items():           # la nouvelle entité prime à année égale
             cd.series[name] = {**s, **cd.series.get(name, {})}
         if not cd.series.get("revenue"):
             subs = client.submissions(fb)
             cd.cik = fb
+    if forms == ("10-K",):
+        try:   # 4 derniers trimestres à partir des 10-Q (edgar/ttm.py), après l'historique : il porte le dernier exercice
+            cd.ttm = ttm.compute(facts, cd)
+        except Exception as e:
+            log.warning("%s : TTM 10-Q indisponible (%s)", ticker, e)
     return cd, subs
 
 

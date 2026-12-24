@@ -84,6 +84,31 @@ def newer_report(subs: dict, facts: dict) -> bool:
     return last > known
 
 
+def company(ticker: str, client, today: dt.date, days: int = 90) -> tuple[list[dict], list[dict], str]:
+    """(filings, amounts, day of the last report of accounts), read under every number the company has at the SEC. ExxonMobil files under
+    a new one since 1 July 2026: with the old one alone, its 10-Q of 2 November was missed without a word (24 Dec 2026)."""
+    filings, stakes, last, seen = [], {}, "", set()
+    for cik in dict.fromkeys(c for c in (client.ticker_to_cik(ticker), config.CIK_FALLBACK.get(ticker)) if c):
+        subs = client._get_json(config.EDGAR_BASE_SUBMISSIONS.format(cik=cik), f"submissions:{cik}", max_age_days=0.02)
+        facts = client.companyfacts(cik)
+        if newer_report(subs, facts):
+            log.info("%s: new report, accounts read again", ticker)
+            facts = client._get_json(config.EDGAR_BASE_COMPANYFACTS.format(cik=cik), f"companyfacts:{cik}", max_age_days=0.02)
+        r = subs["filings"]["recent"]
+        last = max([last, *(d for f, d in zip(r["form"], r["filingDate"]) if f in ("10-K", "10-Q", "20-F"))])
+        for f in filings_of(ticker, cik, subs, today, days):
+            key = f["url"].split("/")[-2]                      # the filing itself: both numbers list the same one
+            if key not in seen: seen.add(key); filings.append(f)
+        for x in stakes_of(ticker, cik, facts, today):
+            if x["as_of"] > stakes.get(x["kind"], {"as_of": ""})["as_of"]: stakes[x["kind"]] = x
+    return filings, list(stakes.values()), last
+
+
+def lost_sight(last: str, today: dt.date) -> bool:
+    """No annual or quarterly report for 400 days: the company is named, never silently absent."""
+    return not last or (today - dt.date.fromisoformat(last)).days > 400
+
+
 MONTHS = {m: i for i, m in enumerate("January February March April May June July August September October November December".split(), 1)}
 
 
@@ -158,21 +183,17 @@ def main() -> int:
     import requests
     from edgar.edgar_client import EdgarClient
     today, client = dt.date.today(), EdgarClient()
-    filings, stakes, unread = [], [], []
-    for t in config.EDGAR_TICKERS + config.ADR_TICKERS:
+    filings, stakes, unread, lost = [], [], [], []
+    for t in config.EDGAR_TICKERS + config.ADR_TICKERS + config.FILINGS_ONLY:
         try:
-            cik = config.CIK_FALLBACK.get(t) or client.ticker_to_cik(t)
-            subs = client._get_json(config.EDGAR_BASE_SUBMISSIONS.format(cik=cik), f"submissions:{cik}", max_age_days=0.02)
-            facts = client.companyfacts(cik)
-            if newer_report(subs, facts):
-                log.info("%s: new report, accounts read again", t)
-                facts = client._get_json(config.EDGAR_BASE_COMPANYFACTS.format(cik=cik), f"companyfacts:{cik}", max_age_days=0.02)
-            filings += filings_of(t, cik, subs, today)
-            stakes += stakes_of(t, cik, facts, today)
+            f, s, last = company(t, client, today)
+            filings += f; stakes += s
+            if lost_sight(last, today):
+                log.warning("%s: last report of accounts %s, has its number at the SEC changed?", t, last or "none"); lost.append(t)
         except Exception as e:
             log.warning("%s not read: %s", t, type(e).__name__); unread.append(t)
     old = _read(DATA / "stock/filings.json"); kept = [f for f in old.get("filings", []) if f["ticker"] in unread]
-    _write(DATA / "stock/filings.json", {"read_on": today.isoformat(), "source": "SEC EDGAR, submissions of each company", "not_read_today": unread,
+    _write(DATA / "stock/filings.json", {"read_on": today.isoformat(), "source": "SEC EDGAR, submissions of each company", "not_read_today": unread + lost,
                                          "filings": sorted(filings + kept, key=lambda f: (f["date"], f["ticker"]), reverse=True)})
     old = _read(DATA / "stock/stakes.json"); kept = [s for s in old.get("amounts", []) if s["ticker"] in unread]
     _write(DATA / "stock/stakes.json", {"read_on": today.isoformat(), "source": "Accounts filed at the SEC; named stakes: the filing linked on each line", "not_read_today": unread,
@@ -186,7 +207,7 @@ def main() -> int:
     _write(DATA / "calendar.json", {"read_on": today.isoformat(), "not_read_today": silent, "events": sorted(ev, key=lambda e: (e["date"], e["what"]))})
     res = results(get, config.RESULTS_FEEDS, config.RESULTS_DATES, config.RESULTS_NOT_YET, config.COVERAGE_TICKERS + ["ANT", "SPCX", "GAZP"], _read(DATA / "stock/results.json"), today)
     _write(DATA / "stock/results.json", res); unread += res["not_read_today"]
-    log.info("%d filings, %d amounts, %d dates, %d results to come; not read: %s", len(filings), len(stakes), len(ev), len(res["results"]), ", ".join(unread + silent) or "none")
+    log.info("%d filings, %d amounts, %d dates, %d results to come; not read: %s", len(filings), len(stakes), len(ev), len(res["results"]), ", ".join(unread + lost + silent) or "none")
     return 0
 
 
