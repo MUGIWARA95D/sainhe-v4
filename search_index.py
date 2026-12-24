@@ -38,7 +38,7 @@ BOXES = {
     "global_cb_trend": "CB Trend", "fed_balance_sheet": "", "ecb_balance_sheet": "", "treasury_general_acct": "Treasury Acct (TGA)", "reverse_repo": "RRP",
     "us_m2_yoy": "M2 YoY", "eu_m3_yoy": "M3 YoY", "japan_m2_yoy": "M2 YoY", "china_m2_yoy": "M2 YoY",
     "sp500_pe": "USA P/E", "pe_eu": "", "pe_jp": "", "pe_cn": "", "pe_em": "EM P/E", "cape_us": "", "copper_price": "", "copper_gold_ratio": "", "gold_stocks": "",
-    "jpy_usd": "JPY / USD", "cnh_usd": "CNH;Yuan / USD", "eur_usd": "", "aud_usd": "",
+    "jpy_usd": "USD / JPY", "cnh_usd": "CNH;USD / Yuan", "eur_usd": "", "aud_usd": "",
 }
 NAMES = {"reverse_repo": "Reverse Repo", "pe_em": "Emerging markets P/E", "copper_price": "Copper Price", "gold_stocks": "Gold / S&P 500 Ratio",      # boxes that have no card
          "eur_usd": "EUR/USD", "aud_usd": "AUD/USD"}

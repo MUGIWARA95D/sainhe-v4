@@ -108,7 +108,7 @@ MACRO = {
     "copper_gold_ratio": ("ratio", "computed: copper (HG=F, USD/lb) × 100 / gold (GC=F, USD/oz), Yahoo Finance", None),
     "jpy_usd": ("per_usd", "Yahoo Finance JPY=X (yen per dollar)", None),
     "cnh_usd": ("per_usd", "Yahoo Finance CNH=X (offshore yuan per dollar)", None),
-    "gold_stocks": ("ratio", "computed: GLD × 10 / S&P 500 (^GSPC), Yahoo Finance", None),
+    "gold_stocks": ("ratio", "computed: gold (GC=F, front-month future, USD/oz) / S&P 500 (^GSPC), last day both have, Yahoo Finance", None),
 }
 # Why an indicator is empty: said on the Dashboard, in macro.json and in the facts. The others share the last sentence.
 MACRO_MISSING = {
@@ -121,6 +121,9 @@ MACRO_MISSING = {
 def macro_missing(k: str) -> str:
     return (MACRO_MISSING.get(k) or "The source gave no usable figure at the last reading.") + " No estimate is put in its place."
 
+
+# calc.py: chg_pct compares two closes as quoted; the longer returns are converted first, so that regions can be compared.
+RETURNS_CURRENCY = "chg_pct: the line's own quote currency; ret_1m and longer: US dollars"
 
 FX_PEGS = {"SAR": 3.75}  # same official peg as scripts/fetch_fx.py FX_PEGS and sainhe_backend config.FX_FIXED_PEGS
 ECB_CURRENCIES = {"AUD", "BGN", "BRL", "CAD", "CHF", "CNY", "CZK", "DKK", "EUR", "GBP", "HKD", "HUF", "IDR", "ILS", "INR",
@@ -384,7 +387,7 @@ def market_facts(reg: Registry, data: Path, fx_rows: list[tuple] | None, vmap: d
                 f"index.{t}", x.get("nom") or t, x.get("close"), "index", as_of=x.get("price_date"),
                 source=f"Yahoo Finance {t}, last close", page=f"{SITE_URL}/",
                 extra={"observation_date": x.get("price_date"), "previous_close_date": x.get("previous_price_date"),   # chg_pct runs between these two days
-                       "region": reg_name, "quote_currency": x.get("native_devise"), "returns": {k: x.get(k) for k in ("chg_pct", "ret_1m", "ret_1y")}, "returns_unit": "fraction",
+                       "region": reg_name, "quote_currency": x.get("native_devise"), "returns": {k: x.get(k) for k in ("chg_pct", "ret_1m", "ret_1y")}, "returns_unit": "fraction", "returns_currency": RETURNS_CURRENCY,
                        "above_200d_average": {1: True, 0: False}.get(x.get("above_dma200"))})))
     idx = {f["id"][6:]: f for f in out["indices"]}
     # Macro indicators read from the same Yahoo closes: the date of that close (14 Dec 2026 audit: they carried
@@ -461,7 +464,7 @@ def sector_facts(reg: Registry, data: Path) -> dict:
                            "mfi_signal": g.get("mfi_signal"), "obv_signal": g.get("obv_signal")}
         out.append({"sector": s["nom"], "regions": regions})
     b = sen.get("breadth") or {}
-    return {"as_of": _reached(days.values()), "source": "Yahoo Finance daily closes of sector ETFs", "returns_unit": "fraction",
+    return {"as_of": _reached(days.values()), "source": "Yahoo Finance daily closes of sector ETFs", "returns_unit": "fraction", "returns_currency": RETURNS_CURRENCY,
             "sectors": out, "breadth": {"above_200d": b.get("count_above"), "total": b.get("count_total"),
                                         "share_percent": b.get("pct"), "label": b.get("label")},
             "regime": sen.get("regime"), "term": "breadth"}
@@ -486,7 +489,7 @@ def watchlist_facts(reg: Registry, data: Path) -> dict:
                      "returns": None if x.get("price_stale") else {k: x.get(k) for k in ("chg_pct", "ret_1m", "ret_3m", "ret_1y")},
                      "above_200d_average": {1: True, 0: False}.get(x.get("above_dma200")),
                      "momentum_label": (x.get("signal") or "").title() or None})
-    return {"as_of": _reached(days), "returns_unit": "fraction", "momentum_label_definition": MOMENTUM_DEFINITION,
+    return {"as_of": _reached(days), "returns_unit": "fraction", "returns_currency": RETURNS_CURRENCY, "momentum_label_definition": MOMENTUM_DEFINITION,
             "note": "The author's personal watchlist; he may or may not hold positions. Daily price series are not redistributed.",
             "rows": rows}
 
