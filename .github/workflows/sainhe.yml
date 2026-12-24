@@ -82,6 +82,8 @@ jobs:
   deploy:
     name: Deploy
     runs-on: ubuntu-latest
+    # The key that can publish sainhe.com lives in the GitHub environment « production », open to dev and main only.
+    environment: production
     concurrency:
       group: sainhe-db
       cancel-in-progress: false
@@ -196,6 +198,7 @@ jobs:
   news:
     name: Fetch News
     runs-on: ubuntu-latest
+    environment: production
     concurrency:
       group: sainhe-db
       cancel-in-progress: false
@@ -289,6 +292,7 @@ jobs:
   fx:
     name: Fetch FX
     runs-on: ubuntu-latest
+    environment: production
     concurrency:
       group: sainhe-db
       cancel-in-progress: false
@@ -438,6 +442,7 @@ jobs:
     name: Full Data Pipeline
     needs: market_pause
     runs-on: ubuntu-latest
+    environment: production
     concurrency:
       group: sainhe-db
       cancel-in-progress: false
