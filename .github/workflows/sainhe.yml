@@ -116,7 +116,18 @@ jobs:
       - name: Price rules (last session, live bars, orphans)
         run: python tests/test_fetch_prices.py && python tests/test_wrong_dates.py && python tests/test_upload_guard.py
 
+      # night has no key of the Drive, which could overwrite the database of sainhe.com: it reads the last copy saved by main
+      - name: Night — last copy of the DB
+        if: github.ref == 'refs/heads/night'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
+        with:
+          path: db/sainhe.db
+          key: sainhe-db-latest           # never saved under this name: the newest « sainhe-db-… » is taken
+          restore-keys: sainhe-db-
+          fail-on-cache-miss: true
+
       - name: Download DB from Google Drive
+        if: github.ref != 'refs/heads/night'
         run: python scripts/gdrive_sync.py download
         env:
           GDRIVE_SA_KEY: ${{ secrets.GDRIVE_SA_KEY }}
@@ -320,6 +331,14 @@ jobs:
           wranglerVersion: "3.99.0"
           command: pages deploy output --project-name=sainhe --branch=main
 
+      # night reads this copy and holds no key of the Drive: a branch cannot change what main has saved in GitHub's cache
+      - name: Copy of the DB that night can read
+        continue-on-error: true      # the site is already published
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
+        with:
+          path: db/sainhe.db
+          key: sainhe-db-${{ github.run_id }}-${{ github.run_attempt }}
+
   # ════════════════════════════════════════════════════════════
   #  JOB 2 — FX
   #  Cron : midi + minuit heure Paris (CEST, UTC+2)
@@ -396,6 +415,13 @@ jobs:
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
           wranglerVersion: "3.99.0"
           command: pages deploy output --project-name=sainhe --branch=main
+
+      - name: Copy of the DB that night can read
+        continue-on-error: true      # the site is already published
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
+        with:
+          path: db/sainhe.db
+          key: sainhe-db-${{ github.run_id }}-${{ github.run_attempt }}
 
   # ════════════════════════════════════════════════════════════
   #  JOB 3 — FULL PIPELINE
@@ -565,6 +591,13 @@ jobs:
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
           wranglerVersion: "3.99.0"
           command: pages deploy output --project-name=sainhe --branch=main
+
+      - name: Copy of the DB that night can read
+        continue-on-error: true      # the site is already published
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
+        with:
+          path: db/sainhe.db
+          key: sainhe-db-${{ github.run_id }}-${{ github.run_attempt }}
 
       # Après le déploiement : un échec ici n'empêche jamais la mise en ligne, mais fait échouer le job
       # (→ issue du job « alert »). Une version de la base conservée pour toujours par semaine.
