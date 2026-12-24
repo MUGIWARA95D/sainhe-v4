@@ -244,6 +244,10 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   `config.RESULTS_FEEDS`, sinon dates recopiées avec source et jour de lecture, `config.RESULTS_DATES` ; sans date → `RESULTS_NOT_YET`, jamais
   d'estimation). `calendar_feed.py` en fait `/calendar/{all,companies,institutions}.ics`, l'abonnement Apple (`webcal://`) et Google (`?cid=`).
   `RESULTS_DATES` est à relire à la main en janvier, avril, juillet et octobre.
+- **Deux croissances implicites (24 déc. 2026)** : `last_quarters.py` ajoute à chaque ligne publiée de `valuation_map.json` la croissance implicite
+  sur le flux des quatre derniers trimestres (`ttm.fcf_adj` du rapport ; même EV, même WACC). Calculée à la publication, jamais écrite dans
+  `data/stock/`. Flux ≤ 0 ou pas de comptes trimestriels lus → N/D avec la raison. Taux sans risque : si `macro.json` est illisible, le backend
+  s'arrête (les chiffres de la veille restent, une issue s'ouvre) ; `DEFAULT_RISK_FREE` ne sert plus qu'aux tests sans réseau.
 
 ## Tickers
 

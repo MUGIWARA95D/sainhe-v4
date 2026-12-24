@@ -125,7 +125,7 @@ def build(out: Path) -> dict:
         "t": r["ticker"], "n": names.get(r["ticker"], r["ticker"]), "p": _num(r.get("price")),
         "c": r.get("currency"),
         "pd": (load(f"stock/{r['ticker']}_report.json").get("meta") or {}).get("price_date"),        # the day of this price, not the day of the calculation
-        "ig": _num(r.get("implied_growth")), "sg": _num(r.get("sgr")) if r.get("sgr_status") == "ok" else None,
+        "ig": _num(r.get("implied_growth")), "iq": _num((r.get("last_quarters") or {}).get("implied_growth")), "iqe": (r.get("last_quarters") or {}).get("period_end"), "iqw": (r.get("last_quarters") or {}).get("why"), "sg": _num(r.get("sgr")) if r.get("sgr_status") == "ok" else None,
         "sgn": "not meaningful" if r.get("sgr_status") == "n/m" else "N/D",
         **({"sgw": SGR_WHY[r["sgr_nm_reason"]]} if r.get("sgr_status") == "n/m" and r.get("sgr_nm_reason") in SGR_WHY else {}),
         **missing_growth(r),

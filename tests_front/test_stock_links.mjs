@@ -47,6 +47,15 @@ async function run(name, w, h, touch) {
     ok(await js(`const c=${card}.getBoundingClientRect(),d=q("#sa-drawer").getBoundingClientRect();return c.left>=d.left&&c.right<=d.right&&c.top>=d.top&&c.bottom<=innerHeight`), "the whole card is on screen");
     await js(`${card}.querySelector("[data-flip]").click()`); await sleep(500);
     ok(await js(`return ${card}.classList.contains("flip")&&!${card}.querySelector(".dk-b").inert`), "it turns to show where its figures come from");
+    // both implied growths (24 Dec 2026): the last fiscal year and the last four quarters, the same figures in the table, the card and the comparison
+    const map = (await (await fetch(`${URL0}/data/stock/valuation_map.json`)).json()).rows, p1 = (x) => (x * 100).toFixed(1) + "%";
+    const cells = await js(`return Object.fromEntries(a("#sa-tbl tr[data-t]").map(r=>[r.dataset.t,r.querySelector(".sa-q")?.textContent||""]))`);
+    const off = map.filter((r) => { const g = r.last_quarters.implied_growth; return cells[r.ticker].replace("· ", "").replace("−", "-") !== (g === "N/D" ? g : p1(g)); });
+    ok(!off.length, "the table gives the growth on the last four quarters, or N/D", off.map((r) => r.ticker + " " + cells[r.ticker] + " / " + r.last_quarters.implied_growth).join(", "));
+    for (const r of [map.find((r) => r.last_quarters.why?.includes("below zero")), map.find((r) => typeof r.last_quarters.implied_growth === "number")].filter(Boolean)) {
+      await row(r.ticker); const c = await js(`return [${card}.querySelector(".q").textContent,q("#sa-dr-body").textContent]`), g = r.last_quarters;
+      ok(c[0].includes(g.why || p1(g.implied_growth)) && c[1].includes(g.why || (g.implied_growth * 100).toFixed(2) + "%"), `${r.ticker}: its card and its audit trail say ${g.why ? "why it is N/D" : "it too"}`, c[0]);
+    }
     await js(`localStorage.removeItem("sainhe_desk")`); await row("KO"); await js(`${card}.querySelector("[data-pin]").click()`);
     ok(await js(`return JSON.parse(localStorage.sainhe_desk||"[]").includes("c:KO")&&${card}.classList.contains("pinned")&&/your desk/.test(q("#sa-card .rt-say").textContent)`), "its star keeps it on the desk, and says so");
     await js(`document.dispatchEvent(new CustomEvent("sainhe:currency"))`); await sleep(500);
