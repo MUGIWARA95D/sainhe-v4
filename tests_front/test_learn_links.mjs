@@ -54,7 +54,7 @@ async function run(name, w, h, touch) {
 
     await open("/learn#open-lrn-nothing"); ok(await until(seen(".tp-miss")), "a link to a topic that does not exist says so, above those that do");
     // the decks
-    for (const [page, n] of [["/learn", [8, 8]], ["/contact", [5]]]) {
+    for (const [page, n] of [["/learn", [9, 8]], ["/contact", [5]]]) {
       await open(page); await sleep(1200);
       const got = await js(`return a(".tp-deck").map(d=>d.querySelectorAll(".tp-card").length)`);
       ok(JSON.stringify(got) === JSON.stringify(n), `${page}: one card per topic (${n})`, JSON.stringify(got));

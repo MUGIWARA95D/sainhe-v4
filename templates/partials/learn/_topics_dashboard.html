@@ -18,7 +18,7 @@
 
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">What you see</div>
-              <div class="lrn-panel-row-val">Six sections, each with a specific job:<br><br> <strong>Indices</strong> — the big thermometers of global markets (S&amp;P 500, FTSE 100, Nikkei…). When they go up, investors are confident. When they drop, they're scared or selling.<br><br> <strong>News</strong> — market-moving headlines filtered by region. A war, a central bank decision, a bankruptcy — anything that can shift prices.<br><br> <strong>Valuation</strong> — markets are split into industries (Tech, Energy, Healthcare…). Some sectors rise while others fall. Knowing <em>which one</em> is rising right now tells you where money is moving.<br><br> <strong>Rotation</strong> — the 16 sectors in four regions (World, USA, Europe, Asia): how each one does against its world benchmark, and whether trading volume confirms the move.<br><br> <strong>Macro</strong> — the economic backdrop: interest rates, dollar strength, overall market fear. These conditions shape everything else.<br><br> <strong>Portfolio</strong> — a watchlist with a trend reading for each position: Uptrend / Mixed / Downtrend, computed from price and volume.</div>
+              <div class="lrn-panel-row-val">Seven sections, each with a specific job:<br><br> <strong>Indices</strong> — the big thermometers of global markets (S&amp;P 500, FTSE 100, Nikkei…). When they go up, investors are confident. When they drop, they're scared or selling.<br><br> <strong>News</strong> — market-moving headlines filtered by region. A war, a central bank decision, a bankruptcy — anything that can shift prices.<br><br> <strong>Valuation</strong> — markets are split into industries (Tech, Energy, Healthcare…). Some sectors rise while others fall. Knowing <em>which one</em> is rising right now tells you where money is moving.<br><br> <strong>Rotation</strong> — the 16 sectors in four regions (World, USA, Europe, Asia): how each one does against its world benchmark, and whether trading volume confirms the move.<br><br> <strong>Macro</strong> — the economic backdrop: interest rates, dollar strength, overall market fear. These conditions shape everything else.<br><br> <strong>Portfolio</strong> — a watchlist with a trend reading for each position: Uptrend / Mixed / Downtrend, computed from price and volume.<br><br> <strong>Ownership</strong> — a map of the companies that those of the watchlist own a part of.</div>
             </div>
 
             <div class="lrn-panel-row">
@@ -506,4 +506,49 @@
           </div>
         </div>
 
+        <!-- ══ TAB: OWNERSHIP ════════════════════════════ -->
+        <div class="lrn-tab-panel" id="lrn-ownership">
+          <div class="lrn-panel-hdr">
+            
+            <div class="lrn-panel-title">Ownership map</div>
+          </div>
+          <div class="lrn-panel-rows">
+
+            <div class="lrn-panel-row">
+              <div class="lrn-panel-row-lbl">What it is</div>
+              <div class="lrn-panel-row-val">A company often owns a part of other companies: a supplier, a partner, a young firm it bets on. The map shows it for the <strong>companies of the watchlist</strong>. Each one is linked to its <strong>five largest published investments</strong>, plus any it shares with another company of the map, and to one dot for all the others. A thick line joins two companies of the watchlist: one owns a part of the other.</div>
+            </div>
+
+            <div class="lrn-panel-row" id="lrn-row-own-weight">
+              <div class="lrn-panel-row-lbl">Weight</div>
+              <div class="lrn-panel-row-val"><strong>How much the investment counts for the owner.</strong> It is the amount of that investment divided by the total of the owner's stakes, both published for the same date.<br><br> Example with round numbers: a company has $100 million of stakes in all, of which $20 million in firm B. The weight of B is <strong>20%</strong>. The weights of one company, with its “Others” dot, add up to 100% when its total is published. The size of a dot follows its weight.</div>
+            </div>
+
+            <div class="lrn-panel-row" id="lrn-row-own-stake">
+              <div class="lrn-panel-row-lbl">Stake</div>
+              <div class="lrn-panel-row-val"><strong>How much of the other company it owns.</strong> It is the percentage the owner publishes or, failing that, the number of shares it holds divided by all the shares of that company.<br><br> Same example: if those $20 million are 2 million shares out of the 50 million of firm B, the stake is <strong>4%</strong>. The two figures say different things: an investment can weigh a lot for its owner and still be a very small part of the other company.</div>
+            </div>
+
+            <div class="lrn-panel-row" id="lrn-row-own-signs">
+              <div class="lrn-panel-row-lbl">The signs</div>
+              <div class="lrn-panel-row-val">On the map, the two figures are written side by side, <strong>weight first, then stake</strong>.<br><br> <strong>N/D</strong> — not published in the documents read. When the weight is missing, the dot is hollow. Nothing is estimated to fill the gap.<br><br> <strong>≤</strong> — a ceiling: the company publishes only the line that contains the investment, so the weight cannot be higher than this.<br><br> <strong>*</strong> — a stake worked out here from two official share counts, both shown on the card of the dot.<br><br> <strong>Others</strong> — what is left once the named investments are counted. “Others incl. N/D” also holds named investments whose amount is not published.</div>
+            </div>
+
+            <div class="lrn-panel-row">
+              <div class="lrn-panel-row-lbl">Moving the map</div>
+              <div class="lrn-panel-row-val"><strong>With a mouse:</strong> drag the map to move it. Hold <strong>Ctrl</strong> and turn the wheel to zoom in or out, or click the map first and use the wheel alone. The + and − buttons do the same. The ⊟ button shows the whole map in one screen; a second click brings back the size at which everything is read.<br><br> <strong>On a phone:</strong> one finger scrolls the page, two fingers move and zoom the map.<br><br> A click on a company opens it alone, with every figure named. A click on an investment opens its card: amount, date, source.</div>
+            </div>
+
+            <div class="lrn-panel-row">
+              <div class="lrn-panel-row-lbl">Where the figures come from</div>
+              <div class="lrn-panel-row-val">From official documents: annual and quarterly reports, lists of holdings filed at the SEC, prospectuses. Each figure keeps its <strong>date</strong> and a link to its <strong>source</strong>, on the card of its dot.<br><br> They are read by hand, about once a quarter, after the season of the reports. In between, the line under the map says which companies have filed newer accounts at the SEC. A figure is replaced only once the new one has been read and checked.</div>
+            </div>
+
+            <div class="lrn-panel-row">
+              <div class="lrn-panel-row-lbl">Limitations &amp; biases</div>
+              <div class="lrn-panel-row-val"><strong>Compare the weights of one company, not of two.</strong> Some companies publish market values, others the value in their books, and the dates differ.<br><br> <strong>Companies a group controls and includes in its own accounts are left out of the total.</strong> They are part of the group, not an investment beside it. When one is shown, its weight says N/D.<br><br> <strong>A missing link is not a proof.</strong> It means that no stake was found in the documents read, not that there is none.<br><br> <strong>A map of facts, not advice.</strong> It says who owned what on a date, not whether it was a good investment.</div>
+            </div>
+
+          </div>
+        </div>
 

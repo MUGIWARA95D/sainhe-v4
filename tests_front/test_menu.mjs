@@ -3,7 +3,7 @@
 import { openChrome } from "./content_contract.mjs";
 
 const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const PAGES = { "/": 6, "/stock-analysis": 6, "/learn": 5, "/contact": 5 };
+const PAGES = { "/": 7, "/stock-analysis": 6, "/learn": 5, "/contact": 5 };
 let bad = 0;
 
 async function run(name, w, h) {
@@ -31,13 +31,13 @@ async function run(name, w, h) {
       const r = await js(`const hd=q("#hdr"),b=q("#mb").getBoundingClientRect(),H=hd.getBoundingClientRect();return{links:a("#hdr a:not(.logo),#msec a").filter(vis).map(e=>e.textContent),right:H.right-b.right,bars:a("#mb i").length,small:a("#hdr button").filter(vis).filter(e=>{const x=e.getBoundingClientRect();return Math.min(x.width,x.height)<44}).map(e=>e.id),over:document.documentElement.scrollWidth-innerWidth,ex:q("#mb").getAttribute("aria-expanded"),lab:q("#mb").getAttribute("aria-label")}`);
       ok(`${path}: no section link in the header, three bars at its right end, targets of 44 px`, !r.links.length && r.right < 24 && r.bars === 3 && !r.small.length && r.over <= 0 && r.ex === "false" && r.lab === "Menu", r);
       const cat = await js(`return a("#nav-panel .np-cat").map(c=>c.querySelector("a").getAttribute("href")+":"+c.querySelectorAll("li a").length).join()`);
-      ok(`${path}: the panel lists the four pages with their sections`, cat === "/:6,/stock-analysis:7,/learn:5,/contact:5", cat);
+      ok(`${path}: the panel lists the four pages with their sections`, cat === "/:7,/stock-analysis:7,/learn:5,/contact:5", cat);
       ok(`${path}: closed, nothing of the panel can be reached`, await js(`return q("#nav-panel").inert&&!a("#nav-panel a,#nav-panel button").some(vis)`));
     });
     await tryIt("open", async () => {
       await open("/"); await click("#mb");
       const r = await js(`const p=q("#nav-panel"),b=p.getBoundingClientRect();return{open:${isOpen},ex:q("#mb").getAttribute("aria-expanded"),lab:document.activeElement.getAttribute("aria-label"),cross:Math.round(b.right-q("#np-x").getBoundingClientRect().right),top:document.elementFromPoint(b.x+40,30).closest("#nav-panel")!==null,right:Math.round(document.documentElement.clientWidth-b.right),vis:a("#nav-panel li a").filter(vis).length,main:q("#main").inert,hero:q("#hero").closest("[inert]")!==null,small:a("#nav-panel a,#nav-panel button").filter(vis).filter(e=>e.getBoundingClientRect().height<44).map(e=>e.textContent.trim()),wide:p.scrollWidth-p.clientWidth,cur:a("#nav-panel [aria-current=page]").map(e=>e.textContent.trim()).join()}`);
-      ok("click: open on the right, its cross in its own corner and nothing over it, 23 sections visible at once, page behind out of reach", r.open && r.ex === "true" && r.lab === "Close menu" && r.right === 0 && r.cross < 40 && r.top && r.vis === 23 && r.main && r.hero && !r.small.length && r.wide <= 0, r);
+      ok("click: open on the right, its cross in its own corner and nothing over it, 24 sections visible at once, page behind out of reach", r.open && r.ex === "true" && r.lab === "Close menu" && r.right === 0 && r.cross < 40 && r.top && r.vis === 24 && r.main && r.hero && !r.small.length && r.wide <= 0, r);
       ok("the current page is marked", r.cur === "Dashboard", r.cur);
       const f = []; for (let i = 0; i < 45; i++) { await key("Tab"); f.push(await js(`const e=document.activeElement;return e===document.body||!!e.closest("#nav-panel")`)); }
       ok("Tab stays in the panel", f.every(Boolean), f);

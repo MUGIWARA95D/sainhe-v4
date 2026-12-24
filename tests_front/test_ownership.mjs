@@ -28,7 +28,7 @@ async function look(name, w, h, theme) {
   const pick = (c) => js(`const p=q("#ow-pick");p.value=${JSON.stringify(c)};p.dispatchEvent(new Event("change"))`), see = () => js(`return (${LOOK})()`);
   const middle = (label) => js(`const c=a("#ow-svg circle").find(c=>c.__data__.label===${JSON.stringify(label)});c.scrollIntoView({block:"center",behavior:"instant"});await new Promise(r=>setTimeout(r,120));const b=c.getBoundingClientRect();return[b.x+b.width/2,b.y+b.height/2]`);
   await s("Page.navigate", { url: BASE + "/" }); for (let i = 0; i < 100 && !(await js(`return document.readyState==="complete"&&!!q("#ow-svg")`).catch(() => false)); i++) await sleep(100);
-  ok(`${name}: the map is under the Portfolio table`, await js(`return q("#box-portfolio").compareDocumentPosition(q("#ow-card"))===4&&q("#box-portfolio").closest(".sec-band")===q("#ow-card").closest(".sec-band")`));
+  ok(`${name}: the map is the section after Portfolio, with its (i), its link in the menu and its page in Learn`, await js(`const b=q("#ow-card").closest(".sec-band"),l=b.querySelector(".bip-link");return q("#box-portfolio").closest(".sec-band").nextElementSibling===b&&!!b.querySelector("#nav-ownership")&&!!b.querySelector(".box-info-btn")&&l.getAttribute("href")==="/learn#lrn-ownership"&&!!q('#nav-panel a[href$="#nav-ownership"]')&&/id="lrn-ownership"/.test(await(await fetch("/learn")).text())`));
   ok(`${name}: at the top of the page the drawing library is not loaded`, !(await js(`return !!window.d3`)));
   await js(`document.documentElement.style.scrollBehavior="auto";q("#ow-wrap").scrollIntoView({block:"start",behavior:"instant"})`); for (let i = 0; i < 100 && !(await js(`return a("#ow-svg circle").length>50`)); i++) await sleep(100); await sleep(400);
   const all = await see(); ok(`${name}: at the opening, without a zoom, nothing overlaps and nothing is cut (${all.names.length} names, ${all.high} px high)`, !all.out.length, all.out);
@@ -64,6 +64,9 @@ async function look(name, w, h, theme) {
     for (const [type, x, y] of [["mouseMoved", ex, ey], ["mousePressed", ex, ey], ["mouseMoved", ex + 40, ey + 30], ["mouseMoved", ex + 90, ey + 60], ["mouseReleased", ex + 90, ey + 60]]) await s("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
     await sleep(150); const [x, y, k] = await map(); ok(`${name}: the mouse drags the map without a zoom`, Math.abs(x - 90) < 3 && Math.abs(y - 60) < 3 && k === 1, [x, y, k]);
     await wheel(); ok(`${name}: once touched, the wheel zooms out`, (await map())[2] < 1 && (await js(`return scrollY`)) === y0, await map());
+    await press("fit"); if ((await map())[2] !== 1) await press("fit"); await s("Input.dispatchMouseEvent", { type: "mouseMoved", x: 5, y: 5 }); await js(`window.__kept=[];addEventListener("wheel",e=>setTimeout(()=>__kept.push(e.defaultPrevented)),true)`);
+    for (let i = 0; i < 12; i++) { await s("Input.dispatchMouseEvent", { type: "mouseWheel", x: ex, y: ey, deltaX: 0, deltaY: 120, modifiers: 2 }); await sleep(40); }
+    await sleep(100); const kept = await js(`return __kept`), kc = (await map())[2]; ok(`${name}: Ctrl and the wheel zoom the map out, never the page, also at the last size`, kc < 0.5 && kept.length > 8 && kept.every(Boolean), [kc, kept]);
   }
   await press("fit"); if ((await map())[2] !== 1) await press("fit");
   // the finger, or the mouse
