@@ -202,6 +202,11 @@ def _reached(dates) -> str | None:
     return d[len(d) // 3] if d else None
 
 
+def _valuation_asof(files: dict) -> str | None:
+    """The close the valuations rest on: they are computed after midnight, on the prices of the day before."""
+    return _reached((c.get("as_of") or {}).get("price") for c in files.values())
+
+
 def _num(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
@@ -413,7 +418,7 @@ def market_facts(reg: Registry, data: Path, fx_rows: list[tuple] | None, vmap: d
 def _macro_label(k: str) -> str:
     try:
         from ai_layer import MACRO_LABELS
-        return MACRO_LABELS.get(k) or {"china_m2_yoy": "China M2 growth y/y"}.get(k, k)
+        return MACRO_LABELS.get(k, k)
     except Exception:
         return k
 
@@ -581,6 +586,10 @@ def company_facts(reg: Registry, data: Path, vmap: dict, watch: dict) -> tuple[l
             "fraction", term="implied_growth", method="EV = FCF × (1 + g) / (WACC − g), solved for g",
             extra={"inputs": {"ev": ri.get("ev"), "fcf_adj": ri.get("fcf_adj"), "wacc": ri.get("wacc"), "fcf_basis": ri.get("fcf_basis"),
                               "fcf_years": ri.get("fcf_years"), "currency": cur}})
+        lq = row.get("last_quarters") or {}
+        add("valuation.implied_growth_last_quarters", "Implied growth on the free cash flow of the last four quarters (valuation.implied_growth uses the last fiscal year)", lq.get("implied_growth"),
+            "fraction", term="implied_growth", method="EV = FCF × (1 + g) / (WACC − g), solved for g; same EV and WACC as valuation.implied_growth", note=lq.get("why"),
+            extra={"inputs": {"fcf_adj": lq.get("fcf_adj"), "period_end": lq.get("period_end"), "currency": cur}})
         sg = A.get("SGR") or {}
         f_sgr = add("valuation.sgr", "Sustainable growth (ROIC × net reinvestment rate)", None if row.get("sgr_status") == "n/m" else row.get("sgr"),
             "fraction", term="sgr", method="SGR = ROIC × net reinvestment rate",
@@ -670,6 +679,7 @@ def company_facts(reg: Registry, data: Path, vmap: dict, watch: dict) -> tuple[l
         summary.append({"ticker": t, "name": names.get(t, t), "sector": sectors.get(t), "currency": cur, "accounts": acc,
                         "price": pv["display"], "price_listing": qt,
                         "implied_growth": display(row.get("implied_growth"), "fraction"),
+                        "implied_growth_last_quarters": display((row.get("last_quarters") or {}).get("implied_growth"), "fraction"),
                         "sgr": "n/m" if row.get("sgr_status") == "n/m" else display(row.get("sgr"), "fraction"),
                         "roic_years_above_wacc": row.get("roic_years_above_wacc"), "wacc": display(row.get("wacc"), "fraction"),
                         "epv_vs_price": display(_vm(row, "epv_vs_price_pct", "ecart_pct"), "fraction"),
@@ -778,7 +788,7 @@ def build(out: Path, ts_render: str, stock_live: bool, fx_rows: list[tuple] | No
         "watchlist": {"url": "/data/facts/watchlist.json", "as_of": watch.get("as_of"), "stale_after_hours": STALE_AFTER_HOURS["watchlist"]},
     }
     if vmap:
-        datasets["valuation"] = {"url": "/data/facts/companies.json", "as_of": iso(vmap.get("as_of")),
+        datasets["valuation"] = {"url": "/data/facts/companies.json", "as_of": _valuation_asof(files) or iso(vmap.get("as_of")),
                                  "stale_after_hours": STALE_AFTER_HOURS["valuation"]}
     for k, x in lines_report(gen, data, market, files).items():
         if k in datasets:

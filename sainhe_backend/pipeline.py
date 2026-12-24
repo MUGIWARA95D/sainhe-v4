@@ -619,6 +619,7 @@ def run_ticker(client: EdgarClient, ticker: str, esef=None, out_dir: str | None 
 
 def main(tickers: list[str]) -> dict:
     """Retourne {ok: [...], failed: {ticker: erreur}} — écrit aussi pipeline_status.json."""
+    market_inputs.risk_free_info("USD")   # no US rate: stop here, before any company (24 Dec 2026)
     client = EdgarClient()
     esef = None
     if any(t in config.ESEF_ENTITIES for t in tickers):

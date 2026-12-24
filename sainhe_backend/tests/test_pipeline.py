@@ -259,6 +259,21 @@ market_inputs._cache["fred_IRLTLT01CHM156N"] = (0.0051, "2026-10-01")
 chf, sar = market_inputs.risk_free_info("CHF"), market_inputs.risk_free_info("SAR")
 check("Rf CHF = FRED OCDE (Confédération 10 ans)", chf["rf"], 0.0051, tol=1e-12)
 check_true("Rf CHF non substitué, source FRED", chf["proxy"] is False and "FRED" in chf["source"])
+_kept = dict(market_inputs._cache)
+market_inputs._cache.clear(); market_inputs._cache["macro"] = None   # dashboard unreadable
+for _c in ("USD", "SAR"):
+    try:
+        _got = market_inputs.risk_free_info(_c)["rf"]
+    except RuntimeError as _e:
+        _got = "stopped" if "macro.json" in str(_e) else str(_e)
+    check_true(f"Rf {_c}, tableau de bord illisible : arrêt, jamais un taux par défaut (reçu {_got})", _got == "stopped")
+import portfolio_runner
+try:
+    _got = portfolio_runner.macro_rates()
+except RuntimeError:
+    _got = "stopped"
+check_true(f"Labo, taux courts illisibles : arrêt, jamais un taux par défaut (reçu {_got})", _got == "stopped")
+market_inputs._cache.clear(); market_inputs._cache.update(_kept)
 check_true("Rf SAR : substitut US justifié par l'ancrage", sar["proxy"] is True and sar.get("proxy_reason") == "usd_peg")
 market_inputs._cache.clear()
 if _env is None:
