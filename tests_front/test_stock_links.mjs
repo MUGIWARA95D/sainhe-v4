@@ -3,7 +3,7 @@
  *   node tests_front/test_stock_links.mjs [url]          No dependency: Node 22+ and Chrome. */
 import { openChrome } from "./content_contract.mjs";
 
-const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, "");
+const URL0 = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, "");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const N = (await (await fetch(`${URL0}/data/facts/companies.json`)).json()).companies.length;
 let fails = 0;

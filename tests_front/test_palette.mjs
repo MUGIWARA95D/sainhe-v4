@@ -7,7 +7,7 @@
  * below 4.5:1 contrast may not grow. No dependency: Node 22+ and Chrome. */
 import { openChrome } from "./content_contract.mjs";
 
-const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, ""), REF = process.argv[3]?.replace(/\/$/, "");
+const URL0 = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, ""), REF = process.argv[3]?.replace(/\/$/, "");
 const PAGES = ["/", "/stock-analysis", "/learn", "/contact"], sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** null when the colour belongs to a family, else its name */

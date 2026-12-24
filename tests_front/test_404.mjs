@@ -1,7 +1,7 @@
 /* A wrong address must say so (22 Dec 2026): status 404 and a SAINHE page that leads back to the four pages.
  * Before: every wrong address answered 200 with the Dashboard (Cloudflare Pages without a 404.html).
  *   node tests_front/test_404.mjs [url]          No dependency: Node 18+. */
-const BASE = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, "");
+const BASE = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, "");
 let fails = 0;
 const ok = (cond, name, why = "") => { fails += !cond; console.log(cond ? "✓" : "✗", name, cond ? "" : why); };
 
