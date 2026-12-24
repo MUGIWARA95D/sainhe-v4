@@ -248,7 +248,8 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   sur le flux des quatre derniers trimestres (`ttm.fcf_adj` du rapport ; même EV, même WACC). Calculée à la publication, jamais écrite dans
   `data/stock/`. Flux ≤ 0 ou pas de comptes trimestriels lus → N/D avec la raison. Taux sans risque : si `macro.json` est illisible, le backend
   s'arrête (les chiffres de la veille restent, une issue s'ouvre) ; `DEFAULT_RISK_FREE` ne sert plus qu'aux tests sans réseau.
-- **Actualités et dates à venir (24 déc. 2026)** : une seule carte, « Just published » à gauche, « Coming up » à droite (`calendar_feed.agenda`). `fetch_news.py` relit
+- **Actualités et dates à venir (24 déc. 2026)** : une seule carte : la carte du monde des 24 dernières heures (`_news_map.html`, points de `news_region.PLACES`, données `box_news.map`) et ses
+  titres, puis « Coming up » (`calendar_feed.agenda`), qui s'agrandit au clic en un mois de calendrier ; essayé avec 20 publications le même jour (`test_calendar.mjs`). `fetch_news.py` relit
   les dates avec les actualités (`official.py --dates`) et les garde dans `app_state` (clés `dates:…`) ; `calendar_feed.newest` prend le plus récent du fichier du
   dépôt ou de la base. Une source muette ne vide jamais la liste.
 - **Région d'une nouvelle (24 déc. 2026)** : `news_region.py` la lit dans les lieux cités (titre, sinon résumé, sinon pays du journal pour CNBC, MarketWatch, BBC,

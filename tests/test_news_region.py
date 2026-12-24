@@ -5,7 +5,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "boxes")]
 import box_03_news
-from news_region import regions_of
+from datetime import datetime, timezone
+from news_region import PLACES, read
 
 bad = 0
 
@@ -33,9 +34,9 @@ for title, summary, source, want in [
     ("Embattled asset managers notch up record dealmaking streak", "", "FT", ["GLOBAL"]),
     ("Let us talk about it: they target growth", "", "FT", ["GLOBAL"]),
 ]:
-    case(title[:70], regions_of(title, summary, source)[0], want)
-case("the words that decided are given", regions_of("Dutch court orders Meta to halt sales")[1], ["Meta", "Dutch"])
-case("the title decides before the summary", regions_of("Tokyo’s dying nightlife", "Fewer Americans and Germans")[0], ["ASIE"])
+    case(title[:70], read(title, summary, source)["regions"], want)
+case("the words that decided are given", read("Dutch court orders Meta to halt sales")["sorted_by"], ["Meta", "Dutch"])
+case("the title decides before the summary", read("Tokyo’s dying nightlife", "Fewer Americans and Germans")["regions"], ["ASIE"])
 
 con = sqlite3.connect(":memory:")
 con.execute("CREATE TABLE news (hash TEXT, source_id INT, region TEXT, lang TEXT, titre TEXT, lien TEXT, resume TEXT, ts_pub TEXT, ts_fetch TEXT)")
@@ -47,4 +48,8 @@ case("headlines stored before the change are sorted too", tabs, {"GLOBAL": [rows
 a = box["par_region"]["ASIE"][0]
 case("each one names its paper, its regions and the words that decided", (a["source"], a["regions"], a["sorted_by"]), ("SCMP", ["GLOBAL", "USA", "ASIE"], ["US", "China"]))
 case("a headline in several tabs counts once", box["total"], 3)
+m = box_03_news._map(box_03_news._fetch_news(con), {"https://x.test/c"}, datetime(2026, 12, 25, 10, 30, tzinfo=timezone.utc))
+case("the map: the last 24 hours, and an older one only when a tab shows it", [(a["titre"], a["fresh"]) for a in m["headlines"]], [(rows[1][3], True), (rows[2][3], False)])
+case("the map: the places named together", m["headlines"][0]["places"], ["United States", "China"])
+case("every place is on the map once", (len({p[1] for p in PLACES}) == len(PLACES), all(100 < x < 930 and 10 < y < 410 for x, y in m["points"].values())), (True, True))
 sys.exit(1 if bad else 0)
