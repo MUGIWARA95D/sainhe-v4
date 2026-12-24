@@ -41,8 +41,7 @@ on:
   push:
     branches:
       - dev
-      - preview   # → preview.sainhe.pages.dev only, never sainhe.com (to review before going live)
-      - night     # → night.sainhe.workers.dev (and night.sainhe.pages.dev until it is retired), never sainhe.com
+      - night     # → night.sainhe.workers.dev only, never sainhe.com (to review before going live)
 
   schedule:
     # News — 4H 10H 14H 18H 22H Paris (CEST UTC+2)
@@ -90,12 +89,10 @@ jobs:
       group: ${{ github.ref == 'refs/heads/night' && 'sainhe-night' || 'sainhe-db' }}
       cancel-in-progress: false
       queue: max          # waiting jobs are kept, never cancelled by a newer one (tests/test_workflow_queue.py)
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/preview' || github.ref == 'refs/heads/night')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/night')
     # The key that can publish sainhe.com lives in the GitHub environment « production », open to the branches dev and main only.
-    # night and preview run in an environment of their own name, which GitHub creates by itself and which holds no key.
+    # night runs in an environment of its own name, which GitHub creates by itself and which holds no key.
     environment: ${{ github.ref == 'refs/heads/dev' && 'production' || github.ref_name }}
-    env:
-      HAS_NIGHT_KEY: ${{ secrets.CF_API_TOKEN_NIGHT != '' }}
 
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
@@ -187,7 +184,8 @@ jobs:
       - name: Edge tests (API + MCP)
         run: node tests_front/test_edge.mjs output && node tests_front/test_worker.mjs
 
-      - name: Deploy to Cloudflare Pages (dev preview, or preview.sainhe.pages.dev from the preview branch)
+      - name: Deploy to Cloudflare Pages (dev preview)
+        if: github.ref != 'refs/heads/night'
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
@@ -196,14 +194,12 @@ jobs:
           command: pages deploy output --project-name=sainhe --branch=${{ github.ref_name }}
 
       # The test address has its own Cloudflare Worker and its own key, which can reach nothing else (Hugo, 24 Dec 2026).
-      # The Pages address above stays until this one is checked; it then leaves this file, and its key with it.
-      # Until the key is in the repository's secrets, these two steps are skipped and nothing else changes.
       - name: Night — make output/ ready for its Worker
-        if: github.ref == 'refs/heads/night' && env.HAS_NIGHT_KEY == 'true'
+        if: github.ref == 'refs/heads/night'
         run: python scripts/night_output.py
 
       - name: Night — deploy to its Worker (night.sainhe.workers.dev)
-        if: github.ref == 'refs/heads/night' && env.HAS_NIGHT_KEY == 'true'
+        if: github.ref == 'refs/heads/night'
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
         with:
           apiToken: ${{ secrets.CF_API_TOKEN_NIGHT }}

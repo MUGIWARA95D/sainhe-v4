@@ -2,7 +2,7 @@
  *   node tests_front/test_menu.mjs [url]          No dependency: Node 22+ and Chrome. CASE=back: the cases of that name alone; NOT=back: the others. */
 import { openChrome } from "./content_contract.mjs";
 
-const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const URL0 = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PAGES = { "/": 7, "/stock-analysis": 6, "/learn": 5, "/contact": 5 };
 let bad = 0;
 

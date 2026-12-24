@@ -1,7 +1,7 @@
 /* Attacks on the accounts at a real address (task revue-securite, 23 Dec 2026). Only on the night address or this PC, never on sainhe.com.
  * As long as accounts are closed every door must answer « closed »; once open, « signed out »: in both cases nothing about anyone.
  *   node tests_front/test_attacks.mjs [url]        The same attacks with a real account behind the door: test_accounts.mjs. */
-const U = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, ""); let fails = 0;
+const U = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, ""); let fails = 0;
 if (/(^|\/\/|\.)sainhe\.com/.test(U)) { console.log("never on sainhe.com"); process.exit(1); }
 const ok = (c, n, w = "") => { fails += !c; console.log(c ? "✓" : "✗", n, c ? "" : "→ " + JSON.stringify(w).slice(0, 400)); };
 const go = async (verb, path, headers = {}, body) => { const r = await fetch(U + path, { method: verb, headers, body, redirect: "manual" }); return { s: r.status, t: await r.text(), h: r.headers }; };
