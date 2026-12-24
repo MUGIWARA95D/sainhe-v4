@@ -63,7 +63,8 @@ async function tab(w, h, theme, path, { motion = "reduce", block = [] } = {}) {
   const go = async (p) => { await s("Page.navigate", { url: URL0 + p }); await until(`document.readyState==="complete"&&q("#hdr")`); await until(`getComputedStyle(q("#intro-ov")||document.head).display==="none"`, 5000); await sleep(500); };
   const menu = async () => { await tap("#mb"); if (!(await until(`vis(q("#np-x"))&&q("#nav-panel").getBoundingClientRect().right<=document.documentElement.clientWidth+1`, 2500))) throw new Error("the menu did not open"); if (!(await js(`return !!q("#np-q")`))) throw new Error("no field in the menu"); };
   /* the place stays where it is for half a second: everything has arrived */
-  const still = (sel) => until(`await (async()=>{const e=q(${JSON.stringify(sel)});if(!e)return false;const y=e.getBoundingClientRect().top,z=scrollY;await new Promise(r=>setTimeout(r,500));return e.isConnected&&Math.abs(e.getBoundingClientRect().top-y)<2&&Math.abs(scrollY-z)<2&&q("#main").style.opacity!=="0"})()`);
+  // 1.2 s without moving: on a busy machine the page rests half a second on its way (24 Dec 2026, it then arrives at the same place each time)
+  const still = (sel) => until(`await (async()=>{const e=q(${JSON.stringify(sel)});if(!e)return false;const y=e.getBoundingClientRect().top,z=scrollY;await new Promise(r=>setTimeout(r,1200));return e.isConnected&&Math.abs(e.getBoundingClientRect().top-y)<2&&Math.abs(scrollY-z)<2&&q("#main").style.opacity!=="0"})()`);
   const inView = (sel) => js(`const e=q(${JSON.stringify(sel)});if(!e)return "absent";const b=e.getBoundingClientRect();return b.width>0&&b.top>=0&&b.top<innerHeight*.75&&b.left>=-2&&b.left<innerWidth-20||[b.left,b.top,b.width].map(Math.round).join()`);
   await go(path);
   return { s, js, until, tap, key, type, seen, go, menu, still, inView, errs, asked, close: () => C.send("Target.disposeBrowserContext", { browserContextId }) };
