@@ -12,7 +12,7 @@ export function d1() {
     return st; };
   return { raw: db, prepare, batch: async (l) => { db.exec("BEGIN"); try { const r = l.map((s) => s._run()); db.exec("COMMIT"); return r; } catch (e) { db.exec("ROLLBACK"); throw e; } } };
 }
-export const TEAM = "sainhe-test.cloudflareaccess.com", AUD = "a".repeat(64), NOW = Date.parse("2026-12-23T12:00:00Z"), SITE = "https://night.sainhe.pages.dev";
+export const TEAM = "sainhe-test.cloudflareaccess.com", AUD = "a".repeat(64), NOW = Date.parse("2026-12-23T12:00:00Z"), SITE = "https://night.sainhe.workers.dev";
 const pair = () => crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
 export const good = await pair(), thief = await pair(), jwk = { ...(await crypto.subtle.exportKey("jwk", good.publicKey)), kid: "k1" };
 export const door = { asked: 0 }; door.fetcher = async (u) => { door.asked++; return new Response(JSON.stringify(u === `https://${TEAM}/cdn-cgi/access/certs` ? { keys: [jwk] } : {}), { status: u.startsWith(`https://${TEAM}/`) ? 200 : 500 }); };

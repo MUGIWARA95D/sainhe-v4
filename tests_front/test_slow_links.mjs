@@ -3,7 +3,7 @@
  *   node tests_front/test_slow_links.mjs [url]     slows the processor six times and delays every data file by 1.5 s */
 import { openChrome } from "./content_contract.mjs";
 
-const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const URL0 = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let fails = 0; const ok = (c, m, d = "") => { if (!c) fails++; console.log(`${c ? "✓" : "✗"} ${m}${c || !d ? "" : " — " + d}`); };
 const Ch = await openChrome();
 try {

@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { openChrome } from "./content_contract.mjs";
 
 const arg = process.argv.slice(2), ci = arg.indexOf("--css"), css = ci < 0 ? "" : readFileSync(arg.splice(ci, 2)[1], "utf8");
-const URL0 = (arg[0] || "https://night.sainhe.pages.dev").replace(/\/$/, "");
+const URL0 = (arg[0] || "https://night.sainhe.workers.dev").replace(/\/$/, "");
 const DECOR = [".pl-arr",       // arrows of « Fetch → Compute → Render → Read »: the order is the reading order
   ".tp-sun", ".tp-moon"];      // the two faces of the theme switch: the button has its own label
 const measure = (decor) => {
