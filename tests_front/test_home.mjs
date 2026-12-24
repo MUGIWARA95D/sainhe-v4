@@ -46,7 +46,7 @@ async function run(name, w, h, touch) {
       ok(`${where}: nothing overflows, is cut, too small or undefined`, r.over <= 0 && !r.small.length && !r.cut.length && !r.bad, r); };
 
     await load("/"); await layout("desk and decks");
-    ok("six decks, three starting cards, and the six boxes still below", await js(`return a(".dk-deck").length===${D.decks.length}&&${ids}==="${start}"&&["macro","indices","news","sectors","rotation","portfolio"].every(x=>q("#nav-"+x))`), await js(`return ${ids}`));
+    ok("six decks, three starting cards, and the seven sections still below", await js(`return a(".dk-deck").length===${D.decks.length}&&${ids}==="${start}"&&["macro","indices","news","sectors","rotation","portfolio","ownership"].every(x=>q("#nav-"+x))`), await js(`return ${ids}`));
     await tryIt("deck", async () => { const k = D.decks[1][0], id = D.decks[1][2], t = () => js(`return q("[data-deck=${k}] .dk-card").dataset.id`); await click(`[data-deck=${k}] [data-mv="1"]`); ok("next card", (await t()) === id[1], await t()); await key("ArrowRight"); ok("arrow key on a deck turns the deck, not the page", (await t()) === id[2] && (await js("return location.pathname")) === "/", await t()); });
     await tryIt("swipe", async () => { const p = await at("[data-deck=company] .dk-pile"); await mouse("mousePressed", p.x + 60, p.y); await mouse("mouseMoved", p.x - 60, p.y); await mouse("mouseReleased", p.x - 60, p.y); await sleep(400);
       ok("a swipe goes to the next card without turning it", await js(`return q("[data-deck=company] .dk-nav span").textContent.startsWith("2 of")&&!q("[data-deck=company] .dk-card.flip")&&location.pathname==="/"`)); });

@@ -436,6 +436,7 @@ PAGES = [
             {"href": "#nav-sectors",   "label": "Valuation"},
             {"href": "#nav-rotation",  "label": "Rotation"},
             {"href": "#nav-portfolio", "label": "Portfolio"},
+            {"href": "#nav-ownership", "label": "Ownership"},
         ],
     },
     {

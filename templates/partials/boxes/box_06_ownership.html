@@ -49,7 +49,7 @@
 </style>
 <div class="card" id="ow-card" role="group" aria-label="What these companies own">
   <div class="card-h"><span class="card-t">What these companies own</span><span class="badge badge-gold">as published</span></div>
-  <p id="ow-lead">Each company is linked to its five largest published investments, plus any it shares with another company of the map, and to one dot for the others. <b>Weight</b> is what the investment represents in the company's total stakes. <b>Stake</b> is the share of the other company it owns. Choose a company to read every figure. <span class="ow-mouse">Drag the map to move it; to zoom, use + and −, or click the map and turn the wheel.</span><span class="ow-touch">Two fingers move and zoom the map.</span></p>
+  <p id="ow-lead">Each company is linked to its five largest published investments, plus any it shares with another company of the map, and to one dot for the others. <b>Weight</b><span class="ci" data-tip="Amount of the investment divided by the total of the owner's stakes, at the same date. 20% means that a fifth of its stakes is there." data-tab="ownership" data-row="own-weight" tabindex="0" role="button" aria-label="Explanation" aria-expanded="false" translate="no">i</span> is what the investment represents in the company's total stakes. <b>Stake</b><span class="ci" data-tip="Part of the other company that it owns. 4% means 4 shares out of every 100." data-tab="ownership" data-row="own-stake" tabindex="0" role="button" aria-label="Explanation" aria-expanded="false" translate="no">i</span> is the share of the other company it owns. Choose a company to read every figure. <span class="ow-mouse">Drag the map to move it. To zoom: Ctrl and the wheel, or + and −.</span><span class="ow-touch">Two fingers move and zoom the map.</span></p>
   <div id="ow-wrap" data-no-swipe>
     <div id="ow-bar">
       <div id="ow-sectors" role="group" aria-label="Sector of the map"></div>
@@ -62,7 +62,7 @@
       <span><i style="width:12px;height:12px;background:var(--ow-inv)"></i>Investment, sized by its weight</span>
       <span><i style="width:11px;height:11px;border:2px solid var(--ow-inv)"></i>Investment, weight not published (N/D)</span>
       <span><i style="width:12px;height:12px;background:var(--ow-oth)"></i>All the others</span>
-      <span><b>17.0% · 3.0%</b> Weight, then stake</span>
+      <span><b>17.0% · 3.0%</b> Weight, then stake<span class="ci" data-tip="How to read N/D, the ≤ sign, the star and the dot of the others." data-tab="ownership" data-row="own-signs" tabindex="0" role="button" aria-label="Explanation" aria-expanded="false" translate="no">i</span></span>
       <span><i style="width:24px;height:3px;border-radius:0;background:var(--ow-own)"></i>Between two companies of the watchlist</span>
     </div>
     <div id="ow-tip" role="dialog" aria-label="Details of the stake" data-fixed-cur></div>
@@ -139,6 +139,7 @@ const hold = (at, size, k) => { const m = Math.min(size*k/2, size*.35); return M
 const zoom = d3.zoom().scaleExtent([least(), 8]).constrain(t => d3.zoomIdentity.translate(hold(t.x, W, t.k), hold(t.y, H, t.k)).scale(t.k))
   .filter(e => !e.button && (e.type !== 'wheel' || e.ctrlKey || awake || closer()) && (!e.touches || e.touches.length > 1 || closer()))
   .on('zoom', e => { T = e.transform; g.attr('transform', T); svgEl.style.touchAction = closer() ? 'none' : 'pan-y'; follow(); });
+svgEl.addEventListener('wheel', e => { if(e.ctrlKey) e.preventDefault(); }, {passive: false});   /* at the last size, Ctrl and the wheel must not enlarge the page instead */
 svgEl.addEventListener('pointerdown', e => { awake = e.pointerType === 'mouse'; }); wrap.addEventListener('pointerleave', () => { awake = false; });
 /* the part of the map that is on the screen: its middle and its height */
 const seenPart = () => { const b = svgEl.getBoundingClientRect(), a = Math.max(0, 76-b.top), z = Math.min(b.height, innerHeight-b.top); return z-a > 120 ? [(a+z)/2, z-a] : [H/2, H]; };
