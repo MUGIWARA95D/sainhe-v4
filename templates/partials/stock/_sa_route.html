@@ -10,12 +10,6 @@
     <div class="rt-path" id="rp" role="group" aria-label="The four stops of the route"></div>
     <div id="rs"></div>
   </div>
-  {# Every company, one deck (approved mockup MAQUETTES_V4/v2.html, task stock-refonte, 22 Dec 2026). Test: tests_front/test_stock_links.mjs #}
-  <div class="sec-band sec-choc dk-band" id="nav-codeck">
-    <div class="dk-top"><div><h2>Every company, one deck</h2><p>What the price assumes, next to what the accounts can finance. Turn a card to see where its figures come from.</p></div></div>
-    <div class="cd-row" id="cd" aria-label="Every company of the analysis, one card each"><p class="dk-empty">Loading the companies…</p></div>
-    <p class="rt-say" aria-live="polite"></p>
-  </div>
 </div>
 <style>{% raw %}
 #rt .rt-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#rt .rt-pick select{height:48px;max-width:100%;border-radius:var(--r);border:1px solid #A58A6B;background:var(--card);color:var(--ink);padding:0 12px;font:inherit;font-size:16px}
@@ -26,9 +20,9 @@
 #rt .dk-acts{margin-top:22px}.rt-end{margin-top:18px;color:var(--oncr)}.rt-say{min-height:24px;margin-top:10px;color:var(--oncr)}#rt .rt-say a{color:var(--skyt);display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:1100px){#rt .rt-row{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(290px,80%);overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 18px;margin:0 -4px}.rt-row>*{scroll-snap-align:start}}
 @media(prefers-reduced-motion:no-preference){.rt-in>*{animation:rt-in .42s var(--ease) both;animation-delay:calc(var(--n,0)*60ms)}.rt-in>:nth-child(2){--n:1}.rt-in>:nth-child(3){--n:2}.rt-in>:nth-child(4){--n:3}@keyframes rt-in{from{transform:translateY(14px);opacity:0}}}
-#cd{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:6px}
-@media(max-width:1100px){#cd{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(290px,80%);overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 18px;margin:6px -4px 0}#cd>*{scroll-snap-align:start}}
-@media(prefers-reduced-motion:reduce){#rt *{transition:none!important}}
+/* the card at the top of a company's panel (_sa_js_map.html): as tall as its text, no taller */
+#sa-card{--dk-h:0px;margin-bottom:18px}#sa-card .dk-gb{margin-top:8px}#sa-card .rt-say:empty{display:none}
+@media(prefers-reduced-motion:reduce){:is(#rt,#sa-card) *{transition:none!important}}
 {% endraw %}</style>
 <script>{% raw %}
 (function(){
@@ -85,10 +79,11 @@
   }
   const path = SainhePath($("#rp"), {stops: STOPS.map(s => [s[0]]), attr: "stop", go});
 
-  root.addEventListener("click", e => {
+  function onClick(e){
     if(!D || e.target.closest(".rt-path")) return;
     const a = e.target.closest("a"), b = e.target.closest("button"), c = e.target.closest(".dk-card");
-    sayIn = e.target.closest(".sec-band")?.querySelector(".rt-say") || null;
+    sayIn = e.target.closest(".sec-band,#sa-card")?.querySelector(".rt-say") || null;
+    if(a && a.closest("#sa-card")) return;                       /* these close the panel first: _sa_js_map.html */
     if(a){ const f = /^#file=([^&]+)/.exec(a.hash); if(f){ e.preventDefault(); let t = ""; try{ t = decodeURIComponent(f[1]); }catch(x){} openFile(t); } return; }   /* #route= links: the hash handler below */
     if(!b){ if(c && !String(getSelection())) C.flip(c); return; }
     const d = b.dataset;
@@ -96,10 +91,18 @@
     else if("file" in d) openFile();
     else if("flip" in d) C.flip(c, true);
     else if("pin" in d){ const id = c.dataset.id, l = desk(), on = !l.includes(id), done = SainheCards.write(on ? [...l, id] : l.filter(x => x !== id));
-      if(done) C.mark(root, id); say(!done ? refused : on ? 'Kept on <a href="/#nav-desk">your desk</a>.' : "Removed from your desk."); }
+      if(done) [root, drawer].forEach(x => x && C.mark(x, id)); say(!done ? refused : on ? 'Kept on <a href="/#nav-desk">your desk</a>.' : "Removed from your desk."); }
     else if("keep" in d){ const s = "s:" + C.CO[co].sec, done = SainheCards.write([...new Set([...desk(), "m:vix", s, "c:" + co])].filter(C.valid));
       if(done) C.mark(root, "c:" + co); say(done ? 'The mood, the sector and the company are on <a href="/#nav-desk">your desk</a>.' : refused); }
-  });
+  }
+  /* the card of one company, at the top of its panel: written there by _sa_js_map.html, clicks handled here like those of the route */
+  let drawer = null;
+  root.addEventListener("click", onClick);
+  function cards(html){
+    window._saCard = t => html(t) + '<p class="rt-say" role="status"></p>'; drawer = document.getElementById("sa-drawer"); if(!drawer) return;
+    drawer.addEventListener("click", e => { if(root.isConnected && e.target.closest("#sa-card")) onClick(e); });
+    const open = document.getElementById("sa-card"); if(open) open.innerHTML = window._saCard(open.dataset.card);
+  }
   sel.addEventListener("change", () => { co = sel.value; show(true); keepLink(); });
   const hash = () => { if(!root.isConnected) return removeEventListener("hashchange", hash); if(D && fromLink()){ sel.value = co; show(true); $("#nav-route").scrollIntoView(); } };
   addEventListener("hashchange", hash);
@@ -115,10 +118,10 @@
     fromLink();
     sel.innerHTML = d.companies.map(c => `<option value="${esc(c.t)}">${esc(c.n)}</option>`).join(""); sel.value = co; sel.disabled = false;
     const C2 = SainheCards(d, id => desk().includes(id), {route: true});
-    $("#cd").innerHTML = d.companies.map((c, i) => C2.card("c:" + c.t, i)).join("") || '<p class="dk-empty">N/D: no company could be read.</p>';
+    cards(t => C2.valid("c:" + t) ? C2.card("c:" + t) : '<p class="dk-sub">N/D: this company has no card.</p>');
     show();
   }).catch(() => { if(!root.isConnected) return; D = null; sel.innerHTML = "<option>N/D</option>";
     box.innerHTML = '<p class="dk-empty">The figures of the route could not be loaded. The map, the files and the Lab below still work.</p>';
-    $("#cd").innerHTML = '<p class="dk-empty">The company cards could not be loaded. The map and the files below still work.</p>'; });
+    cards(() => '<p class="dk-sub">The company cards could not be loaded. The map and the files below still work.</p>'); });
 })();
 {% endraw %}</script>

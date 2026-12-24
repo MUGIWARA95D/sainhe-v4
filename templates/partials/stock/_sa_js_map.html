@@ -647,6 +647,8 @@ if(tbody){
 $('#sa-compare').addEventListener('click', e => { const b = e.target.closest('[data-uncmp]'); if(b) toggleCompare(b.dataset.uncmp, false); });
 onDoc('click', e => {
   const o = e.target.closest && e.target.closest('[data-open]'); if(o){ focusCompany(o.dataset.open, o); return; }
+  const a = e.target.closest && e.target.closest('#sa-card .dk-acts a');   // the links of the card: the panel closes, then the page shows what they name
+  if(a){ closeDrawer(true); const f = /^#file=(.+)$/.exec(a.hash); if(f){ e.preventDefault(); openFile(decodeURIComponent(f[1]), true); } return; }
   const g = e.target.closest && e.target.closest('[data-gofile]'); if(g){ closeDrawer(true); openFile(g.dataset.gofile, true); }
 });
 
@@ -740,12 +742,14 @@ function taxNote(td){
   if(td.source === 'N/D') return 'This year\'s rate (' + esc(pct(n_(td.raw))) + ') is outside ' + esc(rng) + ' and fewer than two earlier years are normal: <span class="sa-nd">N/D</span>, so the EPV is not computed.';
   return 'tax expense / pre-tax income, fiscal year ' + esc((td.years || [])[0] || '');
 }
+/* the company's card (price, what it assumes, what the accounts finance), above its audit trail; written by _sa_route.html once /data/decks.json is read */
+const cardSlot = t => '<div id="sa-card" data-card="' + esc(t) + '">' + (window._saCard ? window._saCard(t) : '') + '</div>';
 function openDrill(t, opener){
   const row = ROW[t]; if(!row) return;
   drawerState = {kind: 'drill', t};
-  openDrawer('Audit trail · ' + t, row.name, '<div class="sa-loading">Loading the filing data…</div>', opener);
+  openDrawer('Audit trail · ' + t, row.name, cardSlot(t) + '<div class="sa-loading">Loading the filing data…</div>', opener);
   report(t).then(rep => { if(selected === t && $('#sa-drawer').classList.contains('open')) $('#sa-dr-body').innerHTML = drillHTML(row, rep); })
-    .catch(err => { $('#sa-dr-body').innerHTML = '<p class="sa-note">Report unavailable (' + esc(err.message) + ').</p>'; });
+    .catch(err => { if(selected === t && drawerState && drawerState.t === t) $('#sa-dr-body').innerHTML = cardSlot(t) + '<p class="sa-note">Report unavailable (' + esc(err.message) + ').</p>'; });
 }
 /* the empty cells of the coverage table, first thing in the drawer a finger opens: one line per reason, with the columns it empties */
 const TABLE_COLS = [['implied_growth', 'Implied growth'], ['sgr', 'Sustainable growth'], ['implied_minus_sustainable_pts', 'Gap'], ['roic_years_above_wacc', 'ROIC > WACC'], ['epv_vs_price_pct', 'EPV vs price']];
@@ -771,7 +775,7 @@ function drillHTML(row, rep){
       (meta.adr_ratio && meta.adr_ratio !== 1 ? ' × ADR ratio ' + esc(num(meta.adr_ratio, 0)) : '') : '';
   const ndSub = 'long-term debt ' + esc(big(n_(ndd.lt_debt))) + ' + short-term debt ' + esc(big(n_(ndd.st_debt))) + ' + finance leases ' + esc(big(n_(ndd.finance_leases))) +
     ' − cash ' + esc(big(n_(ndd.cash))) + ' − short-term investments ' + (ndd.st_investments_deducted ? esc(big(n_(ndd.st_investments))) : '<span class="sa-nd">N/D</span> (not filed this year, not deducted)') + inAcc(cur);
-  let h = curLine(cur) + emptyCellsHTML(row) + '<div class="sa-dsec"><h4>What the price implies (reverse DCF)</h4><dl class="sa-kv">' +
+  let h = cardSlot(row.ticker) + curLine(cur) + emptyCellsHTML(row) + '<div class="sa-dsec"><h4>What the price implies (reverse DCF)</h4><dl class="sa-kv">' +
     kv('Price (' + ((rep.meta || {}).price_date || rep.as_of || 'N/D') + ')', money(price, cur), listed, dualSub(price, cur, 'money')) +
     kv('× diluted shares', big(shares), tagLine(sh)) +
     kv('= market capitalisation', big(mc, cur), '', dualSub(mc, cur)) +

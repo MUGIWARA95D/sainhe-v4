@@ -56,15 +56,14 @@ for (const [name, w, h] of [["desktop", 1440, 900], ["phone", 390, 844], ["small
     ok(c && /No daily close yet/.test(c), `${r.ticker}: its line of the watchlist says why it has no price`, c);
   }
   await go("/stock-analysis");
-  await js(`await until(()=>q(".dk-card"));await z(1500)`);
+  await js(`await until(()=>q("#sa-tbl tr[data-t]"));await z(1500)`);
   for (const [font, css] of [["", ""], [", in a font one tenth wider (Mac, phones)", ".dk-card{letter-spacing:.05em}"]]) {      // Segoe UI alone was tried until 24 Dec 2026: with Inter, nine cards were cut
     await js(`const s=document.head.appendChild(document.createElement("style"));s.textContent=${JSON.stringify(css)};await z(200)`);
-    const cut = await js(`return [...document.querySelectorAll(".dk-card .dk-f")].filter(f=>f.scrollHeight>f.clientHeight+1).map(f=>f.querySelector("h3").textContent)`);
-    ok(!cut.length, "no company card is cut at the bottom" + font, cut.join(", "));
-    const hid = await js(`return [...document.querySelectorAll(".dk-card")].map(c=>[c.dataset.id,c.querySelector(".dk-b dl")]).filter(([,d])=>d&&d.scrollHeight>d.clientHeight+1).map(([i,d])=>i+" "+(d.scrollHeight-d.clientHeight)+" px")`);
-    ok(!hid.length, "the back of every card shows its last line without scrolling" + font, hid.join(", "));
-    const over = await js(`return [...document.querySelectorAll("#cd .dk-card")].filter((c,i,l)=>l[i+1]&&c.getBoundingClientRect().bottom>l[i+1].getBoundingClientRect().top+1&&c.getBoundingClientRect().left===l[i+1].getBoundingClientRect().left).map(c=>c.dataset.id)`);
-    ok(!over.length, "no card covers the next one" + font, over.join(", "));
+    // each company's card, opened from its line of the table
+    const seen = await js(`const L=[];for(const t of [...document.querySelectorAll("#sa-tbl tr[data-t]")].map(r=>r.dataset.t)){q('#sa-tbl tr[data-t="'+t+'"]').click();const c=await until(()=>q('#sa-card [data-id="c:'+t+'"]')),f=c&&c.querySelector(".dk-f"),d=c&&c.querySelector(".dk-b dl");L.push(c?[t,f.scrollHeight-f.clientHeight,d.scrollHeight-d.clientHeight,f.scrollWidth-f.clientWidth]:[t,999,999,999])}q("#sa-dr-close").click();await z(300);return L`);
+    const bad = (i) => seen.filter((x) => x[i] > 1).map((x) => x[0] + " " + x[i] + " px").join(", ");
+    ok(seen.length === map.rows.length && !bad(1) && !bad(3), `no company card is cut (${seen.length})` + font, bad(1) + " | " + bad(3));
+    ok(!bad(2), "the back of every card shows its last line without scrolling" + font, bad(2));
   }
   const rows = await js(`await until(()=>q("#sa-tbl .sa-cmp"));for(const c of [...document.querySelectorAll("#sa-tbl .sa-cmp")].slice(0,2)){c.click();await z(200)}const t=await until(()=>q(".sa-cmp-tbl"));return t&&[...t.querySelectorAll("tbody th")].map(x=>x.innerText)`);
   const seen = await js(`const t=q(".sa-cmp-tbl"),r=t.closest(".sa-tbl-wrap").getBoundingClientRect(),c=t.querySelector("tbody tr").lastElementChild.getBoundingClientRect();return Math.round(Math.min(r.right,innerWidth)-c.left)`);
