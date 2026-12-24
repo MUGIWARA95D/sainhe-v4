@@ -3,7 +3,7 @@ gdrive_sync.py — Download / upload sainhe.db depuis Google Drive.
 
 Usage:
     python scripts/gdrive_sync.py download
-    python scripts/gdrive_sync.py upload      # refuse une base corrompue, ou plus pauvre que celle de Drive
+    python scripts/gdrive_sync.py upload      # refuse une base corrompue, ou qui a perdu un historique
     python scripts/gdrive_sync.py snapshot    # garde pour toujours une version par semaine
 
 Sauvegarde (9 déc. 2026) : `upload` remplace le contenu du même fichier Drive, dont Drive garde les
@@ -43,8 +43,10 @@ log = logging.getLogger(__name__)
 SCOPES   = ["https://www.googleapis.com/auth/drive"]
 DB_PATH  = Path(os.environ.get("DB_PATH", "db/sainhe.db"))
 SNAPSHOT_EVERY_DAYS = 7
-PURGED = {"news", "fx_rates"}
+PURGED = {"news", "fx_rates", "missing_asks"}      # emptied by age: normal, never a loss
 KEEP_MIN = 0.95          # share of the price lines an upload must still hold (a repair of dates removes far less)
+KEEP_ONE = 0.8           # and share of each history taken alone (one company, one table), once it has FROM lines:
+FROM     = 40            # fetch_prices never removes more than 8 sessions of a company at once, a fifth of 40
 
 
 def _service():
@@ -136,19 +138,36 @@ def last_price(path: Path) -> str:
         return con.execute("SELECT MAX(date) FROM prices").fetchone()[0] or ""
 
 
+def price_counts(path: Path) -> dict[str, int]:
+    """Price lines of each company."""
+    with closing(sqlite3.connect(path)) as con:
+        return dict(con.execute("SELECT ticker, COUNT(*) FROM prices GROUP BY ticker"))
+
+
+def history_lost(before: dict[str, int], now: dict[str, int]) -> str | None:
+    """The first history that is gone, or that lost more than 1 - KEEP_ONE of its lines."""
+    for name, n in before.items():
+        left = now.get(name, 0)
+        if n and (not left or (n >= FROM and left < n * KEEP_ONE)):
+            return f"{name}: {left} lines against {n} on Drive"
+    return None
+
+
 def loss_problem(new: Path, old: Path) -> str | None:
-    """None when `new` may replace `old`. Refused: a table gone or emptied, more than KEEP_MIN of the price lines lost, or a
-    last session older than the one it replaces (23 Dec 2026: a sound but empty base would have passed the integrity check)."""
+    """None when `new` may replace `old`. Refused: a table gone or emptied, less than KEEP_MIN of the price lines left, one
+    company or one table that lost a fifth of its history (24 Dec 2026: a company is about 1 % of the lines, the total does not
+    see it), or a last session older than the one it replaces. Counts lines: a wrong price on the right day is not seen here."""
     if integrity_problem(old):              # the copy on Drive is itself damaged: a sound one may repair it
         return None
     a, b = row_counts(new), row_counts(old)
-    for table, n in b.items():
-        if table in PURGED and table in a:  # emptied by age when its source is silent: that must not stop the prices
-            continue
-        if n and not a.get(table):
-            return f"table {table}: {n} lines on Drive, none in the new base"
+    for table in PURGED & a.keys():         # emptied by age: that must not stop the prices; a purged table that is gone is a loss
+        b.pop(table, None)
     if a.get("prices", 0) < b.get("prices", 0) * KEEP_MIN:
         return f"table prices: {a.get('prices', 0)} lines against {b['prices']} on Drive"
+    if lost := history_lost(b, a):
+        return f"table {lost}"
+    if b.get("prices") and (lost := history_lost(price_counts(old), price_counts(new))):
+        return f"prices of {lost}"
     if b.get("prices") and last_price(new) < last_price(old):
         return f"last session {last_price(new)}, older than {last_price(old)} on Drive"
     return None
