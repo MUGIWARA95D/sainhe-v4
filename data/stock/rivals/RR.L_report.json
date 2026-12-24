@@ -1,33 +1,34 @@
 {
   "ticker": "RR.L",
   "cik": "213800EC7997ZBLZJH69",
-  "as_of": "2026-12-23",
+  "as_of": "2026-12-24",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 14.772,
+    "prix": 14.944,
     "EPV": {
-      "epv_ev": 40880158511.133064,
-      "epv_equity": 42852158511.133064,
-      "epv_per_share": 5.072416,
+      "epv_ev": 40888385148.15646,
+      "epv_equity": 42860385148.15646,
+      "epv_per_share": 5.07339,
       "inputs": {
         "ebit_adj": 4468000000.0,
         "tax": 0.158472,
-        "wacc": 0.091975,
-        "net_debt": -1972000000.0
+        "wacc": 0.091956,
+        "net_debt": -1972000000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 5.662717,
-      "central": 5.072416,
-      "plus_100bps": 4.597889
+      "minus_100bps": 5.663943,
+      "central": 5.07339,
+      "plus_100bps": 4.598681
     },
     "RE_valuation": {
-      "re_value_equity": 63562792564.41261,
-      "re_value_per_share": 7.523937,
+      "re_value_equity": 63575379073.8407,
+      "re_value_per_share": 7.525427,
       "inputs": {
         "B0": 2726000000.0,
-        "RE": 5590498639.729137,
-        "ke": 0.091893,
+        "RE": 5590548233.420575,
+        "ke": 0.091875,
         "g": 0.0,
         "g_sgr": "N/D",
         "g_cap": 0.05197
@@ -44,12 +45,13 @@
       "dispersion": 0.264049
     },
     "reverse_dcf": {
-      "implied_g": 0.05887,
+      "implied_g": 0.059227,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 122822984090.25166,
+        "ev": 124276053225.33989,
+        "stakes": 0.0,
         "fcf_adj": 3840000000.0,
-        "wacc": 0.091975,
+        "wacc": 0.091956,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -222,7 +224,7 @@
         5.06,
         5.75,
         6.77,
-        8.46
+        8.47
       ],
       [
         5.66,
@@ -249,11 +251,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.091975,
-      "ke": 0.091893,
+      "wacc": 0.091956,
+      "ke": 0.091875,
       "kd": 0.112125,
       "tax_rate": 0.158472,
-      "E": 124794984090.25166,
+      "E": 126248053225.33989,
       "D": 4272000000.0,
       "rf": 0.05197,
       "rf_source": "sainhe macro.json uk_10y (https://sainhe.pages.dev/data/macro.json)",
@@ -265,10 +267,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.005627,
-      "beta_raw": 1.008398,
+      "beta": 1.005169,
+      "beta_raw": 1.007714,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -298,6 +300,12 @@
       "st_investments": "N/D",
       "st_investments_deducted": false,
       "net_debt": -1972000000.0
+    },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false
     },
     "tax_detail": {
       "rate": 0.158472,
@@ -881,9 +889,9 @@
     "source": "ESEF (filings.xbrl.org)",
     "listing_currency": "GBp",
     "reporting_currency": "GBP",
-    "price_listing": 1477.2,
-    "price_in_reporting_currency": 14.772,
-    "price_date": "2026-12-22",
+    "price_listing": 1494.4,
+    "price_in_reporting_currency": 14.944,
+    "price_date": "2026-12-23",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "RR.L",
@@ -914,7 +922,7 @@
       "xbrl_tag": "Revenue",
       "filing_url": "https://filings.xbrl.org/213800EC7997ZBLZJH69/2025-12-31/ESEF/GB/0/213800EC7997ZBLZJH69-2025-12-31/reports/ixbrlviewer.html",
       "second_source": "yfinance income_stmt",
-      "second_source_row": "Gross Profit + Cost Of Revenue",
+      "second_source_row": "Total Revenue",
       "second_source_period": "2025-12-31",
       "second_value": 21207000000.0,
       "gap_pct": 0.0,

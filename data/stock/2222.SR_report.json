@@ -1,37 +1,37 @@
 {
   "ticker": "2222.SR",
   "cik": 0,
-  "as_of": "2026-12-23",
+  "as_of": "2026-12-24",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
     "prix": 26.3,
     "EPV": {
-      "epv_ev": 5663991635952.757,
-      "epv_equity": 5656648635952.757,
-      "epv_per_share": 23.383529,
+      "epv_ev": 5649542229229.554,
+      "epv_equity": 5642199229229.554,
+      "epv_per_share": 23.326247,
       "inputs": {
         "ebit_adj": 739247000000.0,
         "tax": 0.501736,
-        "wacc": 0.065032,
+        "wacc": 0.065198,
         "net_debt": 7343000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 27.638128,
-      "central": 23.383529,
-      "plus_100bps": 20.263006
+      "minus_100bps": 27.557649,
+      "central": 23.326247,
+      "plus_100bps": 20.220244
     },
     "RE_valuation": {
-      "re_value_equity": 11889100242140.625,
-      "re_value_per_share": 49.147319,
+      "re_value_equity": 11871625666516.059,
+      "re_value_per_share": 49.080236,
       "inputs": {
         "B0": 1491996000000.0,
-        "RE": 247800734580.98346,
-        "ke": 0.067186,
-        "g": 0.047186,
+        "RE": 247540701789.53696,
+        "ke": 0.06736,
+        "g": 0.04736,
         "g_sgr": 0.054099,
-        "g_cap": 0.047186
+        "g_cap": 0.04736
       }
     },
     "consensus": {
@@ -45,13 +45,13 @@
       "dispersion": 0.232376
     },
     "reverse_dcf": {
-      "implied_g": 0.014031,
+      "implied_g": 0.014185,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 6369507620000.0,
+        "ev": 6368839600000.0,
         "stakes": 0.0,
         "fcf_adj": 320354000000.0,
-        "wacc": 0.065032,
+        "wacc": 0.065198,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -75,7 +75,7 @@
       "message": "SAR ancré au dollar : US 10Y utilisé",
       "details": {
         "currency": "SAR",
-        "rf": 0.05011,
+        "rf": 0.05028,
         "reason": "usd_peg",
         "inflation": "N/D"
       }
@@ -138,6 +138,7 @@
       "2025": 417707000000.0
     },
     "revenue_10y": {
+      "2021": 1346930000000.0,
       "2022": 2266373000000.0,
       "2023": 1856373000000.0,
       "2024": 1801674000000.0,
@@ -186,45 +187,45 @@
     "g_axis": [
       0.0,
       0.0118,
-      0.0236,
-      0.0354,
-      0.0472
+      0.0237,
+      0.0355,
+      0.0474
     ],
     "matrix": [
       [
-        22.56,
-        25.25,
-        29.4,
-        36.63,
-        52.38
+        22.5,
+        25.19,
+        29.33,
+        36.55,
+        52.31
       ],
       [
-        22.66,
-        25.37,
-        29.55,
-        36.82,
-        52.67
+        22.61,
+        25.31,
+        29.47,
+        36.74,
+        52.6
       ],
       [
-        23.75,
-        26.64,
-        31.08,
-        38.83,
-        55.73
+        23.69,
+        26.57,
+        31.01,
+        38.75,
+        55.66
       ],
       [
-        25.91,
-        29.15,
-        34.15,
-        42.85,
-        61.82
+        25.85,
+        29.08,
+        34.07,
+        42.76,
+        61.75
       ],
       [
-        28.47,
-        32.14,
-        37.78,
-        47.62,
-        69.05
+        28.4,
+        32.06,
+        37.69,
+        47.52,
+        68.97
       ]
     ]
   },
@@ -244,13 +245,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.065032,
-      "ke": 0.067186,
+      "wacc": 0.065198,
+      "ke": 0.06736,
       "kd": 0.037506,
       "tax_rate": 0.501736,
-      "E": 6362164620000.0,
+      "E": 6361496600000.0,
       "D": 295714000000.0,
-      "rf": 0.05011,
+      "rf": 0.05028,
       "rf_source": "PROXY : riyal pegged to the dollar at 3.75 → US 10Y (sainhe macro.json us_10y)",
       "rf_currency": "SAR",
       "rf_proxy": true,
@@ -260,10 +261,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.430126,
-      "beta_raw": 0.149442,
+      "beta": 0.430234,
+      "beta_raw": 0.149603,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 251 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 250 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -310,6 +311,7 @@
     },
     "three_statement_10y": {
       "revenue": {
+        "2021": 1346930000000.0,
         "2022": 2266373000000.0,
         "2023": 1856373000000.0,
         "2024": 1801674000000.0,
@@ -374,6 +376,18 @@
         "2023": 452753000000.0,
         "2024": 393891000000.0,
         "2025": 348042000000.0
+      },
+      "eps_diluted": {
+        "2022": 2.47,
+        "2023": 1.87,
+        "2024": 1.63,
+        "2025": 1.44
+      },
+      "shares_diluted": {
+        "2022": 241907000000.0,
+        "2023": 241933000000.0,
+        "2024": 241894000000.0,
+        "2025": 241882000000.0
       },
       "cash": {
         "2022": 226047000000.0,
@@ -622,6 +636,26 @@
         "filing_form": "Yahoo",
         "xbrl_tag": "yahoo:Net Income Common Stockholders",
         "unit": "SAR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/2222.SR/financials"
+      },
+      "eps_diluted": {
+        "value": 1.44,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|2222.SR",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Diluted EPS",
+        "unit": "SAR/shares",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/2222.SR/financials"
+      },
+      "shares_diluted": {
+        "value": 241882000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|2222.SR",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Diluted Average Shares",
+        "unit": "shares",
         "edgar_filing_url": "https://finance.yahoo.com/quote/2222.SR/financials"
       },
       "cash": {

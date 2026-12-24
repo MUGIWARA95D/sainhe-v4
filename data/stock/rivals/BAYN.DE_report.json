@@ -1,10 +1,10 @@
 {
   "ticker": "BAYN.DE",
   "cik": 0,
-  "as_of": "2026-12-23",
+  "as_of": "2026-12-24",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 55.44,
+    "prix": 55.84,
     "EPV": {
       "epv_ev": "N/D",
       "epv_equity": "N/D",
@@ -17,12 +17,12 @@
       "plus_100bps": "N/D"
     },
     "RE_valuation": {
-      "re_value_equity": -58212814654.376945,
-      "re_value_per_share": -59.254263,
+      "re_value_equity": -58202684024.38542,
+      "re_value_per_share": -59.244197,
       "inputs": {
         "B0": 25947000000.0,
-        "RE": -5233530294.964662,
-        "ke": 0.062186,
+        "RE": -5233811142.466327,
+        "ke": 0.062196,
         "g": 0.0,
         "g_sgr": "N/D",
         "g_cap": 0.033
@@ -39,12 +39,13 @@
       "dispersion": 0.418605
     },
     "reverse_dcf": {
-      "implied_g": 0.020108,
+      "implied_g": 0.020308,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 81776591106.07999,
+        "ev": 82169332800.0,
+        "stakes": 0.0,
         "fcf_adj": 3443000000.0,
-        "wacc": 0.063057,
+        "wacc": 0.06306,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -74,13 +75,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.30%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.30%) against the common USD rate (5.03%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.033,
         "rf_currency": "EUR",
-        "rf_common": 0.05011,
+        "rf_common": 0.05028,
         "common_currency": "USD",
-        "gap": -0.01711,
+        "gap": -0.017279999999999997,
         "threshold": 0.01
       }
     }
@@ -174,11 +175,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.063057,
-      "ke": 0.062186,
+      "wacc": 0.06306,
+      "ke": 0.062196,
       "kd": 0.064407,
       "tax_rate": 0.0,
-      "E": 54465591106.079994,
+      "E": 54858332800.0,
       "D": 35167000000.0,
       "rf": 0.033,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
@@ -190,10 +191,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.735154,
-      "beta_raw": 0.604708,
+      "beta": 0.735427,
+      "beta_raw": 0.605115,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -223,6 +224,12 @@
       "st_investments": 1185000000.0,
       "st_investments_deducted": true,
       "net_debt": 27311000000.0
+    },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false
     },
     "tax_detail": {
       "rate": "N/D",
@@ -290,6 +297,18 @@
         "2023": -2941000000.0,
         "2024": -2552000000.0,
         "2025": -3620000000.0
+      },
+      "eps_diluted": {
+        "2022": 4.22,
+        "2023": -2.99,
+        "2024": -2.6,
+        "2025": -3.68
+      },
+      "shares_diluted": {
+        "2022": 982420000.0,
+        "2023": 982420000.0,
+        "2024": 982420000.0,
+        "2025": 982420000.0
       },
       "cash": {
         "2022": 5171000000.0,
@@ -431,7 +450,7 @@
         "end_date": "2025-12-31",
         "accession": "YAHOO|BAYN.DE",
         "filing_form": "Yahoo",
-        "xbrl_tag": "yahoo:Operating Revenue",
+        "xbrl_tag": "yahoo:Total Revenue",
         "unit": "EUR",
         "edgar_filing_url": "https://finance.yahoo.com/quote/BAYN.DE/financials"
       },
@@ -523,6 +542,26 @@
         "filing_form": "Yahoo",
         "xbrl_tag": "yahoo:Net Income Common Stockholders",
         "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BAYN.DE/financials"
+      },
+      "eps_diluted": {
+        "value": -3.68,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BAYN.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Diluted EPS",
+        "unit": "EUR/shares",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/BAYN.DE/financials"
+      },
+      "shares_diluted": {
+        "value": 982420000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|BAYN.DE",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Diluted Average Shares",
+        "unit": "shares",
         "edgar_filing_url": "https://finance.yahoo.com/quote/BAYN.DE/financials"
       },
       "cash": {
@@ -752,9 +791,9 @@
     "source": "Yahoo Finance statements (secondary) — Germany: ESEF report not indexed on filings.xbrl.org",
     "listing_currency": "EUR",
     "reporting_currency": "EUR",
-    "price_listing": 55.44,
-    "price_in_reporting_currency": 55.44,
-    "price_date": "2026-12-22",
+    "price_listing": 55.84,
+    "price_in_reporting_currency": 55.84,
+    "price_date": "2026-12-23",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "BAYN.DE",
@@ -808,6 +847,17 @@
       "field": "gross profit = revenue − cost of revenue"
     },
     {
+      "check": "net income ≈ diluted EPS × diluted shares",
+      "year": "2023",
+      "lhs": -2937435800.0,
+      "rhs": -2941000000.0,
+      "gap_pct": 0.12,
+      "tolerance_pct": 5.0,
+      "status": "ok",
+      "note": "",
+      "field": "net income ≈ diluted EPS × diluted shares"
+    },
+    {
       "check": "cash ≤ current assets ≤ total assets",
       "year": "2023",
       "lhs": 5907000000.0,
@@ -841,6 +891,17 @@
       "field": "gross profit = revenue − cost of revenue"
     },
     {
+      "check": "net income ≈ diluted EPS × diluted shares",
+      "year": "2024",
+      "lhs": -2554292000.0,
+      "rhs": -2552000000.0,
+      "gap_pct": 0.09,
+      "tolerance_pct": 5.0,
+      "status": "ok",
+      "note": "",
+      "field": "net income ≈ diluted EPS × diluted shares"
+    },
+    {
       "check": "cash ≤ current assets ≤ total assets",
       "year": "2024",
       "lhs": 6191000000.0,
@@ -872,6 +933,17 @@
       "status": "ok",
       "note": "",
       "field": "gross profit = revenue − cost of revenue"
+    },
+    {
+      "check": "net income ≈ diluted EPS × diluted shares",
+      "year": "2025",
+      "lhs": -3615305600.0,
+      "rhs": -3620000000.0,
+      "gap_pct": 0.13,
+      "tolerance_pct": 5.0,
+      "status": "ok",
+      "note": "",
+      "field": "net income ≈ diluted EPS × diluted shares"
     },
     {
       "check": "cash ≤ current assets ≤ total assets",

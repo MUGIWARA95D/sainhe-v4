@@ -1,37 +1,37 @@
 {
   "ticker": "MSFT",
   "cik": 789019,
-  "as_of": "2026-12-23",
+  "as_of": "2026-12-24",
   "fiscal_year": 2026,
   "bloc_A_verdict": {
-    "prix": 458.91,
+    "prix": 460.21,
     "EPV": {
-      "epv_ev": 1387275284699.7383,
-      "epv_equity": 1381630284699.7383,
-      "epv_per_share": 185.37908,
+      "epv_ev": 1384653743704.6108,
+      "epv_equity": 1379008743704.6108,
+      "epv_per_share": 185.027337,
       "inputs": {
         "ebit_adj": 155237000000.0,
         "tax": 0.193963,
-        "wacc": 0.090196,
+        "wacc": 0.090367,
         "net_debt": 30045000000.0,
         "stakes": 24400000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 208.589248,
-      "central": 185.37908,
-      "plus_100bps": 166.801861
+      "minus_100bps": 208.14442,
+      "central": 185.027337,
+      "plus_100bps": 166.516771
     },
     "RE_valuation": {
-      "re_value_equity": 2352528445283.5376,
-      "re_value_per_share": 315.648523,
+      "re_value_equity": 2349685327850.529,
+      "re_value_per_share": 315.267051,
       "inputs": {
         "B0": 442387000000.0,
-        "RE": 93444216616.00064,
-        "ke": 0.091108,
-        "g": 0.05011,
+        "RE": 93367456383.3143,
+        "ke": 0.091281,
+        "g": 0.05028,
         "g_sgr": 0.155972,
-        "g_cap": 0.05011
+        "g_cap": 0.05028
       }
     },
     "consensus": {
@@ -45,13 +45,13 @@
       "dispersion": 0.676819
     },
     "reverse_dcf": {
-      "implied_g": 0.073158,
+      "implied_g": 0.073373,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 3437901230000.0,
+        "ev": 3447590130000.0,
         "stakes": 12400000000.0,
         "fcf_adj": 54582000000.0,
-        "wacc": 0.090196,
+        "wacc": 0.090367,
         "fcf_basis": "last_year",
         "fcf_years": [
           2026
@@ -209,9 +209,9 @@
     "ocf_ni": 1.367749,
     "accruals_pct_rev": -0.148222,
     "retained_earnings_test": {
-      "ratio": 2.687558,
+      "ratio": 2.717696,
       "retained_5y": 358583000000.0,
-      "delta_mcap": 963712771972.6562,
+      "delta_mcap": 974519717681.8848,
       "passes": true,
       "window": [
         2021,
@@ -318,46 +318,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0125,
+      0.0126,
       0.0251,
-      0.0376,
-      0.0501
+      0.0377,
+      0.0503
     ],
     "matrix": [
       [
-        76.0,
-        77.87,
-        80.45,
-        84.24,
-        90.35
+        75.85,
+        77.71,
+        80.28,
+        84.04,
+        90.12
       ],
       [
-        130.14,
-        138.1,
-        149.08,
-        165.2,
-        191.17
+        129.89,
+        137.83,
+        148.79,
+        164.9,
+        190.87
       ],
       [
-        170.28,
-        182.76,
-        199.97,
-        225.24,
-        265.95
+        169.96,
+        182.41,
+        199.6,
+        224.86,
+        265.6
       ],
       [
-        178.52,
-        191.92,
-        210.41,
-        237.56,
-        281.29
+        178.18,
+        191.56,
+        210.03,
+        237.16,
+        280.93
       ],
       [
-        184.21,
-        198.26,
-        217.63,
-        246.07,
-        291.88
+        183.86,
+        197.88,
+        217.23,
+        245.66,
+        291.52
       ]
     ]
   },
@@ -377,13 +377,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.090196,
-      "ke": 0.091108,
+      "wacc": 0.090367,
+      "ke": 0.091281,
       "kd": 0.075718,
       "tax_rate": 0.193963,
-      "E": 3420256230000.0,
+      "E": 3429945130000.0,
       "D": 106888000000.0,
-      "rf": 0.05011,
+      "rf": 0.05028,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
       "rf_proxy": false,
@@ -393,10 +393,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.032683,
-      "beta_raw": 1.048781,
+      "beta": 1.032772,
+      "beta_raw": 1.048913,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
     "adjustments": {
       "fy": 2026,
@@ -1384,9 +1384,9 @@
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 458.91,
-    "price_in_reporting_currency": 458.91,
-    "price_date": "2026-12-22",
+    "price_listing": 460.21,
+    "price_in_reporting_currency": 460.21,
+    "price_date": "2026-12-23",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "MSFT",

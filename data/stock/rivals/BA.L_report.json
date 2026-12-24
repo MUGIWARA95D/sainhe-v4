@@ -1,33 +1,34 @@
 {
   "ticker": "BA.L",
   "cik": "8SVCSVKSGDWMW2QHOH83",
-  "as_of": "2026-12-23",
+  "as_of": "2026-12-24",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 21.36,
+    "prix": 21.59,
     "EPV": {
-      "epv_ev": 33051085505.052788,
-      "epv_equity": 29204085505.052788,
-      "epv_per_share": 9.630833,
+      "epv_ev": 33056778354.720303,
+      "epv_equity": 29209778354.720303,
+      "epv_per_share": 9.632711,
       "inputs": {
         "ebit_adj": 2925000000.0,
         "tax": 0.163686,
-        "wacc": 0.074013,
-        "net_debt": 3847000000.0
+        "wacc": 0.074001,
+        "net_debt": 3847000000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 11.333525,
-      "central": 9.630833,
-      "plus_100bps": 8.33348
+      "minus_100bps": 11.336035,
+      "central": 9.632711,
+      "plus_100bps": 8.334937
     },
     "RE_valuation": {
-      "re_value_equity": 27118452631.371548,
-      "re_value_per_share": 8.94304,
+      "re_value_equity": 27131198539.609608,
+      "re_value_per_share": 8.947243,
       "inputs": {
         "B0": 11784000000.0,
-        "RE": 1165982504.817014,
-        "ke": 0.076037,
+        "RE": 1166403442.97633,
+        "ke": 0.076001,
         "g": 0.0,
         "g_sgr": "N/D",
         "g_cap": 0.05197
@@ -44,12 +45,13 @@
       "dispersion": 0.419758
     },
     "reverse_dcf": {
-      "implied_g": 0.038625,
+      "implied_g": 0.038957,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 68618058823.5294,
+        "ev": 69315500000.0,
+        "stakes": 0.0,
         "fcf_adj": 2338000000.0,
-        "wacc": 0.074013,
+        "wacc": 0.074001,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -178,9 +180,9 @@
     "ocf_ni": 1.664403,
     "accruals_pct_rev": -0.048348,
     "retained_earnings_test": {
-      "ratio": 8.664483,
+      "ratio": 8.664482,
       "retained_5y": 4191000000.0,
-      "delta_mcap": 36312846259.09012,
+      "delta_mcap": 36312845280.26705,
       "passes": true,
       "window": [
         2020,
@@ -213,38 +215,38 @@
     "matrix": [
       [
         10.56,
-        11.58,
-        13.14,
-        15.79,
-        21.3
+        11.59,
+        13.15,
+        15.81,
+        21.33
       ],
       [
         10.59,
         11.62,
-        13.18,
-        15.84,
-        21.38
+        13.19,
+        15.86,
+        21.41
       ],
       [
-        11.2,
+        11.21,
         12.33,
         14.04,
-        16.94,
-        22.99
+        16.96,
+        23.02
       ],
       [
-        11.58,
+        11.59,
         12.77,
-        14.56,
-        17.62,
-        23.98
+        14.57,
+        17.64,
+        24.01
       ],
       [
         14.24,
-        15.83,
-        18.25,
-        22.36,
-        30.91
+        15.84,
+        18.26,
+        22.38,
+        30.96
       ]
     ]
   },
@@ -264,11 +266,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.074013,
-      "ke": 0.076037,
+      "wacc": 0.074001,
+      "ke": 0.076001,
       "kd": 0.066987,
       "tax_rate": 0.163686,
-      "E": 64771058823.5294,
+      "E": 65468499999.99999,
       "D": 7285000000.0,
       "rf": 0.05197,
       "rf_source": "sainhe macro.json uk_10y (https://sainhe.pages.dev/data/macro.json)",
@@ -280,10 +282,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.606216,
-      "beta_raw": 0.412263,
+      "beta": 0.605317,
+      "beta_raw": 0.41092,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -313,6 +315,12 @@
       "st_investments": "N/D",
       "st_investments_deducted": false,
       "net_debt": 3847000000.0
+    },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false
     },
     "tax_detail": {
       "rate": 0.163686,
@@ -862,9 +870,9 @@
     "source": "ESEF (filings.xbrl.org)",
     "listing_currency": "GBp",
     "reporting_currency": "GBP",
-    "price_listing": 2136.0,
-    "price_in_reporting_currency": 21.36,
-    "price_date": "2026-12-22",
+    "price_listing": 2159.0,
+    "price_in_reporting_currency": 21.59,
+    "price_date": "2026-12-23",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "BA.L",
@@ -898,7 +906,7 @@
       "xbrl_tag": "Revenue",
       "filing_url": "https://filings.xbrl.org/8SVCSVKSGDWMW2QHOH83/2025-12-31/ESEF/GB/0/8SVCSVKSGDWMW2QHOH83-2025-12-31/reports/ixbrlviewer.html",
       "second_source": "yfinance income_stmt",
-      "second_source_row": "Gross Profit + Cost Of Revenue",
+      "second_source_row": "Total Revenue",
       "second_source_period": "2025-12-31",
       "second_value": 28336000000.0,
       "gap_pct": 0.0,

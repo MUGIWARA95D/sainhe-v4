@@ -1,36 +1,37 @@
 {
   "ticker": "AMAT",
   "cik": 6951,
-  "as_of": "2026-12-23",
+  "as_of": "2026-12-24",
   "fiscal_year": 2026,
   "bloc_A_verdict": {
-    "prix": 299.945,
+    "prix": 302.12,
     "EPV": {
-      "epv_ev": 88914601303.73642,
-      "epv_equity": 90521601303.73642,
-      "epv_per_share": 113.293619,
+      "epv_ev": 88907879193.09908,
+      "epv_equity": 90514879193.09908,
+      "epv_per_share": 113.285205,
       "inputs": {
         "ebit_adj": 11087000000.0,
         "tax": 0.125596,
-        "wacc": 0.109032,
-        "net_debt": -1607000000.0
+        "wacc": 0.10904,
+        "net_debt": -1607000000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 124.530652,
-      "central": 113.293619,
-      "plus_100bps": 103.944658
+      "minus_100bps": 124.520454,
+      "central": 113.285205,
+      "plus_100bps": 103.937599
     },
     "RE_valuation": {
-      "re_value_equity": 124803895389.86957,
-      "re_value_per_share": 156.200119,
+      "re_value_equity": 125034797556.9306,
+      "re_value_per_share": 156.489108,
       "inputs": {
         "B0": 26106000000.0,
-        "RE": 7175881923.739117,
-        "ke": 0.11155,
-        "g": 0.05011,
+        "RE": 7176133050.761831,
+        "ke": 0.11154,
+        "g": 0.05028,
         "g_sgr": 0.25201,
-        "g_cap": 0.05011
+        "g_cap": 0.05028
       }
     },
     "consensus": {
@@ -44,12 +45,13 @@
       "dispersion": 0.79676
     },
     "reverse_dcf": {
-      "implied_g": 0.084089,
+      "implied_g": 0.084274,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 238049055000.0,
+        "ev": 239786880000.0,
+        "stakes": 0.0,
         "fcf_adj": 5477000000.0,
-        "wacc": 0.109032,
+        "wacc": 0.10904,
         "fcf_basis": "last_year",
         "fcf_years": [
           2026
@@ -205,9 +207,9 @@
     "ocf_ni": 0.879064,
     "accruals_pct_rev": 0.035418,
     "retained_earnings_test": {
-      "ratio": 3.63719,
+      "ratio": 3.2426,
       "retained_5y": 31649000000.0,
-      "delta_mcap": 115113432296.75293,
+      "delta_mcap": 102625058395.38574,
       "passes": true,
       "window": [
         2021,
@@ -314,46 +316,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0125,
+      0.0126,
       0.0251,
-      0.0376,
-      0.0501
+      0.0377,
+      0.0503
     ],
     "matrix": [
       [
-        71.96,
-        75.22,
-        79.42,
-        85.04,
-        92.95
+        71.97,
+        75.24,
+        79.46,
+        85.11,
+        93.09
       ],
       [
-        75.73,
-        79.3,
-        83.9,
-        90.06,
-        98.73
+        75.74,
+        79.32,
+        83.95,
+        90.15,
+        98.89
       ],
       [
-        96.97,
-        102.3,
-        109.17,
-        118.37,
-        131.32
+        96.98,
+        102.33,
+        109.23,
+        118.49,
+        131.55
       ],
       [
-        99.9,
-        105.47,
-        112.65,
-        122.27,
-        135.82
+        99.91,
+        105.5,
+        112.72,
+        122.4,
+        136.06
       ],
       [
-        107.93,
-        114.17,
-        122.21,
-        132.98,
-        148.14
+        107.94,
+        114.2,
+        122.29,
+        133.13,
+        148.41
       ]
     ]
   },
@@ -373,13 +375,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.109032,
-      "ke": 0.11155,
+      "wacc": 0.10904,
+      "ke": 0.11154,
       "kd": 0.035437,
       "tax_rate": 0.125596,
-      "E": 239656055000.0,
+      "E": 241393880000.0,
       "D": 7732000000.0,
-      "rf": 0.05011,
+      "rf": 0.05028,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
       "rf_proxy": false,
@@ -389,10 +391,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.547601,
-      "beta_raw": 1.817315,
+      "beta": 1.543077,
+      "beta_raw": 1.810562,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
     "adjustments": {
       "fy": 2026,
@@ -422,6 +424,12 @@
       "st_investments": 2100000000.0,
       "st_investments_deducted": true,
       "net_debt": -1607000000.0
+    },
+    "stakes_detail": {
+      "fy": 2026,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false
     },
     "tax_detail": {
       "rate": 0.125596,
@@ -645,6 +653,10 @@
         "2024": 1449000000.0,
         "2025": 1332000000.0,
         "2026": 2100000000.0
+      },
+      "stake_equity_method": {
+        "2008": 79533000.0,
+        "2009": 0.0
       },
       "ar": {
         "2017": 2338000000.0,
@@ -1131,6 +1143,16 @@
         "unit": "USD",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026078645/"
       },
+      "stake_equity_method": {
+        "value": 0.0,
+        "fiscal_year": 2009,
+        "end_date": "2009-10-25",
+        "accession": "0000950123-09-070205",
+        "filing_form": "10-K",
+        "xbrl_tag": "EquityMethodInvestments",
+        "unit": "USD",
+        "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/6951/000095012309070205/"
+      },
       "ar": {
         "value": 8998000000.0,
         "fiscal_year": 2026,
@@ -1408,9 +1430,9 @@
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 299.945,
-    "price_in_reporting_currency": 299.945,
-    "price_date": "2026-12-22",
+    "price_listing": 302.12,
+    "price_in_reporting_currency": 302.12,
+    "price_date": "2026-12-23",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "AMAT",
@@ -1432,6 +1454,20 @@
     "drill_down.wacc_detail.rf_inflation": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment."
   },
   "rival_checks": [
+    {
+      "field": "revenue",
+      "fiscal_end": "2026-10-25",
+      "xbrl": 34446000000.0,
+      "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026078645/",
+      "second_source": "yfinance income_stmt",
+      "second_source_row": "Total Revenue",
+      "second_source_period": "2026-10-31",
+      "second_value": 34446000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 3.0,
+      "status": "ok"
+    },
     {
       "check": "assets = liabilities + equity",
       "year": "2024",

@@ -1,37 +1,37 @@
 {
   "ticker": "MP",
   "cik": 1801368,
-  "as_of": "2026-12-23",
+  "as_of": "2026-12-24",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 40.83,
+    "prix": 40.08,
     "EPV": {
-      "epv_ev": -1334311410.085315,
-      "epv_equity": -1167041410.085315,
-      "epv_per_share": -6.859835,
+      "epv_ev": -1333645992.884189,
+      "epv_equity": -1166375992.884189,
+      "epv_per_share": -6.855923,
       "inputs": {
         "ebit_adj": -148908000.0,
         "tax": 0.157046,
-        "wacc": 0.094073,
+        "wacc": 0.09412,
         "net_debt": -167270000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": -7.79272,
-      "central": -6.859835,
-      "plus_100bps": -6.106224
+      "minus_100bps": -7.787824,
+      "central": -6.855923,
+      "plus_100bps": -6.103029
     },
     "RE_valuation": {
-      "re_value_equity": -824199953.746248,
-      "re_value_per_share": -4.844623,
+      "re_value_equity": -822334434.931613,
+      "re_value_per_share": -4.833657,
       "inputs": {
         "B0": 1978757000.0,
-        "RE": -290886616.562744,
-        "ke": 0.103778,
+        "RE": -291352471.747311,
+        "ke": 0.104014,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.05011
+        "g_cap": 0.05028
       }
     },
     "consensus": {
@@ -196,8 +196,12 @@
     "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
-    "n_insider_filings_6m": 9,
+    "n_insider_filings_6m": 10,
     "recent": [
+      {
+        "form": "4",
+        "date": "2026-12-23"
+      },
       {
         "form": "3",
         "date": "2026-12-17"
@@ -247,46 +251,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0125,
+      0.0126,
       0.0251,
-      0.0376,
-      0.0501
+      0.0377,
+      0.0503
     ],
     "matrix": [
       [
-        -9.62,
-        -11.58,
-        -14.17,
-        -17.74,
-        -22.98
+        -9.59,
+        -11.56,
+        -14.15,
+        -17.72,
+        -22.96
       ],
       [
-        -8.55,
-        -10.42,
-        -12.88,
-        -16.27,
-        -21.25
+        -8.53,
+        -10.4,
+        -12.86,
+        -16.25,
+        -21.23
       ],
       [
         -0.65,
         -1.79,
         -3.29,
         -5.35,
-        -8.38
+        -8.39
       ],
       [
-        5.61,
-        5.05,
-        4.32,
-        3.3,
-        1.82
+        5.59,
+        5.04,
+        4.3,
+        3.28,
+        1.79
       ],
       [
-        7.22,
-        6.81,
-        6.28,
-        5.54,
-        4.45
+        7.21,
+        6.8,
+        6.26,
+        5.51,
+        4.42
       ]
     ]
   },
@@ -306,13 +310,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.094073,
-      "ke": 0.103778,
+      "wacc": 0.09412,
+      "ke": 0.104014,
       "kd": 0.031521,
       "tax_rate": 0.157046,
-      "E": 6946275324.99,
+      "E": 6818680260.24,
       "D": 998741000.0,
-      "rf": 0.05011,
+      "rf": 0.05028,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
       "rf_proxy": false,
@@ -322,10 +326,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.351851,
-      "beta_raw": 1.525151,
+      "beta": 1.353499,
+      "beta_raw": 1.52761,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -1085,9 +1089,9 @@
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 40.83,
-    "price_in_reporting_currency": 40.83,
-    "price_date": "2026-12-22",
+    "price_listing": 40.08,
+    "price_in_reporting_currency": 40.08,
+    "price_date": "2026-12-23",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "MP",
@@ -1136,7 +1140,7 @@
       "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
       "filing_url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/",
       "second_source": "yfinance income_stmt",
-      "second_source_row": "Gross Profit + Cost Of Revenue",
+      "second_source_row": "Total Revenue",
       "second_source_period": "2025-12-31",
       "second_value": 224441000.0,
       "gap_pct": 0.0,

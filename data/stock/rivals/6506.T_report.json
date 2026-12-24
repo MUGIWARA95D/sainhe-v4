@@ -1,36 +1,37 @@
 {
   "ticker": "6506.T",
   "cik": 0,
-  "as_of": "2026-12-23",
+  "as_of": "2026-12-24",
   "fiscal_year": 2026,
   "bloc_A_verdict": {
     "prix": 4366.0,
     "EPV": {
-      "epv_ev": 491890659370.4099,
-      "epv_equity": 446246659370.4099,
-      "epv_per_share": 1720.515753,
+      "epv_ev": 489997475793.284,
+      "epv_equity": 444353475793.284,
+      "epv_per_share": 1711.210588,
       "inputs": {
         "ebit_adj": 47307000000.0,
         "tax": 0.261909,
-        "wacc": 0.070985,
-        "net_debt": 45644000000.0
+        "wacc": 0.071259,
+        "net_debt": 45644000000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 2031.493349,
-      "central": 1720.515753,
-      "plus_100bps": 1486.336955
+      "minus_100bps": 2019.243299,
+      "central": 1711.210588,
+      "plus_100bps": 1478.992655
     },
     "RE_valuation": {
-      "re_value_equity": 464398020140.98315,
-      "re_value_per_share": 1790.498803,
+      "re_value_equity": 462598763465.5721,
+      "re_value_per_share": 1781.473411,
       "inputs": {
         "B0": 483542000000.0,
-        "RE": -1452706129.166847,
-        "ke": 0.075883,
+        "RE": -1595420726.904228,
+        "ke": 0.076178,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.02754
+        "g_cap": 0.02774
       }
     },
     "consensus": {
@@ -44,12 +45,13 @@
       "dispersion": 0.470257
     },
     "reverse_dcf": {
-      "implied_g": 0.065621,
+      "implied_g": 0.0659,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 1178044508994.0,
+        "ev": 1179371952000.0,
+        "stakes": 0.0,
         "fcf_adj": 5930000000.0,
-        "wacc": 0.070985,
+        "wacc": 0.071259,
         "fcf_basis": "last_year",
         "fcf_years": [
           2026
@@ -78,15 +80,25 @@
       }
     },
     {
+      "id": "growth_near_wacc",
+      "severity": "info",
+      "message": "Croissance implicite à moins d'un point du coût du capital : elle suit le taux d'actualisation plus que le flux de trésorerie",
+      "details": {
+        "implied_g": 0.0659,
+        "wacc": 0.071259,
+        "gap": 0.005359
+      }
+    },
+    {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the JPY risk-free rate (2.75%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the JPY risk-free rate (2.77%) against the common USD rate (5.03%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.02754,
+        "rf": 0.02774,
         "rf_currency": "JPY",
-        "rf_common": 0.05011,
+        "rf_common": 0.05028,
         "common_currency": "USD",
-        "gap": -0.022570000000000003,
+        "gap": -0.022539999999999998,
         "threshold": 0.01
       }
     }
@@ -196,45 +208,45 @@
     "g_axis": [
       0.0,
       0.0069,
-      0.0138,
-      0.0207,
-      0.0275
+      0.0139,
+      0.0208,
+      0.0277
     ],
     "matrix": [
       [
-        1716.34,
-        1705.32,
-        1691.85,
-        1675.03,
-        1653.42
+        1707.68,
+        1696.15,
+        1682.05,
+        1664.42,
+        1641.74
       ],
       [
-        1774.08,
-        1767.36,
-        1759.15,
-        1748.9,
-        1735.72
+        1765.14,
+        1757.9,
+        1749.04,
+        1737.97,
+        1723.73
       ],
       [
-        2128.32,
-        2147.98,
-        2172.0,
-        2202.01,
-        2240.57
+        2117.59,
+        2136.67,
+        2159.99,
+        2189.15,
+        2226.66
       ],
       [
-        2438.59,
-        2481.35,
-        2533.6,
-        2598.88,
-        2682.75
+        2426.29,
+        2468.42,
+        2519.92,
+        2584.32,
+        2667.17
       ],
       [
-        2581.62,
-        2635.04,
-        2700.3,
-        2781.84,
-        2886.6
+        2568.6,
+        2621.36,
+        2685.85,
+        2766.5,
+        2870.24
       ]
     ]
   },
@@ -254,13 +266,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.070985,
-      "ke": 0.075883,
+      "wacc": 0.071259,
+      "ke": 0.076178,
       "kd": 0.027874,
       "tax_rate": 0.261909,
-      "E": 1132400508994.0,
+      "E": 1133727952000.0,
       "D": 110029000000.0,
-      "rf": 0.02754,
+      "rf": 0.02774,
       "rf_source": "sainhe macro.json jgb_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "JPY",
       "rf_proxy": false,
@@ -270,10 +282,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.217712,
-      "beta_raw": 1.324944,
+      "beta": 1.220109,
+      "beta_raw": 1.328521,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
     "adjustments": {
       "fy": 2026,
@@ -303,6 +315,12 @@
       "st_investments": 3162000000.0,
       "st_investments_deducted": true,
       "net_debt": 45644000000.0
+    },
+    "stakes_detail": {
+      "fy": 2026,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false
     },
     "tax_detail": {
       "rate": 0.261909,
@@ -372,6 +390,18 @@
         "2024": 50687000000.0,
         "2025": 56987000000.0,
         "2026": 35240000000.0
+      },
+      "eps_diluted": {
+        "2023": 197.9,
+        "2024": 193.69,
+        "2025": 218.38,
+        "2026": 135.71
+      },
+      "shares_diluted": {
+        "2023": 261662456.0,
+        "2024": 261691362.0,
+        "2025": 260951000.0,
+        "2026": 259672000.0
       },
       "cash": {
         "2023": 42274000000.0,
@@ -519,7 +549,7 @@
         "end_date": "2026-02-28",
         "accession": "YAHOO|6506.T",
         "filing_form": "Yahoo",
-        "xbrl_tag": "yahoo:Operating Revenue",
+        "xbrl_tag": "yahoo:Total Revenue",
         "unit": "JPY",
         "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
       },
@@ -611,6 +641,26 @@
         "filing_form": "Yahoo",
         "xbrl_tag": "yahoo:Net Income Common Stockholders",
         "unit": "JPY",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "eps_diluted": {
+        "value": 135.71,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Diluted EPS",
+        "unit": "JPY/shares",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
+      },
+      "shares_diluted": {
+        "value": 259672000.0,
+        "fiscal_year": 2026,
+        "end_date": "2026-02-28",
+        "accession": "YAHOO|6506.T",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Diluted Average Shares",
+        "unit": "shares",
         "edgar_filing_url": "https://finance.yahoo.com/quote/6506.T/financials"
       },
       "cash": {
@@ -899,6 +949,17 @@
       "field": "gross profit = revenue − cost of revenue"
     },
     {
+      "check": "net income ≈ diluted EPS × diluted shares",
+      "year": "2024",
+      "lhs": 50686999905.78,
+      "rhs": 50687000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 5.0,
+      "status": "ok",
+      "note": "",
+      "field": "net income ≈ diluted EPS × diluted shares"
+    },
+    {
       "check": "cash ≤ current assets ≤ total assets",
       "year": "2024",
       "lhs": 40279000000.0,
@@ -932,6 +993,17 @@
       "field": "gross profit = revenue − cost of revenue"
     },
     {
+      "check": "net income ≈ diluted EPS × diluted shares",
+      "year": "2025",
+      "lhs": 56986479380.0,
+      "rhs": 56987000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 5.0,
+      "status": "ok",
+      "note": "",
+      "field": "net income ≈ diluted EPS × diluted shares"
+    },
+    {
       "check": "cash ≤ current assets ≤ total assets",
       "year": "2025",
       "lhs": 59028000000.0,
@@ -963,6 +1035,17 @@
       "status": "ok",
       "note": "",
       "field": "gross profit = revenue − cost of revenue"
+    },
+    {
+      "check": "net income ≈ diluted EPS × diluted shares",
+      "year": "2026",
+      "lhs": 35240087120.0,
+      "rhs": 35240000000.0,
+      "gap_pct": 0.0,
+      "tolerance_pct": 5.0,
+      "status": "ok",
+      "note": "",
+      "field": "net income ≈ diluted EPS × diluted shares"
     },
     {
       "check": "cash ≤ current assets ≤ total assets",

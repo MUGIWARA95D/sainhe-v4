@@ -1,37 +1,37 @@
 {
   "ticker": "AAPL",
   "cik": 320193,
-  "as_of": "2026-12-23",
+  "as_of": "2026-12-24",
   "fiscal_year": 2026,
   "bloc_A_verdict": {
-    "prix": 341.54,
+    "prix": 342.43,
     "EPV": {
-      "epv_ev": 1439136557109.2542,
-      "epv_equity": 1414291557109.2542,
-      "epv_per_share": 96.077592,
+      "epv_ev": 1436546790429.449,
+      "epv_equity": 1411701790429.449,
+      "epv_per_share": 95.901661,
       "inputs": {
         "ebit_adj": 158063000000.0,
         "tax": 0.169948,
-        "wacc": 0.091166,
+        "wacc": 0.09133,
         "net_debt": 24845000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 108.122689,
-      "central": 96.077592,
-      "plus_100bps": 86.413746
+      "minus_100bps": 107.900785,
+      "central": 95.901661,
+      "plus_100bps": 86.270851
     },
     "RE_valuation": {
-      "re_value_equity": 1449825626138.985,
-      "re_value_per_share": 98.491541,
+      "re_value_equity": 1447216624179.0566,
+      "re_value_per_share": 98.314303,
       "inputs": {
         "B0": 112093000000.0,
-        "RE": 121955914333.50089,
-        "ke": 0.091166,
+        "RE": 121937491649.51071,
+        "ke": 0.09133,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.05011
+        "g_cap": 0.05028
       }
     },
     "consensus": {
@@ -45,13 +45,13 @@
       "dispersion": 0.499526
     },
     "reverse_dcf": {
-      "implied_g": 0.065384,
+      "implied_g": 0.06561,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 5052418311240.0,
+        "ev": 5065519383580.0,
         "stakes": 0.0,
         "fcf_adj": 122267000000.0,
-        "wacc": 0.091166,
+        "wacc": 0.09133,
         "fcf_basis": "last_year",
         "fcf_years": [
           2026
@@ -211,9 +211,9 @@
     "ocf_ni": 1.097764,
     "accruals_pct_rev": -0.026986,
     "retained_earnings_test": {
-      "ratio": 4.60547,
+      "ratio": 4.618955,
       "retained_5y": 458477000000.0,
-      "delta_mcap": 2111501942932.144,
+      "delta_mcap": 2117684477222.6562,
       "passes": true,
       "window": [
         2021,
@@ -225,8 +225,12 @@
     "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
-    "n_insider_filings_6m": 36,
+    "n_insider_filings_6m": 37,
     "recent": [
+      {
+        "form": "4",
+        "date": "2026-12-23"
+      },
       {
         "form": "4",
         "date": "2026-12-17"
@@ -302,10 +306,6 @@
       {
         "form": "4",
         "date": "2026-10-05"
-      },
-      {
-        "form": "4",
-        "date": "2026-10-05"
       }
     ],
     "note": "Number and dates of the filings only: what was bought or sold is not read from the forms."
@@ -320,46 +320,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0125,
+      0.0126,
       0.0251,
-      0.0376,
-      0.0501
+      0.0377,
+      0.0503
     ],
     "matrix": [
       [
-        72.2,
-        79.46,
-        89.47,
-        104.16,
-        127.81
+        72.07,
+        79.32,
+        89.33,
+        104.03,
+        127.73
       ],
       [
-        73.7,
-        81.13,
-        91.37,
-        106.4,
-        130.6
+        73.57,
+        80.99,
+        91.23,
+        106.27,
+        130.52
       ],
       [
-        87.95,
-        96.98,
-        109.43,
-        127.7,
-        157.12
+        87.79,
+        96.82,
+        109.26,
+        127.55,
+        157.03
       ],
       [
-        91.71,
-        101.16,
-        114.2,
-        133.32,
-        164.12
+        91.55,
+        100.99,
+        114.02,
+        133.16,
+        164.02
       ],
       [
-        97.62,
-        107.73,
-        121.68,
-        142.14,
-        175.1
+        97.44,
+        107.55,
+        121.49,
+        141.97,
+        175.0
       ]
     ]
   },
@@ -379,13 +379,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.091166,
-      "ke": 0.091166,
+      "wacc": 0.09133,
+      "ke": 0.09133,
       "kd": "N/D",
       "tax_rate": 0.169948,
-      "E": 5027573311240.0,
+      "E": 5040674383580.0,
       "D": 81567000000.0,
-      "rf": 0.05011,
+      "rf": 0.05028,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
       "rf_proxy": false,
@@ -395,10 +395,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.03416,
-      "beta_raw": 1.050984,
+      "beta": 1.034017,
+      "beta_raw": 1.050772,
       "mode": "all-equity: cost of debt N/D (cautious: the WACC is overstated)",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
     "adjustments": {
       "fy": 2026,
@@ -1419,9 +1419,9 @@
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 341.54,
-    "price_in_reporting_currency": 341.54,
-    "price_date": "2026-12-22",
+    "price_listing": 342.43,
+    "price_in_reporting_currency": 342.43,
+    "price_date": "2026-12-23",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "AAPL",
