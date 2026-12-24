@@ -679,12 +679,19 @@ def value(ticker, client, today=None):
         raise
 
 
+class Forgets:
+    """In place of the bases where yfinance keeps the tickers it was asked: it keeps nothing."""
+    def lookup(self, key): return None
+    def store(self, key, value): pass
+
+
 def no_names(yf, folder):
-    """yfinance keeps the tickers it was asked in a small base: kept in no base at all, and the base it would use is in a folder that is deleted."""
-    with contextlib.suppress(Exception): yf.set_tz_cache_location(folder)
+    """yfinance keeps the tickers it was asked in two small bases: replaced by objects that keep nothing; the rest (its cookie) goes to a folder that is deleted.
+    A yfinance that no longer lets itself be replaced stops here: no valuation is better than a trace of what a reader holds."""
+    yf.set_tz_cache_location(folder)
     from yfinance import cache as K
-    with contextlib.suppress(AttributeError): K._TzCacheManager._tz_cache = K._TzCacheDummy()
-    with contextlib.suppress(AttributeError): K._ISINCacheManager._isin_cache = K._ISINCacheDummy()
+    K._TzCacheManager._tz_cache, K._ISINCacheManager._isin_cache = kept = Forgets(), Forgets()
+    if (K.get_tz_cache(), K.get_isin_cache()) != kept: raise RuntimeError("yfinance changed: it would write tickers on the disk")
 
 
 def serve():

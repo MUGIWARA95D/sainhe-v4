@@ -56,10 +56,16 @@ for (const [name, w, h] of [["desktop", 1440, 900], ["phone", 390, 844], ["small
     ok(c && /No daily close yet/.test(c), `${r.ticker}: its line of the watchlist says why it has no price`, c);
   }
   await go("/stock-analysis");
-  const cut = await js(`await until(()=>q(".dk-card"));await z(1500);return [...document.querySelectorAll(".dk-card .dk-f")].filter(f=>f.scrollHeight>f.clientHeight+1).map(f=>f.querySelector("h3").textContent)`);
-  ok(!cut.length, "no company card is cut at the bottom", cut.join(", "));
-  const hid = await js(`return [...document.querySelectorAll(".dk-card")].map(c=>[c.dataset.id,c.querySelector(".dk-b dl")]).filter(([,d])=>d&&d.scrollHeight>d.clientHeight+1).map(([i,d])=>i+" "+(d.scrollHeight-d.clientHeight)+" px")`);
-  ok(!hid.length, "the back of every card shows its last line without scrolling", hid.join(", "));
+  await js(`await until(()=>q(".dk-card"));await z(1500)`);
+  for (const [font, css] of [["", ""], [", in a font one tenth wider (Mac, phones)", ".dk-card{letter-spacing:.05em}"]]) {      // Segoe UI alone was tried until 24 Dec 2026: with Inter, nine cards were cut
+    await js(`const s=document.head.appendChild(document.createElement("style"));s.textContent=${JSON.stringify(css)};await z(200)`);
+    const cut = await js(`return [...document.querySelectorAll(".dk-card .dk-f")].filter(f=>f.scrollHeight>f.clientHeight+1).map(f=>f.querySelector("h3").textContent)`);
+    ok(!cut.length, "no company card is cut at the bottom" + font, cut.join(", "));
+    const hid = await js(`return [...document.querySelectorAll(".dk-card")].map(c=>[c.dataset.id,c.querySelector(".dk-b dl")]).filter(([,d])=>d&&d.scrollHeight>d.clientHeight+1).map(([i,d])=>i+" "+(d.scrollHeight-d.clientHeight)+" px")`);
+    ok(!hid.length, "the back of every card shows its last line without scrolling" + font, hid.join(", "));
+    const over = await js(`return [...document.querySelectorAll("#cd .dk-card")].filter((c,i,l)=>l[i+1]&&c.getBoundingClientRect().bottom>l[i+1].getBoundingClientRect().top+1&&c.getBoundingClientRect().left===l[i+1].getBoundingClientRect().left).map(c=>c.dataset.id)`);
+    ok(!over.length, "no card covers the next one" + font, over.join(", "));
+  }
   const rows = await js(`await until(()=>q("#sa-tbl .sa-cmp"));for(const c of [...document.querySelectorAll("#sa-tbl .sa-cmp")].slice(0,2)){c.click();await z(200)}const t=await until(()=>q(".sa-cmp-tbl"));return t&&[...t.querySelectorAll("tbody th")].map(x=>x.innerText)`);
   const seen = await js(`const t=q(".sa-cmp-tbl"),r=t.closest(".sa-tbl-wrap").getBoundingClientRect(),c=t.querySelector("tbody tr").lastElementChild.getBoundingClientRect();return Math.round(Math.min(r.right,innerWidth)-c.left)`);
   ok(seen >= 80, `the second company is on screen beside the first (${seen} px of it)`);
