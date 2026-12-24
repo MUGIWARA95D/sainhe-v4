@@ -1,0 +1,396 @@
+{# What these companies own (24 Dec 2026): each company of the watchlist, its five largest published investments and one dot for the others,
+   with the weight in its stakes and the share it owns. Same drawing as the idea map of Learn. Data: data/ownership_map.json, read by hand in the filings; render_html.py adds what was published since.
+   Tests: tests/test_ownership_map.py, tests_front/test_ownership.mjs #}
+<style>
+#ow-card{--ow-own:#5B3C25;--ow-inv:#1F6E9C;--ow-oth:#A06A3C;--ow-line:rgba(90,60,30,.26);margin-top:22px;position:relative}
+[data-theme="dark"] #ow-card{--ow-own:#D9B48A;--ow-inv:#5FB0DC;--ow-oth:#A87C50;--ow-line:rgba(224,198,160,.3)}
+#ow-lead{padding:16px 28px;margin:0;font-size:14px;line-height:1.6;color:var(--p);max-width:92ch}
+#ow-lead b{color:var(--h)}
+#ow-wrap{position:relative;border-top:1px solid var(--border-lt)}
+#ow-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--border-lt);background:var(--card-alt)}
+#ow-sectors{display:flex;flex-wrap:wrap;gap:6px}
+#ow-bar button,#ow-bar select{min-height:44px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);font-family:var(--serif);font-size:14.5px;color:var(--p);cursor:pointer;padding:0 13px}
+#ow-bar select{font-size:16px;max-width:230px}
+#ow-bar button:hover{background:var(--hover)}
+#ow-sectors button[aria-pressed="true"]{background:var(--ow-own);border-color:var(--ow-own);color:#FBF3E2}
+[data-theme="dark"] #ow-sectors button[aria-pressed="true"]{color:#2E1608}
+#ow-lead .ow-touch{display:none}@media(pointer:coarse){ #ow-lead .ow-mouse{display:none} #ow-lead .ow-touch{display:inline} }
+#ow-zoom{display:flex;gap:4px;margin-left:auto}
+#ow-zoom button{width:44px;padding:0;border-radius:50%;font:17px sans-serif}
+#ow-wrap{scroll-margin-top:70px}
+#ow-svg{display:block;width:100%;height:900px;cursor:grab;user-select:none;-webkit-user-select:none}
+#ow-svg text{font-family:var(--serif);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+#ow-svg .ow-t-own{font-weight:700;fill:var(--h);font-size:14px}
+#ow-svg .ow-t-inv{fill:var(--h);font-size:12.5px}
+#ow-svg .ow-t-num{font:12px var(--sans,system-ui,sans-serif);fill:var(--p);font-variant-numeric:tabular-nums}
+#ow-svg .ow-k{fill:var(--muted)}#ow-svg .ow-v{font-weight:700}
+#ow-svg circle{cursor:pointer}
+#ow-legend{display:flex;flex-wrap:wrap;gap:.45rem 1.3rem;padding:11px 16px;border-top:1px solid var(--border-lt);background:var(--card-alt);font-size:13px;color:var(--p)}
+#ow-legend span{display:flex;align-items:center;gap:7px}
+#ow-legend i{display:inline-block;border-radius:50%;flex:none}
+#ow-new{padding:0 28px 18px;margin:0;font-size:12.5px;line-height:1.6;color:var(--p)}#ow-new b{color:var(--h)}
+#ow-foot{padding:12px 28px 10px;margin:0;font-size:12.5px;line-height:1.6;color:var(--muted)}
+#ow-tip{display:none;position:absolute;z-index:99;background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 8px 30px rgba(40,20,5,.26);padding:14px 16px;width:320px;max-height:86%;overflow:auto;font-size:13.5px;line-height:1.45;color:var(--p)}
+#ow-tip.ow-pin{border-color:var(--gold)}
+#ow-tip h4{font-size:16px;font-weight:600;line-height:1.25;margin:0 34px 8px 0}
+.ow-one{border-top:1px solid var(--border-lt);padding:9px 0}
+#ow-tip h4+.ow-one{border-top:0;padding-top:0}
+.ow-one>b{display:block;color:var(--h)}
+#ow-tip dl{display:grid;grid-template-columns:auto 1fr;gap:1px 12px;margin:3px 0}
+#ow-tip dt{color:var(--muted)}#ow-tip dd{margin:0;color:var(--h);font-variant-numeric:tabular-nums}
+#ow-tip p{margin:5px 0}
+#ow-tip a{color:var(--gold);display:block;padding:4px 0;text-decoration:underline}
+#ow-x{position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:24px;cursor:pointer}
+@media(max-width:700px){
+  #ow-lead{padding:14px 16px}#ow-foot{padding:12px 16px 10px}#ow-new{padding:0 16px 16px}
+  #ow-sectors{display:grid;grid-template-columns:1fr 1fr;flex:1 1 100%}#ow-bar button{padding:0 6px}#ow-bar select{flex:1;min-width:0}
+  #ow-tip{position:fixed;left:10px!important;right:10px;bottom:10px;top:auto!important;width:auto;max-height:62vh;z-index:300}
+}
+</style>
+<div class="card" id="ow-card" role="group" aria-label="What these companies own">
+  <div class="card-h"><span class="card-t">What these companies own</span><span class="badge badge-gold">as published</span></div>
+  <p id="ow-lead">Each company is linked to its five largest published investments, plus any it shares with another company of the map, and to one dot for the others. <b>Weight</b><span class="ci" data-tip="Amount of the investment divided by the total of the owner's stakes, at the same date. 20% means that a fifth of its stakes is there." data-tab="ownership" data-row="own-weight" tabindex="0" role="button" aria-label="Explanation" aria-expanded="false" translate="no">i</span> is what the investment represents in the company's total stakes. <b>Stake</b><span class="ci" data-tip="Part of the other company that it owns. 4% means 4 shares out of every 100." data-tab="ownership" data-row="own-stake" tabindex="0" role="button" aria-label="Explanation" aria-expanded="false" translate="no">i</span> is the share of the other company it owns. Choose a company to read every figure. <span class="ow-mouse">Drag the map to move it. To zoom: Ctrl and the wheel, or + and −.</span><span class="ow-touch">Two fingers move and zoom the map.</span></p>
+  <div id="ow-wrap" data-no-swipe>
+    <div id="ow-bar">
+      <div id="ow-sectors" role="group" aria-label="Sector of the map"></div>
+      <select id="ow-pick" aria-label="Choose a company on the map"><option value="">Company…</option></select>
+      <div id="ow-zoom"><button type="button" data-ow="1.4" aria-label="Zoom in">+</button><button type="button" data-ow="0.7" aria-label="Zoom out">−</button><button type="button" data-ow="fit" aria-label="Whole map">⊟</button></div>
+    </div>
+    <svg id="ow-svg" role="group" aria-label="Map of the stakes held by the companies"></svg>
+    <div id="ow-legend">
+      <span><i style="width:15px;height:15px;background:var(--ow-own)"></i>Company of the watchlist</span>
+      <span><i style="width:12px;height:12px;background:var(--ow-inv)"></i>Investment, sized by its weight</span>
+      <span><i style="width:11px;height:11px;border:2px solid var(--ow-inv)"></i>Investment, weight not published (N/D)</span>
+      <span><i style="width:12px;height:12px;background:var(--ow-oth)"></i>All the others</span>
+      <span><b>17.0% · 3.0%</b> Weight, then stake<span class="ci" data-tip="How to read N/D, the ≤ sign, the star and the dot of the others." data-tab="ownership" data-row="own-signs" tabindex="0" role="button" aria-label="Explanation" aria-expanded="false" translate="no">i</span></span>
+      <span><i style="width:24px;height:3px;border-radius:0;background:var(--ow-own)"></i>Between two companies of the watchlist</span>
+    </div>
+    <div id="ow-tip" role="dialog" aria-label="Details of the stake" data-fixed-cur></div>
+  </div>
+  <p id="ow-foot"><strong>*</strong> Stake worked out from two official share counts, shown on the card of the dot. <strong>≤</strong> Ceiling: the company publishes only the line that contains the investment. Weights compare the stakes of one company, not two companies: some publish market values, others book values, and the dates differ. Each card gives its own.</p>
+  <p id="ow-new" hidden></p>
+</div>
+<script>
+(function(){
+'use strict';
+const $ = s => document.querySelector(s), wrap = $('#ow-wrap'), svgEl = $('#ow-svg'), tip = $('#ow-tip');
+if(!wrap) return;
+
+/* The drawing library (280 KB) and the data come when the map comes near the screen; its height is already kept, nothing moves */
+const library = () => window.d3 ? Promise.resolve() : new Promise((yes, no) => { const s = document.createElement('script'); s.src = '/d3.v7.min.js'; s.onload = yes; s.onerror = no; document.head.appendChild(s); });
+const bring = () => Promise.all([fetch('/data/ownership_map.json').then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }), library()])
+  .then(([data]) => { if(wrap.isConnected) draw(data); })
+  .catch(e => { if(!wrap.isConnected) return; svgEl.style.height = '80px'; const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'); t.setAttribute('x', 16); t.setAttribute('y', 44); t.setAttribute('class', 'ow-t-inv'); t.textContent = 'The map did not load. Reload the page to try again.'; svgEl.replaceChildren(t); console.error(e); });
+if('IntersectionObserver' in window){
+  const near = new IntersectionObserver(seen => { if(seen.some(e => e.isIntersecting)){ near.disconnect(); bring(); } }, {rootMargin: '1200px 0px'});
+  near.observe(wrap);
+} else bring();
+
+function draw(DATA){
+const mk = (tag, text, cls) => { const e = document.createElement(tag); if(text != null) e.textContent = text; if(cls) e.className = cls; return e; };
+const phone = matchMedia('(max-width:700px)').matches || matchMedia('(pointer:coarse)').matches;
+const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W = wrap.clientWidth, H = svgEl.clientHeight;
+
+// ── Figures: the file holds what was read, the percentages are worked out here ──
+const percent = x => (x < 1 ? x.toFixed(2) : x.toFixed(1)) + '%';
+const money = (m, cur) => { const s = {USD: '$', EUR: '€'}[cur] || cur + ' '; return m >= 1e6 ? s + (m/1e6).toFixed(2) + 'tn' : m >= 1000 ? s + (m/1000).toFixed(1) + 'bn' : s + (m >= 100 ? Math.round(m) : +m.toFixed(1)) + 'M'; };
+const NO_WEIGHT = {'consolidated': 'N/D, consolidated, so outside the total', 'bought after the total': 'N/D, bought after the date of the total'};
+DATA.companies.forEach(c => {
+  c.stakes.forEach(s => {
+    s.w = s.weight_from === 'amount' ? 100*s.amount_m/c.total_m : null;
+    s.cap = s.weight_from === 'ceiling' ? 100*s.ceiling_m/c.total_m : null;
+    s.weight = s.w != null ? percent(s.w) : s.cap != null ? '≤ ' + percent(s.cap) : 'N/D';
+    s.owned = s.shares_held ? percent(100*s.shares_held/s.shares_outstanding) + '*' : s.stake || 'N/D';
+  });
+  const known = c.stakes.filter(s => s.w != null);
+  c.left = c.others && known.length ? 100 - known.reduce((n, s) => n + s.w, 0) : null;
+});
+const figures = l => l.rest ? [['Weight', l.c.left == null ? 'N/D' : percent(l.c.left)]] : [['Weight', l.s.weight], ['Stake', l.s.owned]];
+
+// ── Dots and lines ──
+const nodes = [], links = [], by = new Map(), listed = new Set(DATA.companies.map(c => c.name));
+const add = o => { nodes.push(o); by.set(o.id, o); o.links = []; return o; };
+DATA.companies.forEach(c => add({id: c.name, label: c.name, type: 'own', g: c.sector, c}));
+DATA.companies.forEach(c => {
+  c.stakes.forEach(s => {
+    const n = by.get(s.company) || add({id: s.company, label: s.company, type: 'inv', g: c.sector}), l = {source: c.name, target: s.company, s, c, intra: listed.has(s.company)};
+    links.push(l); n.links.push(l);
+  });
+  if(!c.others) return;
+  const caps = c.stakes.filter(s => s.cap != null).map(s => s.company), hidden = c.stakes.some(s => s.weight_from === 'not published');
+  const n = add({id: c.name + ' others', label: c.left == null ? 'Others' : caps.length ? 'Others incl. ' + caps.join(', ') : hidden ? 'Others incl. N/D' : 'Others', type: 'oth', g: c.sector, c}), l = {source: c.name, target: n.id, c, rest: true};
+  links.push(l); n.links.push(l);
+});
+links.forEach(l => { l.source = by.get(l.source); l.target = by.get(l.target); });
+const heavy = l => l.rest ? l.c.left : l.s.w, size = w => w == null ? 6 : 5 + Math.sqrt(w)*1.15;
+nodes.forEach(n => { const ws = n.links.map(heavy).filter(w => w != null); n.w = ws.length ? Math.max(...ws) : null; });
+/* a company both Alphabet and Roche hold has the size of the line one is looking at (n.now), else of its largest */
+const weightOf = n => n.now !== undefined ? n.now : n.w;
+let grow = 1; const R = n => n.type === 'own' ? 13*Math.max(grow, .8) : size(weightOf(n))*grow;
+
+// ── Drawing ──
+const svg = d3.select(svgEl), g = svg.append('g'), names = svg.append('g');
+let T = d3.zoomIdentity, focus = null, sect = null, lit = new Set(), written = [];
+/* The mouse moves the map at any size. The wheel scrolls the page over it, until one clicks or drags the map: then it zooms, until the pointer leaves.
+   On a phone one finger scrolls the page and two move or zoom; once closer, one finger moves the map */
+let awake = false; const closer = () => T.k > 1.01, least = () => W < 820 ? .56 : .45;   /* smaller, two names would touch */
+const hold = (at, size, k) => { const m = Math.min(size*k/2, size*.35); return Math.max(m - size*k, Math.min(size - m, at)); };   /* a good part of the map stays in its window */
+const zoom = d3.zoom().scaleExtent([least(), 8]).constrain(t => d3.zoomIdentity.translate(hold(t.x, W, t.k), hold(t.y, H, t.k)).scale(t.k))
+  .filter(e => !e.button && (e.type !== 'wheel' || e.ctrlKey || awake || closer()) && (!e.touches || e.touches.length > 1 || closer()))
+  .on('zoom', e => { T = e.transform; g.attr('transform', T); svgEl.style.touchAction = closer() ? 'none' : 'pan-y'; follow(); });
+svgEl.addEventListener('wheel', e => { if(e.ctrlKey) e.preventDefault(); }, {passive: false});   /* at the last size, Ctrl and the wheel must not enlarge the page instead */
+svgEl.addEventListener('pointerdown', e => { awake = e.pointerType === 'mouse'; }); wrap.addEventListener('pointerleave', () => { awake = false; });
+/* the part of the map that is on the screen: its middle and its height */
+const seenPart = () => { const b = svgEl.getBoundingClientRect(), a = Math.max(0, 76-b.top), z = Math.min(b.height, innerHeight-b.top); return z-a > 120 ? [(a+z)/2, z-a] : [H/2, H]; };
+function whole(){   /* the whole map in one screen; again: the size at which everything is read */
+  const [mid, high] = seenPart(), k = Math.max(least(), (high-16)/H);
+  if(focus || sect || T.k !== 1 || T.x || T.y || k >= 1) show(null, null);
+  else svg.transition().duration(still() ? 0 : 350).call(zoom.transform, d3.zoomIdentity.translate(W/2*(1-k), mid - H/2*k).scale(k));
+}
+svg.call(zoom).on('dblclick.zoom', null);
+const curve = l => {
+  const a = l.source, b = l.target, narrow = focus && W < 820, dx = b.x-a.x, dy = b.y-a.y;
+  if(narrow || !(l.intra || l.target.far)){   /* down from the company, then out to the side: no line crosses a word */
+    const c = narrow && b.id === focus ? b : a, o = c === a ? b : a, reach = Math.min(34, Math.abs(o.y-c.y)), y = o.y > c.y ? o.y-reach : o.y+reach;
+    if(!focus || narrow) return `M${c.x},${c.y} L${c.x},${y} Q${c.x},${o.y} ${o.x},${o.y}`;
+  }
+  const s = l.bow || (a.id > b.id ? 1 : -1), k = .13; return `M${a.x},${a.y} Q${(a.x+b.x)/2 + s*dy*k},${(a.y+b.y)/2 - s*dx*k} ${b.x},${b.y}`;
+};
+const linkSel = g.append('g').selectAll('path').data(links).join('path').attr('fill', 'none').style('stroke', l => l.intra ? 'var(--ow-own)' : 'var(--ow-line)')
+  .attr('vector-effect', 'non-scaling-stroke').attr('stroke-width', l => l.intra ? (phone ? 1.7 : 2.4) : phone ? 1 : 1.4);
+const nodeSel = g.append('g').selectAll('circle').data(nodes).join('circle').attr('stroke-width', 2)
+  .attr('role', 'button').attr('aria-label', d => d.type === 'oth' ? d.c.name + ': the others' : d.label)
+  .on('mouseenter', (e, d) => { if(!phone && !tip.classList.contains('ow-pin')) card(d); }).on('mouseleave', () => { if(!tip.classList.contains('ow-pin')) shut(); })
+  .on('click', (e, d) => { if(phone) return; e.stopPropagation(); hit(d); })
+  .on('keydown', (e, d) => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); hit(d); } })
+  .call(d3.drag().filter(e => !phone && !e.button).clickDistance(12).on('drag', (e, d) => { d.x = e.x; d.y = e.y; paint(); }));
+const VAR = {own: 'var(--ow-own)', inv: 'var(--ow-inv)', oth: 'var(--ow-oth)'}, hollow = d => d.type !== 'own' && weightOf(d) == null;
+const paint = () => { linkSel.attr('d', curve); nodeSel.attr('cx', d => d.x).attr('cy', d => d.y); follow(); };
+/* Closer, the words keep their size. Further, they shrink with the map, so that nothing overlaps; under two thirds only the names of the companies stay, still readable */
+function follow(){
+  const k = T.k, far = k < .68;
+  written.forEach(f => { const own = f.d && f.d.type === 'own', s = Math.min(1, own ? Math.max(k, .66) : k), r = f.d ? R(f.d)*k/s : 0; f.el.style.display = far && !own ? 'none' : '';
+    f.el.setAttribute('transform', `translate(${T.applyX(f.d ? f.d.x : f.x) + f.dx(r)*s},${T.applyY(f.d ? f.d.y : f.y) + f.dy(r)*s})` + (s < 1 ? ` scale(${s})` : '')); });
+}
+function hit(d){ if(d.type === 'own' && focus !== d.id) show(d.id, null); else card(d, true); }
+/* a finger is wider than a dot: the nearest one answers; on the whole map, the nearest company opens */
+svg.on('click', e => {
+  if(phone){
+    const p = d3.pointer(e, svgEl), whole = !focus && !sect; let best = null, far = 60;
+    lit.forEach(d => { if(whole && d.type !== 'own') return; const s = Math.hypot(T.applyX(d.x)-p[0], T.applyY(d.y)-p[1]); if(s < far){ far = s; best = d; } });
+    if(best){ hit(best); return; }
+  }
+  shut();
+});
+
+// ── Words ──
+const pen = names.append('text').attr('visibility', 'hidden').attr('aria-hidden', 'true'), known = new Map();
+function wide(text, cls){ const k = cls + text; if(!known.has(k)) known.set(k, pen.attr('class', cls).text(text).node().getComputedTextLength()); return known.get(k); }
+function lines(text, px){   /* a name too long for its place goes on, at a space or after a hyphen */
+  const out = [];
+  text.split(/(?<= )(?!\()|(?<=-)/).forEach(w => { const k = out.length-1; if(k >= 0 && wide((out[k]+w).trim(), 'ow-t-inv') <= px) out[k] += w; else out.push(w); });
+  return out.map(x => x.trim());
+}
+const place = () => Math.min(130, W/2 - 72);   /* what a name may take beside its dot */
+const GAP = 15, nameOf = d => d.type === 'own' ? 'ow-t-own' : 'ow-t-inv';
+/* rows: a name (text) or figures ([label, value] pairs). at: {d} a dot, or {x, y} a place */
+function write(at, rows, anchor, dx, dy){
+  const t = names.append('text').attr('text-anchor', anchor);
+  rows.forEach((row, i) => {
+    if(typeof row === 'string'){ t.append('tspan').attr('x', 0).attr('dy', i ? GAP : 0).attr('class', at.d ? nameOf(at.d) : 'ow-t-inv').text(row); return; }
+    row.forEach(([k, v], j) => { const s = t.append('tspan').attr('class', 'ow-t-num'); if(j) s.attr('dx', k ? 8 : 0); else s.attr('x', 0).attr('dy', i ? GAP : 0); if(k) s.append('tspan').attr('class', 'ow-k').text(k + ' '); s.append('tspan').attr('class', k || at.bold ? 'ow-v' : 'ow-k').text(v); });
+  });
+  written.push({...at, el: t.node(), dx, dy: typeof dy === 'function' ? dy : () => dy});
+}
+/* on the map the two figures stand side by side, weight first, as the legend says; one company opened, they are named */
+const short = l => l.rest ? figures(l)[0][1] : l.s.weight + ' · ' + l.s.owned;
+
+// ── The map: each company with its investments under it, in two columns, the names outside; then the groups are set side by side, none touching another ──
+const SECTORS = ['Tech & AI', 'Energy & resources', 'Industry & defence', 'Consumer & luxury', 'Health & agriculture'];
+function star(c, full, up, alone){   /* what one company takes around its own dot */
+  const own = c.links.concat(links.filter(l => l.source === c)).filter(l => l.source === c && alone(l)).sort((a, b) => order(b) - order(a));
+  const w = wide(c.label, 'ow-t-own')/2 + 6, box = {l: -w, r: w, t: -34, b: 18}, put = [];
+  if(full){
+    const reach = W < 820 ? 40 : 54, bottom = [-6, -6];
+    own.forEach((l, i) => {
+      const side = own.length === 1 || i%2 === 0 ? 1 : 0, s = side ? 1 : -1, name = lines(l.target.label, place()), h = GAP*(name.length+1) + 9, r = R(l.target), y = bottom[side] + h/2 + 6; bottom[side] += Math.max(h, r*2+6);
+      const width = Math.max(...name.map(x => wide(x, 'ow-t-inv')), wide(short(l), 'ow-t-num')) + reach + r + 12;
+      if(side) box.r = Math.max(box.r, width); else box.l = Math.min(box.l, -width);
+      box.b = Math.max(box.b, y + h/2);
+      put.push({l, x: s*reach, y: up ? -y : y, rows: [...name, [['', short(l)]]], anchor: side ? 'start' : 'end', dx: r => s*(r+6), dy: -GAP*name.length/2 + 4});
+    });
+  } else if(own.length){
+    const n = own.length, spread = Math.min(1.3, .5*(n-1));
+    own.forEach((l, i) => { const a = Math.PI/2 + (n === 1 ? 0 : spread*(1 - 2*i/(n-1))); put.push({l, x: 38*Math.cos(a), y: (up ? -1 : 1)*38*Math.sin(a)}); });
+    box.l = Math.min(box.l, -44); box.r = Math.max(box.r, 44); box.b = 47;
+  }
+  if(up) [box.t, box.b] = [-box.b, -box.t];
+  return {d: c, box, put, up};
+}
+const order = l => l.rest ? -2 : l.s.w ?? l.s.cap ?? -1;
+function arrange(group){   /* → where each dot goes, what is written, how high the map is. Always the same for the same width */
+  const cs = nodes.filter(n => n.type === 'own' && (!group || n.g === group)), here = new Set(cs), full = W >= 820 || !!group;
+  const both = nodes.filter(n => n.type === 'inv' && n.links.filter(l => here.has(l.source)).length > 1), apart = new Set(both);
+  const alone = l => !here.has(l.target) && !apart.has(l.target);
+  const items = cs.map((c, i) => star(c, full, full && i%2 === 1, alone));
+  both.forEach(d => { const rows = full ? lines(d.label, 130) : [], w = Math.max(20, ...rows.map(x => wide(x, 'ow-t-inv')))/2 + 5; items.push({d, box: {l: -w, r: w, t: -16, b: 16 + rows.length*GAP}, put: [], rows}); });
+  const edge = 10, gap = (a, b) => !full ? 6 : a.d.g === b.d.g ? 20 : 44, of = new Map(items.map(a => [a.d, a])), at = new Map(items.map(a => [a, [0, 2, 3, 4, 1][SECTORS.indexOf(a.d.g)]]))   /* health next to tech: Alphabet and Roche share a company */;
+  const ties = links.filter(l => of.has(l.source) && of.has(l.target)).map(l => [of.get(l.source), of.get(l.target)]), tied = new Map(items.map(a => [a, ties.filter(q => q.includes(a)).map(q => q[0] === a ? q[1] : q[0])]));
+  /* Sector after sector, each group goes as high as it can, near those it is linked to. Four hundred orders are tried, always the same ones;
+     the best is the lowest map with the shortest lines, crossing the fewest groups */
+  let seed = 11, best = null, least = 1e9; const lot = () => (seed = seed*16807 % 2147483647)/2147483647;
+  for(let go = 0; go < 400; go++){
+    const pull = [.15, .4, .8][go%3], placed = [];
+    items.map(a => [a, at.get(a) + lot()*.98]).sort((p, q) => p[1]-q[1]).forEach(([a]) => {
+      const A = a.box, xs = [edge-A.l, W-edge-A.r], near = tied.get(a).filter(b => placed.includes(b)); placed.forEach(b => { const g = gap(a, b); xs.push(b.x+b.box.r+g-A.l, b.x+b.box.l-g-A.r, b.x); });
+      let low = 1e9; a.x = W/2; a.y = 0;
+      xs.forEach(x => {
+        if(x+A.l < edge-1 || x+A.r > W-edge+1) return;
+        let y = -A.t; placed.forEach(b => { const g = gap(a, b); if(x+A.l < b.x+b.box.r+g-1 && b.x+b.box.l < x+A.r+g-1) y = Math.max(y, b.y+b.box.b+g-A.t); });
+        const cost = y + A.b + pull*near.reduce((n, b) => n + Math.abs(b.x-x)*.5 + Math.abs(b.y-y)*.2, 0); if(cost < low){ low = cost; a.x = x; a.y = y; }
+      });
+      placed.push(a);
+    });
+    let over = 0, far = 0;
+    ties.forEach(([a, b]) => { far += Math.hypot(a.x-b.x, a.y-b.y); for(let t = .06; t < 1; t += .08){ const x = a.x+(b.x-a.x)*t, y = a.y+(b.y-a.y)*t; items.forEach(q => { if(q !== a && q !== b && x > q.x+q.box.l && x < q.x+q.box.r && y > q.y+q.box.t && y < q.y+q.box.b) over++; }); } });
+    const score = Math.max(...items.map(a => a.y+a.box.b)) + over*40 + far*.08;
+    if(score < least){ least = score; best = items.map(a => [a.x, a.y]); }
+  }
+  items.forEach((a, i) => { [a.x, a.y] = best[i]; });
+  const top = Math.min(...items.map(a => a.y+a.box.t)) - 14, height = Math.max(...items.map(a => a.y+a.box.b)) - top + 14, to = new Map(), words = [], full_ = [];
+  items.forEach(a => {
+    const x = a.x, y = a.y - top; to.set(a.d, [x, y]); full_.push([x+a.box.l, y+a.box.t, x+a.box.r, y+a.box.b]);
+    if(a.d.type === 'own') words.push([{d: a.d}, [a.d.label], 'middle', () => 0, a.up ? r => r+16 : r => -r-8]); else if(a.rows.length) words.push([{d: a.d}, a.rows, 'middle', () => 0, r => r+14]);
+    a.put.forEach(q => { to.set(q.l.target, [x+q.x, y+q.y]); if(q.rows) words.push([{d: q.l.target}, q.rows, q.anchor, q.dx, q.dy]); });
+  });
+  /* the figures of a line between two groups: beside the line, out of every group; failing that, between the names and the dots of one */
+  const fine = [...to].map(([d, [x, y]]) => { const r = R(d) + 3; return [x-r, y-r, x+r, y+r]; });
+  words.forEach(([{d}, rows, anchor, dx, dy]) => {
+    const [x, y] = to.get(d), r = R(d), w = Math.max(...rows.map(q => typeof q === 'string' ? wide(q, nameOf(d)) : wide(q[0][1], 'ow-t-num'))) + 4, x0 = x + dx(r) - (anchor === 'middle' ? w/2 : anchor === 'end' ? w-2 : 2), y0 = y + (typeof dy === 'function' ? dy(r) : dy) - 13;
+    fine.push([x0, y0, x0+w, y0 + rows.length*GAP + 3]);
+  });
+  const middle = l => { const [ax, ay] = to.get(l.source), [bx, by] = to.get(l.target); return [(ax+bx)/2 + l.bow*(by-ay)*.13, (ay+by)/2 - l.bow*(bx-ax)*.13]; };
+  /* each line leans to the side where it meets the fewest names */
+  links.forEach(l => {
+    if(!of.has(l.source) || !of.has(l.target)) return;
+    const [ax, ay] = to.get(l.source), [bx, by] = to.get(l.target), met = bow => { l.bow = bow; const [mx, my] = middle(l); let n = 0;
+      for(let t = .04; t < 1; t += .02){ const u = 1-t, x = u*u*ax + 2*u*t*mx + t*t*bx, y = u*u*ay + 2*u*t*my + t*t*by; if(x < 4 || x > W-4 || y < 4 || fine.some(b => x > b[0] && x < b[2] && y > b[1] && y < b[3])) n++; } return n; };
+    const s = l.source.id > l.target.id ? 1 : -1; l.bow = met(-s) < met(s) ? -s : s;
+  });
+  if(full) links.filter(l => l.intra).concat(links.filter(l => !l.intra)).forEach(l => {
+    if(!of.has(l.source) || !of.has(l.target)) return;
+    const [ax, ay] = to.get(l.source), [bx, by] = to.get(l.target), [mx, my] = middle(l), w = wide(short(l), 'ow-t-num') + 10;
+    find: for(const [taken, m] of [[full_, 14], [full_, 0], [fine, 0]]) for(const t of l.intra ? [.5,.45,.55,.4,.6,.35,.65,.3,.7,.25,.75,.2,.8,.15,.85] : [.2,.15,.25,.3,.35,.4,.45,.5,.55,.6,.65,.7]){   /* a company held by two: near the holder they speak of */
+      const u = 1-t, x = u*u*ax + 2*u*t*mx + t*t*bx, y = u*u*ay + 2*u*t*my + t*t*by, level = Math.abs(by-ay) < Math.abs(bx-ax)*.7;
+      const b = (level ? [[x-w/2, y-20, x+w/2, y-3], [x-w/2, y+3, x+w/2, y+20]] : [[x+5, y-9, x+5+w, y+9], [x-5-w, y-9, x-5, y+9]])
+        .find(b => b[0] > 2 && b[2] < W-2 && b[1] > 2 && !taken.some(q => b[0] < q[2]+m && q[0]-m < b[2] && b[1] < q[3]+m && q[1]-m < b[3]));
+      if(!b) continue;
+      full_.push(b); fine.push(b); words.push([{x: (b[0]+b[2])/2, y: (b[1]+b[3])/2, bold: true}, [[['', short(l)]]], 'middle', () => 0, 4]); break find;
+    }
+  });
+  return {to, words, height: Math.max(height, group ? 420 : 0), grow: full ? 1 : .55};
+}
+
+// ── One company: it takes the middle, its investments stand around it, the heaviest first, every figure named ──
+function around(id){
+  const c = by.get(id), narrow = W < 820, to = new Map(), words = [], height = narrow ? 560 : 680, top = narrow ? 54 : height/2, x0 = W/2;
+  const all = links.filter(l => l.source === c).sort((a, b) => order(b) - order(a)).map(l => [l, l.target, false]).concat(links.filter(l => l.target === c).map(l => [l, l.source, true])), n = all.length;
+  all.forEach(([l, d]) => { if(d.type === 'inv') d.now = l.s.w; });
+  to.set(c, [x0, top]); words.push([{d: c}, [c.label], 'middle', () => 0, r => -r-9]);
+  if(!n && c.c.no_stake){ const rows = ['']; c.c.no_stake.split(' ').forEach(x => { const i = rows.length-1; if((rows[i] + ' ' + x).length > 42) rows.push(x); else rows[i] += (rows[i] ? ' ' : '') + x; }); words.push([{d: c}, rows.map(x => [['', x]]), 'middle', () => 0, r => r+20]); }
+  const step = Math.min(150, (height-110)/Math.max(1, Math.ceil(n/2))), rx = Math.min(350, W/2-250), ry = height/2-105;
+  all.forEach(([l, d, holder], i) => {
+    const f = figures(l);
+    if(narrow){
+      const s = i%2 ? 1 : -1, name = lines(d.label, place()); if(holder) name.push('(holder)');
+      to.set(d, [x0 + s*40, top + ((i>>1) + (n < 3 ? .6 : .75))*step]);
+      words.push([{d}, [...name, ...f.map(q => [q])], s > 0 ? 'start' : 'end', r => s*(r+7), -GAP*(name.length + f.length - 1)/2 + 4]); return;
+    }
+    const a = -Math.PI/2 + (n === 1 ? Math.PI/2 : Math.PI/n + i*2*Math.PI/n), x = Math.cos(a), y = Math.sin(a), name = d.label + (holder ? ' (holder)' : '');
+    to.set(d, [x0 + x*rx, top + y*ry]);
+    if(Math.abs(x) > .5) words.push([{d}, [name, f], x > 0 ? 'start' : 'end', r => (x > 0 ? 1 : -1)*(r+8), -3]); else words.push([{d}, [name, f], 'middle', () => 0, y > 0 ? r => r+17 : r => -r-25]);
+  });
+  return {to, words, height, grow: narrow ? 1.15 : 1.6};
+}
+
+// ── From one view to the next ──
+function show(company, sector, now){
+  focus = company; sect = sector; shut();
+  nodes.forEach(d => { d.now = undefined; d.far = false; }); written = []; names.selectAll('text').filter(function(){ return this !== pen.node(); }).remove();
+  const view = company ? around(company) : arrange(sector); lit = new Set(view.to.keys()); grow = view.grow || 1;
+  /* a company held by two others stands between them, on a curved line like those between two companies */
+  if(!company) nodes.forEach(d => { d.far = d.type === 'inv' && links.filter(l => l.target === d && lit.has(l.source)).length > 1; if(d.links.length > 1 && d.type === 'inv' && !d.far){ const l = d.links.find(l => lit.has(l.source)); if(l) d.now = l.s.w; } });
+  H = view.height; svgEl.style.height = H + 'px';
+  if(!now && wrap.getBoundingClientRect().top < 0) wrap.scrollIntoView({block: 'start', behavior: 'instant'});
+  view.words.forEach(w => write(...w));
+  const seen = l => company ? l.source.id === company || l.target.id === company : lit.has(l.source) && lit.has(l.target);
+  linkSel.style('display', l => seen(l) ? '' : 'none');
+  nodeSel.style('display', d => lit.has(d) ? '' : 'none').attr('tabindex', d => lit.has(d) && (d.type === 'own' || company) ? 0 : -1).style('fill', d => hollow(d) ? 'var(--card)' : VAR[d.type]).style('stroke', d => hollow(d) ? VAR[d.type] : 'var(--card)');
+  const quick = now || still(), from = new Map([...view.to].map(([d, p]) => [d, quick || d.x == null ? p : [d.x, d.y]]));
+  const at = k => { view.to.forEach((p, d) => { const q = from.get(d); d.x = q[0] + (p[0]-q[0])*k; d.y = q[1] + (p[1]-q[1])*k; }); paint(); };
+  zoom.scaleExtent([least(), 8]); svg.interrupt('move'); svg.interrupt(); nodeSel.attr('r', R); at(quick ? 1 : 0); svg.call(zoom.transform, d3.zoomIdentity);
+  if(!quick) svg.transition('move').duration(600).tween('move', () => at);
+  document.querySelectorAll('#ow-sectors button').forEach(b => b.setAttribute('aria-pressed', b.textContent === sect)); $('#ow-pick').value = focus || '';
+}
+
+// ── Controls ──
+SECTORS.forEach(name => { const b = mk('button', name); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => show(null, sect === name ? null : name)); $('#ow-sectors').append(b); });
+DATA.companies.map(c => c.name).sort((a, b) => a.localeCompare(b)).forEach(n => { const o = mk('option', n); o.value = n; $('#ow-pick').append(o); });
+$('#ow-pick').addEventListener('change', e => show(e.target.value || null, null));
+document.querySelectorAll('[data-ow]').forEach(b => b.addEventListener('click', () => b.dataset.ow === 'fit' ? whole() : svg.transition().duration(still() ? 0 : 250).call(zoom.scaleBy, +b.dataset.ow, [W/2, seenPart()[0]])));
+wrap.addEventListener('keydown', e => { if(e.key !== 'Escape') return; if(tip.classList.contains('ow-pin')) shut(); else if(focus || sect) show(null, null); });
+
+// ── Card of a dot ──
+const list = rows => { const d = mk('dl'); rows.forEach(([k, v]) => d.append(mk('dt', k), mk('dd', v))); return d; };
+const link = k => { const s = DATA.sources[k], a = mk('a', s.who + ': ' + s.title); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
+/* the day the filings were read, and what was published since: a figure is replaced once the new filing is read, never before */
+const iso = s => new Date(s + 'T00:00:00Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
+function readOn(c){
+  const p = mk('p', 'Filings read on ' + iso(c.read_on) + '.'), n = c.newer;
+  if(n && n.url){ const a = mk('a', 'Newer ' + n.form + ' filed on ' + iso(n.date) + ', not read into the map yet'); a.href = n.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return [p, a]; }
+  if(n) p.textContent += ' The last figure is from ' + iso(n.last_figure) + ': a newer report is probably out, not read into the map yet.';
+  return [p];
+}
+const late = DATA.companies.filter(c => c.newer).map(c => c.name);
+$('#ow-new').hidden = false;
+$('#ow-new').append(mk('b', 'Filings last read on ' + iso(DATA.companies.map(c => c.read_on).sort().pop()) + '. '), late.length ? 'Newer accounts not read into the map yet: ' + late.join(', ') + '.' : 'No newer accounts found since. They are looked for at the SEC each weekday; the other companies file elsewhere and are read again by hand.');
+function total(c, first){
+  const out = [];
+  if(c.total_m) out.push(list([...first, ['Total stakes', money(c.total_m, c.currency)], ['Date', c.total_date]])); else if(!c.no_stake) out.push(mk('p', 'Total of its stakes: N/D.'));
+  if(c.total_parts.length > 1) out.push(mk('p', c.total_parts.map(p => p[0] + ' ' + money(p[1], c.currency)).join(' + ') + '.'));
+  if(c.no_stake) out.push(mk('p', c.no_stake));
+  return out;
+}
+function card(d, pin){
+  tip.replaceChildren();
+  if(pin){ const x = mk('button', '×'); x.id = 'ow-x'; x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', e => { e.stopPropagation(); shut(); }); tip.append(x); }
+  tip.append(mk('h4', d.type === 'oth' ? d.c.name + ': the others' : d.label));
+  if(d.type !== 'inv'){
+    const c = d.c; tip.append(...total(c, d.type === 'oth' ? figures(d.links[0]) : []));
+    if(d.type === 'oth') tip.append(mk('p', c.others));
+    if(c.consolidated) tip.append(mk('p', 'Consolidated, so outside the total: ' + c.consolidated + '.'));
+    tip.append(...c.total_sources.map(link), ...readOn(c));
+  }
+  if(d.type !== 'oth') d.links.forEach(l => {
+    const s = l.s, cur = l.c.currency, box = mk('div', null, 'ow-one'), rows = [['Weight', NO_WEIGHT[s.weight_from] || s.weight], ['Stake', s.owned]];
+    if(s.amount_m != null) rows.push(['Amount', money(s.amount_m, cur)]);
+    if(s.date) rows.push(['Date', s.date]);
+    if(s.w != null) rows.push(['Weight =', money(s.amount_m, cur) + ' ÷ ' + money(l.c.total_m, cur)]);
+    if(s.cap != null) rows.push(['Ceiling =', money(s.ceiling_m, cur) + ' ÷ ' + money(l.c.total_m, cur)]);
+    if(s.shares_held) rows.push(['Stake* =', s.shares_held.toLocaleString('en-US') + ' shares ÷ ' + s.shares_outstanding.toLocaleString('en-US')]);
+    box.append(mk('b', d.type === 'own' ? 'Held by ' + l.c.name : l.c.name), list(rows)); if(s.note) box.append(mk('p', s.note)); box.append(...s.sources.map(link)); tip.append(box);
+  });
+  tip.classList.toggle('ow-pin', !!pin); tip.style.display = 'block';
+  if(getComputedStyle(tip).position === 'fixed') return;
+  const x = T.applyX(d.x), y = T.applyY(d.y) + svgEl.offsetTop, w = tip.offsetWidth, h = tip.offsetHeight, r = R(d)*T.k + 12;
+  tip.style.left = Math.max(8, x+r+w < W-8 ? x+r : x-r-w) + 'px'; tip.style.top = Math.max(8, Math.min(wrap.clientHeight-h-8, y-h/2)) + 'px';
+}
+function shut(){ tip.style.display = 'none'; tip.classList.remove('ow-pin'); }
+
+show(null, null, true);
+const sized = new ResizeObserver(() => { if(!wrap.isConnected){ sized.disconnect(); return; } const w = wrap.clientWidth; if(!w || w === W) return; W = w; show(focus, sect, true); });
+sized.observe(wrap);
+}
+})();
+</script>

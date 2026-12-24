@@ -172,8 +172,8 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
 - **Mise en ligne** : `STOCK_ANALYSIS_LIVE` du rendu production dans `sainhe.yml` sur dev ET main (les jobs
   planifiés lisent le fichier de main et redéploient sainhe.com plusieurs fois par jour).
 - **Relecture avant mise en ligne** : tout push sur `dev` part sur sainhe.com. Pour faire relire l'utilisateur,
-  pousser sur la branche `preview` → https://preview.sainhe.pages.dev (job deploy, étapes production sautées),
-  puis, après son accord, `git merge preview` dans dev et push. Les (i) « Read more » de Stock Analysis
+  pousser sur la branche `night` → https://night.sainhe.workers.dev (job deploy, étapes production sautées),
+  puis, après son accord, `git merge night` dans dev et push. Les (i) « Read more » de Stock Analysis
   pointent vers `/learn#open-lrn-sa-…` (sujet ouvert directement).
 - **Audit du 22 nov. 2026** (`G:\Mon Drive\PROJET SAINHE\AUDIT_SAINHE_2026-11-22.md`, hors dépôt) : 0 valeur inventée.
   Corrigé : Bund = Bundesbank (stooq renvoie une page HTML aux robots ; repli BCE AAA puis FRED, journalisés) ;
@@ -239,6 +239,22 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   `content_exceptions.json` (page, kind, item, raison, date de l'accord). `selftest output` abîme le site exprès (8 dégâts).
   Le Dashboard se contrôle sur la préversion : la base locale est vide. Nouvelle référence : `baseline https://sainhe.com`
   suivi d'anciens déploiements Cloudflare (même code, autres jours), qui révèlent ce qui n'est que donnée du jour.
+- **Calendrier (24 déc. 2026)** : `sainhe_backend/official.py` écrit `data/calendar.json` (Fed, BEA, BLS sur leurs propres pages ; une source
+  sans date à venir est nommée dans `not_read_today`) et `data/stock/results.json` (prochains résultats : agenda des sociétés lu chaque jour,
+  `config.RESULTS_FEEDS`, sinon dates recopiées avec source et jour de lecture, `config.RESULTS_DATES` ; sans date → `RESULTS_NOT_YET`, jamais
+  d'estimation). `calendar_feed.py` en fait `/calendar/{all,companies,institutions}.ics`, l'abonnement Apple (`webcal://`) et Google (`?cid=`).
+  `RESULTS_DATES` est à relire à la main en janvier, avril, juillet et octobre.
+- **Deux croissances implicites (24 déc. 2026)** : `last_quarters.py` ajoute à chaque ligne publiée de `valuation_map.json` la croissance implicite
+  sur le flux des quatre derniers trimestres (`ttm.fcf_adj` du rapport ; même EV, même WACC). Calculée à la publication, jamais écrite dans
+  `data/stock/`. Flux ≤ 0 ou pas de comptes trimestriels lus → N/D avec la raison. Taux sans risque : si `macro.json` est illisible, le backend
+  s'arrête (les chiffres de la veille restent, une issue s'ouvre) ; `DEFAULT_RISK_FREE` ne sert plus qu'aux tests sans réseau.
+- **Actualités et dates à venir (24 déc. 2026)** : une seule carte : la carte du monde des 24 dernières heures (`_news_map.html`, points de `news_region.PLACES`, données `box_news.map`) et ses
+  titres, puis « Coming up » (`calendar_feed.agenda`), qui s'agrandit au clic en un mois de calendrier ; essayé avec 20 publications le même jour (`test_calendar.mjs`). `fetch_news.py` relit
+  les dates avec les actualités (`official.py --dates`) et les garde dans `app_state` (clés `dates:…`) ; `calendar_feed.newest` prend le plus récent du fichier du
+  dépôt ou de la base. Une source muette ne vide jamais la liste.
+- **Région d'une nouvelle (24 déc. 2026)** : `news_region.py` la lit dans les lieux cités (titre, sinon résumé, sinon pays du journal pour CNBC, MarketWatch, BBC,
+  sinon World), jamais dans le journal : sur 69 titres du 24 déc., 27 étaient hors de leur région. Liste de mots fixe, à compléter quand un titre est mal rangé, avec
+  un cas dans `tests/test_news_region.py`. Lue au rendu (`box_03_news.py`) : `news.region` en base n'est plus que la région du journal. Rythme : `news_due` dans `sainhe.yml`, 4 h.
 
 ## Tickers
 

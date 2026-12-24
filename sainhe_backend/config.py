@@ -320,7 +320,7 @@ SENSITIVITY_G_SHARES_OF_CAP = (0.0, 0.25, 0.5, 0.75, 1.0)   # axe g de bloc_H : 
 # → WACC des sociétés en EUR / TWD gonflé (flux en EUR actualisés à un taux en USD).
 # Devise sans taux publié (TWD : aucune source gratuite de rendement de marché, l'OpenAPI TPEx
 # ne donne que les coupons d'émission) → substitut US 10Y SIGNALÉ (flag rf_currency_proxy).
-# DEFAULT_RISK_FREE = repli si le site est injoignable.
+# DEFAULT_RISK_FREE = tests sans réseau seulement ; tableau de bord illisible → arrêt (24 déc. 2026), les chiffres de la veille restent.
 MACRO_JSON_URL = "https://sainhe.pages.dev/data/macro.json"
 RF_FIELD_BY_CURRENCY = {"USD": "us_10y", "EUR": "bund_10y", "GBP": "uk_10y",
                         "JPY": "jgb_10y", "CNY": "cgb_10y"}
@@ -330,7 +330,7 @@ RF_FRED_SERIES_BY_CURRENCY = {"CHF": "IRLTLT01CHM156N", "KRW": "IRLTLT01KRM156N"
                               "NOK": "IRLTLT01NOM156N", "DKK": "IRLTLT01DKM156N", "AUD": "IRLTLT01AUM156N",
                               "CAD": "IRLTLT01CAM156N"}
 FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
-FRED_RETRY_PAUSES = (0, 10, 30, 60)    # seconds before each try: FRED refuses bursts
+FRED_RETRY_PAUSES = (0, 10, 30, 60)    # seconds before each try: FRED refuses bursts; macro.json too
 # Devises ancrées au dollar : le US 10Y est un substitut défendable (signalé comme tel)
 RF_USD_PEGS = {"SAR": "riyal pegged to the dollar at 3.75", "HKD": "Hong Kong dollar pegged to the dollar",
                "AED": "dirham pegged to the dollar"}
@@ -411,6 +411,8 @@ SPLIT_INTEGER_TOLERANCE = 0.01
 # CIK de repli quand la table SEC pointe vers une nouvelle entité sans historique 10-K
 # (ex. XOM → "ExxonMobil Holdings Corp" CIK 2115436, historique sous Exxon Mobil Corp 34088).
 CIK_FALLBACK = {"XOM": 34088}
+# Filings listed, accounts not analysed yet: SpaceX files 10-Qs since August 2026, no 10-K before 2027.
+FILINGS_ONLY = ["SPCX"]
 # Stakes named in a filing: read by hand, one line each, checked against the document (23 Dec 2026).
 _ANT = {"in_company": "Anthropic", "by": "Anthropic, prospectus 424B4", "as_of": "2026-11-19",
         "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm"}
@@ -439,3 +441,45 @@ VALUATION_MAP_SCHEMA_VERSION = "2.0"
 
 # Peers
 PEER_MARKET_CAP_BUCKETS = [(0, 2e9), (2e9, 10e9), (10e9, 200e9), (200e9, float("inf"))]
+
+# ── Next results of the companies (data/stock/results.json) ──────────────────
+# Company sites whose events list is read every day. The date appears here the day the company publishes it.
+RESULTS_FEEDS = {"AAPL": "investor.apple.com", "GOOGL": "abc.xyz", "NVDA": "investor.nvidia.com", "CAT": "investors.caterpillar.com", "ZTS": "investor.zoetis.com",
+                 "DE": "investor.deere.com", "ECL": "investor.ecolab.com"}
+# Dates copied by hand from the company's own page or filing, with the day they were read. A company that moves a date must be read again.
+def _dates(ticker, by, url, *rows, read_on="2026-12-24"):
+    return [{"ticker": ticker, "date": d, "what": w, "by": by, "url": url, "read_on": read_on} for d, w in rows]
+
+
+RESULTS_DATES = [
+    *_dates("TSM", "TSMC, financial calendar", "https://investor.tsmc.com/english/financial-calendar", ("2027-01-14", "Q4 2026 results")),
+    *_dates("GEBN.SW", "Geberit, annual report 2025", "https://reports.geberit.com/annual-report/2025/business-report/geberit-share-information.html",
+            ("2027-01-14", "First information on 2026"), ("2027-03-10", "Full-year 2026 results"), ("2027-05-11", "Q1 2027 report"), ("2027-08-19", "Half-year 2027 report"), ("2027-11-04", "Q3 2027 report")),
+    *_dates("GEV", "GE Vernova, investor events", "https://www.gevernova.com/investors/events", ("2027-01-27", "Q4 2026 results")),
+    *_dates("ASML", "ASML, interim report filed at the SEC", "https://www.sec.gov/Archives/edgar/data/937966/000162828026048235/statutoryinterimreport20.htm",
+            ("2027-01-27", "Q4 and full-year 2026 results"), ("2027-04-28", "Q1 2027 results")),
+    *_dates("ROP.SW", "Roche, investor events", "https://www.roche.com/investors",
+            ("2027-01-28", "Full-year 2026 results"), ("2027-04-22", "Q1 2027 sales"), ("2027-07-22", "Half-year 2027 results"), ("2027-10-21", "Q3 2027 sales")),
+    *_dates("SAF.PA", "Safran, press release filed at the AMF", "https://echanges.dila.gouv.fr/OPENDATA/AMF/ECO/2026/10/FCECO083540_20261023.pdf",
+            ("2027-02-09", "Full-year 2026 results"), ("2027-04-23", "Q1 2027 revenue"), ("2027-07-28", "Half-year 2027 results"), ("2027-10-21", "Q3 2027 revenue")),
+    *_dates("RMS.PA", "Hermès, investors' calendar", "https://finance.hermes.com/en/calendar/", ("2027-02-12", "Full-year 2026 results"), ("2027-04-22", "Q1 2027 revenue")),
+    *_dates("DE", "Deere, presentation filed at the SEC", "https://www.sec.gov/Archives/edgar/data/315189/000110465926131741/de-ex99d2.htm", ("2027-02-18", "Q1 2027 results (November to January)")),
+    # nestle.com refuses automatic readers: its pages were read through a search engine, two searches gave the same four dates
+    *_dates("NESN.SW", "Nestlé, investor events", "https://www.nestle.com/investors/events",
+            ("2027-02-18", "Full-year 2026 results"), ("2027-04-22", "Q1 2027 sales"), ("2027-07-28", "Half-year 2027 results"), ("2027-10-21", "Nine-month 2027 sales")),
+    *_dates("LDO.MI", "Leonardo, financial calendar", "https://www.leonardo.com/en/investors/financial-calendar",
+            ("2027-03-03", "Full-year 2026 results"), ("2027-05-04", "Q1 2027 results"), ("2027-07-28", "Half-year 2027 results"), ("2027-11-02", "Nine-month 2027 results")),
+    *_dates("RHM.DE", "Rheinmetall, financial calendar", "https://www.rheinmetall.com/en/investor-relations/calendar-and-events/financial-calendar",
+            ("2027-03-11", "Full-year 2026 report"), ("2027-05-05", "Q1 2027 results"), ("2027-08-05", "Q2 2027 results"), ("2027-11-04", "Q3 2027 results")),
+]
+# Why there is no date (read on 24 Dec 2026)
+_NOT_OUT, _NO_SITE = "its page lists no date yet", "no date in its SEC filings since October; its site does not answer our reader"
+RESULTS_NOT_YET = {
+    "MSFT": (_NOT_OUT, "https://www.microsoft.com/en-us/investor/events/default"), "KO": (_NOT_OUT, "https://investors.coca-colacompany.com/news-events/events"),
+    "XOM": (_NOT_OUT, "https://investor.exxonmobil.com/news-events/ir-calendar"), "RACE": ("its 2027 calendar is not out", "https://www.ferrari.com/en-EN/corporate/financial-corporate-calendar"),
+    "TSLA": (_NO_SITE, "https://ir.tesla.com/"), "LMT": (_NO_SITE, "https://investors.lockheedmartin.com/"), "ISRG": (_NO_SITE, "https://isrg.intuitive.com/"), "CTVA": (_NO_SITE, "https://investors.corteva.com/"),
+    "ANT": ("no date in its SEC filings", "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=2130357"), "SPCX": ("no date in its SEC filings", "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=1181412"),
+    "KAP.IL": ("its last update gives no date", "https://www.kazatomprom.kz/en/investors"), "6954.T": ("no date found on its site", "https://www.fanuc.co.jp/en/ir/announce/"),
+    "2222.SR": ("its calendar page shows no date", "https://www.aramco.com/en/investors/shareholder-information/financial-calendar"),
+    "600111.SS": ("not looked up: no official calendar read", "https://english.sse.com.cn/"), "GAZP": ("not looked up: no official calendar read", "https://www.gazprom.com/investors/"),
+}

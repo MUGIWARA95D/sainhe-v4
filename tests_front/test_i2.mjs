@@ -3,7 +3,7 @@
  *   node tests_front/test_i2.mjs [url]          No dependency: Node 22+ and Chrome. */
 import { openChrome } from "./content_contract.mjs";
 
-const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, "");
+const URL0 = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, "");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const facts = async (t) => Object.fromEntries((await (await fetch(`${URL0}/data/facts/company/${encodeURIComponent(t)}.json`)).json()).facts.map((f) => [f.id, f]));
 const ROWS = [["Implied growth", "valuation.implied_growth", 100], ["WACC", "valuation.wacc", 100],

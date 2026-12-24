@@ -2,7 +2,7 @@
  *   node tests_front/measure_reader.mjs [url] [path,path]     prints one JSON object {measure: {value, where: [...]}} */
 import { openChrome } from "./content_contract.mjs";
 
-const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const URL0 = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PAGES = process.argv[3]?.split(",") || ["/", "/stock-analysis", "/learn", "/contact"];
 const res = {}, add = (k, l, n = 1) => { const r = (res[k] ||= { value: 0, where: [] }); r.value += n; if (l && r.where.length < 12 && !r.where.includes(l)) r.where.push(l); };
 ["long_sentences", "hard_reading", "unexplained_terms", "french_left", "double_words", "charts_no_source", "no_focus_ring", "keyboard_traps", "reflow_320", "tablet_overflow", "landscape_covered", "endless_motion", "words_without_script", "long_pages", "broken_without_data", "slow_network_ms", "third_parties", "cookies", "undeclared_storage", "inline_script_kb", "unused_code_pct"].forEach((k) => add(k, null, 0));

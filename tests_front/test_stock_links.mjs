@@ -1,9 +1,9 @@
 /* Stock Analysis in the new design (task stock-refonte, from 22 Dec 2026): every shared link still opens what it
- * opened, and the « Every company, one deck » band of the approved mockup (MAQUETTES_V4/v2.html) is there and usable.
+ * opened, and the card of each company opens from the coverage table (until 24 Dec 2026: from a band of 28 cards).
  *   node tests_front/test_stock_links.mjs [url]          No dependency: Node 22+ and Chrome. */
 import { openChrome } from "./content_contract.mjs";
 
-const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, "");
+const URL0 = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, "");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const N = (await (await fetch(`${URL0}/data/facts/companies.json`)).json()).companies.length;
 let fails = 0;
@@ -34,24 +34,39 @@ async function run(name, w, h, touch) {
     await open("#lab=USD|KO~50,XOM~50|");
     ok(await until(`q("#sa-sec-lab") && q("#sa-sec-lab").getBoundingClientRect().top < innerHeight*.6`, 100), "#lab= opens the Lab, in view");
 
-    // the deck of every company (approved mockup)
+    // the card of a company opens where its name is clicked (24 Dec 2026, asked by the owner: the band of 28 cards took a whole screen)
+    const row = async (t) => { await js(`const r=q('#sa-tbl tr[data-t="${t}"]');r.scrollIntoView({block:"center",behavior:"instant"});r.click()`); return until(`q("#sa-drawer.open #sa-card .dk-card")&&/What the price implies/.test(q("#sa-dr-body").textContent)`); };
+    const card = `q("#sa-card .dk-card")`;
     await open("");
-    ok(await js(`return !!q("#nav-codeck h2") && /Every company/.test(q("#nav-codeck h2").textContent)`), "the band « Every company, one deck »");
-    await until(`a("#cd .dk-card").length >= ${N}`, 100);
-    ok((await js(`return a("#cd .dk-card").length`)) === N, `one card per company (${N})`, String(await js(`return a("#cd .dk-card").length`)));
-    const tk = await js(`return q("#cd .dk-card")?.dataset.id.slice(2)`);
-    await js(`q("#cd .dk-card [data-flip]")?.click()`); await sleep(500);
-    ok(await js(`return !!q("#cd .dk-card")?.classList.contains("flip")`), "a card turns to show where its figures come from");
-    await js(`[...(q("#cd .dk-card .dk-b")?.querySelectorAll("a")||[])].find(x=>/#file=/.test(x.href))?.click()`); await sleep(1500);
-    ok(await js(`return q("#sa-pick .sa-chip.on")?.dataset.pick===${JSON.stringify(tk)}`), `« Open its file » opens ${tk}'s file`, await js(`return q("#sa-pick .sa-chip.on")?.dataset.pick`));
-    await open("");
-    await until(`a("#cd .dk-card").length >= ${N}`, 100);
-    await js(`const c=a("#cd .dk-card")[3];c?.querySelector("[data-flip]").click()`); await sleep(400);
-    const t4 = await js(`return a("#cd .dk-card")[3]?.dataset.id.slice(2)`);
-    await js(`[...(a("#cd .dk-card")[3]?.querySelectorAll(".dk-b a")||[])].find(x=>/#route=/.test(x.href))?.click()`); await sleep(1500);
-    ok((await js(`return q("#rt select")?.value`)) === t4, `« Walk its route » walks ${t4}'s route`, await js(`return q("#rt select")?.value`));
+    ok(await js(`return !q("#nav-codeck")&&!q("#cd")`), "the band of 28 cards is gone from the page");
+    ok(await js(`return /Click a company/.test(q("#sa-tbl-card .card-h").innerText)`), "the table says that a company opens");
+    const T = await js(`return a("#sa-tbl tr[data-t]").map(r=>r.dataset.t)`); let missing = [];
+    ok(T.length === N, `the table has every company (${N})`, String(T.length));
+    for (const t of T) { if (!(await row(t)) || (await js(`return ${card}.dataset.id`)) !== "c:" + t) missing.push(t); }
+    ok(!missing.length, "each one opens its own card, above its audit trail", missing.join());
+    ok(await js(`const c=${card}.getBoundingClientRect(),d=q("#sa-drawer").getBoundingClientRect();return c.left>=d.left&&c.right<=d.right&&c.top>=d.top&&c.bottom<=innerHeight`), "the whole card is on screen");
+    await js(`${card}.querySelector("[data-flip]").click()`); await sleep(500);
+    ok(await js(`return ${card}.classList.contains("flip")&&!${card}.querySelector(".dk-b").inert`), "it turns to show where its figures come from");
+    // both implied growths (24 Dec 2026): the last fiscal year and the last four quarters, the same figures in the table, the card and the comparison
+    const map = (await (await fetch(`${URL0}/data/stock/valuation_map.json`)).json()).rows, p1 = (x) => (x * 100).toFixed(1) + "%";
+    const cells = await js(`return Object.fromEntries(a("#sa-tbl tr[data-t]").map(r=>[r.dataset.t,r.querySelector(".sa-q")?.textContent||""]))`);
+    const off = map.filter((r) => { const g = r.last_quarters.implied_growth; return cells[r.ticker].replace("· ", "").replace("−", "-") !== (g === "N/D" ? g : p1(g)); });
+    ok(!off.length, "the table gives the growth on the last four quarters, or N/D", off.map((r) => r.ticker + " " + cells[r.ticker] + " / " + r.last_quarters.implied_growth).join(", "));
+    for (const r of [map.find((r) => r.last_quarters.why?.includes("below zero")), map.find((r) => typeof r.last_quarters.implied_growth === "number")].filter(Boolean)) {
+      await row(r.ticker); const c = await js(`return [${card}.querySelector(".q").textContent,q("#sa-dr-body").textContent]`), g = r.last_quarters;
+      ok(c[0].includes(g.why || p1(g.implied_growth)) && c[1].includes(g.why || (g.implied_growth * 100).toFixed(2) + "%"), `${r.ticker}: its card and its audit trail say ${g.why ? "why it is N/D" : "it too"}`, c[0]);
+    }
+    await js(`localStorage.removeItem("sainhe_desk")`); await row("KO"); await js(`${card}.querySelector("[data-pin]").click()`);
+    ok(await js(`return JSON.parse(localStorage.sainhe_desk||"[]").includes("c:KO")&&${card}.classList.contains("pinned")&&/your desk/.test(q("#sa-card .rt-say").textContent)`), "its star keeps it on the desk, and says so");
+    await js(`document.dispatchEvent(new CustomEvent("sainhe:currency"))`); await sleep(500);
+    ok(await js(`return !!${card}`), "the card is still there after a change of currency");
+    await js(`${card}.querySelector("[data-flip]").click()`); await sleep(300);
+    await js(`[...${card}.querySelectorAll(".dk-b a")].find(x=>/#file=/.test(x.href)).click()`); await sleep(1500);
+    ok(await js(`return !q("#sa-drawer").classList.contains("open")&&q("#sa-pick .sa-chip.on")?.dataset.pick==="KO"`) && await inView("#sa-sec-file"), "« Open its file » closes the panel and shows the file");
+    await row("TSM"); await js(`${card}.querySelector("[data-flip]").click()`); await sleep(300);
+    await js(`[...${card}.querySelectorAll(".dk-b a")].find(x=>/#route=/.test(x.href)).click()`); await sleep(1500);
+    ok(await js(`return !q("#sa-drawer").classList.contains("open")&&q("#rt select").value==="TSM"`) && await inView("#nav-route"), "« Walk its route » closes the panel and walks the route");
     ok(await js(`return document.documentElement.scrollWidth <= innerWidth + 1`), "no sideways scroll of the page");
-    if (touch) ok(await js(`const r=q("#cd");return r.scrollWidth>r.clientWidth&&getComputedStyle(r).overflowX!=="visible"`), "on a phone the deck is one row that scrolls, not 28 cards stacked");
     ok(errs.length === 0, "no script error", errs.join(" | "));
   } finally { Ch.close?.(); }
 }

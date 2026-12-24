@@ -156,7 +156,7 @@ Daily price series are not redistributed.
 | shillerdata.com | Shiller CAPE |
 | Yahoo Finance | Prices, FX fallback, analyst consensus, and statements for 10 companies with no machine-readable filing (shown as secondary) |
 | Moscow Exchange (ISS API) | Gazprom prices, which have had no Western quote since 2022 |
-| RSS (Bloomberg, CNBC, MarketWatch, SCMP, FT) | Headlines, with TV and podcast blurbs filtered out |
+| RSS (Bloomberg, CNBC, MarketWatch, SCMP, FT, BBC) | Headlines, with TV and podcast blurbs filtered out |
 
 ## Automation
 
@@ -167,7 +167,7 @@ Daily price series are not redistributed.
 | `verify-live.yml` | Monday 07:30 | Published values against their sources |
 | `keepalive.yml` | daily 06:17 | Keeps schedules alive; alerts when the dashboard is over 48 h old or Stock Analysis over 4 days |
 
-Pushing to `preview` deploys only to preview.sainhe.pages.dev for review; pushing to `dev` goes live.
+Pushing to `night` deploys only to night.sainhe.workers.dev for review; pushing to `dev` goes live.
 Every failed run opens a GitHub issue (or comments on the open one) and the next clean run closes it; a failed
 render publishes nothing, so the site keeps its previous version.
 

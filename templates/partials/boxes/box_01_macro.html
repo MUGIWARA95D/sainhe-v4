@@ -252,7 +252,7 @@
   function tipsSig(v){ return v==null||window.SAINHE_FMT.zero(v,2)?"":(v>2.5?"sig-r":v>0.5?"sig-y":v>=0?"":"sig-g"); }
   // Cu/Au ratio: >0.35 expansion (green), 0.25-0.35 neutral, 0.18-0.25 risk-off (orange), <0.18 stress (red)
   function cuAuSig(v){ return v==null?"":(v>0.35?"sig-g":v>0.25?"":v>0.18?"sig-y":"sig-r"); }
-  // JPY/USD: >155 extreme carry (red), >145 BOJ risk (orange), <115 strong yen (green)
+  // USD/JPY: >155 extreme carry (red), >145 BOJ risk (orange), <115 strong yen (green)
   function jpySig(v) { return v==null?"":(v>155?"sig-r":v>145?"sig-y":v>115?"":"sig-g"); }
   // EUR/USD: <0.95 USD crisis (red), <1.00 strong USD (orange), >1.15 weak USD (green)
   function eurSig(v) { return v==null?"":(v<0.95?"sig-r":v<1.00?"sig-y":v>1.15?"sig-g":""); }
@@ -327,27 +327,27 @@
     ], "Bund is the EUR risk-free benchmark. ECB/Fed divergence drives EUR/USD. M3 broader than M2."));
 
     // ── JAPAN ─────────────────────────────────────────────────────
-    // HY Spread: Japan HY market non-existent (keiretsu bank culture). JPY/USD: carry trade signal.
+    // HY Spread: Japan HY market non-existent (keiretsu bank culture). USD/JPY: carry trade signal.
     wrap.appendChild(mkRegionCard("Japan", [
       { id:"ind-jgb_10y", label:"JGB 10Y",   val: fmtYld(L.jgb_10y),    cls:"",                    src:"MoF Japan"+(L.jgb_10y_date?" · "+asOf(L.jgb_10y_date):""), learn:"10y" },
       { label:"Curve",     val: fmtSpr(L.jgb_spread),  cls:sprSig(L.jgb_spread), src:"JGB 10Y−2Y · MoF",                                        learn:"curve" },
       { id:"ind-pe_jp", label:"P/E",       val: fmtPE(L.pe_jp),        cls:peSig(L.pe_jp),       src:"EWJ ETF",                                                  learn:"pe" },
-      { id:"ind-japan_m2_yoy", label:"M2 YoY",    val: fmtM2(L.japan_m2_yoy),  cls:m2Sig(L.japan_m2_yoy), src:"FRED"+(L.japan_m2_date?" · "+asOf(L.japan_m2_date):""),   learn:"m2" },
+      { id:"ind-japan_m2_yoy", label:"M2 YoY",    val: fmtM2(L.japan_m2_yoy),  cls:m2Sig(L.japan_m2_yoy), src:"Bank of Japan"+(L.japan_m2_date?" · "+asOf(L.japan_m2_date):""),   learn:"m2" },
       { label:"HY Spread", val: null,                  cls:"",                    src:null,                                                        why:"SAINHE reads no free index of high-yield bonds for this market.", learn:"hy" },
-      { label:"JPY/USD",   val: fmtJpy(L.jpy_usd),     cls:jpySig(L.jpy_usd),    src:"yfinance JPY=X",                                            learn:"fx" },
+      { label:"USD/JPY",   val: fmtJpy(L.jpy_usd),     cls:jpySig(L.jpy_usd),    src:"yfinance JPY=X",                                            learn:"fx" },
     ], "JPY is the global carry funding currency. JGB near BOJ YCC limits. Carry unwind = global risk-off."));
 
     // ── CHINA ─────────────────────────────────────────────────────
     // P/E: no liquid global ETF for A-shares. HY Spread: post-Evergrande restructuring.
-    // CNH/USD: PBOC managed float, capital controls, devaluation risk signal.
+    // USD/CNH: PBOC managed float, capital controls, devaluation risk signal.
     wrap.appendChild(mkRegionCard("China", [
-      { id:"ind-cgb_10y", label:"CGB 10Y",   val: fmtYld(L.cgb_10y),     cls:"",                    src:(L.cgb_date?"FRED · "+asOf(L.cgb_date):"FRED fallback"), learn:"10y" },
+      { id:"ind-cgb_10y", label:"CGB 10Y",   val: fmtYld(L.cgb_10y),     cls:"",                    src:"ChinaBond"+(L.cgb_date?" · "+asOf(L.cgb_date):""), learn:"10y" },
       { label:"Curve",     val: fmtSpr(L.cgb_spread),   cls:sprSig(L.cgb_spread), src:"CGB 10Y−2Y",                                             why:"ChinaBond does not publish the 2-year yield, so its gap with the 10-year cannot be computed.", learn:"curve" },
       { id:"ind-pe_cn", label:"P/E",       val: fmtPE(L.pe_cn),          cls:peSig(L.pe_cn),       src:"MCHI ETF",                                                learn:"pe" },
       { id:"ind-china_m2_yoy", label:"M2 YoY",    val: fmtM2(L.china_m2_yoy),  cls:m2Sig(L.china_m2_yoy), src:"PBoC"+(L.china_m2_date?" · "+asOf(L.china_m2_date):""),  why:(L.missing||{}).china_m2_yoy, learn:"m2" },
       { label:"HY Spread", val: null,                   cls:"",                    src:null,                                                       why:"SAINHE reads no free index of high-yield bonds for this market.", learn:"hy" },
-      { label:"CNH/USD",   val: L.cnh_usd!=null?L.cnh_usd.toFixed(4):null, cls:(L.cnh_usd&&L.cnh_usd>7.3)?"sig-y":"", src:"yfinance CNH=X",   learn:"fx" },
-    ], "PBOC-managed rates & capital controls. CNH/USD above 7.3 = depreciation policy signal."));
+      { label:"USD/CNH",   val: L.cnh_usd!=null?L.cnh_usd.toFixed(4):null, cls:(L.cnh_usd&&L.cnh_usd>7.3)?"sig-y":"", src:"yfinance CNH=X",   learn:"fx" },
+    ], "PBOC-managed rates & capital controls. USD/CNH above 7.3 = depreciation policy signal."));
 
     // ── EM ───────────────────────────────────────────────────────────
     // AUD/USD: commodity cycle + China activity proxy for EM risk appetite.
@@ -481,7 +481,7 @@
       'realrates': 'TIPS real yield + breakeven: inflation expectations.',
       'realeco':   'Copper, Cu/Au ratio, JPY: real-economy stress gauges.',
       'credit':    'HY OAS (US/EU/EM): credit stress & risk appetite.',
-      'val':       'CAPE, Gold/S&P, CNH/USD: cross-asset valuation.',
+      'val':       'CAPE, Gold/S&P, USD/CNH: cross-asset valuation.',
     };
     function mkCard(label,value,sig,sub,learnRow,id){
       const isNA=(value==="—");
@@ -564,7 +564,7 @@
           cuAuSig(L.copper_gold_ratio), null,
           "realeco", "ind-copper_gold_ratio"),
 
-        mkCard("JPY / USD",
+        mkCard("USD / JPY",
           L.jpy_usd!=null?(L.jpy_usd.toFixed(2)):"—",
           jpySig(L.jpy_usd), null,
           "realeco", "ind-jpy_usd"),
@@ -602,21 +602,14 @@
         "val", "ind-cape_us"),
 
       mkCard("Gold / S&P 500 Ratio",
-        L.gold_stocks!=null?L.gold_stocks.toFixed(3)+" oz/pt":"—", null, null,
+        L.gold_stocks!=null?L.gold_stocks.toFixed(3):"—", null, null,
         "val", "ind-gold_stocks"),
 
-      mkCard("Yuan / USD (CNH)",
+      mkCard("USD / Yuan (CNH)",
         L.cnh_usd!=null?L.cnh_usd.toFixed(4):"—",
         (L.cnh_usd&&L.cnh_usd>7.3)?"sig-y":"", null,
         "val", "ind-cnh_usd"),
     ]);
-
-    // ── Next official dates — given by the institutions themselves (data/calendar.json) ──
-    const now=new Date().toISOString().slice(0,10), next={};
-    (L.calendar||[]).forEach(e=>{ if(e.date>=now && !next[e.what]) next[e.what]=e; });
-    const dates=Object.values(next).sort((a,b)=>a.date<b.date?-1:1);
-    if(dates.length) mkSection("Next official dates — given by the institutions", dates.map(e=>
-      mkCard(e.what, new Date(e.date+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"}), null, e.by, null)));
 
     const ft=ls.appendChild(mk("div","liq-footer"));
     ft.textContent="Sources: FRED API, ECB SDW, MoF Japan, ChinaBond CCDC, shillerdata.com, yfinance · as of "+L.date+(L.china_m2_yoy!=null?" · China M2: PBoC":" · China M2: N/D, no recent figure on record from the PBoC")+" · emerging markets P/E: Vanguard";

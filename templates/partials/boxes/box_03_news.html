@@ -1,121 +1,223 @@
 <!-- ═══ BOX_03 — NEWS ═══════════════════════════════════════ -->
-<!-- DATA: box_news = {par_region: {GLOBAL:[{source_id,titre,lien,resume,ts_pub}], USA:[...], EU:[...], ASIE:[...]}} -->
+<!-- DATA: box_news.map = {headlines:[{source,titre,lien,resume,ts_pub,regions,places,sorted_by,fresh}], points:{place:[x,y]}} ; agenda = {events, none} -->
+<style>
+/* one card: the world and its headlines, then the days to come, which open into a calendar */
+#box-news{height:auto!important;overflow:hidden}
+#nw-main{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);height:500px;transition:height .35s,opacity .25s}
+.cal-open #nw-main{height:0;opacity:0;visibility:hidden;overflow:hidden}
+.nw-map{display:flex;flex-direction:column;justify-content:center;padding:12px 18px;min-width:0}.nw-map svg{display:block;width:100%;height:auto}
+.nw-land{fill:none;stroke:var(--border);stroke-width:6.2;stroke-linecap:round;transition:stroke .3s,opacity .3s}.nw-land[data-r]{stroke:var(--gold);opacity:.36}.nw-land.on{opacity:1}
+.nw-hit{fill:none;stroke:transparent;stroke-width:16;stroke-linecap:round;cursor:pointer}
+.nw-halo{fill:var(--red);opacity:.22}.nw-pin{fill:var(--red)}.nw-arc{fill:none;stroke:var(--red);stroke-width:1.4;opacity:.55}.nw-pts g{cursor:pointer}.nw-pts g.off,.nw-arc.off{opacity:.12}
+.nw-new .nw-halo{animation:nw-pulse 1.8s ease-out 3;transform-box:fill-box;transform-origin:center}@keyframes nw-pulse{0%{transform:scale(.5);opacity:.5}100%{transform:scale(1.7);opacity:0}}
+@media(prefers-reduced-motion:reduce){.nw-new .nw-halo{animation:none}#nw-main,.nw-land{transition:none}}
+.nw-n{font:400 25px var(--serif);fill:var(--h)}.nw-l{font:400 12.5px var(--sans);fill:var(--muted)}.nw-lab{cursor:pointer}.nw-lab.on .nw-l{fill:var(--gold);font-weight:600}
+.nw-key{font-size:12.5px;color:var(--muted);line-height:1.5;margin:4px 4px 0}
+.nw-read{display:flex;flex-direction:column;min-height:0;min-width:0;border-left:1px solid var(--border-lt)}
+.nw-h{font-family:var(--serif);font-size:15px;font-weight:400;color:var(--h);margin:0;padding:14px 14px 2px}
+#nw-places{display:flex;flex-wrap:wrap;gap:0 4px;padding:6px 10px;border-bottom:1px solid var(--border-lt)}#nw-places button{min-height:32px;padding:0 8px;border:0;border-radius:var(--r-s);background:none;color:var(--gold);font:inherit;font-size:13px;cursor:pointer}
+#nw-places button:hover{background:var(--hover)}#nw-places [aria-pressed=true]{background:var(--gold-bg);font-weight:600}#nw-places span{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+.nw-more,.ag-more{width:100%;min-height:44px;border:0;background:none;color:var(--gold);font:inherit;font-size:13px;cursor:pointer}.nw-more:hover,.ag-more:hover{text-decoration:underline}
+/* the days to come */
+#ag{border-top:1px solid var(--border-lt)}
+.ag-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:8px 14px 0}
+#ag-open{display:flex;align-items:center;min-height:44px;padding:0 6px;border:0;background:none;color:var(--h);font:400 17px var(--serif);cursor:pointer}#ag-open:hover{color:var(--gold)}#ag-open small{font:400 13px var(--sans);color:var(--gold);margin-left:12px}
+#ag-tabs{border:0;padding:0;flex:0 1 330px}
+#ag-add{display:flex;flex-wrap:wrap;align-items:center;margin-left:auto;font-size:13px;color:var(--muted)}
+#ag-add a{display:inline-flex;align-items:center;min-height:36px;padding:0 9px;color:var(--gold);font-weight:600;text-decoration:none}#ag-add a:hover{text-decoration:underline}
+#ag-next{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:4px 6px 12px}.cal-open #ag-next{display:none}
+.ag-n{display:flex;flex-direction:column;text-align:left;padding:8px 14px;border:0;border-left:1px solid var(--border-lt);background:none;color:var(--h);font:inherit;font-size:13px;line-height:1.45;cursor:pointer;min-width:0}.ag-n:first-child{border-left-color:transparent}.ag-n:hover{background:var(--hover)}
+.ag-n b{font:400 21px/1.2 var(--serif)}.ag-n i{font-style:normal;color:var(--muted);margin-left:5px;font-size:12.5px}.ag-n span{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ag-n em{font-style:normal;color:var(--gold);font-size:12.5px}
+#ag-cal{padding:4px 14px 10px}
+.ag-top{display:flex;align-items:center;gap:6px;min-height:48px}.ag-top h4{font-size:20px;margin:0;min-width:172px;text-align:center}.ag-top span{font-size:13px;color:var(--muted);margin-left:8px}
+.ag-top button{width:44px;height:44px;border:1px solid var(--border);border-radius:50%;background:none;color:var(--gold);cursor:pointer}.ag-top button:disabled{opacity:.35;cursor:default}
+#ag-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.38fr));border-top:1px solid var(--border-lt);border-left:1px solid var(--border-lt)}
+.ag-w{padding:6px 9px;font-size:12px;color:var(--muted);border-right:1px solid var(--border-lt);border-bottom:1px solid var(--border-lt)}
+.ag-c{min-height:78px;min-width:0;padding:3px 3px 6px;border-right:1px solid var(--border-lt);border-bottom:1px solid var(--border-lt)}.ag-c.none{background:var(--card-alt)}.ag-c.sel{background:var(--gold-bg)}
+.ag-b{display:flex;align-items:center;gap:6px;min-height:28px;padding:0 6px;border:0;background:none;color:var(--muted);font:400 14px var(--sans);font-variant-numeric:tabular-nums}button.ag-b{color:var(--h);font:400 17px var(--serif);cursor:pointer;width:100%}button.ag-b:hover{color:var(--gold)}
+.ag-c.now .ag-b{color:var(--gold);font-weight:700}.ag-k{display:none}
+.ag-e{display:flex;align-items:baseline;gap:8px;min-height:24px;padding:2px 6px;color:var(--h);text-decoration:none;font-size:13px;line-height:1.4}
+.ag-e::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold)}.ag-e[data-k="economy"]::before{background:none;box-shadow:inset 0 0 0 1.5px var(--muted);border-radius:2px}
+.ag-e b{font-weight:600}.ag-e:hover b,.ag-e:focus-visible b{color:var(--gold);text-decoration:underline}.ag-e span{color:var(--muted);font-size:12.5px;display:block}
+.ag-plus{min-height:28px;padding:0 6px 0 22px;border:0;background:none;color:var(--gold);font:inherit;font-size:13px;cursor:pointer}.ag-plus:hover{text-decoration:underline}
+#ag-list{padding-top:4px}.ag-day{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--border-lt)}.ag-day>div{columns:260px}.ag-day .ag-e{break-inside:avoid;font-size:14px;min-height:28px;padding:3px 0}
+.ag-d{text-align:center;color:var(--muted);font-size:12px;line-height:1.25}.ag-d b{display:block;font:400 22px/1.15 var(--serif);color:var(--h);font-variant-numeric:tabular-nums}
+.ag-none{font-size:13px;color:var(--muted);line-height:1.6;padding:4px 6px}.ag-none summary{cursor:pointer;color:var(--gold);min-height:36px;display:flex;align-items:center}.ag-none a{color:var(--gold);display:inline-block;min-height:24px}.ag-none p{margin:0 0 6px}
+@media(max-width:900px){
+  #nw-main{grid-template-columns:minmax(0,1fr);height:auto}.nw-map{padding:10px 6px 4px}.nw-read{border-left:0}.nw-n{font-size:34px}.nw-l{font-size:22px}.nw-key{margin:0 8px}
+  #nw-places{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#nw-places button{flex:none;min-height:44px}
+  .ag-bar{padding:8px 10px 0}#ag-tabs{flex:1 1 100%;order:3}#ag-add{margin:0;order:4}#ag-add a{min-height:44px;padding:0 12px}
+  #ag-next{grid-template-columns:repeat(2,minmax(0,1fr))}.ag-n:nth-child(odd){border-left-color:transparent}.ag-n span{white-space:normal}
+  #ag-cal{padding:4px 8px 10px}.ag-top h4{flex:1;min-width:0}.ag-top span{display:none}
+  /* a phone: the month in small squares with their number of dates, the names in the list below */
+  #ag-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.ag-w{padding:6px 0;text-align:center}.ag-c{min-height:54px;padding:0}.ag-in{display:none}
+  .ag-b,button.ag-b{flex-direction:column;justify-content:center;gap:2px;width:100%;height:100%;min-height:54px;padding:0}
+  .ag-k{display:flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--gold);color:var(--card);font:600 12px var(--sans)}
+}
+</style>
 <section class="card" id="box-news">
   <div class="card-h">
     <span class="card-t">News Feed</span>
     <div style="display:flex;align-items:center;gap:10px">
       <span class="box-ts"><span>Updated</span> {{ ts_news }}</span>
-      <span class="badge badge-gold" title="Headlines are fetched every 2 hours">Every 2 h</span>
     </div>
   </div>
 
+  <div id="nw-main">
+  <div class="nw-map">
+  <svg viewBox="100 10 830 400" aria-hidden="true" id="nw-svg">
+{% include 'partials/_news_map.html' %}
+  <g class="nw-hits"></g><g class="nw-arcs"></g><g class="nw-pts"></g><g class="nw-labs"></g>
+  </svg>
+  <p class="nw-key">Number of headlines in the last 24 hours. The larger the circle, the more headlines name the place; a line joins two places named together.</p>
+  </div>
+  <div class="nw-read">
+  <h3 class="nw-h">Just published</h3>
   <!-- Region tabs -->
-  <div class="tabs" id="news-tabs">
-    <button class="tab active" data-r="GLOBAL" id="news-tab-global"></button>
-    <button class="tab" data-r="USA" id="news-tab-usa"></button>
-    <button class="tab" data-r="EU" id="news-tab-eu"></button>
-    <button class="tab" data-r="ASIE" id="news-tab-asie"></button>
+  <div class="tabs" id="news-tabs" role="group" aria-label="Region">
+    <button class="tab active" type="button" data-r="GLOBAL" id="news-tab-global" aria-pressed="true"></button>
+    <button class="tab" type="button" data-r="USA" id="news-tab-usa" aria-pressed="false"></button>
+    <button class="tab" type="button" data-r="EU" id="news-tab-eu" aria-pressed="false"></button>
+    <button class="tab" type="button" data-r="ASIE" id="news-tab-asie" aria-pressed="false"></button>
+  </div>
+  <div id="nw-places" role="group" aria-label="Places named"></div>
+  <div id="news-scroll"></div>
+  </div>
   </div>
 
-  <div id="news-scroll"></div>
+  <div id="ag">
+  <div class="ag-bar">
+    <button type="button" id="ag-open" aria-expanded="false" aria-controls="ag-cal">Coming up <small></small><i class="chev dn"></i></button>
+    <div class="tabs" id="ag-tabs" role="group" aria-label="Dates shown">
+      <button class="tab active" type="button" data-k="" aria-pressed="true">All</button>
+      <button class="tab" type="button" data-k="company" aria-pressed="false">Companies</button>
+      <button class="tab" type="button" data-k="economy" aria-pressed="false">Economy</button>
+    </div>
+    <div id="ag-add" title="New dates arrive by themselves with Apple and Google. Google: open this page on a computer.">Add to my calendar</div>
+  </div>
+  <div id="ag-next"></div>
+  <div id="ag-cal" hidden>
+    <div class="ag-top"><button type="button" id="ag-prev" aria-label="Month before"><i class="chev" style="transform:rotate(-135deg)"></i></button><h4 aria-live="polite"></h4><button type="button" id="ag-fwd" aria-label="Month after"><i class="chev"></i></button><span></span></div>
+    <div id="ag-grid"></div>
+    <div id="ag-list"></div>
+  </div>
+  </div>
 </section>
 <script>
+/* The world of the last 24 hours: the regions, the places named and the headlines (news_region.py sorts them, box_03_news.py keeps the day) */
 (function(){
-  var _curZone = "GLOBAL";
-  var esc = window.SAINHE_FMT.esc;
-  const DATA = {{ box_news.par_region | tojson }};
+  const NEWS = {{ box_news.map | tojson }};
+  const AREA = {GLOBAL: "World", USA: "USA", EU: "Europe", ASIE: "Asia"}, LABEL = {USA: [118, 210], EU: [392, 138], ASIE: [846, 160], GLOBAL: [560, 320]}, FEW = 6;
+  const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)], svg = $("#nw-svg"), H = NEWS.headlines, XY = NEWS.points;
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
+  const sv = (tag, at, up) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for(const k in at) e.setAttribute(k, at[k]); return up ? up.appendChild(e) : e; };
+  const I = () => window.SAINHE_I18N || {}, last = H.reduce((m, a) => a.ts_pub > m ? a.ts_pub : m, "");
+  const recent = a => last && Date.parse(last) - Date.parse(a.ts_pub) < 4 * 36e5;
+  let zone = "GLOBAL", place = "", full = false;
 
-  var SRC = {1:"Bloomberg",2:"CNBC",3:"MarketWatch",4:"SCMP",5:"Nikkei Asia",6:"FT"};
-
-  function mkEl(tag, cls, text){
-    var el = document.createElement(tag);
-    if(cls) el.className = cls;
-    if(text != null) el.textContent = text;
-    return el;
-  }
-
-  function render(zone){
-    var I18N = window.SAINHE_I18N || {};
-    var articles = DATA[zone] || [];
-    var wrap = document.getElementById("news-scroll");
-    wrap.textContent = "";
-    if(!articles.length){
-      var empty = mkEl("div", null, I18N.news_empty||"No articles for this region");
-      empty.style.cssText = "padding:20px;color:var(--muted);text-align:center";
-      wrap.appendChild(empty);
-      return;
-    }
-    articles.forEach(function(n){
-      var ts   = (n.ts_pub||"").slice(0,16).replace("T"," ");
-      var item = mkEl("div","news-item");
-
-      var anchor = mkEl("div","news-anchor", SRC[n.source_id]||zone);
-      var meta   = mkEl("div","news-meta");
-      var time   = mkEl("span","news-time", ts);
-      meta.appendChild(time);
-
-      var hl;
-      if(n.lien){
-        hl = document.createElement("a");
-        hl.className = "news-hl";
-        hl.href = n.lien;
-        hl.target = "_blank";
-        hl.rel = "noopener noreferrer";
-        hl.textContent = n.titre||"";
-      } else {
-        hl = mkEl("div","news-hl", n.titre||"");
-      }
-
-      item.appendChild(anchor);
-      item.appendChild(meta);
-      item.appendChild(hl);
-
-      if(n.resume){
-        var body = mkEl("div","news-body", n.resume);
-        item.appendChild(body);
-        if(n.lien){
-          var more = document.createElement("a");
-          more.className = "news-readmore";
-          more.href = n.lien;
-          more.target = "_blank";
-          more.rel = "noopener noreferrer";
-          more.textContent = I18N.news_read_more||"Read full article ↗";
-          item.appendChild(more);
-        }
-      }
-      wrap.appendChild(item);
-    });
-  }
-
-  function setTabLabels(){
-    var I18N = window.SAINHE_I18N || {};
-    var tabMap = {
-      "news-tab-global": I18N.tab_world  ||"World",
-      "news-tab-usa":    I18N.tab_usa    ||"USA",
-      "news-tab-eu":     I18N.tab_europe ||"Europe",
-      "news-tab-asie":   I18N.tab_asia   ||"Asia"
-    };
-    Object.keys(tabMap).forEach(function(id){
-      var el = document.getElementById(id);
-      if(el) el.textContent = tabMap[id];
-    });
-  }
-
-  window._sainheRenderNews = function(){
-    setTabLabels();
-    render(_curZone);
-  };
-
-  document.querySelectorAll("#news-tabs .tab").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      document.querySelectorAll("#news-tabs .tab").forEach(function(b){ b.classList.remove("active"); });
-      this.classList.add("active");
-      _curZone = this.dataset.r;
-      render(_curZone);
-    });
+  Object.entries(LABEL).forEach(([r, [x, y]]) => {
+    const g = sv("g", {class: "nw-lab", "data-r": r}, svg.querySelector(".nw-labs")); g.addEventListener("click", () => go(r));
+    sv("text", {class: "nw-n", x, y}, g).textContent = H.filter(a => a.fresh && a.regions.includes(r)).length; sv("text", {class: "nw-l", x, y: y + (innerWidth > 900 ? 17 : 24)}, g).textContent = AREA[r];
   });
+  svg.querySelectorAll(".nw-land[data-r]").forEach(p => { const h = sv("path", {class: "nw-hit", d: p.getAttribute("d")}, svg.querySelector(".nw-hits")); h.addEventListener("click", () => go(p.dataset.r)); });
 
-  setTabLabels();
-  render("GLOBAL");
+  function item(n){
+    const it = mk("div", "news-item"), meta = it.appendChild(mk("div", "news-meta")), both = n.regions.filter(r => r !== "GLOBAL");
+    meta.append(mk("div", "news-anchor", n.source), mk("span", "news-time", (n.ts_pub || "").slice(0, 16).replace("T", " ")));
+    if(both.length > 1 || (zone === "GLOBAL" && both.length)) meta.appendChild(mk("span", "news-time", both.map(r => AREA[r]).join(" + ")));
+    if(n.sorted_by.length) meta.title = "Sorted by the places it names: " + n.sorted_by.slice(0, 4).join(", ");
+    const link = (cls, t) => { const a = mk("a", cls, t); a.href = n.lien; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; };
+    it.appendChild(n.lien ? link("news-hl", n.titre) : mk("div", "news-hl", n.titre));
+    if(n.resume){ it.appendChild(mk("div", "news-body", n.resume)); if(n.lien) it.appendChild(link("news-readmore", I().news_read_more || "Read full article ↗")); }
+    return it;
+  }
+  function draw(){
+    const mine = H.filter(a => a.regions.includes(zone)), count = {}, pairs = {}, fresh = new Set();
+    mine.filter(a => a.fresh).forEach(a => {
+      a.places.forEach(p => { count[p] = (count[p] || 0) + 1; if(recent(a)) fresh.add(p); });
+      const on = a.places.filter(p => XY[p]); on.forEach((p, i) => on.slice(i + 1).forEach(q => { const k = p + "|" + q; pairs[k] = (pairs[k] || 0) + 1; }));
+    });
+    all("#news-tabs .tab").forEach(b => { const on = b.dataset.r === zone; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on); });
+    svg.querySelectorAll(".nw-land[data-r],.nw-lab").forEach(e => e.classList.toggle("on", e.dataset.r === zone));
+    const arcs = svg.querySelector(".nw-arcs"), pts = svg.querySelector(".nw-pts"); arcs.textContent = pts.textContent = "";
+    Object.entries(pairs).sort((a, b) => b[1] - a[1]).slice(0, 8).forEach(([k]) => { const [p, q] = k.split("|"), [x, y] = XY[p], [u, v] = XY[q];
+      sv("path", {class: "nw-arc" + (place && place !== p && place !== q ? " off" : ""), d: `M${x} ${y}Q${(x + u) / 2} ${Math.max(18, (y + v) / 2 - Math.hypot(u - x, v - y) * .22)} ${u} ${v}`}, arcs); });
+    const top = Object.entries(count).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+    top.filter(([p]) => XY[p]).forEach(([p, n]) => { const g = sv("g", {class: (fresh.has(p) ? "nw-new " : "") + (place && place !== p ? "off" : "")}, pts), [cx, cy] = XY[p];
+      sv("circle", {class: "nw-halo", cx, cy, r: 4 + 3 * Math.sqrt(n)}, g); sv("circle", {class: "nw-pin", cx, cy, r: 4}, g); sv("title", {}, g).textContent = p + ": " + n; g.addEventListener("click", () => pick(p)); });
+    const chips = $("#nw-places"); chips.textContent = ""; chips.hidden = !top.length;
+    const few = top.slice(0, FEW); if(place && !few.some(([p]) => p === place)) few.push([place, count[place]]);
+    few.forEach(([p, n]) => { const b = chips.appendChild(mk("button", null, p + " ")); b.type = "button"; b.setAttribute("aria-pressed", p === place); b.appendChild(mk("span", null, n)); b.addEventListener("click", () => pick(p)); });
+    const list = place ? mine.filter(a => a.fresh && a.places.includes(place)) : mine, wrap = $("#news-scroll"), shown = full || innerWidth > 900 ? list : list.slice(0, 5); wrap.textContent = ""; wrap.scrollTop = 0;
+    if(!list.length){ const e = wrap.appendChild(mk("div", null, I().news_empty || "No articles for this region")); e.style.cssText = "padding:20px;color:var(--muted);text-align:center"; }
+    shown.forEach(a => wrap.appendChild(item(a)));
+    if(shown.length < list.length){ const b = wrap.appendChild(mk("button", "nw-more", "Show the " + (list.length - shown.length) + " other headlines")); b.type = "button"; b.addEventListener("click", () => { full = true; draw(); }); }
+  }
+  const go = r => { zone = r; place = ""; full = false; draw(); }, pick = p => { const back = document.activeElement?.closest("#nw-places"); place = place === p ? "" : p; full = false; draw(); if(back) all("#nw-places button").find(b => b.textContent.startsWith(p + " "))?.focus(); };
+  const names = () => [["global", I().tab_world || "World"], ["usa", I().tab_usa || "USA"], ["eu", I().tab_europe || "Europe"], ["asie", I().tab_asia || "Asia"]].forEach(([k, t]) => { const b = $("#news-tab-" + k); if(b) b.textContent = t; });
+  window._sainheRenderNews = () => { names(); draw(); };
+  all("#news-tabs .tab").forEach(b => b.addEventListener("click", () => go(b.dataset.r)));
+  names(); draw();
+})();
+</script>
+<script>
+/* Coming up: the next days in one line; a click opens the month, every date on its day (calendar_feed.py, agenda) */
+(function(){
+  const A = {{ agenda | tojson }}, $ = s => document.querySelector(s), now = new Date().toISOString().slice(0, 10), MOST = 8;   // names written in one square before « N more »
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
+  const at = d => new Date(d + "T12:00:00Z"), say = (d, o) => at(d).toLocaleDateString("en-GB", {timeZone: "UTC", ...o}), dates = n => n + (n === 1 ? " date" : " dates");
+  const out = (e, url, title) => { e.href = url; e.title = title; e.target = "_blank"; e.rel = "noopener"; return e; };
+  const events = A.events.filter(e => e.date >= now), card = $("#box-news"), cal = $("#ag-cal"), grid = $("#ag-grid"), list = $("#ag-list"), small = matchMedia("(max-width:900px)");
+  const months = []; if(events.length) for(let [y, m] = events[0].date.split("-").map(Number); ; m === 12 ? (y++, m = 1) : m++){ const k = y + "-" + String(m).padStart(2, "0"); months.push(k); if(k >= events[events.length - 1].date.slice(0, 7)) break; }
+  let kind = "", month = months[0], day = "";
+  const mine = () => events.filter(e => !kind || e.kind === kind);
+  function line(e, more){
+    const a = out(mk("a", "ag-e"), e.url, (more ? "" : e.what + ". ") + "Date given by " + e.by + ", read on " + e.read_on), t = a.appendChild(mk("div")); a.dataset.k = e.kind;
+    t.appendChild(mk("b", null, e.name)); if(more) t.appendChild(mk("span", null, e.what)); return a;
+  }
+  function next(){
+    const box = $("#ag-next"), due = mine(), days = [...new Set(due.map(e => e.date))].slice(0, 6); box.textContent = "";
+    if(!days.length) box.appendChild(mk("p", "ag-none", "N/D: no date to come is published."));
+    days.forEach(d => { const L = due.filter(e => e.date === d), b = box.appendChild(mk("button", "ag-n")); b.type = "button"; b.appendChild(mk("div")).append(mk("b", null, say(d, {day: "numeric"})), mk("i", null, d === now ? "today" : say(d, {month: "short"}) + ", " + say(d, {weekday: "short"})));
+      L.slice(0, L.length > 3 ? 2 : 3).forEach(e => b.appendChild(mk("span", null, e.name))); if(L.length > 3) b.appendChild(mk("em", null, "and " + (L.length - 2) + " more"));
+      b.addEventListener("click", () => { month = d.slice(0, 7); day = d; open(true); }); });
+  }
+  function draw(){
+    next(); $("#ag-open small").textContent = cal.hidden ? "Open the calendar" : "Close"; grid.textContent = list.textContent = ""; if(cal.hidden || !month) return;
+    const due = mine().filter(e => e.date.startsWith(month)), [y, m] = month.split("-").map(Number), first = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, size = new Date(Date.UTC(y, m, 0)).getUTCDate(), i = months.indexOf(month);
+    cal.querySelector("h4").textContent = say(month + "-01", {month: "long", year: "numeric"}); cal.querySelector(".ag-top span").textContent = dates(due.length); $("#ag-prev").disabled = !i; $("#ag-fwd").disabled = i === months.length - 1;
+    ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach(w => grid.appendChild(mk("div", "ag-w", w)));
+    for(let c = 0; c < Math.ceil((first + size) / 7) * 7; c++){
+      const n = c - first + 1, box = grid.appendChild(mk("div", "ag-c")); if(n < 1 || n > size){ box.classList.add("none"); continue; }
+      const d = month + "-" + String(n).padStart(2, "0"), L = due.filter(e => e.date === d), b = box.appendChild(mk(L.length ? "button" : "div", "ag-b", n)); box.classList.toggle("now", d === now); box.classList.toggle("sel", d === day);
+      if(!L.length) continue;
+      b.type = "button"; b.dataset.d = d; b.setAttribute("aria-label", say(d, {day: "numeric", month: "long"}) + ", " + dates(L.length)); b.setAttribute("aria-pressed", d === day); b.appendChild(mk("span", "ag-k", L.length)); b.addEventListener("click", () => choose(d));
+      const box2 = box.appendChild(mk("div", "ag-in")); L.slice(0, L.length > MOST ? MOST - 1 : MOST).forEach(e => box2.appendChild(line(e)));
+      if(L.length > MOST){ const p = box2.appendChild(mk("button", "ag-plus", L.length - MOST + 1 + " more")); p.type = "button"; p.addEventListener("click", () => choose(d)); }
+    }
+    /* the list under the month: the day chosen; on a phone, the whole month until a day is chosen */
+    const L = day ? due.filter(e => e.date === day) : small.matches ? due : []; let row, was = "";
+    L.forEach(e => { if(e.date !== was){ was = e.date; const r = list.appendChild(mk("div", "ag-day")), t = r.appendChild(mk("time", "ag-d")); t.dateTime = was; t.append(mk("b", null, say(was, {day: "numeric"})), say(was, {weekday: "short"})); row = r.appendChild(mk("div")); } row.appendChild(line(e, true)); });
+    if(!due.length) list.appendChild(mk("p", "ag-none", "N/D: no date of this kind is published for this month."));
+    if(day && small.matches && L.length < due.length){ const b = list.appendChild(mk("button", "ag-more", "Show the whole month")); b.type = "button"; b.addEventListener("click", () => { day = ""; draw(); }); }
+    if(A.none.length && kind !== "economy"){
+      const d = list.appendChild(mk("details", "ag-none")), why = {}; d.appendChild(mk("summary", null, A.none.length + " companies have not given a date")); A.none.forEach(e => (why[e.why] = why[e.why] || []).push(e));
+      Object.entries(why).forEach(([w, L]) => { const p = d.appendChild(mk("p", null, "N/D, " + w + ": ")); L.forEach((e, i) => { if(i) p.append(", "); p.appendChild(e.url ? out(mk("a", null, e.name), e.url, "") : mk("span", null, e.name)); }); });
+    }
+  }
+  const choose = d => { day = day === d ? "" : d; draw(); grid.querySelector(`[data-d="${d}"]`)?.focus({preventScroll: true}); };
+  function open(yes){
+    cal.hidden = !yes; if(!yes) day = ""; card.classList.toggle("cal-open", yes); $("#nw-main").inert = yes; const b = $("#ag-open"); b.setAttribute("aria-expanded", yes); b.querySelector(".chev").className = "chev " + (yes ? "up" : "dn"); draw();
+    b.focus({preventScroll: true}); const top = card.getBoundingClientRect().top; if(top < 0 || top > innerHeight * .5) window.scrollBy({top: top - 90, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : "smooth"});
+  }
+  const step = n => { month = months[months.indexOf(month) + n] || month; day = ""; draw(); };
+  $("#ag-open").addEventListener("click", () => open(cal.hidden)); $("#ag-prev").addEventListener("click", () => step(-1)); $("#ag-fwd").addEventListener("click", () => step(1));
+  $("#ag").addEventListener("keydown", e => { if(e.key === "Escape" && !cal.hidden) open(false); });
+  document.querySelectorAll("#ag-tabs .tab").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("#ag-tabs .tab").forEach(x => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on); });
+    kind = b.dataset.k; day = ""; draw(); }));
+  const ics = location.host + "/calendar/all.ics", add = $("#ag-add");
+  [["Apple", "webcal://" + ics], ["Google", "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent("webcal://" + ics)], ["File", "/calendar/all.ics"]].forEach(([t, u]) => { const a = add.appendChild(mk("a", null, t)); a.href = u; if(/^https/.test(u)){ a.target = "_blank"; a.rel = "noopener"; } });
+  draw();
 })();
 </script>

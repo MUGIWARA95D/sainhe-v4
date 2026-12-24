@@ -36,6 +36,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
+import last_quarters
 from config import FX_SOURCES, PRICE_SOURCES, SITE_URL, WATCHLIST
 from glossary import GLOSSARY
 
@@ -108,7 +109,7 @@ MACRO = {
     "copper_gold_ratio": ("ratio", "computed: copper (HG=F, USD/lb) × 100 / gold (GC=F, USD/oz), Yahoo Finance", None),
     "jpy_usd": ("per_usd", "Yahoo Finance JPY=X (yen per dollar)", None),
     "cnh_usd": ("per_usd", "Yahoo Finance CNH=X (offshore yuan per dollar)", None),
-    "gold_stocks": ("ratio", "computed: GLD × 10 / S&P 500 (^GSPC), Yahoo Finance", None),
+    "gold_stocks": ("ratio", "computed: gold (GC=F, front-month future, USD/oz) / S&P 500 (^GSPC), last day both have, Yahoo Finance", None),
 }
 # Why an indicator is empty: said on the Dashboard, in macro.json and in the facts. The others share the last sentence.
 MACRO_MISSING = {
@@ -121,6 +122,9 @@ MACRO_MISSING = {
 def macro_missing(k: str) -> str:
     return (MACRO_MISSING.get(k) or "The source gave no usable figure at the last reading.") + " No estimate is put in its place."
 
+
+# calc.py: chg_pct compares two closes as quoted; the longer returns are converted first, so that regions can be compared.
+RETURNS_CURRENCY = "chg_pct: the line's own quote currency; ret_1m and longer: US dollars"
 
 FX_PEGS = {"SAR": 3.75}  # same official peg as scripts/fetch_fx.py FX_PEGS and sainhe_backend config.FX_FIXED_PEGS
 ECB_CURRENCIES = {"AUD", "BGN", "BRL", "CAD", "CHF", "CNY", "CZK", "DKK", "EUR", "GBP", "HKD", "HUF", "IDR", "ILS", "INR",
@@ -197,6 +201,11 @@ def _reached(dates) -> str | None:
     works, does not speak for the others; a holiday in one region does not make the set old either."""
     d = sorted((iso(x) for x in dates if x), reverse=True)
     return d[len(d) // 3] if d else None
+
+
+def _valuation_asof(files: dict) -> str | None:
+    """The close the valuations rest on: they are computed after midnight, on the prices of the day before."""
+    return _reached((c.get("as_of") or {}).get("price") for c in files.values())
 
 
 def _num(v):
@@ -384,7 +393,7 @@ def market_facts(reg: Registry, data: Path, fx_rows: list[tuple] | None, vmap: d
                 f"index.{t}", x.get("nom") or t, x.get("close"), "index", as_of=x.get("price_date"),
                 source=f"Yahoo Finance {t}, last close", page=f"{SITE_URL}/",
                 extra={"observation_date": x.get("price_date"), "previous_close_date": x.get("previous_price_date"),   # chg_pct runs between these two days
-                       "region": reg_name, "quote_currency": x.get("native_devise"), "returns": {k: x.get(k) for k in ("chg_pct", "ret_1m", "ret_1y")}, "returns_unit": "fraction",
+                       "region": reg_name, "quote_currency": x.get("native_devise"), "returns": {k: x.get(k) for k in ("chg_pct", "ret_1m", "ret_1y")}, "returns_unit": "fraction", "returns_currency": RETURNS_CURRENCY,
                        "above_200d_average": {1: True, 0: False}.get(x.get("above_dma200"))})))
     idx = {f["id"][6:]: f for f in out["indices"]}
     # Macro indicators read from the same Yahoo closes: the date of that close (14 Dec 2026 audit: they carried
@@ -410,7 +419,7 @@ def market_facts(reg: Registry, data: Path, fx_rows: list[tuple] | None, vmap: d
 def _macro_label(k: str) -> str:
     try:
         from ai_layer import MACRO_LABELS
-        return MACRO_LABELS.get(k) or {"china_m2_yoy": "China M2 growth y/y"}.get(k, k)
+        return MACRO_LABELS.get(k, k)
     except Exception:
         return k
 
@@ -461,7 +470,7 @@ def sector_facts(reg: Registry, data: Path) -> dict:
                            "mfi_signal": g.get("mfi_signal"), "obv_signal": g.get("obv_signal")}
         out.append({"sector": s["nom"], "regions": regions})
     b = sen.get("breadth") or {}
-    return {"as_of": _reached(days.values()), "source": "Yahoo Finance daily closes of sector ETFs", "returns_unit": "fraction",
+    return {"as_of": _reached(days.values()), "source": "Yahoo Finance daily closes of sector ETFs (day change in the quote currency, longer returns in US dollars)", "returns_unit": "fraction", "returns_currency": RETURNS_CURRENCY,
             "sectors": out, "breadth": {"above_200d": b.get("count_above"), "total": b.get("count_total"),
                                         "share_percent": b.get("pct"), "label": b.get("label")},
             "regime": sen.get("regime"), "term": "breadth"}
@@ -486,8 +495,9 @@ def watchlist_facts(reg: Registry, data: Path) -> dict:
                      "returns": None if x.get("price_stale") else {k: x.get(k) for k in ("chg_pct", "ret_1m", "ret_3m", "ret_1y")},
                      "above_200d_average": {1: True, 0: False}.get(x.get("above_dma200")),
                      "momentum_label": (x.get("signal") or "").title() or None})
-    return {"as_of": _reached(days), "returns_unit": "fraction", "momentum_label_definition": MOMENTUM_DEFINITION,
-            "note": "The author's personal watchlist; he may or may not hold positions. Daily price series are not redistributed.",
+    return {"as_of": _reached(days), "returns_unit": "fraction", "returns_currency": RETURNS_CURRENCY, "momentum_label_definition": MOMENTUM_DEFINITION,
+            "note": "The author's personal watchlist; he may or may not hold positions. Daily price series are not redistributed. "
+                    "Day change in the quote currency; returns over a month or more in US dollars.",
             "rows": rows}
 
 
@@ -577,6 +587,10 @@ def company_facts(reg: Registry, data: Path, vmap: dict, watch: dict) -> tuple[l
             "fraction", term="implied_growth", method="EV = FCF × (1 + g) / (WACC − g), solved for g",
             extra={"inputs": {"ev": ri.get("ev"), "fcf_adj": ri.get("fcf_adj"), "wacc": ri.get("wacc"), "fcf_basis": ri.get("fcf_basis"),
                               "fcf_years": ri.get("fcf_years"), "currency": cur}})
+        lq = row.get("last_quarters") or last_quarters.last_quarters(row, rep)
+        add("valuation.implied_growth_last_quarters", "Implied growth on the free cash flow of the last four quarters (valuation.implied_growth uses the last fiscal year)", lq.get("implied_growth"),
+            "fraction", term="implied_growth", method="EV = FCF × (1 + g) / (WACC − g), solved for g; same EV and WACC as valuation.implied_growth", note=lq.get("why"),
+            extra={"inputs": {"fcf_adj": lq.get("fcf_adj"), "period_end": lq.get("period_end"), "currency": cur}})
         sg = A.get("SGR") or {}
         f_sgr = add("valuation.sgr", "Sustainable growth (ROIC × net reinvestment rate)", None if row.get("sgr_status") == "n/m" else row.get("sgr"),
             "fraction", term="sgr", method="SGR = ROIC × net reinvestment rate",
@@ -666,6 +680,7 @@ def company_facts(reg: Registry, data: Path, vmap: dict, watch: dict) -> tuple[l
         summary.append({"ticker": t, "name": names.get(t, t), "sector": sectors.get(t), "currency": cur, "accounts": acc,
                         "price": pv["display"], "price_listing": qt,
                         "implied_growth": display(row.get("implied_growth"), "fraction"),
+                        "implied_growth_last_quarters": display((row.get("last_quarters") or {}).get("implied_growth"), "fraction"),
                         "sgr": "n/m" if row.get("sgr_status") == "n/m" else display(row.get("sgr"), "fraction"),
                         "roic_years_above_wacc": row.get("roic_years_above_wacc"), "wacc": display(row.get("wacc"), "fraction"),
                         "epv_vs_price": display(_vm(row, "epv_vs_price_pct", "ecart_pct"), "fraction"),
@@ -774,7 +789,7 @@ def build(out: Path, ts_render: str, stock_live: bool, fx_rows: list[tuple] | No
         "watchlist": {"url": "/data/facts/watchlist.json", "as_of": watch.get("as_of"), "stale_after_hours": STALE_AFTER_HOURS["watchlist"]},
     }
     if vmap:
-        datasets["valuation"] = {"url": "/data/facts/companies.json", "as_of": iso(vmap.get("as_of")),
+        datasets["valuation"] = {"url": "/data/facts/companies.json", "as_of": _valuation_asof(files) or iso(vmap.get("as_of")),
                                  "stale_after_hours": STALE_AFTER_HOURS["valuation"]}
     for k, x in lines_report(gen, data, market, files).items():
         if k in datasets:

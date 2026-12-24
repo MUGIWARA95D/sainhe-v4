@@ -41,12 +41,12 @@ on:
   push:
     branches:
       - dev
-      - preview   # → preview.sainhe.pages.dev only, never sainhe.com (to review before going live)
-      - night     # → night.sainhe.pages.dev only: the autonomous night loop (19 Dec 2026)
+      - night     # → night.sainhe.workers.dev only, never sainhe.com (to review before going live)
 
   schedule:
-    # News — 4H 10H 14H 18H 22H Paris (CEST UTC+2)
-    - cron: "23 */2 * * *"
+    # News, every four hours (the owner, 24 Dec 2026). GitHub skips most schedules (39 readings out of about 178 from 10 to 24 Dec 2026), so
+    # it is asked three times an hour and the job « news_due » stops at once when a reading is less than four hours old.
+    - cron: "3,23,43 * * * *"
     # FX — midi Paris (CEST UTC+2) + 21h UTC (décalé de 22h pour éviter collision full pipeline)
     - cron: "37 10,21 * * *"
     # Full pipeline — prices fetched INSIDE the US market pause (20:00-21:00 New York; Nasdaq and NYSE
@@ -90,7 +90,10 @@ jobs:
       group: ${{ github.ref == 'refs/heads/night' && 'sainhe-night' || 'sainhe-db' }}
       cancel-in-progress: false
       queue: max          # waiting jobs are kept, never cancelled by a newer one (tests/test_workflow_queue.py)
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/preview' || github.ref == 'refs/heads/night')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/night')
+    # The key that can publish sainhe.com lives in the GitHub environment « production », open to the branches dev and main only.
+    # night runs in an environment of its own name, which GitHub creates by itself and which holds no key.
+    environment: ${{ github.ref == 'refs/heads/dev' && 'production' || github.ref_name }}
 
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
@@ -109,9 +112,20 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Price rules (last session, live bars, orphans)
-        run: python tests/test_fetch_prices.py && python tests/test_wrong_dates.py && python tests/test_upload_guard.py
+        run: python tests/test_fetch_prices.py && python tests/test_wrong_dates.py && python tests/test_upload_guard.py && python tests/test_units_said.py
+
+      # night has no key of the Drive, which could overwrite the database of sainhe.com: it reads the last copy saved by main
+      - name: Night — last copy of the DB
+        if: github.ref == 'refs/heads/night'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
+        with:
+          path: db/sainhe.db
+          key: sainhe-db-latest           # never saved under this name: the newest « sainhe-db-… » is taken
+          restore-keys: sainhe-db-
+          fail-on-cache-miss: true
 
       - name: Download DB from Google Drive
+        if: github.ref != 'refs/heads/night'
         run: python scripts/gdrive_sync.py download
         env:
           GDRIVE_SA_KEY: ${{ secrets.GDRIVE_SA_KEY }}
@@ -169,15 +183,30 @@ jobs:
       # API + MCP server (functions/, edge/core.js) on this build's facts registry: protocol, REST
       # contract, and 20 questions checked against the source JSON. Fails → nothing is deployed.
       - name: Edge tests (API + MCP)
-        run: node tests_front/test_edge.mjs output
+        run: node tests_front/test_edge.mjs output && node tests_front/test_worker.mjs
 
-      - name: Deploy to Cloudflare Pages (dev preview, or preview.sainhe.pages.dev from the preview branch)
+      - name: Deploy to Cloudflare Pages (dev preview)
+        if: github.ref != 'refs/heads/night'
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
           wranglerVersion: "3.99.0"
           command: pages deploy output --project-name=sainhe --branch=${{ github.ref_name }}
+
+      # The test address has its own Cloudflare Worker and its own key, which can reach nothing else (Hugo, 24 Dec 2026).
+      - name: Night — make output/ ready for its Worker
+        if: github.ref == 'refs/heads/night'
+        run: python scripts/night_output.py
+
+      - name: Night — deploy to its Worker (night.sainhe.workers.dev)
+        if: github.ref == 'refs/heads/night'
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
+        with:
+          apiToken: ${{ secrets.CF_API_TOKEN_NIGHT }}
+          accountId: ${{ secrets.CF_ACCOUNT_ID }}
+          wranglerVersion: "4.177.0"
+          command: deploy --config wrangler.night.jsonc
 
       - name: Render HTML — production (STOCK_ANALYSIS_LIVE=true, live since 2026-11-22)
         if: github.ref == 'refs/heads/dev'
@@ -187,7 +216,7 @@ jobs:
 
       - name: Upload DB to Google Drive
         if: |
-          github.ref != 'refs/heads/night' && (
+          github.ref == 'refs/heads/dev' && (
           contains(github.event.head_commit.message, '[refresh:fx]')     ||
           contains(github.event.head_commit.message, '[refresh:news]')   ||
           contains(github.event.head_commit.message, '[refresh:prices]') ||
@@ -213,17 +242,59 @@ jobs:
   #         → 2H 8H 12H 16H 20H UTC
   #  workflow_dispatch : déclenchement manuel depuis GitHub UI
   # ════════════════════════════════════════════════════════════
+  news_due:
+    name: Is a news reading due
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'schedule' && contains(github.event.schedule, '3,23,43 * * * *')) ||
+      (github.event_name == 'repository_dispatch' && github.event.action == 'news')
+    outputs:
+      due: ${{ steps.d.outputs.due }}
+    steps:
+      - name: Stop when the last reading is recent, or one is on its way
+        id: d
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUNS: repos/${{ github.repository }}/actions
+          EVENT: ${{ github.event_name }}
+          SELF: ${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess
+          from datetime import datetime, timedelta, timezone
+          EVERY_MIN = 230        # four hours, less the wait for the next slot
+          now = datetime.now(timezone.utc)
+          def gh(path, jq):
+              return subprocess.run(["gh", "api", path, "--jq", jq], capture_output=True, text=True).stdout.splitlines()
+          def due():
+              if os.environ["EVENT"] != "schedule":
+                  return True
+              since = (now - timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ")
+              for rid in gh(f"{os.environ['RUNS']}/workflows/sainhe.yml/runs?per_page=100&created=>={since}", ".workflow_runs[].id"):
+                  if rid == os.environ["SELF"]:
+                      continue
+                  for line in gh(f"{os.environ['RUNS']}/runs/{rid}/jobs", '.jobs[] | select(.name=="Fetch News") | [.status, .conclusion // "", .completed_at // ""] | join(" ")'):
+                      status, _, rest = line.partition(" "); conclusion, _, end = rest.partition(" ")
+                      if status != "completed" or (conclusion == "success" and now - datetime.fromisoformat(end.strip().replace("Z", "+00:00")) < timedelta(minutes=EVERY_MIN)):
+                          print(f"Run {rid}: {line}. Nothing to do."); return False
+              return True
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"due={str(due()).lower()}\n")
+          PY
+
   news:
     name: Fetch News
+    needs: news_due
     runs-on: ubuntu-latest
+    environment: production      # its publishing key is closed to every branch but dev and main
     concurrency:
       group: sainhe-db
       cancel-in-progress: false
       queue: max          # waiting jobs are kept, never cancelled by a newer one (tests/test_workflow_queue.py)
-    if: |
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'schedule' && contains(github.event.schedule, '23 */2 * * *')) ||
-      (github.event_name == 'repository_dispatch' && github.event.action == 'news')
+    if: needs.news_due.outputs.due == 'true'
 
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
@@ -298,6 +369,14 @@ jobs:
           wranglerVersion: "3.99.0"
           command: pages deploy output --project-name=sainhe --branch=main
 
+      # night reads this copy and holds no key of the Drive: a branch cannot change what main has saved in GitHub's cache
+      - name: Copy of the DB that night can read
+        continue-on-error: true      # the site is already published
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
+        with:
+          path: db/sainhe.db
+          key: sainhe-db-${{ github.run_id }}-${{ github.run_attempt }}
+
   # ════════════════════════════════════════════════════════════
   #  JOB 2 — FX
   #  Cron : midi + minuit heure Paris (CEST, UTC+2)
@@ -309,6 +388,7 @@ jobs:
   fx:
     name: Fetch FX
     runs-on: ubuntu-latest
+    environment: production      # its publishing key is closed to every branch but dev and main
     concurrency:
       group: sainhe-db
       cancel-in-progress: false
@@ -374,6 +454,13 @@ jobs:
           wranglerVersion: "3.99.0"
           command: pages deploy output --project-name=sainhe --branch=main
 
+      - name: Copy of the DB that night can read
+        continue-on-error: true      # the site is already published
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
+        with:
+          path: db/sainhe.db
+          key: sainhe-db-${{ github.run_id }}-${{ github.run_attempt }}
+
   # ════════════════════════════════════════════════════════════
   #  JOB 3 — FULL PIPELINE
   #  Cron : lun-ven minuit Paris (CEST, UTC+2) → 22H UTC
@@ -421,7 +508,7 @@ jobs:
           def gh(path, jq):
               return subprocess.run(["gh", "api", path, "--jq", jq], capture_output=True, text=True).stdout.split()
           since = (s_utc - timedelta(hours=8)).strftime("%Y-%m-%dT%H:%M:%SZ")
-          for rid in gh(f"repos/{os.environ['REPO']}/actions/workflows/sainhe.yml/runs?per_page=30&created=>={since}", ".workflow_runs[].id"):
+          for rid in gh(f"repos/{os.environ['REPO']}/actions/workflows/sainhe.yml/runs?per_page=100&created=>={since}", ".workflow_runs[].id"):
               if rid == os.environ["SELF"]:
                   continue
               done = gh(f"repos/{os.environ['REPO']}/actions/runs/{rid}/jobs", '.jobs[] | select(.name=="Full Data Pipeline" and .conclusion=="success") | .completed_at')
@@ -433,7 +520,7 @@ jobs:
           now = datetime.now(timezone.utc)
           # One full fetch is enough in 12 h (the slots below would otherwise each fetch).
           since12 = (now - timedelta(hours=12)).strftime("%Y-%m-%dT%H:%M:%SZ")
-          for rid in gh(f"repos/{os.environ['REPO']}/actions/workflows/sainhe.yml/runs?per_page=30&created=>={since12}", ".workflow_runs[].id"):
+          for rid in gh(f"repos/{os.environ['REPO']}/actions/workflows/sainhe.yml/runs?per_page=100&created=>={since12}", ".workflow_runs[].id"):
               if rid != os.environ["SELF"] and gh(f"repos/{os.environ['REPO']}/actions/runs/{rid}/jobs", '.jobs[] | select(.name=="Full Data Pipeline" and .conclusion=="success") | .completed_at'):
                   print(f"Run {rid} already fetched the prices in the last 12 h: nothing to do."); say("true", ""); raise SystemExit
           # GitHub starts these schedules 10-15 h late. A wait longer than this job may run is killed at its
@@ -458,6 +545,7 @@ jobs:
     name: Full Data Pipeline
     needs: market_pause
     runs-on: ubuntu-latest
+    environment: production      # its publishing key is closed to every branch but dev and main
     concurrency:
       group: sainhe-db
       cancel-in-progress: false
@@ -542,6 +630,13 @@ jobs:
           wranglerVersion: "3.99.0"
           command: pages deploy output --project-name=sainhe --branch=main
 
+      - name: Copy of the DB that night can read
+        continue-on-error: true      # the site is already published
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
+        with:
+          path: db/sainhe.db
+          key: sainhe-db-${{ github.run_id }}-${{ github.run_attempt }}
+
       # Après le déploiement : un échec ici n'empêche jamais la mise en ligne, mais fait échouer le job
       # (→ issue du job « alert »). Une version de la base conservée pour toujours par semaine.
       - name: Weekly dated snapshot of the DB on Drive
@@ -558,7 +653,7 @@ jobs:
   # ════════════════════════════════════════════════════════════
   alert:
     name: Alert on failure
-    needs: [deploy, news, fx, market_pause, pipeline]
+    needs: [deploy, news_due, news, fx, market_pause, pipeline]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -569,7 +664,8 @@ jobs:
       REPO: ${{ github.repository }}
       FAIL_TITLE: "[auto] Data Pipeline — exécution en échec"
       FAILED: ${{ contains(needs.*.result, 'failure') }}
-      ANY_OK: ${{ contains(needs.*.result, 'success') }}
+      # The jobs that publish: the check of the news hour succeeds every twenty minutes and proves nothing.
+      ANY_OK: ${{ needs.deploy.result == 'success' || needs.news.result == 'success' || needs.fx.result == 'success' || needs.pipeline.result == 'success' }}
     steps:
       - name: Ouvrir, commenter ou fermer l'alerte
         run: |

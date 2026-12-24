@@ -100,16 +100,6 @@ def _yc_text(spread):
             f"~70% of full inversions preceded a recession.")
 
 
-def _official_dates() -> list[dict]:
-    """The dates to come of data/calendar.json (sainhe_backend/official.py). Missing or unreadable file: no section, nothing invented."""
-    try:
-        events = json.loads((Path(__file__).resolve().parent.parent / "data/calendar.json").read_text(encoding="utf-8"))["events"]
-    except (OSError, ValueError, KeyError):
-        return []
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    return [e for e in events if e["date"] >= today]
-
-
 def _cape_text(cape):
     """Facts of the same series (Shiller's workbook, read on 23 Dec 2026): mean 17.8 from 1881 to 2026, peaks 32.6 and 44.2."""
     if cape is None:
@@ -286,15 +276,15 @@ def _cnh_text(rate):
     if rate is None:
         return ""
     if rate < 6.5:
-        return (f"{rate:.4f} CNH/USD — strong yuan. "
+        return (f"{rate:.4f} USD/CNH — strong yuan. "
                 f"Consistent with PBOC appreciation bias or capital inflows.")
     if rate < 7.0:
-        return (f"{rate:.4f} CNH/USD — within PBOC managed band (6.1–7.35). "
+        return (f"{rate:.4f} USD/CNH — within PBOC managed band (6.1–7.35). "
                 f"No currency stress signal. FX reserve drawdown pressure absent.")
     if rate < 7.3:
-        return (f"{rate:.4f} CNH/USD — approaching '7.3' psychological threshold. "
+        return (f"{rate:.4f} USD/CNH — approaching '7.3' psychological threshold. "
                 f"PBOC historically intervenes near this level (2019: 7.19, 2022: 7.35). Watch FX reserves.")
-    return (f"{rate:.4f} CNH/USD — above 7.3 threshold. "
+    return (f"{rate:.4f} USD/CNH — above 7.3 threshold. "
             f"Consistent with yuan depreciation episodes (trade war 2019, 2022 selloff). "
             f"PBOC intervention risk elevated.")
 
@@ -319,15 +309,15 @@ def _gold_ratio_text(ratio):
     if ratio is None:
         return ""
     if ratio > 1.0:
-        return (f"{ratio:.3f} oz/pt — elevated vs recent range (2019–2023 avg: ~0.42–0.55). "
+        return (f"{ratio:.3f} — elevated vs recent range (2019–2023 avg: ~0.42–0.55). "
                 f"Gold meaningfully outperforming equities. Consistent with macro uncertainty peaks (2011: 1.73).")
     if ratio > 0.6:
-        return (f"{ratio:.3f} oz/pt — above recent norm (2019–2022 avg: ~0.42–0.55). "
+        return (f"{ratio:.3f} — above recent norm (2019–2022 avg: ~0.42–0.55). "
                 f"Gold outperforming equities; mild defensive rotation underway.")
     if ratio > 0.42:
-        return (f"{ratio:.3f} oz/pt — within recent historical range (2019–2023: 0.42–0.55). "
+        return (f"{ratio:.3f} — within recent historical range (2019–2023: 0.42–0.55). "
                 f"Balanced allocation between risk assets and gold; no strong directional signal.")
-    return (f"{ratio:.3f} oz/pt — below recent historical range. "
+    return (f"{ratio:.3f} — below recent historical range. "
             f"Equities strongly outperforming gold; risk-on dominant regime.")
 
 
@@ -546,7 +536,6 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
                 "eur_usd": eur_usd, "eur_text": eur_text,
                 "aud_usd": aud_usd, "aud_text": aud_text,
                 "ts": liq.get("ts"), "date": liq.get("date"), "kept_read_at": liq.get("kept_read_at"),       # hour of the last real reading of each figure kept from a silent source
-                "calendar": _official_dates(),
             },
         },
     }

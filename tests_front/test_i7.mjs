@@ -4,7 +4,7 @@
  * 1. the index: true names, every target there; 2. a reader on four screens, light and dark; 3. when the index does not come. */
 import { openChrome } from "./content_contract.mjs";
 
-const URL0 = (process.argv[2] || "https://night.sainhe.pages.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const URL0 = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, ""), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const NONE = "No company, market, figure, section or explained word has that name.", LABEL = "Find a company, a term or a section", KINDS = ["Company", "Section", "Indicator", "Market", "Term"];
 let bad = 0, n = 0;
 const ok = (t, c, info = "") => { n++; if (!c) { bad++; console.log(`✗ ${t}  → ${(typeof info === "string" ? info : JSON.stringify(info) ?? "").slice(0, 700)}`); } };
@@ -30,7 +30,7 @@ await tryIt("index", async () => {
   ok("every target is in its page (the boxes of the figures: below, in the browser)", !dead.length, dead);
   const menu = [...page[0].split('id="nav-panel"')[1].split("</nav>")[0].matchAll(/<li><a href="(\/[\w-]*)#([^"]+)">([^<]+)</g)].map((m) => [m[1], m[2], m[3].replace(/&amp;/g, "&")]);
   const lost = menu.filter(([p, id, t]) => !of("Section").some((x) => IX.pages[x.p][0] === p && x.id === id && x.name === t));
-  ok("every section of the menu can be found", menu.length === 23 && !lost.length, [menu.length, lost]);
+  ok("every section of the menu can be found", menu.length === 24 && !lost.length, [menu.length, lost]);
   ok("no two entries that read the same", new Set(IX.items.map(([k, p, name, , w, where]) => [k, name, k ? where || p : w].join("|"))).size === items.length, items.map((x) => x.name).filter((x, i, a) => a.indexOf(x) !== i));
   const said = items.flatMap((x) => [x.name, ...x.words.split(";")]);
   ok("no word of advice, no figure of the day", !said.some((t) => /\b(buy|sell|avoid|hold|recommend\w*|cheap|(under|over)valued)\b/i.test(t) || /\d[\d.,]*\s?(%|bps?\b)|[$€£¥]\s?\d/.test(t)), said.filter((t) => /\b(buy|sell|avoid|hold)\b|\d\s?%/i.test(t)));
@@ -63,7 +63,8 @@ async function tab(w, h, theme, path, { motion = "reduce", block = [] } = {}) {
   const go = async (p) => { await s("Page.navigate", { url: URL0 + p }); await until(`document.readyState==="complete"&&q("#hdr")`); await until(`getComputedStyle(q("#intro-ov")||document.head).display==="none"`, 5000); await sleep(500); };
   const menu = async () => { await tap("#mb"); if (!(await until(`vis(q("#np-x"))&&q("#nav-panel").getBoundingClientRect().right<=document.documentElement.clientWidth+1`, 2500))) throw new Error("the menu did not open"); if (!(await js(`return !!q("#np-q")`))) throw new Error("no field in the menu"); };
   /* the place stays where it is for half a second: everything has arrived */
-  const still = (sel) => until(`await (async()=>{const e=q(${JSON.stringify(sel)});if(!e)return false;const y=e.getBoundingClientRect().top,z=scrollY;await new Promise(r=>setTimeout(r,500));return e.isConnected&&Math.abs(e.getBoundingClientRect().top-y)<2&&Math.abs(scrollY-z)<2&&q("#main").style.opacity!=="0"})()`);
+  // 1.2 s without moving: on a busy machine the page rests half a second on its way (24 Dec 2026, it then arrives at the same place each time)
+  const still = (sel) => until(`await (async()=>{const e=q(${JSON.stringify(sel)});if(!e)return false;const y=e.getBoundingClientRect().top,z=scrollY;await new Promise(r=>setTimeout(r,1200));return e.isConnected&&Math.abs(e.getBoundingClientRect().top-y)<2&&Math.abs(scrollY-z)<2&&q("#main").style.opacity!=="0"})()`);
   const inView = (sel) => js(`const e=q(${JSON.stringify(sel)});if(!e)return "absent";const b=e.getBoundingClientRect();return b.width>0&&b.top>=0&&b.top<innerHeight*.75&&b.left>=-2&&b.left<innerWidth-20||[b.left,b.top,b.width].map(Math.round).join()`);
   await go(path);
   return { s, js, until, tap, key, type, seen, go, menu, still, inView, errs, asked, close: () => C.send("Target.disposeBrowserContext", { browserContextId }) };
@@ -162,7 +163,7 @@ async function without() {
   for (const [what, block] of [["its script", ["*/search.js"]], ["its list", ["*/data/search.json"]]]) await tryIt("without " + what, async () => {
     const t = await tab(390, 844, "light", "/", { block }), kids = `return a("#nav-panel .np-prof *,#nav-panel .np-grid *").length`; const was = await t.js(kids); await t.menu(); await t.tap("#np-q"); await t.until(`q("#np-say").textContent`); await t.type("nes"); const r = await t.seen();
     ok(`without ${what}: one sentence says so`, /^[^.]+\.$/.test(r.say) && /menu/.test(r.say) && !r.opts.length && r.ex === "false" && await t.js(`return vis(q("#np-say"))`), r);
-    ok(`without ${what}: the menu under it is untouched`, (await t.js(kids)) === was && await t.js(`return a("#nav-panel .np-grid a").filter(vis).length===27`));
+    ok(`without ${what}: the menu under it is untouched`, (await t.js(kids)) === was && await t.js(`return a("#nav-panel .np-grid a").filter(vis).length===28`));
     await t.tap('#nav-panel a[href="/#nav-rotation"]'); ok(`without ${what}: its links still lead`, await t.until(`location.hash==="#nav-rotation"&&!document.documentElement.classList.contains("nav-open")`)); 
     await t.s("Network.setBlockedURLs", { urls: [] }); await t.menu(); await t.tap("#np-q"); await t.type("nes"); ok(`without ${what}: asked again at the next touch`, await t.until(`/Nestlé/.test(q("#np-rs").textContent)`) && (await t.seen()).say !== r.say, await t.seen());
     ok(`without ${what}: no script error`, !t.errs.length, t.errs); await t.close(); });

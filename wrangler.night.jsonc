@@ -1,0 +1,16 @@
+// Test address of SAINHE only (branch night), https://night.sainhe.workers.dev: `npx wrangler deploy --config wrangler.night.jsonc`. sainhe.com does not read this file.
+{
+  "name": "night",
+  "main": "edge/worker.js",
+  "compatibility_date": "2026-04-23",          // the same as the Pages project
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,                           // the sign-in door's settings are typed in Cloudflare, never erased by a deployment
+  "assets": {
+    "directory": "output",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api", "/api/*", "/mcp", "/mcp/*"]
+  }
+}

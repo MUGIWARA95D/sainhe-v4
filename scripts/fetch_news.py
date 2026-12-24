@@ -9,6 +9,8 @@ Lancement :
 
 import hashlib
 import sqlite3
+import subprocess
+import sys
 import time
 import logging
 from datetime import datetime, timezone, timedelta
@@ -18,6 +20,7 @@ from pathlib import Path
 import feedparser
 import requests
 
+import calendar_feed
 import db
 from news_filter import is_programme_blurb
 from config import (
@@ -207,6 +210,18 @@ def record_fetch(con: sqlite3.Connection, rows: list[tuple]):
     con.commit()
 
 
+def refresh_dates(con: sqlite3.Connection, run=subprocess.run) -> bool:
+    """What comes next, read again with the news: official economic dates and next results, kept in the database (24 Dec 2026).
+    A failure leaves the last dates in place and never stops the news."""
+    root = Path(__file__).resolve().parent.parent
+    try:
+        run([sys.executable, str(root / "sainhe_backend/official.py"), "--dates"], check=True, timeout=180, cwd=root / "sainhe_backend")
+    except (subprocess.SubprocessError, OSError) as e:
+        log.warning("Next dates not read again: %s", type(e).__name__)
+        return False
+    return all([calendar_feed.keep(con, n, calendar_feed.read(n)) for n in ("calendar.json", "stock/results.json")])
+
+
 # ============================================================
 #  MAIN
 # ============================================================
@@ -238,6 +253,7 @@ def main():
 
     purge_old_news(con)
     record_fetch(con, given)
+    refresh_dates(con)
     con.close()
 
     log.info(
