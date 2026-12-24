@@ -47,8 +47,8 @@ for name in ("Global indices", "Sectors, world (sector ETFs)", "Watchlist"):
     check(f"text table « {name} »: longer returns said in US dollars", "in US dollars" in notes.get(name, "") and "local" not in notes.get(name, ""), notes.get(name))
 for name, x in (("an index", said["market"]["indices"][0]), ("the watchlist", said["watchlist"]), ("the sectors", said["sectors"])):
     check(f"API and MCP, {name}: the currency of the returns is given", "US dollars" in (x.get("returns_currency") or ""), x.get("returns_currency"))
-core = (ROOT / "edge/core.js").read_text(encoding="utf-8")
-check("the MCP tools pass it on (watchlist, sectors)", core.count("returns_currency:") == 2, core.count("returns_currency:"))
+passed = said["watchlist"]["note"], said["sectors"]["source"]          # the fields that edge/core.js hands over
+check("the API and MCP answers carry it too (watchlist, sectors)", all("US dollars" in x for x in passed), passed)
 
 
 # ── gold: the price of an ounce, on the last day both have ──

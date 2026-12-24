@@ -464,7 +464,7 @@ def sector_facts(reg: Registry, data: Path) -> dict:
                            "mfi_signal": g.get("mfi_signal"), "obv_signal": g.get("obv_signal")}
         out.append({"sector": s["nom"], "regions": regions})
     b = sen.get("breadth") or {}
-    return {"as_of": _reached(days.values()), "source": "Yahoo Finance daily closes of sector ETFs", "returns_unit": "fraction", "returns_currency": RETURNS_CURRENCY,
+    return {"as_of": _reached(days.values()), "source": "Yahoo Finance daily closes of sector ETFs (day change in the quote currency, longer returns in US dollars)", "returns_unit": "fraction", "returns_currency": RETURNS_CURRENCY,
             "sectors": out, "breadth": {"above_200d": b.get("count_above"), "total": b.get("count_total"),
                                         "share_percent": b.get("pct"), "label": b.get("label")},
             "regime": sen.get("regime"), "term": "breadth"}
@@ -490,7 +490,8 @@ def watchlist_facts(reg: Registry, data: Path) -> dict:
                      "above_200d_average": {1: True, 0: False}.get(x.get("above_dma200")),
                      "momentum_label": (x.get("signal") or "").title() or None})
     return {"as_of": _reached(days), "returns_unit": "fraction", "returns_currency": RETURNS_CURRENCY, "momentum_label_definition": MOMENTUM_DEFINITION,
-            "note": "The author's personal watchlist; he may or may not hold positions. Daily price series are not redistributed.",
+            "note": "The author's personal watchlist; he may or may not hold positions. Daily price series are not redistributed. "
+                    "Day change in the quote currency; returns over a month or more in US dollars.",
             "rows": rows}
 
 

@@ -199,7 +199,7 @@ export const ops = {
     let sectors = s.sectors;
     if (args.sector) sectors = sectors.filter((x) => norm(x.sector).includes(norm(args.sector)));
     if (region) sectors = sectors.map((x) => ({ sector: x.sector, regions: { [region]: (x.regions || {})[region] ?? null } }));
-    return envelope(m, { regions: { MONDE: "world", USA: "United States", EU: "Europe", ASIE: "Asia" }, returns_unit: s.returns_unit, returns_currency: s.returns_currency,
+    return envelope(m, { regions: { MONDE: "world", USA: "United States", EU: "Europe", ASIE: "Asia" }, returns_unit: s.returns_unit,
       sectors, breadth: s.breadth, regime: s.regime, source: s.source }, { dataset: "sectors", now });
   },
 
@@ -211,7 +211,7 @@ export const ops = {
       rows = findRows(w.rows, args.ticker);
       if (!rows.length) throw new UserError(`"${args.ticker}" is not in the watchlist.`, { watchlist: w.rows.map((r) => `${r.ticker} (${r.name})`) });
     }
-    return envelope(m, { rows, returns_unit: w.returns_unit, returns_currency: w.returns_currency, momentum_label_definition: w.momentum_label_definition, note: w.note },
+    return envelope(m, { rows, returns_unit: w.returns_unit, momentum_label_definition: w.momentum_label_definition, note: w.note },
       { dataset: "watchlist", now });
   },
 
