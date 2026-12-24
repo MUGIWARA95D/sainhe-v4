@@ -23,14 +23,35 @@ check("the day of the decision, the note about 2028 left out", o.fed_dates(P), [
 def get(url, params):
     if "bea" in url: return json.dumps({"Gross Domestic Product": {"release_dates": ["2026-01-22T13:30:00+00:00", "2027-01-28T13:30:00+00:00"]}, "Personal Income and Outlays": {"release_dates": []}})
     if "federalreserve" in url: raise OSError
-    return json.dumps({"release_dates": [{"date": "2027-01-13"}, {"date": "2026-12-10"}]})
-ev, silent = o.calendar(get, "key", T)
-check("past dates are gone, a silent source is named", ([e["date"] for e in ev], silent), (["2027-01-13", "2027-01-13", "2027-01-28"], ["Interest rate decision"]))
-ev, silent = o.calendar(get, "", T); check("no key: the two lists are named as not read, no date invented", silent, ["Interest rate decision", "US consumer prices (CPI)", "US jobs report"])
+    if "empsit" in url: return "<td>no table to-day</td>"
+    return "<tr><td>November 2026</td><td>Dec. 10, 2026</td><td>08:30 AM</td></tr> <tr><td>December 2026</td><td>Jan. 13, 2027</td> <td>08:30 AM</td></tr><tr><td>April 2027</td><td>May 12, 2027</td><td>08:30 AM</td></tr> Last modified January 3, 2027"
+ev, silent = o.calendar(get, T)
+check("past dates are gone; the Bureau of Labor Statistics is read on its own page", [(e["date"], e["what"]) for e in ev], [("2027-01-13", "US consumer prices (CPI)"), ("2027-01-28", "US gross domestic product"), ("2027-05-12", "US consumer prices (CPI)")])
+check("a source that fails, or answers with no date to come, is named: until 24 Dec 2026 prices and jobs were missing without a word", silent, ["Interest rate decision", "US consumer spending and PCE prices", "US jobs report"])
 L = {"filings": {"recent": {"form": ["10-Q", "NT 10-Q", "10-Q"], "filingDate": ["2026-12-09", "2026-12-04", "2026-08-28"], "accessionNumber": ["0001-26-7", "0001-26-6", "0001-26-5"], "primaryDocument": ["q.htm", "n.htm", "p.htm"]}}}
 check("a notice of a late report is listed with the reports", [(x["form"], x["what"]) for x in o.filings_of("NVDA", 1, L, T)][:2], [("10-Q", "Quarterly report"), ("NT 10-Q", "Notice of a late quarterly report")])
 from edgar.metadata_flags import metadata_flags
 check("the late report, once filed, is named with its date", metadata_flags(L)["nt_filing"], {"triggered": True, "details": [{"form": "NT 10-Q", "date": "2026-12-04", "report_filed": "2026-12-09"}]})
 L["filings"]["recent"]["form"][0] = "8-K"
 check("... and nothing is said while it has not come", metadata_flags(L)["nt_filing"]["details"], [{"form": "NT 10-Q", "date": "2026-12-04"}])
+# next results: read on the company's own calendar, or written by hand with their source (config.RESULTS_DATES)
+FEED = lambda *r: json.dumps({"GetEventListResult": [{"StartDate": d, "Title": t, "LinkToDetailPage": "/x"} for d, t in r]})
+page = FEED(("01/29/2027 08:30:00", "4Q 2026 Caterpillar Inc. Earnings Conference Call"), ("01/06/2027 08:30:00", "Investor and Financial Analyst Q&A"), ("10/29/2026 08:30:00", "3Q 2026 Earnings Conference Call"), ("03/02/2027 09:00:00", "Morgan Stanley Conference"))
+check("only the results to come are kept, never a conference", o.feed_results(page, "investors.caterpillar.com", T), [{"date": "2027-01-29", "what": "4Q 2026 Caterpillar Inc. Earnings Conference Call", "url": "https://investors.caterpillar.com/x"}])
+check("the five ways companies name their results", [bool(o.IS_RESULT(x)) for x in ("NVIDIA 3rd Quarter FY27 Financial Results", "Ecolab Q3 2026 Earnings Release Call", "Zoetis Quarterly Corporate Performance - Third Quarter 2026", "FY 26 First Quarter Results", "2026 Q3 Earnings Call", "Capital Markets Day 2026", "Annual General Meeting")], [True] * 5 + [False] * 2)
+HAND = [{"ticker": "ASML", "date": "2027-01-27", "what": "Q4", "by": "ASML", "url": "u", "read_on": "2026-12-24"}, {"ticker": "ASML", "date": "2026-10-14", "what": "Q3", "by": "ASML", "url": "u", "read_on": "2026-12-24"}, {"ticker": "CAT", "date": "2027-02-02", "what": "old", "by": "CAT", "url": "u", "read_on": "2026-12-24"}]
+def feeds(url, params):
+    if "caterpillar" in url: return page
+    raise OSError
+old = {"results": [{"ticker": "KO", "date": "2027-02-09", "what": "kept", "by": "KO", "url": "u", "read_on": "2026-12-23", "auto": True}]}
+r = o.results(feeds, {"CAT": "investors.caterpillar.com", "KO": "investors.ko.example"}, HAND, {"TSLA": ("no date", "u")}, ["ASML", "CAT", "KO", "TSLA"], old, T)
+check("the company's calendar wins over the date written by hand; a past date is gone; a silent calendar keeps its last date", [(x["ticker"], x["date"]) for x in r["results"]], [("ASML", "2027-01-27"), ("CAT", "2027-01-29"), ("KO", "2027-02-09")])
+check("a kept date says the day it was really read, and the silent calendar is named", (r["results"][2]["read_on"], r["not_read_today"]), ("2026-12-23", ["KO"]))
+check("a company without a date is listed with the reason, never guessed", r["none"], [{"ticker": "TSLA", "why": "no date", "url": "u"}])
+r = o.results(feeds, {"CAT": "x"}, [], {}, ["CAT"], {}, T)
+check("no date and no known reason: said, not hidden", r["none"], [{"ticker": "CAT", "why": o.NO_DATE, "url": "https://x"}])
+import config as c
+real = {x["ticker"] for x in c.RESULTS_DATES}
+check("each date written by hand has its link and the day it was read", [x for x in c.RESULTS_DATES if not (x["url"].startswith("https://") and x["read_on"] <= x["date"] and dt.date.fromisoformat(x["date"]))], [])
+check("every company of the site has a date, a calendar or a reason", [t for t in c.COVERAGE_TICKERS + ["ANT", "SPCX", "GAZP"] if t not in real | set(c.RESULTS_FEEDS) | set(c.RESULTS_NOT_YET)], [])
 print("official:", "all passed" if not bad else f"{bad} failed"); sys.exit(1 if bad else 0)

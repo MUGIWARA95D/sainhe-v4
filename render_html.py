@@ -23,6 +23,7 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
 
+import calendar_feed
 import db
 from config import (
     SITE_URL,
@@ -492,6 +493,10 @@ def render(currency: str = DEFAULT_CURRENCY):
         "build_date"         : ts_render[:10],
     }
 
+    # The next official dates, also written as calendars that a visitor adds to a phone (calendar_feed.py)
+    names, next_results = {t: v["nom"] for t, v in WATCHLIST.items()}, calendar_feed.read("stock/results.json")
+    log.info("Calendar: %d dates", calendar_feed.write(OUTPUT_DIR, next_results, calendar_feed.read("calendar.json"), names))
+
     # ── Dashboard (index 0) — special: needs box data ────────
     dash = PAGES[0]
     _render_page(env, dash["template"], OUTPUT_DIR / dash["output"], {
@@ -503,6 +508,7 @@ def render(currency: str = DEFAULT_CURRENCY):
         "page_description": _page_description(dash),
         "page_nav"        : dash["nav"],
         "box_macro"       : _data("box_01_macro"),
+        "next_results"    : calendar_feed.view(next_results, names),
         "box_indices"     : _data("box_02_indices"),
         "box_news"        : _data("box_03_news"),
         "box_sectors"     : _data("box_04_sectors"),
