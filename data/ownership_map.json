@@ -1,0 +1,1907 @@
+{
+ "rule": "weight = amount of the stake / total of the stakes the holder publishes at the same date (consolidated subsidiaries are outside that total); stake = percentage as published, or shares held / shares outstanding when both counts are official. Amounts in millions. null = not published. read_on: the day the filings of the company were read, by hand; a company whose figures were not read again keeps its date.",
+ "sources": {
+  "goog10q": {
+   "who": "Alphabet",
+   "title": "10-Q, 30 Sep 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm"
+  },
+  "goog13f": {
+   "who": "Alphabet",
+   "title": "13F, 30 Sep 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000086/"
+  },
+  "goog13g": {
+   "who": "Alphabet",
+   "title": "Schedule 13G on SpaceX, 30 Jun 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000119312526352289/"
+  },
+  "ant424": {
+   "who": "Anthropic",
+   "title": "Prospectus, 19 Nov 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm"
+  },
+  "cme10q": {
+   "who": "CME Group",
+   "title": "10-Q, share count at 14 Oct 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1156375/000115637526000068/cme-20260930.htm"
+  },
+  "pl10q": {
+   "who": "Planet Labs",
+   "title": "10-Q, share count at 31 Oct 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1836833/000119312526493236/pl-20261031.htm"
+  },
+  "arm20f": {
+   "who": "Arm",
+   "title": "20-F, share count at 31 Mar 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000097/arm-20260331.htm"
+  },
+  "frn10q": {
+   "who": "Freenome",
+   "title": "10-Q, share count at 9 Nov 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/2017526/000201752626000027/frnm-20260930.htm"
+  },
+  "frn13d": {
+   "who": "Roche",
+   "title": "Schedule 13D/A on Freenome, 1 Sep 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/2017526/000110465926104335/"
+  },
+  "nvda10q": {
+   "who": "NVIDIA",
+   "title": "10-Q, 25 Oct 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+  },
+  "nvda13f": {
+   "who": "NVIDIA",
+   "title": "13F, 30 Sep 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000084/"
+  },
+  "nvdacw": {
+   "who": "NVIDIA",
+   "title": "Schedule 13G/A on CoreWeave, 23 Jan 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000008/"
+  },
+  "oai": {
+   "who": "OpenAI",
+   "title": "Announcement, 27 Feb 2026",
+   "url": "https://openai.com/index/scaling-ai-for-everyone/"
+  },
+  "spcx10q": {
+   "who": "SpaceX",
+   "title": "10-Q, 30 Sep 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/spcx-20260930.htm"
+  },
+  "spcx424": {
+   "who": "SpaceX",
+   "title": "Prospectus, 12 Jun 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm"
+  },
+  "intc10q": {
+   "who": "Intel",
+   "title": "10-Q, share count at 23 Oct 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000191/intc-20260926.htm"
+  },
+  "msft10q": {
+   "who": "Microsoft",
+   "title": "10-Q, 30 Sep 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm"
+  },
+  "tsla10q": {
+   "who": "Tesla",
+   "title": "10-Q, 30 Sep 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm"
+  },
+  "gsat": {
+   "who": "Globalstar",
+   "title": "10-Q, 30 Sep 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1366868/000136686826000046/gsat-20260930.htm"
+  },
+  "aapl": {
+   "who": "Apple",
+   "title": "10-K, 26 Sep 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"
+  },
+  "ko": {
+   "who": "Coca-Cola",
+   "title": "10-K, 31 Dec 2025",
+   "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/ko-20251231.htm"
+  },
+  "xom": {
+   "who": "ExxonMobil",
+   "title": "10-K, 31 Dec 2025",
+   "url": "https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/xom-20251231.htm"
+  },
+  "lmt": {
+   "who": "Lockheed Martin",
+   "title": "10-Q, 27 Sep 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/936468/000162828026066928/lmt-20260927.htm"
+  },
+  "gev": {
+   "who": "GE Vernova",
+   "title": "10-K, 31 Dec 2025",
+   "url": "https://www.sec.gov/Archives/edgar/data/1996810/000199681026000015/gev-20251231.htm"
+  },
+  "de": {
+   "who": "Deere",
+   "title": "10-K, 1 Nov 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/315189/000110465926138268/de-20261101x10k.htm"
+  },
+  "isrg": {
+   "who": "Intuitive Surgical",
+   "title": "10-K, 31 Dec 2025",
+   "url": "https://www.sec.gov/Archives/edgar/data/1035267/000103526726000010/isrg-20251231.htm"
+  },
+  "ctva": {
+   "who": "Corteva",
+   "title": "10-Q, 30 Sep 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1755672/000175567226000035/ctva-20260930.htm"
+  },
+  "cat": {
+   "who": "Caterpillar",
+   "title": "10-K, 31 Dec 2025",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823026000008/cat-20251231.htm"
+  },
+  "ecl": {
+   "who": "Ecolab",
+   "title": "10-K, 31 Dec 2025",
+   "url": "https://www.sec.gov/Archives/edgar/data/31462/000110465926018357/ecl-20251231x10k.htm"
+  },
+  "zts": {
+   "who": "Zoetis",
+   "title": "10-K, 31 Dec 2025",
+   "url": "https://www.sec.gov/Archives/edgar/data/1555280/000155528026000011/zts-20251231.htm"
+  },
+  "asml": {
+   "who": "ASML",
+   "title": "20-F, 31 Dec 2025",
+   "url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/asml-20251231.htm"
+  },
+  "tsm": {
+   "who": "TSMC",
+   "title": "20-F, 31 Dec 2025",
+   "url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm"
+  },
+  "race": {
+   "who": "Ferrari",
+   "title": "20-F, 31 Dec 2025",
+   "url": "https://www.sec.gov/Archives/edgar/data/1648416/000164841626000024/race-20251231.htm"
+  },
+  "rog": {
+   "who": "Roche",
+   "title": "Finance Report, 31 Dec 2025",
+   "url": "https://assets.roche.com/f/176343/x/fca190f63e/fb25e.pdf"
+  },
+  "or": {
+   "who": "L'Oréal",
+   "title": "Registration document, 31 Dec 2025",
+   "url": "https://www.loreal-finance.com/eng/2025-universal-registration-document/en/article/395/"
+  },
+  "nesn": {
+   "who": "Nestlé",
+   "title": "Full-year results 2025 (exists, percentage not read)",
+   "url": "https://www.nestle.com/sites/default/files/2026-02/financial-statements-2025-en.pdf"
+  },
+  "ldo": {
+   "who": "Leonardo",
+   "title": "Integrated Report, 31 Dec 2025",
+   "url": "https://www.leonardo.com/documents/15646808/0/LDO_bilanciointegrato2025_ENG_INDICIZZATO_07.05.2026.pdf/0fb2a026-ece3-a715-a41b-06c9f85bbf76"
+  },
+  "rhm": {
+   "who": "Rheinmetall",
+   "title": "Annual Report, 31 Dec 2025",
+   "url": "https://www.rheinmetall.com/Rheinmetall%20Group/Investor%20Relations/Ver%C3%B6ffentlichungen/2026/GB/Rheinmetall-Annual-Report-2025.pdf"
+  },
+  "saf": {
+   "who": "Safran",
+   "title": "Half-year report, 30 Jun 2026",
+   "url": "https://echanges.dila.gouv.fr/OPENDATA/AMF/132/2026/08/FC132640893_20260803.pdf"
+  },
+  "safd": {
+   "who": "Safran",
+   "title": "Registration document, 31 Dec 2025 (AMF filing)",
+   "url": "https://echanges.dila.gouv.fr/OPENDATA/AMF/132/8888/01/FC132621254_20260327.zip"
+  },
+  "aram": {
+   "who": "Saudi Aramco",
+   "title": "Financial statements, 31 Dec 2025",
+   "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2025/fy/saudi-aramco-fy-2025-full-financials-english.pdf"
+  },
+  "aramq": {
+   "who": "Saudi Aramco",
+   "title": "Interim report, 30 Sep 2026 (event of 1 Nov 2026)",
+   "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2026/q3/saudi-aramco-q3-2026-interim-report-english.pdf"
+  },
+  "rms": {
+   "who": "Hermès",
+   "title": "Registration document, 31 Dec 2025",
+   "url": "https://assets-finance.hermes.com/s3fs-public/node/pdf_file/2026-04/1777391712/260320_hermes_urd2025_en.pdf"
+  },
+  "geb": {
+   "who": "Geberit",
+   "title": "Financial report, 31 Dec 2025",
+   "url": "https://www.geberit.com/assets/downloads/publications/2026/ar_2025_financial_en.pdf"
+  },
+  "kap": {
+   "who": "Kazatomprom",
+   "title": "IFRS statements, 30 Sep 2026",
+   "url": "https://www.kazatomprom.kz/storage/7b/konsolidirovannaya_finansovaya_otchetnost_ao_nak_kazatomprom_za_9_mesyatsev_2026_goda_na_angliiskom_yazike.pdf"
+  },
+  "nre": {
+   "who": "China Northern Rare Earth",
+   "title": "Audit report, 31 Dec 2025 (Eastmoney copy)",
+   "url": "https://pdf.dfcfw.com/pdf/H2_AN202604171821299337_1.pdf"
+  },
+  "fan": {
+   "who": "FANUC",
+   "title": "Securities report, 31 Mar 2026",
+   "url": "https://www.fanuc.co.jp/ja/ir/securitiesreport/pdf/securitiesreport57_202603.pdf"
+  }
+ },
+ "companies": [
+  {
+   "ticker": "GOOGL",
+   "name": "Alphabet",
+   "read_on": "2026-12-24",
+   "sector": "Tech & AI",
+   "currency": "USD",
+   "total_m": 225614,
+   "total_parts": [
+    [
+     "Marketable equity securities",
+     90384
+    ],
+    [
+     "Non-marketable securities",
+     135230
+    ]
+   ],
+   "total_date": "30 Sep 2026",
+   "total_sources": [
+    "goog10q"
+   ],
+   "stakes": [
+    {
+     "company": "Anthropic",
+     "amount_m": 147321.658835,
+     "date": "19 Nov 2026",
+     "weight_from": "ceiling",
+     "ceiling_m": 128169.0,
+     "stake": "13.4%",
+     "note": "Value at the IPO price: 1,774,959,745 shares × $83.00. Alphabet does not publish what Anthropic weighed on 30 Sep 2026; it says its private holdings valued this way ($128.2bn) are mainly one private company, which it does not name. That line caps the weight.",
+     "sources": [
+      "ant424",
+      "goog10q"
+     ]
+    },
+    {
+     "company": "SpaceX",
+     "amount_m": 83733.871462,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "stake": "7.2%",
+     "note": "7.2% of the Class A shares, on 30 Jun 2026.",
+     "sources": [
+      "goog13f",
+      "goog13g"
+     ]
+    },
+    {
+     "company": "CME Group",
+     "amount_m": 912.7,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "shares_held": 3484020,
+     "shares_outstanding": 357930746,
+     "note": "",
+     "sources": [
+      "goog13f",
+      "cme10q"
+     ]
+    },
+    {
+     "company": "Planet Labs",
+     "amount_m": 577.7,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "shares_held": 35248893,
+     "shares_outstanding": 367031163,
+     "note": "",
+     "sources": [
+      "goog13f",
+      "pl10q"
+     ]
+    },
+    {
+     "company": "Arm",
+     "amount_m": 568.0,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "shares_held": 1960784,
+     "shares_outstanding": 1064055252,
+     "note": "",
+     "sources": [
+      "goog13f",
+      "arm20f"
+     ]
+    },
+    {
+     "company": "Freenome",
+     "amount_m": 31.8,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "shares_held": 2022131,
+     "shares_outstanding": 111500956,
+     "note": "Not in the five largest. Shown because Roche holds it too.",
+     "sources": [
+      "goog13f",
+      "frn10q"
+     ]
+    }
+   ],
+   "others": "25 other US-listed lines and the private companies, Anthropic among them.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "NVDA",
+   "name": "NVIDIA",
+   "read_on": "2026-12-24",
+   "sector": "Tech & AI",
+   "currency": "USD",
+   "total_m": 113858.717074,
+   "total_parts": [
+    [
+     "US-listed holdings (13F, 30 Sep 2026)",
+     48330.717074
+    ],
+    [
+     "Non-marketable securities (25 Oct 2026)",
+     65528
+    ]
+   ],
+   "total_date": "30 Sep and 25 Oct 2026",
+   "total_sources": [
+    "nvda13f",
+    "nvda10q"
+   ],
+   "stakes": [
+    {
+     "company": "OpenAI",
+     "amount_m": 30000,
+     "date": "27 Feb 2026",
+     "weight_from": "not published",
+     "stake": null,
+     "note": "Amount announced by OpenAI. NVIDIA does not publish the value of this stake or its percentage.",
+     "sources": [
+      "oai"
+     ]
+    },
+    {
+     "company": "SpaceX",
+     "amount_m": 19683.145466,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "shares_held": 130472925,
+     "shares_outstanding": 8246541218,
+     "note": "Percentage of the Class A shares.",
+     "sources": [
+      "nvda13f",
+      "spcx10q"
+     ]
+    },
+    {
+     "company": "Intel",
+     "amount_m": 19366.947532,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "shares_held": 161082488,
+     "shares_outstanding": 5315000000,
+     "note": "",
+     "sources": [
+      "nvda13f",
+      "intc10q"
+     ]
+    },
+    {
+     "company": "Anthropic",
+     "amount_m": 10000,
+     "date": "19 Nov 2026",
+     "weight_from": "bought after the total",
+     "shares_held": 120481927,
+     "shares_outstanding": 13219642276,
+     "note": "Shares bought alongside the IPO only: an earlier holding, if any, is not published. Bought after the date of the total, so it has no weight in it yet.",
+     "sources": [
+      "ant424"
+     ]
+    },
+    {
+     "company": "CoreWeave",
+     "amount_m": 4113.227313,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "stake": "11.5%",
+     "note": "11.5% declared on 23 Jan 2026.",
+     "sources": [
+      "nvda13f",
+      "nvdacw"
+     ]
+    }
+   ],
+   "others": "Coherent, Synopsys, Nokia, Nebius, Generate Biomedicines, and the private companies, OpenAI among them.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "MSFT",
+   "name": "Microsoft",
+   "read_on": "2026-12-24",
+   "sector": "Tech & AI",
+   "currency": "USD",
+   "total_m": 27580,
+   "total_parts": [
+    [
+     "Equity investments, cash equivalents excluded",
+     27580
+    ]
+   ],
+   "total_date": "30 Sep 2026",
+   "total_sources": [
+    "msft10q"
+   ],
+   "stakes": [
+    {
+     "company": "OpenAI",
+     "amount_m": 12000,
+     "date": "30 Sep 2026",
+     "weight_from": "ceiling",
+     "ceiling_m": 12400.0,
+     "stake": "24%",
+     "note": "About 24% as converted. $12.0bn is the cash paid in, not the book value. The equity-method line that holds it ($12.4bn) caps the weight.",
+     "sources": [
+      "msft10q"
+     ]
+    },
+    {
+     "company": "Anthropic",
+     "amount_m": 1000,
+     "date": "19 Nov 2026",
+     "weight_from": "bought after the total",
+     "shares_held": 12048192,
+     "shares_outstanding": 13219642276,
+     "note": "Shares bought alongside the IPO only: the earlier holding is not published. Bought after the date of the total, so it has no weight in it yet.",
+     "sources": [
+      "ant424"
+     ]
+    }
+   ],
+   "others": "Microsoft names no other company. OpenAI is counted here.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "TSLA",
+   "name": "Tesla",
+   "read_on": "2026-12-24",
+   "sector": "Tech & AI",
+   "currency": "USD",
+   "total_m": null,
+   "total_parts": [],
+   "total_date": "30 Sep 2026",
+   "total_sources": [
+    "tsla10q"
+   ],
+   "stakes": [
+    {
+     "company": "SpaceX",
+     "amount_m": 2865,
+     "date": "30 Sep 2026",
+     "weight_from": "not published",
+     "stake": "<1%",
+     "note": "Fair value. Less than 1% of the Class A shares, on 1 May 2026.",
+     "sources": [
+      "tsla10q",
+      "spcx424"
+     ]
+    }
+   ],
+   "others": null,
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "SPCX",
+   "name": "SpaceX",
+   "read_on": "2026-12-24",
+   "sector": "Tech & AI",
+   "currency": "USD",
+   "total_m": 653,
+   "total_parts": [
+    [
+     "Equity-method investments",
+     653
+    ]
+   ],
+   "total_date": "30 Sep 2026",
+   "total_sources": [
+    "spcx10q"
+   ],
+   "stakes": [
+    {
+     "company": "The Boring Company",
+     "amount_m": null,
+     "date": null,
+     "weight_from": "not published",
+     "stake": null,
+     "note": "SpaceX publishes the gain of the quarter ($561M), not the value or the percentage.",
+     "sources": [
+      "spcx10q"
+     ]
+    },
+    {
+     "company": "Stateline Power",
+     "amount_m": 86,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": "49.9%",
+     "note": "Book value on 31 Dec 2025; the value on 30 Sep 2026 is not published.",
+     "sources": [
+      "spcx424"
+     ]
+    }
+   ],
+   "others": "Not split by SpaceX.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "ANT",
+   "name": "Anthropic",
+   "read_on": "2026-12-24",
+   "sector": "Tech & AI",
+   "currency": "USD",
+   "total_m": null,
+   "total_parts": [],
+   "total_date": "19 Nov 2026",
+   "total_sources": [
+    "ant424"
+   ],
+   "stakes": [],
+   "others": null,
+   "consolidated": null,
+   "no_stake": "The prospectus mentions strategic investments but names no company."
+  },
+  {
+   "ticker": "AAPL",
+   "name": "Apple",
+   "read_on": "2026-12-24",
+   "sector": "Tech & AI",
+   "currency": "USD",
+   "total_m": null,
+   "total_parts": [],
+   "total_date": "26 Sep 2026",
+   "total_sources": [
+    "aapl"
+   ],
+   "stakes": [
+    {
+     "company": "Globalstar Licensee",
+     "amount_m": 400,
+     "date": "30 Sep 2026",
+     "weight_from": "not published",
+     "stake": "20%",
+     "note": "Named by Globalstar, not by Apple. Its agreement provides for a buy-out when Amazon's purchase of Globalstar closes.",
+     "sources": [
+      "gsat"
+     ]
+    }
+   ],
+   "others": null,
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "ASML",
+   "name": "ASML",
+   "read_on": "2026-12-24",
+   "sector": "Tech & AI",
+   "currency": "EUR",
+   "total_m": 2143.3,
+   "total_parts": [
+    [
+     "Equity investments",
+     1320.7
+    ],
+    [
+     "Equity-method investments",
+     822.6
+    ]
+   ],
+   "total_date": "31 Dec 2025",
+   "total_sources": [
+    "asml"
+   ],
+   "stakes": [
+    {
+     "company": "Mistral AI",
+     "amount_m": 1320.7,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "11.1%",
+     "note": "Fully diluted.",
+     "sources": [
+      "asml"
+     ]
+    },
+    {
+     "company": "Carl Zeiss SMT",
+     "amount_m": 822.6,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "24.9%",
+     "note": "",
+     "sources": [
+      "asml"
+     ]
+    }
+   ],
+   "others": null,
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "TSM",
+   "name": "TSMC",
+   "read_on": "2026-12-24",
+   "sector": "Tech & AI",
+   "currency": "TWD",
+   "total_m": 64339.8,
+   "total_parts": [
+    [
+     "Equity-method investments",
+     37851.9
+    ],
+    [
+     "Convertible preferred stock",
+     13608.8
+    ],
+    [
+     "Agreements for future equity",
+     125.8
+    ],
+    [
+     "Equity instruments at fair value",
+     12753.3
+    ]
+   ],
+   "total_date": "31 Dec 2025",
+   "total_sources": [
+    "tsm"
+   ],
+   "stakes": [
+    {
+     "company": "Vanguard Semiconductor",
+     "amount_m": 18068.7,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "27.6%",
+     "note": "Percentage on 28 Feb 2026.",
+     "sources": [
+      "tsm"
+     ]
+    },
+    {
+     "company": "SSMC",
+     "amount_m": 12419.2,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "38.8%",
+     "note": "Percentage on 28 Feb 2026.",
+     "sources": [
+      "tsm"
+     ]
+    },
+    {
+     "company": "Xintec",
+     "amount_m": 4470.4,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "41.0%",
+     "note": "Percentage on 28 Feb 2026.",
+     "sources": [
+      "tsm"
+     ]
+    },
+    {
+     "company": "Global Unichip",
+     "amount_m": 2893.6,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "34.8%",
+     "note": "Percentage on 28 Feb 2026.",
+     "sources": [
+      "tsm"
+     ]
+    },
+    {
+     "company": "Anthropic",
+     "amount_m": null,
+     "date": "19 Nov 2026",
+     "weight_from": "bought after the total",
+     "shares_held": 6024096,
+     "shares_outstanding": 13219642276,
+     "note": "About $500M. Shares bought alongside the IPO only. Bought after the date of the total, so it has no weight in it yet.",
+     "sources": [
+      "ant424"
+     ]
+    }
+   ],
+   "others": "Listed and private shares that TSMC does not name.",
+   "consolidated": "VisEra 67.2%, JASM 72.6%, ESMC 70.0%",
+   "no_stake": null
+  },
+  {
+   "ticker": "6954",
+   "name": "FANUC",
+   "read_on": "2026-12-24",
+   "sector": "Tech & AI",
+   "currency": "JPY",
+   "total_m": 223287,
+   "total_parts": [
+    [
+     "Investment securities",
+     223287
+    ]
+   ],
+   "total_date": "31 Mar 2026",
+   "total_sources": [
+    "fan"
+   ],
+   "stakes": [
+    {
+     "company": "Beijing-FANUC",
+     "amount_m": null,
+     "date": "31 Mar 2026",
+     "weight_from": "not published",
+     "stake": "50%",
+     "note": "Book value not published on its own.",
+     "sources": [
+      "fan"
+     ]
+    },
+    {
+     "company": "Shanghai-FANUC Robotics",
+     "amount_m": null,
+     "date": "31 Mar 2026",
+     "weight_from": "not published",
+     "stake": "50%",
+     "note": "Book value not published on its own.",
+     "sources": [
+      "fan"
+     ]
+    },
+    {
+     "company": "Fuji Electric",
+     "amount_m": 28399,
+     "date": "31 Mar 2026",
+     "weight_from": "amount",
+     "stake": null,
+     "note": "",
+     "sources": [
+      "fan"
+     ]
+    },
+    {
+     "company": "Nabtesco",
+     "amount_m": 14446,
+     "date": "31 Mar 2026",
+     "weight_from": "amount",
+     "stake": null,
+     "note": "",
+     "sources": [
+      "fan"
+     ]
+    },
+    {
+     "company": "Tsugami Machine Tool (China)",
+     "amount_m": 4298,
+     "date": "31 Mar 2026",
+     "weight_from": "amount",
+     "stake": null,
+     "note": "",
+     "sources": [
+      "fan"
+     ]
+    }
+   ],
+   "others": "Affiliates, JPY 167.2bn in all, the two joint ventures among them, and smaller lines.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "XOM",
+   "name": "ExxonMobil",
+   "read_on": "2026-12-24",
+   "sector": "Energy & resources",
+   "currency": "USD",
+   "total_m": 32924,
+   "total_parts": [
+    [
+     "Equity-method investments",
+     32653
+    ],
+    [
+     "Other equity investments",
+     271
+    ]
+   ],
+   "total_date": "31 Dec 2025",
+   "total_sources": [
+    "xom"
+   ],
+   "stakes": [
+    {
+     "company": "Tengizchevroil",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": "25%",
+     "note": "Book value not published on its own.",
+     "sources": [
+      "xom"
+     ]
+    },
+    {
+     "company": "Caspian Pipeline Consortium",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": "7.5%",
+     "note": "Book value not published on its own.",
+     "sources": [
+      "xom"
+     ]
+    },
+    {
+     "company": "Imperial Oil",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "consolidated",
+     "stake": "69.6%",
+     "note": "Joint operation or subsidiary: consolidated in the accounts, so outside the total.",
+     "sources": [
+      "xom"
+     ]
+    }
+   ],
+   "others": "Not split by ExxonMobil.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "2222",
+   "name": "Saudi Aramco",
+   "read_on": "2026-12-24",
+   "sector": "Energy & resources",
+   "currency": "SAR",
+   "total_m": 102314,
+   "total_parts": [
+    [
+     "Joint ventures and associates",
+     70254
+    ],
+    [
+     "Equity securities",
+     32060
+    ]
+   ],
+   "total_date": "31 Dec 2025",
+   "total_sources": [
+    "aram"
+   ],
+   "stakes": [
+    {
+     "company": "HUMAIN",
+     "amount_m": 9892,
+     "date": "1 Nov 2026",
+     "weight_from": "bought after the total",
+     "stake": "49%",
+     "note": "Cash paid in, AI assets come on top. Bought after the date of the total, so it has no weight in it yet.",
+     "sources": [
+      "aramq"
+     ]
+    },
+    {
+     "company": "Yanpet",
+     "amount_m": 8514,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "50%",
+     "note": "Held by SABIC, itself 70% owned by Aramco.",
+     "sources": [
+      "aram"
+     ]
+    },
+    {
+     "company": "Petro Rabigh",
+     "amount_m": 6807,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "57.6%",
+     "note": "",
+     "sources": [
+      "aram"
+     ]
+    },
+    {
+     "company": "Rongsheng Petrochemical",
+     "amount_m": 6356,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "10.0%",
+     "note": "",
+     "sources": [
+      "aram"
+     ]
+    },
+    {
+     "company": "Kemya",
+     "amount_m": 5221,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "50%",
+     "note": "Held by SABIC, itself 70% owned by Aramco.",
+     "sources": [
+      "aram"
+     ]
+    }
+   ],
+   "others": "Clariant, Sharq, Saudi Electricity, HAPCO, Sinopec SABIC Tianjin and others.",
+   "consolidated": "SABIC 70%, S-Oil 61.6%, Luberef 70%",
+   "no_stake": null
+  },
+  {
+   "ticker": "GAZP",
+   "name": "Gazprom",
+   "read_on": "2026-12-24",
+   "sector": "Energy & resources",
+   "currency": "RUB",
+   "total_m": null,
+   "total_parts": [],
+   "total_date": "",
+   "total_sources": [],
+   "stakes": [],
+   "others": null,
+   "consolidated": null,
+   "no_stake": "The accounts could not be read: gazprom.com did not answer on 24 Dec 2026."
+  },
+  {
+   "ticker": "KAP",
+   "name": "Kazatomprom",
+   "read_on": "2026-12-24",
+   "sector": "Energy & resources",
+   "currency": "KZT",
+   "total_m": 313307,
+   "total_parts": [
+    [
+     "Associates",
+     241301
+    ],
+    [
+     "Joint ventures",
+     72006
+    ]
+   ],
+   "total_date": "30 Sep 2026",
+   "total_sources": [
+    "kap"
+   ],
+   "stakes": [
+    {
+     "company": "KATCO",
+     "amount_m": 200474,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "stake": "49%",
+     "note": "",
+     "sources": [
+      "kap"
+     ]
+    },
+    {
+     "company": "Semizbay-U",
+     "amount_m": 33622,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "stake": "51%",
+     "note": "",
+     "sources": [
+      "kap"
+     ]
+    },
+    {
+     "company": "Zarechnoye",
+     "amount_m": 20775,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "stake": "49.98%",
+     "note": "",
+     "sources": [
+      "kap"
+     ]
+    },
+    {
+     "company": "Taiqonyr Qyshqyl Zauyty",
+     "amount_m": 12278,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "stake": "40%",
+     "note": "Sulphuric acid plant.",
+     "sources": [
+      "kap"
+     ]
+    },
+    {
+     "company": "SKZ-U",
+     "amount_m": 11860,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "stake": "49%",
+     "note": "Sulphuric acid plant.",
+     "sources": [
+      "kap"
+     ]
+    }
+   ],
+   "others": "Ulba-FA, South Mining Chemical Company, Kyzylkum, Uranenergo and others.",
+   "consolidated": "Inkai 60%, Ortalyk 51%, Budenovskoye 51%, Karatau 50%, Akbastau 50%",
+   "no_stake": null
+  },
+  {
+   "ticker": "600111",
+   "name": "Northern Rare Earth",
+   "read_on": "2026-12-24",
+   "sector": "Energy & resources",
+   "currency": "CNY",
+   "total_m": 2080.102846,
+   "total_parts": [
+    [
+     "Associates",
+     691.149301
+    ],
+    [
+     "Other equity instruments",
+     1388.953545
+    ]
+   ],
+   "total_date": "31 Dec 2025",
+   "total_sources": [
+    "nre"
+   ],
+   "stakes": [
+    {
+     "company": "Jinchuan Group",
+     "amount_m": 470.787956,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": null,
+     "note": "",
+     "sources": [
+      "nre"
+     ]
+    },
+    {
+     "company": "Mengshang Bank",
+     "amount_m": 448.156399,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": null,
+     "note": "",
+     "sources": [
+      "nre"
+     ]
+    },
+    {
+     "company": "Tierong Leasing",
+     "amount_m": 432.772694,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "36.74%",
+     "note": "",
+     "sources": [
+      "nre"
+     ]
+    },
+    {
+     "company": "Baogang Finance",
+     "amount_m": 204.294586,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": null,
+     "note": "",
+     "sources": [
+      "nre"
+     ]
+    },
+    {
+     "company": "Antai Northern Technology",
+     "amount_m": 203.503561,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "46.52%",
+     "note": "41.50% held directly and 5.02% through subsidiaries.",
+     "sources": [
+      "nre"
+     ]
+    }
+   ],
+   "others": "Fujian Golden Dragon Rare-Earth, Yantai Dongxing Magnetic Materials and others.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "GEV",
+   "name": "GE Vernova",
+   "read_on": "2026-12-24",
+   "sector": "Industry & defence",
+   "currency": "USD",
+   "total_m": 1834,
+   "total_parts": [
+    [
+     "Equity-method investments",
+     1834
+    ]
+   ],
+   "total_date": "31 Dec 2025",
+   "total_sources": [
+    "gev"
+   ],
+   "stakes": [
+    {
+     "company": "Aero Alliance",
+     "amount_m": 569,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "50%",
+     "note": "With Baker Hughes.",
+     "sources": [
+      "gev"
+     ]
+    },
+    {
+     "company": "Hitachi-GE Nuclear",
+     "amount_m": 184,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "20%",
+     "note": "",
+     "sources": [
+      "gev"
+     ]
+    }
+   ],
+   "others": "Of which Prolec GE, $384M, bought in full since; the rest is not named.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "LMT",
+   "name": "Lockheed Martin",
+   "read_on": "2026-12-24",
+   "sector": "Industry & defence",
+   "currency": "USD",
+   "total_m": 1409,
+   "total_parts": [
+    [
+     "United Launch Alliance",
+     578
+    ],
+    [
+     "Early-stage companies",
+     831
+    ]
+   ],
+   "total_date": "27 Sep 2026",
+   "total_sources": [
+    "lmt"
+   ],
+   "stakes": [
+    {
+     "company": "United Launch Alliance",
+     "amount_m": 578,
+     "date": "27 Sep 2026",
+     "weight_from": "amount",
+     "stake": "50%",
+     "note": "With Boeing.",
+     "sources": [
+      "lmt"
+     ]
+    }
+   ],
+   "others": "Early-stage companies, not named.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "SAF",
+   "name": "Safran",
+   "read_on": "2026-12-24",
+   "sector": "Industry & defence",
+   "currency": "EUR",
+   "total_m": 1946,
+   "total_parts": [
+    [
+     "Equity-method investments",
+     1946
+    ]
+   ],
+   "total_date": "30 Jun 2026",
+   "total_sources": [
+    "saf"
+   ],
+   "stakes": [
+    {
+     "company": "ArianeGroup",
+     "amount_m": 1177,
+     "date": "30 Jun 2026",
+     "weight_from": "amount",
+     "stake": "50%",
+     "note": "With Airbus.",
+     "sources": [
+      "saf",
+      "safd"
+     ]
+    },
+    {
+     "company": "CFM International",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "consolidated",
+     "stake": "50%",
+     "note": "With GE Aerospace. Joint operation or subsidiary: consolidated in the accounts, so outside the total.",
+     "sources": [
+      "safd"
+     ]
+    },
+    {
+     "company": "Shannon Engine Support",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": "50%",
+     "note": "Book value not published on its own.",
+     "sources": [
+      "safd"
+     ]
+    },
+    {
+     "company": "Lynred",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": "50%",
+     "note": "Book value not published on its own.",
+     "sources": [
+      "safd"
+     ]
+    },
+    {
+     "company": "AD Holding",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": "33.33%",
+     "note": "Special steels and superalloys. Book value not published on its own.",
+     "sources": [
+      "safd"
+     ]
+    }
+   ],
+   "others": "Fourteen or so other joint ventures, Shannon, Lynred and AD Holding among them.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "LDO",
+   "name": "Leonardo",
+   "read_on": "2026-12-24",
+   "sector": "Industry & defence",
+   "currency": "EUR",
+   "total_m": 1834,
+   "total_parts": [
+    [
+     "Equity investments",
+     1834
+    ]
+   ],
+   "total_date": "31 Dec 2025",
+   "total_sources": [
+    "ldo"
+   ],
+   "stakes": [
+    {
+     "company": "HENSOLDT",
+     "amount_m": 657,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "22.8%",
+     "note": "",
+     "sources": [
+      "ldo"
+     ]
+    },
+    {
+     "company": "MBDA",
+     "amount_m": 510,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "25%",
+     "note": "",
+     "sources": [
+      "ldo"
+     ]
+    },
+    {
+     "company": "Thales Alenia Space",
+     "amount_m": 229,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "33%",
+     "note": "",
+     "sources": [
+      "ldo"
+     ]
+    },
+    {
+     "company": "Avio",
+     "amount_m": 137,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "19.3%",
+     "note": "",
+     "sources": [
+      "ldo"
+     ]
+    },
+    {
+     "company": "ATR",
+     "amount_m": 79,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "50%",
+     "note": "With Airbus.",
+     "sources": [
+      "ldo"
+     ]
+    },
+    {
+     "company": "Leonardo Rheinmetall Military Vehicles",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": "50%",
+     "note": "Joint venture of two portfolio companies. Book value not published on its own.",
+     "sources": [
+      "ldo"
+     ]
+    }
+   ],
+   "others": "Rotorsim, SSH Communications Security, Orizzonte Sistemi Navali and others.",
+   "consolidated": "Leonardo DRS 71.38%, Telespazio 67%",
+   "no_stake": null
+  },
+  {
+   "ticker": "RHM",
+   "name": "Rheinmetall",
+   "read_on": "2026-12-24",
+   "sector": "Industry & defence",
+   "currency": "EUR",
+   "total_m": 213,
+   "total_parts": [
+    [
+     "Equity-method investments",
+     213
+    ]
+   ],
+   "total_date": "31 Dec 2025",
+   "total_sources": [
+    "rhm"
+   ],
+   "stakes": [
+    {
+     "company": "4iG",
+     "amount_m": 120,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "25.12%",
+     "note": "Listed in Budapest: the stake was worth €813M on the market on 31 Dec 2025.",
+     "sources": [
+      "rhm"
+     ]
+    },
+    {
+     "company": "Kolbenhöfe",
+     "amount_m": 29,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "50%",
+     "note": "Property development in Hamburg.",
+     "sources": [
+      "rhm"
+     ]
+    },
+    {
+     "company": "HFTS Helicopter Training",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": "25%",
+     "note": "Book value not published on its own.",
+     "sources": [
+      "rhm"
+     ]
+    },
+    {
+     "company": "Rheinmetall Barzan",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": "49%",
+     "note": "Book value not published on its own.",
+     "sources": [
+      "rhm"
+     ]
+    },
+    {
+     "company": "PSM",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": "50%",
+     "note": "With KNDS, for the Puma vehicle. Book value not published on its own.",
+     "sources": [
+      "rhm"
+     ]
+    },
+    {
+     "company": "Leonardo Rheinmetall Military Vehicles",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": "50%",
+     "note": "Joint venture of two portfolio companies. Book value not published on its own.",
+     "sources": [
+      "rhm"
+     ]
+    }
+   ],
+   "others": "The smaller joint ventures, those without a published value among them.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "CAT",
+   "name": "Caterpillar",
+   "read_on": "2026-12-24",
+   "sector": "Industry & defence",
+   "currency": "USD",
+   "total_m": null,
+   "total_parts": [],
+   "total_date": "31 Dec 2025",
+   "total_sources": [
+    "cat"
+   ],
+   "stakes": [],
+   "others": null,
+   "consolidated": null,
+   "no_stake": "Affiliated companies exist in the accounts, but no name was found."
+  },
+  {
+   "ticker": "DE",
+   "name": "Deere",
+   "read_on": "2026-12-24",
+   "sector": "Industry & defence",
+   "currency": "USD",
+   "total_m": 552,
+   "total_parts": [
+    [
+     "Unconsolidated affiliates",
+     552
+    ]
+   ],
+   "total_date": "1 Nov 2026",
+   "total_sources": [
+    "de"
+   ],
+   "stakes": [
+    {
+     "company": "Banco John Deere",
+     "amount_m": 443,
+     "date": "1 Nov 2026",
+     "weight_from": "amount",
+     "stake": "50%",
+     "note": "With Bradesco, in Brazil.",
+     "sources": [
+      "de"
+     ]
+    }
+   ],
+   "others": "Affiliates that Deere does not name.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "GEBN",
+   "name": "Geberit",
+   "read_on": "2026-12-24",
+   "sector": "Industry & defence",
+   "currency": "CHF",
+   "total_m": null,
+   "total_parts": [],
+   "total_date": "31 Dec 2025",
+   "total_sources": [
+    "geb"
+   ],
+   "stakes": [],
+   "others": null,
+   "consolidated": null,
+   "no_stake": "Every group company is held at 100%: there is no stake to show."
+  },
+  {
+   "ticker": "KO",
+   "name": "Coca-Cola",
+   "read_on": "2026-12-24",
+   "sector": "Consumer & luxury",
+   "currency": "USD",
+   "total_m": 20235,
+   "total_parts": [
+    [
+     "Equity-method investments",
+     20235
+    ]
+   ],
+   "total_date": "31 Dec 2025",
+   "total_sources": [
+    "ko"
+   ],
+   "stakes": [
+    {
+     "company": "Monster Beverage",
+     "amount_m": 5593,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "21%",
+     "note": "",
+     "sources": [
+      "ko"
+     ]
+    },
+    {
+     "company": "Coca-Cola Europacific",
+     "amount_m": 3926,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "18%",
+     "note": "",
+     "sources": [
+      "ko"
+     ]
+    },
+    {
+     "company": "Coca-Cola FEMSA",
+     "amount_m": 2236,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "28%",
+     "note": "",
+     "sources": [
+      "ko"
+     ]
+    },
+    {
+     "company": "Coca-Cola HBC",
+     "amount_m": 1391,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "22%",
+     "note": "",
+     "sources": [
+      "ko"
+     ]
+    },
+    {
+     "company": "Coca-Cola Bottlers Japan",
+     "amount_m": 459,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "24%",
+     "note": "",
+     "sources": [
+      "ko"
+     ]
+    }
+   ],
+   "others": "AC Bebidas (20%, value not published), Coca-Cola İçecek, Andina and others.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "NESN",
+   "name": "Nestlé",
+   "read_on": "2026-12-24",
+   "sector": "Consumer & luxury",
+   "currency": "CHF",
+   "total_m": null,
+   "total_parts": [],
+   "total_date": "31 Dec 2025",
+   "total_sources": [],
+   "stakes": [
+    {
+     "company": "L'Oréal",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": "20.16%",
+     "note": "Published by L'Oréal. Nestlé's own accounts could not be read (nestle.com refuses automatic reading).",
+     "sources": [
+      "or"
+     ]
+    },
+    {
+     "company": "Froneri",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": null,
+     "note": "Joint venture named in the 2025 results; percentage not read.",
+     "sources": [
+      "nesn"
+     ]
+    }
+   ],
+   "others": null,
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "RMS",
+   "name": "Hermès",
+   "read_on": "2026-12-24",
+   "sector": "Consumer & luxury",
+   "currency": "EUR",
+   "total_m": 227,
+   "total_parts": [
+    [
+     "Investments in associates",
+     227
+    ]
+   ],
+   "total_date": "31 Dec 2025",
+   "total_sources": [
+    "rms"
+   ],
+   "stakes": [
+    {
+     "company": "Al Mana Retail (Kuwait)",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": "45%",
+     "note": "Book value not published on its own.",
+     "sources": [
+      "rms"
+     ]
+    },
+    {
+     "company": "Al Mana Retail (Qatar)",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": "45%",
+     "note": "Book value not published on its own.",
+     "sources": [
+      "rms"
+     ]
+    },
+    {
+     "company": "Bahrain Luxury Trading",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": "45%",
+     "note": "Book value not published on its own.",
+     "sources": [
+      "rms"
+     ]
+    }
+   ],
+   "others": "Not split by Hermès, which also holds stakes in suppliers it does not name.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "RACE",
+   "name": "Ferrari",
+   "read_on": "2026-12-24",
+   "sector": "Consumer & luxury",
+   "currency": "EUR",
+   "total_m": 76.011,
+   "total_parts": [
+    [
+     "Equity-method investments",
+     76.011
+    ]
+   ],
+   "total_date": "31 Dec 2025",
+   "total_sources": [
+    "race"
+   ],
+   "stakes": [
+    {
+     "company": "Ferrari Financial Services",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": "49.9%",
+     "note": "With CA Auto Bank. Book value not published on its own.",
+     "sources": [
+      "race"
+     ]
+    },
+    {
+     "company": "FS China",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "not published",
+     "stake": "49.0%",
+     "note": "Book value not published on its own.",
+     "sources": [
+      "race"
+     ]
+    }
+   ],
+   "others": "Not split by Ferrari.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "ROP",
+   "name": "Roche",
+   "read_on": "2026-12-24",
+   "sector": "Health & agriculture",
+   "currency": "CHF",
+   "total_m": 557,
+   "total_parts": [
+    [
+     "Associates",
+     258
+    ],
+    [
+     "Equity investments",
+     299
+    ]
+   ],
+   "total_date": "31 Dec 2025",
+   "total_sources": [
+    "rog"
+   ],
+   "stakes": [
+    {
+     "company": "Freenome",
+     "amount_m": 258,
+     "date": "31 Dec 2025",
+     "weight_from": "amount",
+     "stake": "17.4%",
+     "note": "17.4% on 1 Sep 2026; it was 15.9% on 31 Dec 2025, before the listing.",
+     "sources": [
+      "rog",
+      "frn13d"
+     ]
+    },
+    {
+     "company": "Chugai",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "consolidated",
+     "stake": "61.1%",
+     "note": "Share of the votes; Chugai states 59.89% of the shares issued. Joint operation or subsidiary: consolidated in the accounts, so outside the total.",
+     "sources": [
+      "rog"
+     ]
+    }
+   ],
+   "others": "Listed and private companies that Roche does not name.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "ISRG",
+   "name": "Intuitive Surgical",
+   "read_on": "2026-12-24",
+   "sector": "Health & agriculture",
+   "currency": "USD",
+   "total_m": 121.7,
+   "total_parts": [
+    [
+     "Equity investments",
+     121.7
+    ]
+   ],
+   "total_date": "31 Dec 2025",
+   "total_sources": [
+    "isrg"
+   ],
+   "stakes": [
+    {
+     "company": "Intuitive Surgical-Fosun",
+     "amount_m": null,
+     "date": "31 Dec 2025",
+     "weight_from": "consolidated",
+     "stake": "60%",
+     "note": "Joint operation or subsidiary: consolidated in the accounts, so outside the total.",
+     "sources": [
+      "isrg"
+     ]
+    }
+   ],
+   "others": "Companies that Intuitive does not name.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "ZTS",
+   "name": "Zoetis",
+   "read_on": "2026-12-24",
+   "sector": "Health & agriculture",
+   "currency": "USD",
+   "total_m": null,
+   "total_parts": [],
+   "total_date": "31 Dec 2025",
+   "total_sources": [
+    "zts"
+   ],
+   "stakes": [],
+   "others": null,
+   "consolidated": null,
+   "no_stake": "No stake is named in the annual report."
+  },
+  {
+   "ticker": "CTVA",
+   "name": "Corteva",
+   "read_on": "2026-12-24",
+   "sector": "Health & agriculture",
+   "currency": "USD",
+   "total_m": 147,
+   "total_parts": [
+    [
+     "Nonconsolidated affiliates",
+     147
+    ]
+   ],
+   "total_date": "30 Sep 2026",
+   "total_sources": [
+    "ctva"
+   ],
+   "stakes": [],
+   "others": null,
+   "consolidated": null,
+   "no_stake": "$147M in affiliates, not named."
+  },
+  {
+   "ticker": "ECL",
+   "name": "Ecolab",
+   "read_on": "2026-12-24",
+   "sector": "Health & agriculture",
+   "currency": "USD",
+   "total_m": null,
+   "total_parts": [],
+   "total_date": "31 Dec 2025",
+   "total_sources": [
+    "ecl"
+   ],
+   "stakes": [],
+   "others": null,
+   "consolidated": null,
+   "no_stake": "No stake is named in the annual report."
+  }
+ ]
+}
