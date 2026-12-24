@@ -51,6 +51,19 @@ check("a company without a date is listed with the reason, never guessed", r["no
 r = o.results(feeds, {"CAT": "x"}, [], {}, ["CAT"], {}, T)
 check("no date and no known reason: said, not hidden", r["none"], [{"ticker": "CAT", "why": o.NO_DATE, "url": "https://x"}])
 import config as c
+# a company that changed its number at the SEC (ExxonMobil, 1 July 2026): both numbers are read (24 Dec 2026)
+def subs(*r): return {"filings": {"recent": {"form": [x[0] for x in r], "filingDate": [x[1] for x in r], "accessionNumber": [x[2] for x in r], "primaryDocument": ["d.htm"] * len(r)}}}
+class Sec:
+    numbers = {2115436: subs(("10-Q", "2026-11-02", "0002-26-20"), ("10-Q", "2026-08-03", "0000-26-93")), 34088: subs(("10-Q", "2026-08-03", "0000-26-93"), ("10-K", "2026-02-18", "0000-26-45"))}
+    def ticker_to_cik(self, t): return 2115436
+    def _get_json(self, url, key, max_age_days): return self.numbers[int(key.split(":")[1])] if key.startswith("sub") else self.companyfacts(int(key.split(":")[1]))
+    def companyfacts(self, cik): return F(row("2026-09-30", 9)) if cik == 2115436 else F(row("2026-06-30", 8))
+fl, st, last = o.company("XOM", Sec(), T, 200)
+check("the reports of both numbers, each once", [(x["date"], x["form"]) for x in fl], [("2026-11-02", "10-Q"), ("2026-08-03", "10-Q")])
+check("... the newest under the number that filed it", fl[0]["url"], "https://www.sec.gov/Archives/edgar/data/2115436/00022620/d.htm")
+check("... one amount of each kind, the latest", [(x["amount_usd"], x["as_of"]) for x in st], [(9, "2026-09-30")])
+check("the day of its last report of accounts, to name a company whose reports stop coming", last, "2026-11-02")
+check("a company whose last report is over 400 days old is named, one that reports is not", [o.lost_sight("2025-11-01", T), o.lost_sight("", T), o.lost_sight("2026-02-18", T)], [True, True, False])
 real = {x["ticker"] for x in c.RESULTS_DATES}
 check("each date written by hand has its link and the day it was read", [x for x in c.RESULTS_DATES if not (x["url"].startswith("https://") and x["read_on"] <= x["date"] and dt.date.fromisoformat(x["date"]))], [])
 check("every company of the site has a date, a calendar or a reason", [t for t in c.COVERAGE_TICKERS + ["ANT", "SPCX", "GAZP"] if t not in real | set(c.RESULTS_FEEDS) | set(c.RESULTS_NOT_YET)], [])

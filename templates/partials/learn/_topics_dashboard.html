@@ -18,7 +18,7 @@
 
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">What you see</div>
-              <div class="lrn-panel-row-val">Six sections, each with a specific job:<br><br> <strong>Indices</strong> — the big thermometers of global markets (S&amp;P 500, FTSE 100, Nikkei…). When they go up, investors are confident. When they drop, they're scared or selling.<br><br> <strong>News</strong> — market-moving headlines filtered by region. A war, a central bank decision, a bankruptcy — anything that can shift prices.<br><br> <strong>Valuation</strong> — markets are split into industries (Tech, Energy, Healthcare…). Some sectors rise while others fall. Knowing <em>which one</em> is rising right now tells you where money is moving.<br><br> <strong>Rotation</strong> — the 16 sectors in four regions (World, USA, Europe, Asia): how each one does against its world benchmark, and whether trading volume confirms the move.<br><br> <strong>Macro</strong> — the economic backdrop: interest rates, dollar strength, overall market fear. These conditions shape everything else.<br><br> <strong>Portfolio</strong> — a watchlist with a trend reading for each position: Uptrend / Mixed / Downtrend, computed from price and volume.</div>
+              <div class="lrn-panel-row-val">Seven sections, each with a specific job:<br><br> <strong>Indices</strong> — the big thermometers of global markets (S&amp;P 500, FTSE 100, Nikkei…). When they go up, investors are confident. When they drop, they're scared or selling.<br><br> <strong>News</strong> — market-moving headlines filtered by region. A war, a central bank decision, a bankruptcy — anything that can shift prices.<br><br> <strong>Valuation</strong> — markets are split into industries (Tech, Energy, Healthcare…). Some sectors rise while others fall. Knowing <em>which one</em> is rising right now tells you where money is moving.<br><br> <strong>Rotation</strong> — the 16 sectors in four regions (World, USA, Europe, Asia): how each one does against its world benchmark, and whether trading volume confirms the move.<br><br> <strong>Macro</strong> — the economic backdrop: interest rates, dollar strength, overall market fear. These conditions shape everything else.<br><br> <strong>Portfolio</strong> — a watchlist with a trend reading for each position: Uptrend / Mixed / Downtrend, computed from price and volume.<br><br> <strong>Ownership</strong> — a map of the companies that those of the watchlist own a part of.</div>
             </div>
 
             <div class="lrn-panel-row">
@@ -51,7 +51,7 @@
 
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Updates</div>
-              <div class="lrn-panel-row-val">Everything runs on an automated pipeline on GitHub — no human intervention needed. Here is exactly what updates when:<br><br> <strong>News headlines</strong> — every hour, 24/7. The pipeline fetches the latest macro and market articles, recalculates indicators, re-renders the page, and deploys it to the web. You are never more than ~60 minutes behind on news.<br><br> <strong>Prices, signals &amp; all indicators</strong> — every weekday at <strong>10:00 PM UTC</strong> (after US markets close). This is the main daily run: it fetches the latest closing prices for all 100+ tickers, recalculates every score, RVOL, price-volume reading, momentum composite, R-Perf, and yield curve regime, then re-renders and deploys the full dashboard.<br><br> <strong>FX rates</strong> (EUR, CHF, HKD conversion) — every 6 hours: midnight, 6 AM, noon, 6 PM UTC.<br><br> <strong>Historical price database</strong> — rebuilt in two batches every night to stay within API limits. Tickers 1–50 run at 2:30 AM and 3:30 AM UTC. Tickers 51–100 run at 3:00 AM and 4:00 AM UTC. This keeps two full years of daily price history fresh for every sparkline and momentum calculation.<br><br> The <strong>timestamp</strong> under each dashboard section shows you the exact moment it was last computed. Fresh = under 6 hours (blue dot). Stale = 6–30 hours (light brown). Anything beyond 30 hours likely means the pipeline hit an issue or markets were closed — cross-check at the source if a decision depends on it.</div>
+              <div class="lrn-panel-row-val">Everything runs on an automated pipeline on GitHub — no human intervention needed. Here is exactly what updates when:<br><br> <strong>News headlines</strong> — about every four hours, 24/7. The pipeline fetches the latest macro and market articles, re-renders the page, and deploys it to the web. The time of the last reading is written at the top of the News section.<br><br> <strong>Prices, signals &amp; all indicators</strong> — every weekday at <strong>10:00 PM UTC</strong> (after US markets close). This is the main daily run: it fetches the latest closing prices for all 100+ tickers, recalculates every score, RVOL, price-volume reading, momentum composite, R-Perf, and yield curve regime, then re-renders and deploys the full dashboard.<br><br> <strong>FX rates</strong> (EUR, CHF, HKD conversion) — every 6 hours: midnight, 6 AM, noon, 6 PM UTC.<br><br> <strong>Historical price database</strong> — rebuilt in two batches every night to stay within API limits. Tickers 1–50 run at 2:30 AM and 3:30 AM UTC. Tickers 51–100 run at 3:00 AM and 4:00 AM UTC. This keeps two full years of daily price history fresh for every sparkline and momentum calculation.<br><br> The <strong>timestamp</strong> under each dashboard section shows you the exact moment it was last computed. Fresh = under 6 hours (blue dot). Stale = 6–30 hours (light brown). Anything beyond 30 hours likely means the pipeline hit an issue or markets were closed — cross-check at the source if a decision depends on it.</div>
             </div>
 
           </div>
@@ -143,12 +143,12 @@
 
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">How each item is structured</div>
-              <div class="lrn-panel-row-val">Every article card shows three pieces of information:<br><br> <strong>Source tag</strong> — the name of the publication (e.g. Bloomberg, CNBC, FT, MarketWatch, SCMP). This tells you how authoritative the information is. A central bank statement republished by Bloomberg or AP News carries more weight than an opinion piece.<br><br> <strong>Timestamp</strong> — the exact date and time the article was published, in UTC. Markets move fast. An article from 3 hours ago is current context. An article from 3 days ago is background noise unless you are researching a developing story.<br><br> <strong>Headline</strong> — the title of the article, always clickable. Click it to open the full piece at the source. If a two-line summary is available, hover the card to expand it and read <em>Read full article ↗</em> to go deeper.</div>
+              <div class="lrn-panel-row-val">Every article card shows three pieces of information:<br><br> <strong>Source tag</strong> — the name of the publication (Bloomberg, CNBC, FT, MarketWatch, SCMP, BBC). This tells you how authoritative the information is. A central bank statement republished by Bloomberg or AP News carries more weight than an opinion piece.<br><br> <strong>Timestamp</strong> — the exact date and time the article was published, in UTC. Markets move fast. An article from 3 hours ago is current context. An article from 3 days ago is background noise unless you are researching a developing story.<br><br> <strong>Headline</strong> — the title of the article, always clickable. Click it to open the full piece at the source. If a two-line summary is available, hover the card to expand it and read <em>Read full article ↗</em> to go deeper.</div>
             </div>
 
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">The four regions</div>
-              <div class="lrn-panel-row-val"><strong>Global</strong> — stories that affect multiple regions simultaneously: IMF reports, WTO decisions, global commodity price moves, pandemics, or geopolitical events that span borders. When the Global feed is active and negative, no region is safe.<br><br> <strong>USA</strong> — the United States is the world's largest economy and hosts the most liquid financial markets. Federal Reserve decisions, US inflation data, employment reports, major US corporate earnings — all of these are published here. When US news is positive, it tends to lift markets worldwide. When it is negative, the entire world tends to follow.<br><br> <strong>EU (Europe)</strong> — European Central Bank policy, eurozone economic data, individual country political events (elections, budget crises), and major European corporate news. Europe often moves in correlation with the US but can diverge strongly around local political events — watch for that divergence in the Indices table.<br><br> <strong>Asia</strong> — China's economic releases, Bank of Japan decisions, South Korean and Taiwanese tech sector news (Taiwan is critical for semiconductors), and broader emerging market events. Because Asian markets trade 8–14 hours ahead of the US, the Asia feed often gives you a preview of the mood before Western markets open.</div>
+              <div class="lrn-panel-row-val"><strong>How a headline is sorted</strong> — by the places it names, not by its newspaper: a Dutch court order printed in Hong Kong is under Europe. The title decides; if it names no place, the summary does. A headline about two regions is in both, and in World. A fixed list of names (countries, cities, institutions, large companies) does the sorting, so a headline that names none can still be misplaced: papers written for one country (CNBC, MarketWatch, BBC) then keep their own region, the others go to World.<br><br> <strong>World</strong> — stories that affect multiple regions simultaneously, and those about the rest of the world: IMF reports, WTO decisions, global commodity price moves, pandemics, or geopolitical events that span borders. When the Global feed is active and negative, no region is safe.<br><br> <strong>USA</strong> — the United States is the world's largest economy and hosts the most liquid financial markets. Federal Reserve decisions, US inflation data, employment reports, major US corporate earnings — all of these are published here. When US news is positive, it tends to lift markets worldwide. When it is negative, the entire world tends to follow.<br><br> <strong>EU (Europe)</strong> — European Central Bank policy, eurozone economic data, individual country political events (elections, budget crises), and major European corporate news. Europe often moves in correlation with the US but can diverge strongly around local political events — watch for that divergence in the Indices table.<br><br> <strong>Asia</strong> — China's economic releases, Bank of Japan decisions, South Korean and Taiwanese tech sector news (Taiwan is critical for semiconductors), and broader emerging market events. Because Asian markets trade 8–14 hours ahead of the US, the Asia feed often gives you a preview of the mood before Western markets open.</div>
             </div>
 
             <div class="lrn-panel-row">
@@ -161,9 +161,19 @@
               <div class="lrn-panel-row-val"><strong>News without a price reaction</strong> — a cluster of negative headlines in one region, but no corresponding drop in that region's indices. This is called a "lag." The market has not reacted: the news and the prices say two different things.<br><br> <strong>Price moves without news</strong> — an index dropping significantly but the news feed for that region is quiet. This can mean the catalyst is not yet public (institutional trading ahead of an announcement) or that the move is technically driven and may reverse. Either way, the cause is not in the news feed.<br><br> <strong>Converging bad news</strong> — negative headlines across multiple regions simultaneously, accompanied by falling indices and Distribution signals in the Price × Volume column. That combination — bad news, falling prices, and high selling volume across the board — means that news, prices and volume all point down at the same time.<br><br> <strong>Bad news already priced in</strong> — a negative article published days ago that caused a sharp drop, but the index has since stabilized or recovered. This suggests the market absorbed the shock. The index shows how much of the fall has been recovered.</div>
             </div>
 
+            <div class="lrn-panel-row" id="lrn-row-news-map">
+              <div class="lrn-panel-row-lbl">The map</div>
+              <div class="lrn-panel-row-val">The number beside each region is the number of headlines about it in the last 24 hours. A click on a region shows them. <strong>Circles</strong> mark the places named in the headlines of the region you chose: the larger the circle, the more headlines. <strong>A line</strong> joins two places named in the same headline, for example the United States and China on the day of a trade agreement.<br><br>The names above the headlines (China, Hong Kong, Japan…) keep only the headlines about that place; a second click brings the others back. A large circle means that newspapers write a lot about a place, not that its market will move.</div>
+            </div>
+
+            <div class="lrn-panel-row" id="lrn-row-coming-up">
+              <div class="lrn-panel-row-lbl">Coming up</div>
+              <div class="lrn-panel-row-val">Headlines tell you what has happened; this list tells you which days can move prices next. <strong>Round blue mark</strong>: results of a company of the portfolio. <strong>Square mark</strong>: an official date of the economy (interest rate decision, inflation, jobs, GDP).<br><br><strong>A click on Coming up</strong> opens the month, with every date on its day. When many companies publish on the same day, the square gives the first names and how many more; a click on the day names them all. On a phone, each day shows its number of dates and the list is under the month.<br><br>Every date is given by the company or the institution itself, and a click opens its page. A company that has not published its next date is listed as N/D with the reason: no date is estimated. The dates are read again each time the headlines are.<br><br><strong>Apple</strong> and <strong>Google</strong> put every date in your own calendar and keep it up to date. <strong>File</strong> is a copy of the day.</div>
+            </div>
+
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Updates</div>
-              <div class="lrn-panel-row-val">The news feed refreshes <strong>5 times a day</strong>. Each run fetches the latest articles from each source and re-renders the full dashboard. The timestamp on each article tells you exactly when it was published, so an old story is not taken for a new one.</div>
+              <div class="lrn-panel-row-val">The news feed refreshes <strong>about every four hours</strong>; the time of the last reading is written at the top of the section. Each run fetches the latest articles from each source and re-renders the full dashboard. The timestamp on each article tells you exactly when it was published, so an old story is not taken for a new one.</div>
             </div>
 
           </div>
@@ -501,4 +511,49 @@
           </div>
         </div>
 
+        <!-- ══ TAB: OWNERSHIP ════════════════════════════ -->
+        <div class="lrn-tab-panel" id="lrn-ownership">
+          <div class="lrn-panel-hdr">
+            
+            <div class="lrn-panel-title">Ownership map</div>
+          </div>
+          <div class="lrn-panel-rows">
+
+            <div class="lrn-panel-row">
+              <div class="lrn-panel-row-lbl">What it is</div>
+              <div class="lrn-panel-row-val">A company often owns a part of other companies: a supplier, a partner, a young firm it bets on. The map shows it for the <strong>companies of the watchlist</strong>. Each one is linked to its <strong>five largest published investments</strong>, plus any it shares with another company of the map, and to one dot for all the others. A thick line joins two companies of the watchlist: one owns a part of the other.</div>
+            </div>
+
+            <div class="lrn-panel-row" id="lrn-row-own-weight">
+              <div class="lrn-panel-row-lbl">Weight</div>
+              <div class="lrn-panel-row-val"><strong>How much the investment counts for the owner.</strong> It is the amount of that investment divided by the total of the owner's stakes, both published for the same date.<br><br> Example with round numbers: a company has $100 million of stakes in all, of which $20 million in firm B. The weight of B is <strong>20%</strong>. The weights of one company, with its “Others” dot, add up to 100% when its total is published. The size of a dot follows its weight.</div>
+            </div>
+
+            <div class="lrn-panel-row" id="lrn-row-own-stake">
+              <div class="lrn-panel-row-lbl">Stake</div>
+              <div class="lrn-panel-row-val"><strong>How much of the other company it owns.</strong> It is the percentage the owner publishes or, failing that, the number of shares it holds divided by all the shares of that company.<br><br> Same example: if those $20 million are 2 million shares out of the 50 million of firm B, the stake is <strong>4%</strong>. The two figures say different things: an investment can weigh a lot for its owner and still be a very small part of the other company.</div>
+            </div>
+
+            <div class="lrn-panel-row" id="lrn-row-own-signs">
+              <div class="lrn-panel-row-lbl">The signs</div>
+              <div class="lrn-panel-row-val">On the map, the two figures are written side by side, <strong>weight first, then stake</strong>.<br><br> <strong>N/D</strong> — not published in the documents read. When the weight is missing, the dot is hollow. Nothing is estimated to fill the gap.<br><br> <strong>≤</strong> — a ceiling: the company publishes only the line that contains the investment, so the weight cannot be higher than this.<br><br> <strong>*</strong> — a stake worked out here from two official share counts, both shown on the card of the dot.<br><br> <strong>Others</strong> — what is left once the named investments are counted. “Others incl. N/D” also holds named investments whose amount is not published.</div>
+            </div>
+
+            <div class="lrn-panel-row">
+              <div class="lrn-panel-row-lbl">Moving the map</div>
+              <div class="lrn-panel-row-val"><strong>With a mouse:</strong> drag the map to move it. Hold <strong>Ctrl</strong> and turn the wheel to zoom in or out, or click the map first and use the wheel alone. The + and − buttons do the same. The ⊟ button shows the whole map in one screen; a second click brings back the size at which everything is read.<br><br> <strong>On a phone:</strong> one finger scrolls the page, two fingers move and zoom the map.<br><br> A click on a company opens it alone, with every figure named. A click on an investment opens its card: amount, date, source.</div>
+            </div>
+
+            <div class="lrn-panel-row">
+              <div class="lrn-panel-row-lbl">Where the figures come from</div>
+              <div class="lrn-panel-row-val">From official documents: annual and quarterly reports, lists of holdings filed at the SEC, prospectuses. Each figure keeps its <strong>date</strong> and a link to its <strong>source</strong>, on the card of its dot.<br><br> They are read by hand, about once a quarter, after the season of the reports. In between, the line under the map says which companies have filed newer accounts at the SEC. A figure is replaced only once the new one has been read and checked.</div>
+            </div>
+
+            <div class="lrn-panel-row">
+              <div class="lrn-panel-row-lbl">Limitations &amp; biases</div>
+              <div class="lrn-panel-row-val"><strong>Compare the weights of one company, not of two.</strong> Some companies publish market values, others the value in their books, and the dates differ.<br><br> <strong>Companies a group controls and includes in its own accounts are left out of the total.</strong> They are part of the group, not an investment beside it. When one is shown, its weight says N/D.<br><br> <strong>A missing link is not a proof.</strong> It means that no stake was found in the documents read, not that there is none.<br><br> <strong>A map of facts, not advice.</strong> It says who owned what on a date, not whether it was a good investment.</div>
+            </div>
+
+          </div>
+        </div>
 

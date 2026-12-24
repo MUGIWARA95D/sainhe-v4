@@ -411,6 +411,8 @@ SPLIT_INTEGER_TOLERANCE = 0.01
 # CIK de repli quand la table SEC pointe vers une nouvelle entité sans historique 10-K
 # (ex. XOM → "ExxonMobil Holdings Corp" CIK 2115436, historique sous Exxon Mobil Corp 34088).
 CIK_FALLBACK = {"XOM": 34088}
+# Filings listed, accounts not analysed yet: SpaceX files 10-Qs since August 2026, no 10-K before 2027.
+FILINGS_ONLY = ["SPCX"]
 # Stakes named in a filing: read by hand, one line each, checked against the document (23 Dec 2026).
 _ANT = {"in_company": "Anthropic", "by": "Anthropic, prospectus 424B4", "as_of": "2026-11-19",
         "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm"}

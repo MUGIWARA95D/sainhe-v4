@@ -100,16 +100,6 @@ def _yc_text(spread):
             f"~70% of full inversions preceded a recession.")
 
 
-def _official_dates() -> list[dict]:
-    """The dates to come of data/calendar.json (sainhe_backend/official.py). Missing or unreadable file: no section, nothing invented."""
-    try:
-        events = json.loads((Path(__file__).resolve().parent.parent / "data/calendar.json").read_text(encoding="utf-8"))["events"]
-    except (OSError, ValueError, KeyError):
-        return []
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    return [e for e in events if e["date"] >= today]
-
-
 def _cape_text(cape):
     """Facts of the same series (Shiller's workbook, read on 23 Dec 2026): mean 17.8 from 1881 to 2026, peaks 32.6 and 44.2."""
     if cape is None:
@@ -546,7 +536,6 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
                 "eur_usd": eur_usd, "eur_text": eur_text,
                 "aud_usd": aud_usd, "aud_text": aud_text,
                 "ts": liq.get("ts"), "date": liq.get("date"), "kept_read_at": liq.get("kept_read_at"),       # hour of the last real reading of each figure kept from a silent source
-                "calendar": _official_dates(),
             },
         },
     }

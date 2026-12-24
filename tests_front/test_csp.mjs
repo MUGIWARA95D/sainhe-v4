@@ -11,7 +11,7 @@ let bad = 0; const ok = (n, c, i = "") => { if (!c) bad++; console.log(`${c ? "â
 const SPY = `try{localStorage.setItem("sainhe_onboarded","1")}catch(e){};window.__refused=[];document.addEventListener("securitypolicyviolation",e=>__refused.push(e.violatedDirective+" "+(e.blockedURI||"inline")+" "+e.sourceFile+":"+e.lineNumber));
 new MutationObserver((l,o)=>{if(document.body){window.__first=document.documentElement.dataset.theme+" "+document.documentElement.dataset.ci;o.disconnect()}}).observe(document,{childList:true,subtree:true})`;
 /* what a page shows once every part of it has been scrolled into view: the same after a swipe as when it is opened */
-const STATE = async () => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)), n = (s) => document.querySelectorAll(s).length, end = Date.now() + 15000;
+const STATE = async () => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)), n = (s) => document.querySelectorAll(s).length, end = Date.now() + 40000;      // just after a publication the first reader waits longer (24 Dec 2026)
   for (let y = 0; y < document.documentElement.scrollHeight; y += 800) { scrollTo({ top: y, behavior: "instant" }); await wait(40); }
   while (document.getElementById("sa-sec-lab") && !(n("#sa-rows .sa-row") && Chart.getChart(document.getElementById("sa-mc") || "")) && Date.now() < end) await wait(100);
   await wait(500); scrollTo({ top: 0, behavior: "instant" });

@@ -51,7 +51,7 @@
   "page": "/learn",
   "kind": "text",
   "item": "Everything runs on an automated pipeline on GitHub — no human intervention needed. Here is exactly what updates when:News headlines — every hour, 24/7. The pipeline fetches the latest macro and market articles, recalculates indicators, re-renders the page, and deploys it to the web. You are never more than ~60 minutes behind on news.Prices, signals & all indicators — every weekday at 10:00 PM UTC (after US markets close). This is the main daily run: it fetches the latest closing prices for all 100+ tickers, recalculates every score, RVOL, price-volume reading, momentum composite, sentiment, R-Perf, and yield curve regime, then re-renders and deploys the full dashboard.FX rates (EUR, CHF, HKD conversion) — every 6 hours: midnight, 6 AM, noon, 6 PM UTC.Historical price database — rebuilt in two batches every night to stay within API limits. Tickers 1–50 run at 2:30 AM and 3:30 AM UTC. Tickers 51–100 run at 3:00 AM and 4:00 AM UTC. This keeps two full years of daily price history fresh for every sparkline and momentum calculation. The timestamp under each dashboard section shows you the exact moment it was last computed. Fresh = under 6 hours (green dot). Stale = 6–30 hours (orange). Anything beyond 30 hours likely means the pipeline hit an issue or markets were closed — cross-check at the source if a decision depends on it.",
-  "now": "Everything runs on an automated pipeline on GitHub — no human intervention needed. Here is exactly what updates when:News headlines — every hour, 24/7. The pipeline fetches the latest macro and market articles, recalculates indicators, re-renders the page, and deploys it to the web. You are never more than ~60 minutes behind on news.Prices, signals & all indicators — every weekday at 10:00 PM UTC (after US markets close). This is the main daily run: it fetches the latest closing prices for all 100+ tickers, recalculates every score, RVOL, price-volume reading, momentum composite, R-Perf, and yield curve regime, then re-renders and deploys the full dashboard.FX rates (EUR, CHF, HKD conversion) — every 6 hours: midnight, 6 AM, noon, 6 PM UTC.Historical price database — rebuilt in two batches every night to stay within API limits. Tickers 1–50 run at 2:30 AM and 3:30 AM UTC. Tickers 51–100 run at 3:00 AM and 4:00 AM UTC. This keeps two full years of daily price history fresh for every sparkline and momentum calculation. The timestamp under each dashboard section shows you the exact moment it was last computed. Fresh = under 6 hours (blue dot). Stale = 6–30 hours (light brown). Anything beyond 30 hours likely means the pipeline hit an issue or markets were closed — cross-check at the source if a decision depends on it.",
+  "now": "Everything runs on an automated pipeline on GitHub — no human intervention needed. Here is exactly what updates when:News headlines — about every four hours, 24/7. The pipeline fetches the latest macro and market articles, re-renders the page, and deploys it to the web. The time of the last reading is written at the top of the News section.Prices, signals & all indicators — every weekday at 10:00 PM UTC (after US markets close). This is the main daily run: it fetches the latest closing prices for all 100+ tickers, recalculates every score, RVOL, price-volume reading, momentum composite, R-Perf, and yield curve regime, then re-renders and deploys the full dashboard.FX rates (EUR, CHF, HKD conversion) — every 6 hours: midnight, 6 AM, noon, 6 PM UTC.Historical price database — rebuilt in two batches every night to stay within API limits. Tickers 1–50 run at 2:30 AM and 3:30 AM UTC. Tickers 51–100 run at 3:00 AM and 4:00 AM UTC. This keeps two full years of daily price history fresh for every sparkline and momentum calculation. The timestamp under each dashboard section shows you the exact moment it was last computed. Fresh = under 6 hours (blue dot). Stale = 6–30 hours (light brown). Anything beyond 30 hours likely means the pipeline hit an issue or markets were closed — cross-check at the source if a decision depends on it.",
   "reason": "The text names a colour that is now blue or brown",
   "agreed": "2026-12-19, owner: « utilise creme marron et bleu ciel comme 3 couleurs de contraste »"
  },
@@ -331,8 +331,8 @@
   "page": "/learn",
   "kind": "text",
   "item": "Six sections, each with a specific job:Indices — the big thermometers of global markets (S&P 500, FTSE 100, Nikkei…). When they go up, investors are confident. When they drop, they're scared or selling.News — market-moving headlines filtered by region. A war, a central bank decision, a bankruptcy — anything that can shift prices.Sectors — markets are split into industries (Tech, Energy, Healthcare…). Some sectors rise while others fall. Knowing which one is rising right now tells you where money is moving.Sentiment — are large investors (funds, institutions) quietly buying or quietly selling? This signal tries to detect their moves before they show up in prices.Macro — the economic backdrop: interest rates, dollar strength, overall market fear. These conditions shape everything else.Portfolio — a watchlist with a trend reading for each position: Uptrend / Mixed / Downtrend, computed from price and volume.",
-  "now": "Six sections, each with a specific job:Indices — the big thermometers of global markets (S&P 500, FTSE 100, Nikkei…). When they go up, investors are confident. When they drop, they're scared or selling.News — market-moving headlines filtered by region. A war, a central bank decision, a bankruptcy — anything that can shift prices.Valuation — markets are split into industries (Tech, Energy, Healthcare…). Some sectors rise while others fall. Knowing which one is rising right now tells you where money is moving.Rotation — the 16 sectors in four regions (World, USA, Europe, Asia): how each one does against its world benchmark, and whether trading volume confirms the move.Macro — the economic backdrop: interest rates, dollar strength, overall market fear. These conditions shape everything else.Portfolio — a watchlist with a trend reading for each position: Uptrend / Mixed / Downtrend, computed from price and volume.",
-  "reason": "The Sentiment box no longer exists: Rotation replaced it. Since 22 Dec 2026 it also names the tabs and boxes as the page does (agreed 2026-12-22, owner: « Oui, mets en ligne »)",
+  "now": "Seven sections, each with a specific job:Indices — the big thermometers of global markets (S&P 500, FTSE 100, Nikkei…). When they go up, investors are confident. When they drop, they're scared or selling.News — market-moving headlines filtered by region. A war, a central bank decision, a bankruptcy — anything that can shift prices.Valuation — markets are split into industries (Tech, Energy, Healthcare…). Some sectors rise while others fall. Knowing which one is rising right now tells you where money is moving.Rotation — the 16 sectors in four regions (World, USA, Europe, Asia): how each one does against its world benchmark, and whether trading volume confirms the move.Macro — the economic backdrop: interest rates, dollar strength, overall market fear. These conditions shape everything else.Portfolio — a watchlist with a trend reading for each position: Uptrend / Mixed / Downtrend, computed from price and volume.Ownership — a map of the companies that those of the watchlist own a part of.",
+  "reason": "The Sentiment box no longer exists: Rotation replaced it. Since 22 Dec 2026 it also names the tabs and boxes as the page does (agreed 2026-12-22, owner: « Oui, mets en ligne »); 24 Dec 2026: the Ownership section added, nothing removed",
   "agreed": "2026-12-22, owner: « je ne veux pas que ca existe »"
  },
  {
@@ -1159,7 +1159,7 @@
   "page": "/learn",
   "kind": "text",
   "item": "The news feed refreshes 5 times a day. Each run fetches the latest articles from each source and re-renders the full dashboard. The timestamp on each article tells you exactly when it was published — always check it before acting on a story.",
-  "now": "The news feed refreshes 5 times a day. Each run fetches the latest articles from each source and re-renders the full dashboard. The timestamp on each article tells you exactly when it was published, so an old story is not taken for a new one.",
+  "now": "The news feed refreshes about every four hours; the time of the last reading is written at the top of the section. Each run fetches the latest articles from each source and re-renders the full dashboard. The timestamp on each article tells you exactly when it was published, so an old story is not taken for a new one.",
   "reason": "Facts only, no word close to advice: the information stays, the wording changes",
   "agreed": "2026-12-23, owner: « PAS de mot proche de conseil, que des faits »"
  },
@@ -1948,5 +1948,42 @@
   "now": "Coverage table. Enter on a row opens the company's card and audit trail. Columns are sortable.",
   "reason": "the card of each company now opens from its line of the table, above its audit trail; the band « Every company, one deck » that held the 28 cards is gone, every card is kept",
   "agreed": "2026-12-24, owner: remove the section and open each card where a company is clicked"
+ },
+ {
+  "page": "/",
+  "kind": "tip",
+  "item": "Headlines are fetched every 2 hours",
+  "reason": "not true: 39 readings out of about 178 planned from 10 to 24 Dec 2026, GitHub skips most of them; the hour of the last reading stays at the top of the section",
+  "agreed": "2026-12-24, owner: redo the section; facts only"
+ },
+ {
+  "page": "/",
+  "kind": "text",
+  "item": "Every 2 h",
+  "reason": "same as the bubble above",
+  "agreed": "2026-12-24, owner: redo the section; facts only"
+ },
+ {
+  "page": "/learn",
+  "kind": "text",
+  "item": "Every article card shows three pieces of information:Source tag — the name of the publication (e.g. Bloomberg, CNBC, FT, MarketWatch, SCMP). This tells you how authoritative the information is. A central bank statement republished by Bloomberg or AP News carries more weight than an opinion piece.Timestamp — the exact date and time the article was published, in UTC. Markets move fast. An article from 3 hours ago is current context. An article from 3 days ago is background noise unless you are researching a developing story.Headline — the title of the article, always clickable. Click it to open the full piece at the source. If a two-line summary is available, hover the card to expand it and read Read full article ↗ to go deeper.",
+  "now": "Every article card shows three pieces of information:Source tag — the name of the publication (Bloomberg, CNBC, FT, MarketWatch, SCMP, BBC). This tells you how authoritative the information is. A central bank statement republished by Bloomberg or AP News carries more weight than an opinion piece.Timestamp — the exact date and time the article was published, in UTC. Markets move fast. An article from 3 hours ago is current context. An article from 3 days ago is background noise unless you are researching a developing story.Headline — the title of the article, always clickable. Click it to open the full piece at the source. If a two-line summary is available, hover the card to expand it and read Read full article ↗ to go deeper.",
+  "reason": "the BBC is read too since this day",
+  "agreed": "2026-12-24, owner: a reading every four hours, headlines sorted by region"
+ },
+ {
+  "page": "/learn",
+  "kind": "text",
+  "item": "Global — stories that affect multiple regions simultaneously: IMF reports, WTO decisions, global commodity price moves, pandemics, or geopolitical events that span borders. When the Global feed is active and negative, no region is safe.USA — the United States is the world's largest economy and hosts the most liquid financial markets. Federal Reserve decisions, US inflation data, employment reports, major US corporate earnings — all of these are published here. When US news is positive, it tends to lift markets worldwide. When it is negative, the entire world tends to follow.EU (Europe) — European Central Bank policy, eurozone economic data, individual country political events (elections, budget crises), and major European corporate news. Europe often moves in correlation with the US but can diverge strongly around local political events — watch for that divergence in the Indices table.Asia — China's economic releases, Bank of Japan decisions, South Korean and Taiwanese tech sector news (Taiwan is critical for semiconductors), and broader emerging market events. Because Asian markets trade 8–14 hours ahead of the US, the Asia feed often gives you a preview of the mood before Western markets open.",
+  "reason": "the tab is called World; the text now says how a headline is sorted, the rest is unchanged",
+  "agreed": "2026-12-24, owner: a reading every four hours, headlines sorted by region"
+ },
+ {
+  "page": "/",
+  "kind": "text",
+  "item": "RSS: Bloomberg, CNBC, MarketWatch, SCMP, FT.",
+  "now": "RSS: Bloomberg, CNBC, MarketWatch, SCMP, FT, BBC.",
+  "reason": "the BBC is read too since this day",
+  "agreed": "2026-12-24, owner: a reading every four hours, headlines sorted by region"
  }
 ]

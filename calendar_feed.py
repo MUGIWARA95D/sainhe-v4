@@ -4,13 +4,14 @@
     output/calendar/companies.ics      results of the companies (data/stock/results.json)
     output/calendar/institutions.ics   rate decisions, inflation, jobs, GDP (data/calendar.json)
 
-Written at each build from the two files of sainhe_backend/official.py. Nothing is computed or guessed: no date published, no entry.
+Written at each build from the two files of sainhe_backend/official.py, or from the reading made with the news when it is newer. Nothing is computed or guessed: no date published, no entry.
 """
 from __future__ import annotations
 
 import datetime as dt
 import json
 import re
+import sqlite3
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -21,6 +22,27 @@ def read(name: str) -> dict:
         return json.loads((ROOT / "data" / name).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+
+
+def keep(con, name: str, d: dict) -> bool:
+    """The reading made with the news, kept in the database: the next builds use it. An empty one is not kept."""
+    if not (d.get("events") or d.get("results")):
+        return False
+    con.execute("INSERT OR REPLACE INTO app_state (key, value, ts) VALUES (?, ?, ?)", (f"dates:{name}", json.dumps(d, ensure_ascii=False), d.get("read_at") or d.get("read_on")))
+    con.commit()
+    return True
+
+
+def newest(con, name: str, filed: dict | None = None) -> dict:
+    """The file of the repository, or the reading made with the news when it is newer."""
+    filed = read(name) if filed is None else filed
+    try:
+        row = con.execute("SELECT value FROM app_state WHERE key = ?", (f"dates:{name}",)).fetchone()
+        kept = json.loads(row[0]) if row else {}
+    except (ValueError, sqlite3.OperationalError):       # unreadable, or a base without that table yet
+        kept = {}
+    when = lambda d: d.get("read_at") or d.get("read_on") or ""
+    return kept if when(kept) > when(filed) else filed
 
 
 def _slug(s: str) -> str:
@@ -74,3 +96,11 @@ def view(results: dict, names: dict, today: dt.date | None = None) -> dict:
     t = (today or dt.date.today()).isoformat()
     name = lambda e: {**e, "name": names.get(e["ticker"], e["ticker"])}
     return {"read_on": results.get("read_on"), "results": [name(e) for e in results.get("results", []) if e["date"] >= t], "none": [name(e) for e in results.get("none", [])]}
+
+
+def agenda(cal: dict, results: dict, names: dict, today: dt.date | None = None) -> dict:
+    """What the News section shows: every date to come, the economy and the companies in one list, and the companies without a date."""
+    v, t = view(results, names, today), (today or dt.date.today()).isoformat()
+    ev = [{"date": e["date"], "kind": "economy", "name": e["what"], "what": e["by"], "by": e["by"], "url": e["url"], "read_on": cal.get("read_on")} for e in cal.get("events", []) if e["date"] >= t]
+    ev += [{"date": e["date"], "kind": "company", "name": e["name"], "what": e["what"], "by": e["by"], "url": e["url"], "read_on": e["read_on"]} for e in v["results"]]
+    return {"events": sorted(ev, key=lambda e: (e["date"], e["kind"] != "economy", e["name"])), "none": v["none"]}

@@ -449,5 +449,23 @@ _cdg.series["_borrowings_total"] = {2025: _DP(value=9.0, fy=2025, end="2025-12-3
 _xp._compose_debt(_cdg)
 check("le détail publié reste préféré au total", _cdg.series["lt_debt"][2025].value, 5.0, 1e-9)
 
+print("\nSociété qui a changé de numéro à la SEC (ExxonMobil, 24 déc. 2026)")
+import pipeline as _pl
+def _fx(form, *rows):   # (start, end, revenue, ocf, capex, accn, filed)
+    tags = {"Revenues": 2, "OperatingIncomeLoss": 3, "NetCashProvidedByUsedInOperatingActivities": 3, "PaymentsToAcquirePropertyPlantAndEquipment": 4}
+    return {"us-gaap": {t: {"units": {"USD": [{"start": r[0], "end": r[1], "val": r[i], "accn": r[5], "filed": r[6], "form": form, "fy": int(r[1][:4]), "fp": "FY"} for r in rows]}} for t, i in tags.items()}}
+class _Two:
+    f = {1: {"facts": _fx("10-K", ("2024-01-01", "2024-12-31", 90., 20., 5., "a", "2025-02-18"), ("2025-01-01", "2025-12-31", 100., 30., 10., "b", "2026-02-18"))},
+         2: {"facts": _fx("10-Q", ("2025-01-01", "2025-09-30", 70., 20., 8., "c", "2026-11-02"), ("2026-01-01", "2026-09-30", 90., 28., 9., "c", "2026-11-02"))}}
+    def companyfacts(self, cik): return self.f[cik]
+    def submissions(self, cik): return {"filings": {"recent": {k: [] for k in ("form", "filingDate", "reportDate", "accessionNumber", "primaryDocument")}}}
+_old = dict(_pl.config.CIK_FALLBACK); _pl.config.CIK_FALLBACK["XOM"] = 1
+_c, _ = _pl._parse_with_fallback(_Two(), "XOM", 2, ("10-K",))
+check("quatre trimestres : exercice de l'ancien numéro + trimestres du nouveau, 30 + 28 − 20", ((getattr(_c, "ttm", None) or {}).get("values") or {}).get("ocf") or 0, 38., 1e-9)
+_Two.f[2] = {"facts": _fx("10-K", ("2026-01-01", "2026-12-31", 120., 40., 12., "d", "2027-02-18"))}
+_c, _ = _pl._parse_with_fallback(_Two(), "XOM", 2, ("10-K",))
+check_true(f"premier rapport annuel du nouveau numéro : l'historique reste ({_c.years('revenue')})", _c.years("revenue") == [2024, 2025, 2026])
+_pl.config.CIK_FALLBACK.clear(); _pl.config.CIK_FALLBACK.update(_old)
+
 print(f"\n{'='*60}\nRÉSULTAT : {PASS} ✓ / {FAIL} ✗")
 sys.exit(1 if FAIL else 0)

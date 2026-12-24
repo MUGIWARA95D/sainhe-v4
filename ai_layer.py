@@ -186,9 +186,9 @@ def dashboard_tables(data: Path) -> tuple[str, list[Table]]:
                         "on-balance volume), not a recommendation. The author's personal watchlist; he may or may not hold positions."))
 
     news = (_load(data / "news.json") or {}).get("data", {}).get("par_region", {})
-    items = sorted((a for reg in news.values() for a in reg), key=lambda a: a.get("ts_pub") or "", reverse=True)[:12]
+    items = sorted({a.get("lien") or a.get("titre"): a for reg in news.values() for a in reg}.values(), key=lambda a: a.get("ts_pub") or "", reverse=True)[:12]
     rows = [[(a.get("ts_pub") or "")[:16].replace("T", " "), a.get("titre"), a.get("lien")] for a in items]
-    tables.append(Table("Latest headlines", ["Published (UTC)", "Headline", "Link"], rows, "RSS: Bloomberg, CNBC, MarketWatch, SCMP, FT."))
+    tables.append(Table("Latest headlines", ["Published (UTC)", "Headline", "Link"], rows, "RSS: Bloomberg, CNBC, MarketWatch, SCMP, FT, BBC."))
     return macro.get("as_of", ""), tables
 
 

@@ -91,6 +91,7 @@
       <button class="box-info-btn" aria-label="About this section">i</button>
       <div class="box-info-pop">
         <p class="bip-desc">The day's market-moving headlines from major financial outlets, grouped by region. The numbers elsewhere tell you what moved; the headlines tell you why.</p>
+        <p class="bip-desc">Beside them, what comes next: official economic dates and company results, each given by the institution or the company itself.</p>
         <a class="bip-link" href="/learn#lrn-news">Read more →</a>
       </div>
     </div>
@@ -143,6 +144,20 @@
       <h2>Portfolio</h2><em>Holdings Score Tracker</em>
     </div>
     {% include "partials/boxes/box_06_portfolio.html" %}
+  </div>
+
+  <!-- ─── 07 · OWNERSHIP ──────────────────────────────────── -->
+  <div class="sec-band sec-choc">
+    <div class="bib-wrap">
+      <button class="box-info-btn" aria-label="About this section">i</button>
+      <div class="box-info-pop">
+        <p class="bip-desc">What the companies of the watchlist own in other companies. Each one is linked to its five largest published investments and to one dot for the others, with two figures: the weight in its total stakes, and the share it owns. Read in the official filings, each figure with its date and its source.</p>
+        <a class="bip-link" href="/learn#lrn-ownership">Read more →</a>
+      </div>
+    </div>
+    <div class="section-lbl" id="nav-ownership">
+      <h2>Ownership</h2><em>Who Owns a Part of Whom</em>
+    </div>
     {% include "partials/boxes/box_06_ownership.html" %}
   </div>
 
@@ -233,7 +248,7 @@ if(_TB) _TB.addEventListener("click",function(){setTheme(_H.dataset.theme==="dar
       a.classList.toggle("active", a.getAttribute("href") === "#" + id);
     });
   };
-  const sectionIds = ["nav-macro","nav-indices","nav-news","nav-sectors","nav-rotation","nav-portfolio"];
+  const sectionIds = ["nav-macro","nav-indices","nav-news","nav-sectors","nav-rotation","nav-portfolio","nav-ownership"];
   const sections = sectionIds.map(function(id){ return document.getElementById(id); }).filter(Boolean);
 
   const obs = new IntersectionObserver(function(entries){
