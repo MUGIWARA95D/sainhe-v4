@@ -1,5 +1,5 @@
 <!-- ═══ BOX_03 — NEWS ═══════════════════════════════════════ -->
-<!-- DATA: box_news = {par_region: {GLOBAL:[{source_id,titre,lien,resume,ts_pub}], USA:[...], EU:[...], ASIE:[...]}} -->
+<!-- DATA: box_news = {par_region: {GLOBAL:[{source,titre,lien,resume,ts_pub,regions,sorted_by}], USA:[...], EU:[...], ASIE:[...]}} -->
 <style>
 /* one card, two sides: what was just published, and what comes next */
 #box-news{height:620px!important}
@@ -59,7 +59,7 @@
   var esc = window.SAINHE_FMT.esc;
   const DATA = {{ box_news.par_region | tojson }};
 
-  var SRC = {1:"Bloomberg",2:"CNBC",3:"MarketWatch",4:"SCMP",5:"Nikkei Asia",6:"FT"};
+  var AREA = {USA:"USA", EU:"Europe", ASIE:"Asia"};
 
   function mkEl(tag, cls, text){
     var el = document.createElement(tag);
@@ -83,7 +83,7 @@
       var ts   = (n.ts_pub||"").slice(0,16).replace("T"," ");
       var item = mkEl("div","news-item");
 
-      var anchor = mkEl("div","news-anchor", SRC[n.source_id]||zone);
+      var anchor = mkEl("div","news-anchor", n.source||zone);
       var meta   = mkEl("div","news-meta");
       var time   = mkEl("span","news-time", ts);
       meta.appendChild(time);
@@ -101,6 +101,9 @@
       }
 
       meta.insertBefore(anchor, time);
+      var both = (n.regions||[]).filter(function(r){ return AREA[r]; });
+      if(both.length > 1 || (zone === "GLOBAL" && both.length)) meta.appendChild(mkEl("span","news-time", both.map(function(r){ return AREA[r]; }).join(" + ")));
+      if((n.sorted_by||[]).length) meta.title = "Sorted by the places it names: " + n.sorted_by.slice(0,4).join(", ");
       item.appendChild(meta);
       item.appendChild(hl);
 

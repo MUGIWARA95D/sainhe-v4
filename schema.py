@@ -133,7 +133,7 @@ PORTFOLIO_UNITS = {
 SOURCES = {
     "macro":     "FRED, ECB SDW, Bundesbank, MoF Japan, ChinaBond CCDC, shillerdata.com, yfinance",
     "indices":   "Yahoo Finance (curl_cffi)",
-    "news":      "RSS: Bloomberg, CNBC, MarketWatch, SCMP, FT",
+    "news":      "RSS: Bloomberg, CNBC, MarketWatch, SCMP, FT, BBC",
     "sectors":   "Yahoo Finance (curl_cffi)",
     "rotation":  "Rotation — 16 sectors × 4 regions, alpha vs World benchmark + DMA/MFI/OBV independent signals",
     "portfolio": "Yahoo Finance (curl_cffi)",

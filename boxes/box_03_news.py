@@ -25,49 +25,20 @@ REGIONS_ORDRE       = ["GLOBAL", "USA", "EU", "ASIE"]
 # ════════════════════════════════════════════════════════════
 
 def _fetch_news(con: sqlite3.Connection) -> list[dict]:
-    """
-    Lit les N derniers articles par région.
-    Modifie ARTICLES_PAR_REGION pour changer le volume affiché.
-    Modifie ORDER BY pour changer le tri (ts_pub / ts_fetch).
-    """
-    rows = con.execute(
-        """
-        SELECT region, source_id, titre, lien, resume, ts_pub
-        FROM (
-            SELECT *,
-                   ROW_NUMBER() OVER (
-                       PARTITION BY region
-                       ORDER BY ts_pub DESC NULLS LAST
-                   ) AS rn
-            FROM news
-        )
-        WHERE rn <= ?
-        ORDER BY region, ts_pub DESC NULLS LAST
-        """,
-        (ARTICLES_PAR_REGION * 3,),          # headroom: programme blurbs are dropped below
-    ).fetchall()
-
-    # rows stored before the filter existed: dropped here too, then N per region kept
-    from news_filter import is_programme_blurb
-    kept, per = [], {}
-    for r in rows:
-        if is_programme_blurb(r[2], r[4]) or per.get(r[0], 0) >= ARTICLES_PAR_REGION:
+    """Every headline kept in the database, newest first, with the regions it is about (news_region.py)."""
+    from config import RSS_SOURCES
+    from news_filter import is_programme_blurb          # rows stored before the filter existed are dropped here too
+    from news_region import regions_of
+    out = []
+    for source_id, titre, lien, resume, ts_pub in con.execute(
+            "SELECT source_id, titre, lien, resume, ts_pub FROM news ORDER BY ts_pub DESC NULLS LAST"):
+        if is_programme_blurb(titre, resume):
             continue
-        per[r[0]] = per.get(r[0], 0) + 1
-        kept.append(r)
-    rows = kept
-
-    return [
-        {
-            "region"   : r[0],
-            "source_id": r[1],
-            "titre"    : r[2],
-            "lien"     : r[3],
-            "resume"   : r[4],
-            "ts_pub"   : r[5],
-        }
-        for r in rows
-    ]
+        source = RSS_SOURCES.get(source_id, {}).get("name", "")
+        regions, words = regions_of(titre, resume, source)
+        out.append({"source_id": source_id, "source": source, "titre": titre, "lien": lien, "resume": resume,
+                    "ts_pub": ts_pub, "regions": regions, "sorted_by": words})
+    return out
 
 
 def _fetch_record(con: sqlite3.Connection) -> list[dict]:
@@ -90,7 +61,7 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
       "meta": META,
       "data": {
         "par_region": {
-          "GLOBAL": [ {titre, lien, resume, ts_pub}, ... ],
+          "GLOBAL": [ {source, titre, lien, resume, ts_pub, regions, sorted_by}, ... ],
           "USA":    [ ... ],
           "EU":     [ ... ],
           "ASIE":   [ ... ],
@@ -102,24 +73,14 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
     """
     articles = _fetch_news(con)
 
-    par_region: dict[str, list] = {r: [] for r in REGIONS_ORDRE}
-    for a in articles:
-        region = a["region"]
-        if region not in par_region:
-            par_region[region] = []
-        par_region[region].append({
-            "source_id": a["source_id"],
-            "titre"    : a["titre"],
-            "lien"     : a["lien"],
-            "resume"   : a["resume"],
-            "ts_pub"   : a["ts_pub"],
-        })
+    par_region = {r: [a for a in articles if r in a["regions"]][:ARTICLES_PAR_REGION] for r in REGIONS_ORDRE}
+    shown = {a["lien"] or a["titre"] for rows in par_region.values() for a in rows}      # a headline about two regions is in both tabs
 
     return {
         "meta": META,
         "data": {
             "par_region": par_region,
-            "total"     : len(articles),
+            "total"     : len(shown),
             "fetch"     : _fetch_record(con),
         },
     }

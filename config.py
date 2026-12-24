@@ -318,7 +318,7 @@ SECTOR_PE_MEDIAN_10Y = {
 SECTOR_PE_BAND = 0.25
 
 # ============================================================
-#  6. SOURCES RSS — fetch_news.py
+#  6. SOURCES RSS — fetch_news.py (« region » = the paper's own; the tab of a headline: news_region.py)
 #  Reuters #1 toujours inclus
 # ============================================================
 RSS_SOURCES = {
@@ -326,8 +326,11 @@ RSS_SOURCES = {
     # 2026-11-20 : AP News (apnews.com/hub/financial-markets?format=rss) répond 403 → CNBC Markets
     2: {"name": "CNBC", "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html",  "region": "USA",    "lang": "EN"},
     3: {"name": "MarketWatch", "url": "https://feeds.marketwatch.com/marketwatch/topstories",   "region": "USA",    "lang": "EN"},
-    4: {"name": "SCMP", "url": "https://www.scmp.com/rss/91/feed",                       "region": "ASIE",   "lang": "EN"},
+    # 2026-12-24: the Business feed (92) instead of the general one (91: accidents, crime, street fairs)
+    4: {"name": "SCMP", "url": "https://www.scmp.com/rss/92/feed",                       "region": "ASIE",   "lang": "EN"},
     6: {"name": "FT", "url": "https://www.ft.com/rss/home/international",              "region": "EU",     "lang": "EN"},
+    # 2026-12-24: once sorted by the places they name, 1 headline of the FT out of 9 was about Europe
+    7: {"name": "BBC", "url": "https://feeds.bbci.co.uk/news/business/rss.xml",         "region": "EU",     "lang": "EN"},
 }
 
 NEWS_RETENTION_DAYS  = 3     # purge auto — keep last 3 days
