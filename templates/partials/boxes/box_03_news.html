@@ -1,14 +1,36 @@
 <!-- ═══ BOX_03 — NEWS ═══════════════════════════════════════ -->
 <!-- DATA: box_news = {par_region: {GLOBAL:[{source_id,titre,lien,resume,ts_pub}], USA:[...], EU:[...], ASIE:[...]}} -->
+<style>
+/* one card, two sides: what was just published, and what comes next */
+#box-news{height:620px!important}
+.nw-cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.nw-side{display:flex;flex-direction:column;min-height:0;min-width:0}.nw-side+.nw-side{border-left:1px solid var(--border-lt)}
+.nw-h{font-family:var(--serif);font-size:15px;font-weight:400;color:var(--h);margin:0;padding:14px 14px 2px}
+#ag-list{flex:1;overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:0 14px}
+.ag-m{position:sticky;top:0;z-index:1;background:var(--card);padding:10px 0 5px;font-size:12px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--border-lt)}
+.ag-day{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--border-lt)}
+.ag-d{text-align:center;color:var(--muted);font-size:11.5px;line-height:1.25}.ag-d b{display:block;font:400 22px/1.15 var(--serif);color:var(--h);font-variant-numeric:tabular-nums}
+.ag-e{display:flex;align-items:baseline;gap:9px;min-height:28px;padding:3px 0;color:var(--h);text-decoration:none;font-size:14px;line-height:1.35}
+.ag-e::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold)}.ag-e[data-k="economy"]::before{background:none;box-shadow:inset 0 0 0 1.5px var(--muted);border-radius:2px}
+.ag-e span{color:var(--muted);font-size:12.5px;display:block}.ag-e:hover b,.ag-e:focus-visible b{color:var(--gold);text-decoration:underline}.ag-e b{font-weight:600}
+.ag-more{width:100%;min-height:44px;border:0;background:none;color:var(--gold);font:inherit;font-size:13px;cursor:pointer}.ag-more:hover{text-decoration:underline}
+.ag-none{font-size:13px;color:var(--muted);line-height:1.6;padding:4px 0 10px}.ag-none summary{cursor:pointer;color:var(--gold);min-height:36px;display:flex;align-items:center}
+.ag-none a{color:var(--gold);display:inline-block;min-height:24px}.ag-none p{margin:0 0 6px}
+#ag-add{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;padding:6px 14px;border-top:1px solid var(--border-lt);font-size:13px;color:var(--muted)}
+#ag-add a{display:inline-flex;align-items:center;min-height:36px;padding:0 9px;color:var(--gold);font-weight:600;text-decoration:none}#ag-add a:hover{text-decoration:underline}
+@media(max-width:900px){ #box-news{height:auto!important}.nw-cols{grid-template-columns:1fr}.nw-side+.nw-side{border-left:0;border-top:1px solid var(--border)}#news-scroll{max-height:none;overflow:visible}#ag-list{overflow:visible}.ag-m{position:static}#ag-add a{min-height:44px;padding:0 12px}}
+</style>
 <section class="card" id="box-news">
   <div class="card-h">
     <span class="card-t">News Feed</span>
     <div style="display:flex;align-items:center;gap:10px">
       <span class="box-ts"><span>Updated</span> {{ ts_news }}</span>
-      <span class="badge badge-gold" title="Headlines are fetched every 2 hours">Every 2 h</span>
     </div>
   </div>
 
+  <div class="nw-cols">
+  <div class="nw-side">
+  <h3 class="nw-h">Just published</h3>
   <!-- Region tabs -->
   <div class="tabs" id="news-tabs">
     <button class="tab active" data-r="GLOBAL" id="news-tab-global"></button>
@@ -18,6 +40,18 @@
   </div>
 
   <div id="news-scroll"></div>
+  </div>
+  <div class="nw-side" id="ag">
+  <h3 class="nw-h">Coming up</h3>
+  <div class="tabs" id="ag-tabs" role="group" aria-label="Dates shown">
+    <button class="tab active" type="button" data-k="" aria-pressed="true">All</button>
+    <button class="tab" type="button" data-k="company" aria-pressed="false">Companies</button>
+    <button class="tab" type="button" data-k="economy" aria-pressed="false">Economy</button>
+  </div>
+  <div id="ag-list"></div>
+  <div id="ag-add" title="New dates arrive by themselves with Apple and Google. Google: open this page on a computer.">Add to my calendar</div>
+  </div>
+  </div>
 </section>
 <script>
 (function(){
@@ -66,7 +100,7 @@
         hl = mkEl("div","news-hl", n.titre||"");
       }
 
-      item.appendChild(anchor);
+      meta.insertBefore(anchor, time);
       item.appendChild(meta);
       item.appendChild(hl);
 
@@ -117,5 +151,41 @@
 
   setTabLabels();
   render("GLOBAL");
+})();
+</script>
+<script>
+/* Coming up: official dates of the economy and results of the companies, in one list by day (calendar_feed.py, agenda) */
+(function(){
+  const A = {{ agenda | tojson }}, $ = s => document.querySelector(s), now = new Date().toISOString().slice(0, 10), NEAR = innerWidth > 900 ? 75 : 35;   // days shown before « the rest »
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
+  const at = d => new Date(d + "T12:00:00Z"), say = (d, o) => at(d).toLocaleDateString("en-GB", {timeZone: "UTC", ...o}), far = d => Math.round((at(d) - at(now)) / 864e5);
+  const out = (e, url, title) => { e.href = url; e.title = title; e.target = "_blank"; e.rel = "noopener"; return e; };
+  const events = A.events.filter(e => e.date >= now), list = $("#ag-list"); let kind = "", all = false;
+  function draw(){
+    list.textContent = "";
+    const mine = events.filter(e => !kind || e.kind === kind), near = mine.filter(e => far(e.date) <= NEAR), shown = all || !near.length ? mine : near; let month = "", day = "", box;
+    if(!mine.length) list.appendChild(mk("p", "ag-none", "N/D: no date to come is published."));
+    shown.forEach(e => {
+      const m = say(e.date, {month: "long", year: "numeric"});
+      if(m !== month){ month = m; list.appendChild(mk("div", "ag-m", m)); }
+      if(e.date !== day){
+        day = e.date; const n = far(day), row = list.appendChild(mk("div", "ag-day")), d = row.appendChild(mk("time", "ag-d")); d.dateTime = day; d.title = n ? "in " + n + (n > 1 ? " days" : " day") : "today";
+        d.append(mk("b", null, say(day, {day: "numeric"})), n ? say(day, {weekday: "short"}) : "today"); box = row.appendChild(mk("div"));
+      }
+      const a = box.appendChild(out(mk("a", "ag-e"), e.url, "Date given by " + e.by + ", read on " + e.read_on)), t = a.appendChild(mk("div")); a.dataset.k = e.kind;
+      t.append(mk("b", null, e.name), mk("span", null, e.what));
+    });
+    if(shown.length < mine.length){ const b = list.appendChild(mk("button", "ag-more", "Show the " + (mine.length - shown.length) + " later dates")); b.type = "button"; b.addEventListener("click", () => { all = true; draw(); }); }
+    if(A.none.length && kind !== "economy"){
+      const d = list.appendChild(mk("details", "ag-none")), why = {}; d.appendChild(mk("summary", null, A.none.length + " companies have not given a date")); A.none.forEach(e => (why[e.why] = why[e.why] || []).push(e));
+      Object.entries(why).forEach(([w, L]) => { const p = d.appendChild(mk("p", null, "N/D, " + w + ": ")); L.forEach((e, i) => { if(i) p.append(", "); p.appendChild(e.url ? out(mk("a", null, e.name), e.url, "") : mk("span", null, e.name)); }); });
+    }
+  }
+  document.querySelectorAll("#ag-tabs .tab").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("#ag-tabs .tab").forEach(x => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on); });
+    kind = b.dataset.k; all = false; list.scrollTop = 0; draw(); }));
+  const ics = location.host + "/calendar/all.ics", add = $("#ag-add");
+  [["Apple", "webcal://" + ics], ["Google", "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent("webcal://" + ics)], ["File", "/calendar/all.ics"]].forEach(([t, u]) => { const a = add.appendChild(mk("a", null, t)); a.href = u; if(/^https/.test(u)){ a.target = "_blank"; a.rel = "noopener"; } });
+  draw();
 })();
 </script>

@@ -1159,7 +1159,7 @@
   "page": "/learn",
   "kind": "text",
   "item": "The news feed refreshes 5 times a day. Each run fetches the latest articles from each source and re-renders the full dashboard. The timestamp on each article tells you exactly when it was published — always check it before acting on a story.",
-  "now": "The news feed refreshes 5 times a day. Each run fetches the latest articles from each source and re-renders the full dashboard. The timestamp on each article tells you exactly when it was published, so an old story is not taken for a new one.",
+  "now": "The news feed refreshes several times a day; the time of the last reading is written at the top of the section. Each run fetches the latest articles from each source and re-renders the full dashboard. The timestamp on each article tells you exactly when it was published, so an old story is not taken for a new one.",
   "reason": "Facts only, no word close to advice: the information stays, the wording changes",
   "agreed": "2026-12-23, owner: « PAS de mot proche de conseil, que des faits »"
  },
@@ -1948,5 +1948,19 @@
   "now": "Coverage table. Enter on a row opens the company's card and audit trail. Columns are sortable.",
   "reason": "the card of each company now opens from its line of the table, above its audit trail; the band « Every company, one deck » that held the 28 cards is gone, every card is kept",
   "agreed": "2026-12-24, owner: remove the section and open each card where a company is clicked"
+ },
+ {
+  "page": "/",
+  "kind": "tip",
+  "item": "Headlines are fetched every 2 hours",
+  "reason": "not true: 39 readings out of about 178 planned from 10 to 24 Dec 2026, GitHub skips most of them; the hour of the last reading stays at the top of the section",
+  "agreed": "2026-12-24, owner: redo the section; facts only"
+ },
+ {
+  "page": "/",
+  "kind": "text",
+  "item": "Every 2 h",
+  "reason": "same as the bubble above",
+  "agreed": "2026-12-24, owner: redo the section; facts only"
  }
 ]

@@ -51,7 +51,8 @@ class Kept:                                        # main() closes its base; the
     def close(self): pass
 
 
-said = []
+said, dates, real = [], [], fetch_news.refresh_dates
+fetch_news.refresh_dates = dates.append            # no network here: the dates are tried below
 fetch_news.db.connect = lambda: Kept()
 fetch_news.log.warning = fetch_news.log.error = lambda m, *a: said.append(m % a)
 fetch_news.main()
@@ -62,6 +63,12 @@ for name, words in (("CNBC", "403"), ("MarketWatch", "news_filter"), ("SCMP", "n
     case(f"{name}: nothing given, reason recorded", (r.get("given"), words in str(r.get("reason"))), (0, True))
     case(f"{name}: no raw message is published", "private" in str(r.get("reason")), False)
     case(f"{name}: named with its reason in the log", any(name in s and words in s for s in said), True)
+
+case("the next dates are read again with the news", len(dates), 1)
+con.execute("CREATE TABLE app_state (key TEXT PRIMARY KEY, value TEXT, ts TEXT)")
+def refused(*a, **k): raise fetch_news.subprocess.TimeoutExpired("official.py", 180)
+case("dates that cannot be read never stop the news, and nothing is kept", (real(con, refused), con.execute("SELECT COUNT(*) FROM app_state").fetchone()[0]), (False, 0))
+case("dates read: both lists are kept for the next builds", (real(con, lambda *a, **k: None), con.execute("SELECT COUNT(*) FROM app_state").fetchone()[0]), (True, 2))
 
 silent = getattr(measure_checks, "silent_sources", lambda news: "missing")
 shown = lambda fetch: {"source": "RSS: Bloomberg, CNBC", "data": {"par_region": {"USA": [{"lien": "https://www.marketwatch.com/a"}]}, "fetch": fetch}}

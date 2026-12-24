@@ -42,6 +42,17 @@ with tempfile.TemporaryDirectory() as d:
     got = cf.write(Path(d), R, O, names)
     check("three calendars are written: all, companies, institutions", (sorted(p.name for p in (Path(d) / "calendar").iterdir()), got), (["all.ics", "companies.ics", "institutions.ics"], 4))
     check("the companies' calendar holds no institution", "Federal" in (Path(d) / "calendar/companies.ics").read_text(encoding="utf-8"), False)
+import sqlite3
+con = sqlite3.connect(":memory:"); con.execute("CREATE TABLE app_state (key TEXT PRIMARY KEY, value TEXT, ts TEXT)")
+check("no reading in the database: the file of the repository", cf.newest(con, "calendar.json", {"read_on": "2026-12-24", "events": [1]})["events"], [1])
+cf.keep(con, "calendar.json", {"read_on": "2026-12-24", "read_at": "2026-12-24T17:25:00Z", "events": [2]})
+check("the reading made with the news wins over the file of the same day", cf.newest(con, "calendar.json", {"read_on": "2026-12-24", "events": [1]})["events"], [2])
+check("... a later file wins over an older reading", cf.newest(con, "calendar.json", {"read_on": "2026-12-25", "events": [3]})["events"], [3])
+check("an empty reading never replaces dates", cf.newest(con, "calendar.json", {"read_on": "2026-12-20", "events": [1]} if not cf.keep(con, "calendar.json", {"read_on": "2026-12-26", "events": []}) else {})["events"], [2])
+a = cf.agenda(O, R | {"none": [{"ticker": "TSLA", "why": "w", "url": "u"}]}, names | {"TSLA": "Tesla"}, dt.date(2027, 1, 27))
+check("one list for the page, by day: the economy and the companies together", [(e["date"], e["kind"], e["name"]) for e in a["events"]],
+      [("2027-01-27", "economy", "Interest rate decision"), ("2027-01-27", "company", "ASML Holding"), ("2027-02-12", "company", "Hermès"), ("2027-03-17", "economy", "Interest rate decision")])
+check("each line says who gives the date, where, and when it was read", all(e["by"] and e["url"] and e["read_on"] for e in a["events"]))
 v = cf.view(R | {"none": [{"ticker": "TSLA", "why": "w", "url": "u"}]}, names | {"TSLA": "Tesla"}, dt.date(2027, 1, 28))
 check("the page keeps the dates to come only", [x["ticker"] for x in v["results"]], ["RMS.PA"])
 check("... and names the companies without a date", v["none"][0]["name"], "Tesla")

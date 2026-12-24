@@ -248,6 +248,9 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   sur le flux des quatre derniers trimestres (`ttm.fcf_adj` du rapport ; même EV, même WACC). Calculée à la publication, jamais écrite dans
   `data/stock/`. Flux ≤ 0 ou pas de comptes trimestriels lus → N/D avec la raison. Taux sans risque : si `macro.json` est illisible, le backend
   s'arrête (les chiffres de la veille restent, une issue s'ouvre) ; `DEFAULT_RISK_FREE` ne sert plus qu'aux tests sans réseau.
+- **Actualités et dates à venir (24 déc. 2026)** : une seule carte, « Just published » à gauche, « Coming up » à droite (`calendar_feed.agenda`). `fetch_news.py` relit
+  les dates avec les actualités (`official.py --dates`) et les garde dans `app_state` (clés `dates:…`) ; `calendar_feed.newest` prend le plus récent du fichier du
+  dépôt ou de la base. Une source muette ne vide jamais la liste.
 
 ## Tickers
 

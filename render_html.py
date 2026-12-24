@@ -531,8 +531,10 @@ def render(currency: str = DEFAULT_CURRENCY):
     }
 
     # The next official dates, also written as calendars that a visitor adds to a phone (calendar_feed.py)
-    names, next_results = {t: v["nom"] for t, v in WATCHLIST.items()}, calendar_feed.read("stock/results.json")
-    log.info("Calendar: %d dates", calendar_feed.write(OUTPUT_DIR, next_results, calendar_feed.read("calendar.json"), names))
+    names, next_results, next_dates = {t: v["nom"] for t, v in WATCHLIST.items()}, calendar_feed.newest(con, "stock/results.json"), calendar_feed.newest(con, "calendar.json")
+    log.info("Calendar: %d dates", calendar_feed.write(OUTPUT_DIR, next_results, next_dates, names))
+    if (OUTPUT_DIR / "data/stock/results.json").exists():
+        (OUTPUT_DIR / "data/stock/results.json").write_text(json.dumps(next_results, ensure_ascii=False, indent=1), encoding="utf-8")
 
     # ── Dashboard (index 0) — special: needs box data ────────
     dash = PAGES[0]
@@ -545,7 +547,7 @@ def render(currency: str = DEFAULT_CURRENCY):
         "page_description": _page_description(dash),
         "page_nav"        : dash["nav"],
         "box_macro"       : _data("box_01_macro"),
-        "next_results"    : calendar_feed.view(next_results, names),
+        "agenda"          : calendar_feed.agenda(next_dates, next_results, names),
         "box_indices"     : _data("box_02_indices"),
         "box_news"        : _data("box_03_news"),
         "box_sectors"     : _data("box_04_sectors"),
