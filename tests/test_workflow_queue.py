@@ -43,4 +43,6 @@ for a in sorted(db):
     ok(f"{a}: arriving after a waiting price fetch, it does not cancel it", "pipeline" in survivors(["news", "pipeline", a]))
     ok(f"{a}: never stops the job that is running", rules[a].get("cancel-in-progress") == "false")
 ok("a price fetch does not cancel waiting news or FX either", survivors(["deploy", "news", "fx", "pipeline"]) == ["deploy", "news", "fx", "pipeline"])
+upload_if = re.search(r"- name: Upload DB to Google Drive\n        if: \|\n((?:          .*\n)+)", jobs["deploy"])
+ok("a push replaces the database from dev only, never from preview or night", upload_if and "github.ref == 'refs/heads/dev' && (" in upload_if[1], upload_if and upload_if[1].split("\n")[0].strip())
 sys.exit(1 if bad else 0)

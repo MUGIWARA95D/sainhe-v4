@@ -68,10 +68,22 @@ ok((await call("POST", "/api/me/tickers", { t: A, body: { ticker: "KO" }, header
   ok(!rows("SELECT * FROM tickers WHERE ticker = 'TZ'").length && !rows("SELECT * FROM tickers WHERE ticker = 'PEP'").length, "a refused ticker leaves nothing in the queue");
   const free = LIMITS.tickers_in_all - rows("SELECT COUNT(*) n FROM tickers")[0].n; for (let i = 0; i < free; i++) env.ACCOUNTS_DB.raw.prepare("INSERT INTO tickers (ticker, asked_at) VALUES (?, '')").run("Z" + i);
   const D = await token("dora"); await call("POST", "/api/me", { t: D, body: { accept: NOTICE } }); const f = await call("POST", "/api/me/tickers", { t: D, body: { ticker: "NEW" } }); ok(f.s === 409 && f.b.error === "limit_all", `the ${LIMITS.tickers_in_all + 1}st ticker of the site is refused`, f.b);
-  ok((await call("POST", "/api/me/tickers", { t: D, body: { ticker: "KO" } })).s === 201, "one already followed by someone still passes"); }
+  ok((await call("POST", "/api/me/tickers", { t: D, body: { ticker: "KO" } })).s === 201, "one already followed by someone still passes");
+  // one person cannot fill the queue for the others (security review of 23 Dec 2026)
+  const db = env.ACCOUNTS_DB.raw, count = () => rows("SELECT COUNT(*) n FROM tickers")[0].n; db.prepare("DELETE FROM tickers WHERE (ticker LIKE 'Z%' OR ticker = 'QUEUED') AND ticker NOT IN (SELECT ticker FROM follows)").run();
+  const E = await token("erin"), start = count(); let k = 0; for (let i = 0; i < 40; i++) { await call("POST", "/api/me", { t: E, body: { accept: NOTICE } }); for (let j = 0; j < 5; j++) await call("POST", "/api/me/tickers", { t: E, body: { ticker: "Q" + k++ } }); await call("DELETE", "/api/me", { t: E, body: { confirm: "delete my account" } }); }
+  ok(count() === start, "forty accounts made and erased in a day with 200 invented tickers leave nothing in the queue", [start, count()]);
+  await call("POST", "/api/me", { t: E, body: { accept: NOTICE } }); await call("POST", "/api/me/tickers", { t: E, body: { ticker: "QA" } }); await call("DELETE", "/api/me/tickers/QA", { t: E }); ok(!rows("SELECT * FROM tickers WHERE ticker = 'QA'").length, "a ticker removed before its first night leaves the queue at once");
+  for (let i = 0; i < 150; i++) db.prepare("INSERT INTO tickers (ticker, asked_at, state, result, orphan_since) VALUES (?, '', 'ready', '{}', '2026-12-20T00:00:00Z')").run("O" + i);
+  ok((await call("POST", "/api/me/tickers", { t: E, body: { ticker: "QB" } })).s === 201, "tickers nobody follows any more do not count in the limit of the site");
+  ok((await call("POST", "/api/me/tickers", { t: E, body: { ticker: "O1" } })).s === 201 && !rows("SELECT orphan_since o FROM tickers WHERE ticker = 'O1'")[0].o, "one of them followed again comes back");
+  const left = LIMITS.tickers_in_all - rows("SELECT COUNT(*) n FROM tickers WHERE orphan_since IS NULL")[0].n; for (let i = 0; i < left; i++) db.prepare("INSERT INTO tickers (ticker, asked_at) VALUES (?, '')").run("Y" + i);
+  const g = await call("POST", "/api/me/tickers", { t: E, body: { ticker: "O2" } }); ok(g.s === 409 && g.b.error === "limit_all" && rows("SELECT COUNT(*) n FROM tickers WHERE orphan_since IS NULL")[0].n === LIMITS.tickers_in_all, "coming back does not pass the limit of the site", g.b);
+  db.prepare("DELETE FROM tickers WHERE (ticker LIKE 'O%' OR ticker LIKE 'Y%') AND ticker NOT IN (SELECT ticker FROM follows)").run(); await call("DELETE", "/api/me", { t: E, body: { confirm: "delete my account" } }); }
 
 // export, then leaving
 { const e = await call("GET", "/api/me/export", { t: A }); ok(e.s === 200 && e.b.account.email === "alice@example.test" && e.b.tickers.length === 4 && e.b.sign_in.subject === "alice" && /attachment/.test(e.h.get("content-disposition")), "the export holds everything kept, as a file");
+  env.ACCOUNTS_DB.raw.prepare("UPDATE tickers SET state = 'ready', result = '{}' WHERE ticker = 'NESN.SW'").run();
   const id = e.b.internal_id; ok((await call("DELETE", "/api/me", { t: A, body: { confirm: "yes" } })).s === 400, "deleting asks for the sentence");
   ok((await call("DELETE", "/api/me", { t: A, body: { confirm: "delete my account" } })).b.deleted === true, "the account is deleted");
   const left = ["users", "identities", "follows", "adds", "tickers"].filter((t) => JSON.stringify(rows(`SELECT * FROM ${t}`)).match(new RegExp(`${id}|alice`))); ok(!left.length, "nothing of Alice is left in any table", left);

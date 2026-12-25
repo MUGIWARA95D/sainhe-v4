@@ -13,6 +13,9 @@ export const NOTICE = "2026-12-23";                         // date of the priva
 const TICKER = /^[A-Z0-9^][A-Z0-9.^=-]{0,14}$/;
 const out = (status, body, more = {}) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "private, no-store",
   "x-content-type-options": "nosniff", "vary": "Cookie, Cf-Access-Jwt-Assertion", ...more } });
+/* the queue counts the tickers somebody follows. One nobody follows any more keeps its figures 30 days; one never computed leaves at once,
+ * so that adding and removing, or making and erasing an account, never fills the queue for the others (23 Dec 2026) */
+const IN_QUEUE = "(SELECT COUNT(*) FROM tickers WHERE orphan_since IS NULL)", NEVER_COMPUTED = "DELETE FROM tickers WHERE orphan_since IS NOT NULL AND result IS NULL AND ticker NOT IN (SELECT ticker FROM follows)";
 const no = (status, error, message) => out(status, { error, message });
 
 async function body(request) {
@@ -57,7 +60,7 @@ export async function handleMe(request, env, deps = {}) {
     await db.batch([
       db.prepare("DELETE FROM follows WHERE user_id = ?").bind(user.id), db.prepare("DELETE FROM adds WHERE user_id = ?").bind(user.id),
       db.prepare("DELETE FROM identities WHERE user_id = ?").bind(user.id), db.prepare("DELETE FROM users WHERE id = ?").bind(user.id),
-      db.prepare("UPDATE tickers SET orphan_since = ? WHERE orphan_since IS NULL AND ticker NOT IN (SELECT ticker FROM follows)").bind(now)]);
+      db.prepare("UPDATE tickers SET orphan_since = ? WHERE orphan_since IS NULL AND ticker NOT IN (SELECT ticker FROM follows)").bind(now), db.prepare(NEVER_COMPUTED)]);
     return out(200, { deleted: true });
   }
   if (path.length === 1 && path[0] === "export" && verb === "GET") {
@@ -73,10 +76,10 @@ export async function handleMe(request, env, deps = {}) {
     // the limits sit inside the writes themselves: ten requests at once cannot pass where one would not
     const [, , added] = await db.batch([
       db.prepare("DELETE FROM adds WHERE user_id = ? AND day <> ?").bind(user.id, day),
-      db.prepare("INSERT INTO tickers (ticker, asked_at) SELECT ?1, ?2 WHERE (SELECT COUNT(*) FROM tickers) < ?3 AND (SELECT COUNT(*) FROM follows WHERE user_id = ?4) < ?5 AND COALESCE((SELECT n FROM adds WHERE user_id = ?4 AND day = ?6), 0) < ?7 ON CONFLICT (ticker) DO NOTHING")
+      db.prepare("INSERT INTO tickers (ticker, asked_at) SELECT ?1, ?2 WHERE " + IN_QUEUE + " < ?3 AND (SELECT COUNT(*) FROM follows WHERE user_id = ?4) < ?5 AND COALESCE((SELECT n FROM adds WHERE user_id = ?4 AND day = ?6), 0) < ?7 ON CONFLICT (ticker) DO NOTHING")
         .bind(t, now, LIMITS.tickers_in_all, user.id, LIMITS.tickers_per_user, day, LIMITS.adds_per_day),
-      db.prepare("INSERT INTO follows (user_id, ticker, added_at) SELECT ?1, ticker, ?2 FROM tickers WHERE ticker = ?3 AND (SELECT COUNT(*) FROM follows WHERE user_id = ?1) < ?4 AND COALESCE((SELECT n FROM adds WHERE user_id = ?1 AND day = ?5), 0) < ?6 ON CONFLICT DO NOTHING")
-        .bind(user.id, now, t, LIMITS.tickers_per_user, day, LIMITS.adds_per_day),
+      db.prepare("INSERT INTO follows (user_id, ticker, added_at) SELECT ?1, ticker, ?2 FROM tickers WHERE ticker = ?3 AND (SELECT COUNT(*) FROM follows WHERE user_id = ?1) < ?4 AND COALESCE((SELECT n FROM adds WHERE user_id = ?1 AND day = ?5), 0) < ?6 AND (orphan_since IS NULL OR " + IN_QUEUE + " < ?7) ON CONFLICT DO NOTHING")
+        .bind(user.id, now, t, LIMITS.tickers_per_user, day, LIMITS.adds_per_day, LIMITS.tickers_in_all),
       db.prepare("INSERT INTO adds (user_id, day, n) SELECT ?1, ?2, 1 WHERE EXISTS (SELECT 1 FROM follows WHERE user_id = ?1 AND ticker = ?3 AND added_at = ?4) ON CONFLICT (user_id, day) DO UPDATE SET n = n + 1").bind(user.id, day, t, now),
       db.prepare("UPDATE tickers SET orphan_since = NULL WHERE ticker = ? AND ticker IN (SELECT ticker FROM follows)").bind(t)]);
     if (added.meta.changes) return out(201, await profile(db, user, who.email));
@@ -86,7 +89,7 @@ export async function handleMe(request, env, deps = {}) {
   }
   if (path[0] === "tickers" && path.length === 2 && verb === "DELETE") {
     await db.batch([db.prepare("DELETE FROM follows WHERE user_id = ? AND ticker = ?").bind(user.id, path[1]),
-      db.prepare("UPDATE tickers SET orphan_since = ? WHERE ticker = ? AND orphan_since IS NULL AND ticker NOT IN (SELECT ticker FROM follows)").bind(now, path[1])]);
+      db.prepare("UPDATE tickers SET orphan_since = ? WHERE ticker = ? AND orphan_since IS NULL AND ticker NOT IN (SELECT ticker FROM follows)").bind(now, path[1]), db.prepare(NEVER_COMPUTED)]);
     return out(200, await profile(db, user, who.email));
   }
   return no(["GET", "POST", "DELETE"].includes(verb) ? 404 : 405, "not_found", "No such address.");

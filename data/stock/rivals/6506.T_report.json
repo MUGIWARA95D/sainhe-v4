@@ -1,34 +1,34 @@
 {
   "ticker": "6506.T",
   "cik": 0,
-  "as_of": "2026-12-24",
+  "as_of": "2026-12-25",
   "fiscal_year": 2026,
   "bloc_A_verdict": {
-    "prix": 4366.0,
+    "prix": 4541.0,
     "EPV": {
-      "epv_ev": 489997475793.284,
-      "epv_equity": 444353475793.284,
-      "epv_per_share": 1711.210588,
+      "epv_ev": 487563071764.9361,
+      "epv_equity": 441919071764.9361,
+      "epv_per_share": 1701.835669,
       "inputs": {
         "ebit_adj": 47307000000.0,
         "tax": 0.261909,
-        "wacc": 0.071259,
+        "wacc": 0.071615,
         "net_debt": 45644000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 2019.243299,
-      "central": 1711.210588,
-      "plus_100bps": 1478.992655
+      "minus_100bps": 2006.568107,
+      "central": 1701.835669,
+      "plus_100bps": 1471.778756
     },
     "RE_valuation": {
-      "re_value_equity": 462598763465.5721,
-      "re_value_per_share": 1781.473411,
+      "re_value_equity": 461390881520.4167,
+      "re_value_per_share": 1776.821843,
       "inputs": {
         "B0": 483542000000.0,
-        "RE": -1595420726.904228,
-        "ke": 0.076178,
+        "RE": -1691852714.228325,
+        "ke": 0.076378,
         "g": 0.0,
         "g_sgr": "N/D",
         "g_cap": 0.02774
@@ -45,13 +45,13 @@
       "dispersion": 0.470257
     },
     "reverse_dcf": {
-      "implied_g": 0.0659,
+      "implied_g": 0.066452,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 1179371952000.0,
+        "ev": 1224814552000.0,
         "stakes": 0.0,
         "fcf_adj": 5930000000.0,
-        "wacc": 0.071259,
+        "wacc": 0.071615,
         "fcf_basis": "last_year",
         "fcf_years": [
           2026
@@ -84,9 +84,9 @@
       "severity": "info",
       "message": "Croissance implicite à moins d'un point du coût du capital : elle suit le taux d'actualisation plus que le flux de trésorerie",
       "details": {
-        "implied_g": 0.0659,
-        "wacc": 0.071259,
-        "gap": 0.005359
+        "implied_g": 0.066452,
+        "wacc": 0.071615,
+        "gap": 0.005163
       }
     },
     {
@@ -214,39 +214,39 @@
     ],
     "matrix": [
       [
-        1707.68,
-        1696.15,
-        1682.05,
-        1664.42,
-        1641.74
+        1703.23,
+        1691.4,
+        1676.96,
+        1658.91,
+        1635.71
       ],
       [
-        1765.14,
-        1757.9,
-        1749.04,
-        1737.97,
-        1723.73
+        1760.53,
+        1752.97,
+        1743.73,
+        1732.19,
+        1717.36
       ],
       [
-        2117.59,
-        2136.67,
-        2159.99,
-        2189.15,
-        2226.66
+        2112.06,
+        2130.66,
+        2153.38,
+        2181.77,
+        2218.26
       ],
       [
-        2426.29,
-        2468.42,
-        2519.92,
-        2584.32,
-        2667.17
+        2419.96,
+        2461.46,
+        2512.17,
+        2575.54,
+        2656.97
       ],
       [
-        2568.6,
-        2621.36,
-        2685.85,
-        2766.5,
-        2870.24
+        2561.9,
+        2613.96,
+        2677.57,
+        2757.06,
+        2859.22
       ]
     ]
   },
@@ -266,11 +266,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.071259,
-      "ke": 0.076178,
+      "wacc": 0.071615,
+      "ke": 0.076378,
       "kd": 0.027874,
       "tax_rate": 0.261909,
-      "E": 1133727952000.0,
+      "E": 1179170552000.0,
       "D": 110029000000.0,
       "rf": 0.02774,
       "rf_source": "sainhe macro.json jgb_10y (https://sainhe.pages.dev/data/macro.json)",
@@ -282,8 +282,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.220109,
-      "beta_raw": 1.328521,
+      "beta": 1.225132,
+      "beta_raw": 1.336018,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
@@ -900,9 +900,9 @@
     "source": "Yahoo Finance statements (secondary) — Japan: EDINET requires an API key",
     "listing_currency": "JPY",
     "reporting_currency": "JPY",
-    "price_listing": 4366.0,
-    "price_in_reporting_currency": 4366.0,
-    "price_date": "2026-12-23",
+    "price_listing": 4541.0,
+    "price_in_reporting_currency": 4541.0,
+    "price_date": "2026-12-24",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "6506.T",

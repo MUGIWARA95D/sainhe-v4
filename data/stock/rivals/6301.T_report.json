@@ -1,34 +1,34 @@
 {
   "ticker": "6301.T",
   "cik": 0,
-  "as_of": "2026-12-24",
+  "as_of": "2026-12-25",
   "fiscal_year": 2026,
   "bloc_A_verdict": {
-    "prix": 6129.0,
+    "prix": 6176.0,
     "EPV": {
-      "epv_ev": 7572612754019.179,
-      "epv_equity": 6671282754019.179,
-      "epv_per_share": 7336.105093,
+      "epv_ev": 7564571970878.867,
+      "epv_equity": 6663241970878.867,
+      "epv_per_share": 7327.263011,
       "inputs": {
         "ebit_adj": 567323000000.0,
         "tax": 0.271022,
-        "wacc": 0.054613,
+        "wacc": 0.054671,
         "net_debt": 901330000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 9202.644498,
-      "central": 7336.105093,
-      "plus_100bps": 6047.322317
+      "minus_100bps": 9189.397448,
+      "central": 7327.263011,
+      "plus_100bps": 6041.004325
     },
     "RE_valuation": {
-      "re_value_equity": 7971466125516.037,
-      "re_value_per_share": 8765.857392,
+      "re_value_equity": 7965720555651.397,
+      "re_value_per_share": 8759.539251,
       "inputs": {
         "B0": 3510768000000.0,
-        "RE": 163013690539.1541,
-        "ke": 0.060778,
+        "RE": 162925923967.3367,
+        "ke": 0.060803,
         "g": 0.02774,
         "g_sgr": 0.080985,
         "g_cap": 0.02774
@@ -45,13 +45,13 @@
       "dispersion": 0.572103
     },
     "reverse_dcf": {
-      "implied_g": 0.01742,
+      "implied_g": 0.017711,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 6474899555269.0,
+        "ev": 6517640258336.0,
         "stakes": 0.0,
         "fcf_adj": 236702000000.0,
-        "wacc": 0.054613,
+        "wacc": 0.054671,
         "fcf_basis": "last_year",
         "fcf_years": [
           2026
@@ -194,39 +194,39 @@
     ],
     "matrix": [
       [
-        7371.44,
-        7728.57,
-        8191.29,
-        8814.58,
-        9699.54
+        7368.41,
+        7725.03,
+        8187.04,
+        8809.27,
+        9692.52
       ],
       [
-        7408.5,
-        7769.4,
-        8237.02,
-        8866.88,
-        9761.18
+        7405.46,
+        7765.85,
+        8232.74,
+        8861.54,
+        9754.12
       ],
       [
-        7904.87,
-        8316.26,
-        8849.3,
-        9567.29,
-        10586.7
+        7901.62,
+        8312.45,
+        8844.69,
+        9561.5,
+        10579.02
       ],
       [
-        8708.11,
-        9201.21,
-        9840.11,
-        10700.7,
-        11922.59
+        8704.52,
+        9196.99,
+        9834.98,
+        10694.22,
+        11913.9
       ],
       [
-        9470.12,
-        10040.73,
-        10780.07,
-        11775.94,
-        13189.9
+        9466.22,
+        10036.12,
+        10774.44,
+        11768.79,
+        13180.27
       ]
     ]
   },
@@ -246,11 +246,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.054613,
-      "ke": 0.060778,
+      "wacc": 0.054671,
+      "ke": 0.060803,
       "kd": 0.039771,
       "tax_rate": 0.271022,
-      "E": 5573569555269.0,
+      "E": 5616310258336.0,
       "D": 1341031000000.0,
       "rf": 0.02774,
       "rf_source": "sainhe macro.json jgb_10y (https://sainhe.pages.dev/data/macro.json)",
@@ -262,8 +262,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.83219,
-      "beta_raw": 0.749538,
+      "beta": 0.83282,
+      "beta_raw": 0.750478,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
@@ -334,9 +334,6 @@
         "2024": 596906000000.0,
         "2025": 663227000000.0,
         "2026": 688679000000.0
-      },
-      "sga": {
-        "2026": 688688000000.0
       },
       "ebit": {
         "2023": 490685000000.0,
@@ -554,16 +551,6 @@
         "accession": "YAHOO|6301.T",
         "filing_form": "Yahoo",
         "xbrl_tag": "yahoo:Operating Expense",
-        "unit": "JPY",
-        "edgar_filing_url": "https://finance.yahoo.com/quote/6301.T/financials"
-      },
-      "sga": {
-        "value": 688688000000.0,
-        "fiscal_year": 2026,
-        "end_date": "2026-03-31",
-        "accession": "YAHOO|6301.T",
-        "filing_form": "Yahoo",
-        "xbrl_tag": "yahoo:Selling General And Administration",
         "unit": "JPY",
         "edgar_filing_url": "https://finance.yahoo.com/quote/6301.T/financials"
       },
@@ -874,9 +861,9 @@
     "source": "Yahoo Finance statements (secondary) — Japan: EDINET requires an API key",
     "listing_currency": "JPY",
     "reporting_currency": "JPY",
-    "price_listing": 6129.0,
-    "price_in_reporting_currency": 6129.0,
-    "price_date": "2026-12-23",
+    "price_listing": 6176.0,
+    "price_in_reporting_currency": 6176.0,
+    "price_date": "2026-12-24",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "6301.T",

@@ -44,8 +44,9 @@ on:
       - night     # → night.sainhe.workers.dev only, never sainhe.com (to review before going live)
 
   schedule:
-    # News — 4H 10H 14H 18H 22H Paris (CEST UTC+2)
-    - cron: "23 */2 * * *"
+    # News, every four hours (the owner, 24 Dec 2026). GitHub skips most schedules (39 readings out of about 178 from 10 to 24 Dec 2026), so
+    # it is asked three times an hour and the job « news_due » stops at once when a reading is less than four hours old.
+    - cron: "3,23,43 * * * *"
     # FX — midi Paris (CEST UTC+2) + 21h UTC (décalé de 22h pour éviter collision full pipeline)
     - cron: "37 10,21 * * *"
     # Full pipeline — prices fetched INSIDE the US market pause (20:00-21:00 New York; Nasdaq and NYSE
@@ -111,7 +112,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Price rules (last session, live bars, orphans)
-        run: python tests/test_fetch_prices.py && python tests/test_wrong_dates.py && python tests/test_upload_guard.py
+        run: python tests/test_fetch_prices.py && python tests/test_wrong_dates.py && python tests/test_upload_guard.py && python tests/test_units_said.py
 
       # night has no key of the Drive, which could overwrite the database of sainhe.com: it reads the last copy saved by main
       - name: Night — last copy of the DB
@@ -215,7 +216,7 @@ jobs:
 
       - name: Upload DB to Google Drive
         if: |
-          github.ref != 'refs/heads/night' && (
+          github.ref == 'refs/heads/dev' && (
           contains(github.event.head_commit.message, '[refresh:fx]')     ||
           contains(github.event.head_commit.message, '[refresh:news]')   ||
           contains(github.event.head_commit.message, '[refresh:prices]') ||
@@ -241,18 +242,59 @@ jobs:
   #         → 2H 8H 12H 16H 20H UTC
   #  workflow_dispatch : déclenchement manuel depuis GitHub UI
   # ════════════════════════════════════════════════════════════
+  news_due:
+    name: Is a news reading due
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'schedule' && contains(github.event.schedule, '3,23,43 * * * *')) ||
+      (github.event_name == 'repository_dispatch' && github.event.action == 'news')
+    outputs:
+      due: ${{ steps.d.outputs.due }}
+    steps:
+      - name: Stop when the last reading is recent, or one is on its way
+        id: d
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUNS: repos/${{ github.repository }}/actions
+          EVENT: ${{ github.event_name }}
+          SELF: ${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess
+          from datetime import datetime, timedelta, timezone
+          EVERY_MIN = 230        # four hours, less the wait for the next slot
+          now = datetime.now(timezone.utc)
+          def gh(path, jq):
+              return subprocess.run(["gh", "api", path, "--jq", jq], capture_output=True, text=True).stdout.splitlines()
+          def due():
+              if os.environ["EVENT"] != "schedule":
+                  return True
+              since = (now - timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ")
+              for rid in gh(f"{os.environ['RUNS']}/workflows/sainhe.yml/runs?per_page=100&created=>={since}", ".workflow_runs[].id"):
+                  if rid == os.environ["SELF"]:
+                      continue
+                  for line in gh(f"{os.environ['RUNS']}/runs/{rid}/jobs", '.jobs[] | select(.name=="Fetch News") | [.status, .conclusion // "", .completed_at // ""] | join(" ")'):
+                      status, _, rest = line.partition(" "); conclusion, _, end = rest.partition(" ")
+                      if status != "completed" or (conclusion == "success" and now - datetime.fromisoformat(end.strip().replace("Z", "+00:00")) < timedelta(minutes=EVERY_MIN)):
+                          print(f"Run {rid}: {line}. Nothing to do."); return False
+              return True
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"due={str(due()).lower()}\n")
+          PY
+
   news:
     name: Fetch News
+    needs: news_due
     runs-on: ubuntu-latest
     environment: production      # its publishing key is closed to every branch but dev and main
     concurrency:
       group: sainhe-db
       cancel-in-progress: false
       queue: max          # waiting jobs are kept, never cancelled by a newer one (tests/test_workflow_queue.py)
-    if: |
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'schedule' && contains(github.event.schedule, '23 */2 * * *')) ||
-      (github.event_name == 'repository_dispatch' && github.event.action == 'news')
+    if: needs.news_due.outputs.due == 'true'
 
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
@@ -466,7 +508,7 @@ jobs:
           def gh(path, jq):
               return subprocess.run(["gh", "api", path, "--jq", jq], capture_output=True, text=True).stdout.split()
           since = (s_utc - timedelta(hours=8)).strftime("%Y-%m-%dT%H:%M:%SZ")
-          for rid in gh(f"repos/{os.environ['REPO']}/actions/workflows/sainhe.yml/runs?per_page=30&created=>={since}", ".workflow_runs[].id"):
+          for rid in gh(f"repos/{os.environ['REPO']}/actions/workflows/sainhe.yml/runs?per_page=100&created=>={since}", ".workflow_runs[].id"):
               if rid == os.environ["SELF"]:
                   continue
               done = gh(f"repos/{os.environ['REPO']}/actions/runs/{rid}/jobs", '.jobs[] | select(.name=="Full Data Pipeline" and .conclusion=="success") | .completed_at')
@@ -478,7 +520,7 @@ jobs:
           now = datetime.now(timezone.utc)
           # One full fetch is enough in 12 h (the slots below would otherwise each fetch).
           since12 = (now - timedelta(hours=12)).strftime("%Y-%m-%dT%H:%M:%SZ")
-          for rid in gh(f"repos/{os.environ['REPO']}/actions/workflows/sainhe.yml/runs?per_page=30&created=>={since12}", ".workflow_runs[].id"):
+          for rid in gh(f"repos/{os.environ['REPO']}/actions/workflows/sainhe.yml/runs?per_page=100&created=>={since12}", ".workflow_runs[].id"):
               if rid != os.environ["SELF"] and gh(f"repos/{os.environ['REPO']}/actions/runs/{rid}/jobs", '.jobs[] | select(.name=="Full Data Pipeline" and .conclusion=="success") | .completed_at'):
                   print(f"Run {rid} already fetched the prices in the last 12 h: nothing to do."); say("true", ""); raise SystemExit
           # GitHub starts these schedules 10-15 h late. A wait longer than this job may run is killed at its
@@ -611,7 +653,7 @@ jobs:
   # ════════════════════════════════════════════════════════════
   alert:
     name: Alert on failure
-    needs: [deploy, news, fx, market_pause, pipeline]
+    needs: [deploy, news_due, news, fx, market_pause, pipeline]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -622,7 +664,8 @@ jobs:
       REPO: ${{ github.repository }}
       FAIL_TITLE: "[auto] Data Pipeline — exécution en échec"
       FAILED: ${{ contains(needs.*.result, 'failure') }}
-      ANY_OK: ${{ contains(needs.*.result, 'success') }}
+      # The jobs that publish: the check of the news hour succeeds every twenty minutes and proves nothing.
+      ANY_OK: ${{ needs.deploy.result == 'success' || needs.news.result == 'success' || needs.fx.result == 'success' || needs.pipeline.result == 'success' }}
     steps:
       - name: Ouvrir, commenter ou fermer l'alerte
         run: |

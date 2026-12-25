@@ -1,34 +1,34 @@
 {
   "ticker": "AMD",
   "cik": 2488,
-  "as_of": "2026-12-24",
+  "as_of": "2026-12-25",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 487.62,
+    "prix": 481.1,
     "EPV": {
-      "epv_ev": 27079204164.567646,
-      "epv_equity": 35509204164.56764,
-      "epv_per_share": 21.704893,
+      "epv_ev": 27135668475.70675,
+      "epv_equity": 35565668475.70675,
+      "epv_per_share": 21.739406,
       "inputs": {
         "ebit_adj": 3741000000.0,
         "tax": 0.16401,
-        "wacc": 0.115492,
+        "wacc": 0.115252,
         "net_debt": -7330000000.0,
         "stakes": 1100000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 23.273924,
-      "central": 21.704893,
-      "plus_100bps": 20.385921
+      "minus_100bps": 23.3153,
+      "central": 21.739406,
+      "plus_100bps": 20.415148
     },
     "RE_valuation": {
-      "re_value_equity": 37844112929.66596,
-      "re_value_per_share": 23.132098,
+      "re_value_equity": 37921658087.52748,
+      "re_value_per_share": 23.179498,
       "inputs": {
         "B0": 62999000000.0,
-        "RE": -2913476819.44653,
-        "ke": 0.115822,
+        "RE": -2898556084.445525,
+        "ke": 0.115585,
         "g": 0.0,
         "g_sgr": "N/D",
         "g_cap": 0.05028
@@ -45,13 +45,13 @@
       "dispersion": 1.165801
     },
     "reverse_dcf": {
-      "implied_g": 0.108335,
+      "implied_g": 0.107999,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 789316320000.0,
+        "ev": 778649600000.0,
         "stakes": 1100000000.0,
         "fcf_adj": 5097000000.0,
-        "wacc": 0.115492,
+        "wacc": 0.115252,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -114,9 +114,9 @@
       "severity": "info",
       "message": "Croissance implicite à moins d'un point du coût du capital : elle suit le taux d'actualisation plus que le flux de trésorerie",
       "details": {
-        "implied_g": 0.108335,
-        "wacc": 0.115492,
-        "gap": 0.007157
+        "implied_g": 0.107999,
+        "wacc": 0.115252,
+        "gap": 0.007253
       }
     },
     {
@@ -355,38 +355,38 @@
     "matrix": [
       [
         1.71,
-        -1.18,
-        -4.88,
-        -9.75,
-        -16.51
+        -1.19,
+        -4.89,
+        -9.79,
+        -16.58
       ],
       [
-        6.37,
-        3.84,
+        6.38,
+        3.85,
         0.62,
-        -3.64,
-        -9.54
+        -3.66,
+        -9.59
       ],
       [
-        15.71,
-        13.92,
-        11.63,
-        8.61,
-        4.43
+        15.74,
+        13.95,
+        11.66,
+        8.62,
+        4.42
       ],
       [
-        21.8,
-        20.49,
-        18.82,
-        16.6,
-        13.54
+        21.85,
+        20.54,
+        18.86,
+        16.64,
+        13.57
       ],
       [
-        36.8,
-        36.67,
-        36.5,
-        36.27,
-        35.96
+        36.88,
+        36.75,
+        36.59,
+        36.37,
+        36.07
       ]
     ]
   },
@@ -406,11 +406,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.115492,
-      "ke": 0.115822,
+      "wacc": 0.115252,
+      "ke": 0.115585,
       "kd": 0.040658,
       "tax_rate": 0.16401,
-      "E": 797746320000.0,
+      "E": 787079600000.0,
       "D": 3222000000.0,
       "rf": 0.05028,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
@@ -422,8 +422,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.650919,
-      "beta_raw": 1.971522,
+      "beta": 1.644954,
+      "beta_raw": 1.962617,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
@@ -1457,9 +1457,9 @@
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 487.62,
-    "price_in_reporting_currency": 487.62,
-    "price_date": "2026-12-23",
+    "price_listing": 481.1,
+    "price_in_reporting_currency": 481.1,
+    "price_date": "2026-12-24",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "AMD",
