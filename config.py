@@ -13,8 +13,6 @@ from pathlib import Path
 # ============================================================
 BASE_DIR     = Path(__file__).resolve().parent
 DB_PATH      = Path(os.environ.get("DB_PATH", str(BASE_DIR / "db" / "sainhe.db")))
-CACHE_DIR    = BASE_DIR / "cache"
-CACHE_NEWS   = BASE_DIR / "cache"  / "news"
 OUTPUT_DIR   = BASE_DIR / "output"
 TEMPLATE_DIR = BASE_DIR / "templates"
 
@@ -201,6 +199,7 @@ RETIRED_TICKERS = {
     "2809.HK" : "énergie propre chinoise, affichée en « Energy Asie » → 159930.SZ",
     # 2026-11-22
     "COA.L"   : "Coats Group retiré de la watchlist",
+    "MOO"     : "même chiffre montré dans deux régions, retiré des cases le 2026-11-26",
     "SPACEX"  : "ancien ticker d'attente → SPCX (cotation Nasdaq depuis le 2026-06-12)",
 }
 
@@ -254,6 +253,7 @@ RVOL_WINDOW          = 20     # jours — standard Bloomberg
 DMA_SHORT            = 50     # 50-DMA
 DMA_LONG             = 200    # 200-DMA
 MFI_PERIOD           = 50     # Money Flow Index — long-term window (was 14)
+MFI_COMPARE_DAYS     = 50     # calendar days: the « 50d ago » of box_05
 OBV_DIR_WINDOW       = 90     # jours pour direction OBV — long-term (was 20)
 MOMENTUM_WINDOWS     = {      # (jours trading → label)
     "1M" : 21,
@@ -273,49 +273,9 @@ SCORE_WEIGHTS        = {      # Pondération score composite
     "1Y": 0.20,
 }
 SPARKLINE_DAYS       = 7      # jours calendaires pour mini-graphique
-YFINANCE_HISTORY     = "2y"   # historique fetch (2 ans = assez pour tous les calculs)
-# Fenêtre maximale nécessaire pour tous les indicateurs :
-#   ret_2Y = 504 jours de trading ≈ 730 j calendaires + marge hors-trading = 780
-PRICES_LOOKBACK_DAYS = 780    # borne la lecture DB dans load_prices (perf)
-
-# Seuils RVOL directionnel
-RVOL_DIR_THRESHOLDS = {
-    "strong_buy"  :  120,
-    "mild_buy"    :   20,
-    "neutral_low" :  -20,
-    "mild_sell"   : -120,
-}
-
 # Seuils macro
 VIX_THRESHOLDS = {"complacency": 15, "panic": 30}
 ERP_THRESHOLDS = {"attractive": 0.02, "expensive": 0.01}
-
-# ────────────────────────────────────────────────────────────────────────────
-# SECTOR P/E — 10-year medians (Damodaran, NYU Stern, US sectors, 2014-2024)
-# Used by box_05 Rotation for the valuation flag (cheap / expensive vs history).
-# Update manually once a year from http://pages.stern.nyu.edu/~adamodar/
-# Empty entry means we don't have a reliable median for this sector yet.
-# ────────────────────────────────────────────────────────────────────────────
-SECTOR_PE_MEDIAN_10Y = {
-    "Tech & Semis"        : 27.5,
-    "Robotics & MedTech"  : 32.0,
-    "Healthcare & Pharma" : 21.0,
-    "Finance & Transac."  : 13.5,
-    "Strategic Materials" : 18.0,
-    "Energy"              : 12.5,
-    "Defense & Aerospace" : 22.0,
-    "EV & Clean Energy"   : 28.0,
-    "Space"               : 35.0,   # high uncertainty, small universe
-    "Luxury"              : 24.0,
-    "Agriculture"         : 16.0,
-    "Infra & Water"       : 22.0,
-    "Consumer Staples"    : 21.0,
-    "Digital Assets"      : None,   # no meaningful 10Y P/E (BTC ETF too recent)
-    "Industrials"         : 19.0,
-    "Chemicals"           : 15.5,
-}
-# Tolerance band before flagging cheap / expensive — ±25% of the median
-SECTOR_PE_BAND = 0.25
 
 # ============================================================
 #  6. SOURCES RSS — fetch_news.py (« region » = the paper's own; the tab of a headline: news_region.py)
@@ -370,13 +330,9 @@ NEWS_EXCLUDE_PATTERNS = [
     r"\bbloomberg (?:this weekend|surveillance|daybreak|the close|businessweek daily|radio|tv)\b",
     r"^bookmarked:", r"^by the way:", r"\bpodcast\b", r"\blive from new york\b",
 ]
-LOG_RETENTION_DAYS   = 90    # logs fetch conservés N jours
 
-# Rétention des tables historiques (purgées à chaque run de calc.py)
-METRICS_RETENTION_DAYS          = 750   # ~3 ans de trading — DMA200 needs 200
-RPERF_RETENTION_DAYS            = 750
-MACRO_BANDEAU_RETENTION_DAYS    = 750
-MACRO_LIQUIDITY_RETENTION_DAYS  = 750
+# rperf: only its newest day is read (box_04, box_05); calc.py erases the lines older than this
+RPERF_RETENTION_DAYS = 30
 
 # ============================================================
 #  7. TAUX DE CHANGE — fetch_fx.py (Frankfurter/yfinance)

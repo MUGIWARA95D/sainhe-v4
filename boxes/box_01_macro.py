@@ -2,10 +2,7 @@
 box_01_macro.py — Santé macro : VIX, Yield Curve, ERP, DXY + Global Liquidity Strip.
 """
 
-import json
 import sqlite3
-from datetime import datetime, timezone
-from pathlib import Path
 
 from boxes._base import day_span, last_two_days
 from config import VIX_THRESHOLDS, ERP_THRESHOLDS

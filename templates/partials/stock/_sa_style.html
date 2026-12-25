@@ -9,10 +9,7 @@
 .sa .card{margin-bottom:22px}
 .sa .card:last-child{margin-bottom:0}
 .sa-body{padding:22px 28px}
-.sa-grid2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;align-items:start}
-.sa-grid2 > .card{margin-bottom:0}
 .sa-expo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin-top:4px;align-items:start}
-@media(max-width:1100px){.sa-grid2{grid-template-columns:minmax(0,1fr)}}
 .sa-note{font-size:11.5px;color:var(--muted);line-height:1.6}
 .sa-note strong{color:var(--p)}
 .sa-kicker{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600}
@@ -20,7 +17,6 @@
 .sa-lede strong{color:var(--gold);font-weight:400}
 .sa-mono{font-family:'SF Mono',Consolas,monospace;font-size:11px}
 .sa-nd{color:var(--faint)}
-.sa-up{color:var(--green)} .sa-dn{color:var(--red)}
 
 /* ── filter row (one row above the charts) ── */
 .sa-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 28px;
@@ -350,9 +346,6 @@ html.sa-sheet-open #hdr{margin-left:calc(var(--sa-sbw,0px) / -2)}
 .sa-cmp-tbl td,.sa-cmp-tbl th{white-space:normal;vertical-align:top}
 .sa-cmp-tbl tbody th{font-size:13px;color:var(--h);font-weight:500;text-transform:none;letter-spacing:0;padding:9px 12px;border-bottom:1px solid var(--border-lt);cursor:default}
 .sa-cmp-x{margin-left:6px;vertical-align:middle}
-.sa-details{border-top:1px solid var(--border-lt);padding:0 28px}
-.sa-details summary{cursor:pointer;padding:14px 0;font-family:var(--serif);font-size:14px;color:var(--h)}
-.sa-details summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .sa-details-b{padding:0 0 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
 @media(max-width:900px){.sa-details-b{grid-template-columns:minmax(0,1fr)}}
 .sa-details-b :is(h3,h4){font-family:var(--serif);font-size:13.5px;color:var(--h);margin:12px 0 4px;font-weight:400}
@@ -376,7 +369,7 @@ html.sa-sheet-open #hdr{margin-left:calc(var(--sa-sbw,0px) / -2)}
 .sa-chk td,.sa-chk th{padding:6px 8px}
 .sa-chk tbody tr{cursor:default}
 .sa-dlinks{display:flex;flex-wrap:wrap;gap:8px}
-@media(max-width:700px){.sa-brushbar,.sa-compare,.sa-details{padding-left:16px;padding-right:16px}}
+@media(max-width:700px){.sa-brushbar,.sa-compare{padding-left:16px;padding-right:16px}}
 
 /* ══════ Tablets and phones (21 nov.) ══════ */
 .sa-num{font:16px var(--serif);color:var(--h);background:var(--card);border:1px solid var(--border);border-radius:var(--r);
@@ -466,7 +459,6 @@ html.sa-sheet-open #hdr{margin-left:calc(var(--sa-sbw,0px) / -2)}
   .sa .sa-unplaced .sa-src{display:inline-block;padding:8px 4px}
   .sa-tbl .badge[data-tt]{display:inline-block;padding:6px 9px}
   .sa-nm{display:inline-block;padding:8px 2px}
-  .sa-details summary{padding:16px 0}
   .sa-brush-toggle{display:inline-flex;align-items:center}
   .sa-tbl-scroll{max-height:none;overflow-y:visible}   /* pas de défilement imbriqué au doigt (iPad paysage) */
   .sa-tbl-scroll thead th{position:static}

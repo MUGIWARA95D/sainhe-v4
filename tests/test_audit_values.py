@@ -53,7 +53,7 @@ for name, got, want in [("planted only on figures the audit finds right before",
     ok = got == want; fails += not ok; print("✓" if ok else "✗", name, "" if ok else f"got {got}, want {want}")
 # 23 Dec 2026. A session that Yahoo lists without a close did not exist for the audit: a change over two sessions passed for one day's
 # (EXV1.DE +2.29 % for about +1.02 %), and right figures were called wrong (3191.HK). The whole script runs here, on a false site and a false Yahoo.
-import json, runpy, tempfile, time
+import json, runpy, tempfile
 from datetime import date, timedelta
 import curl_cffi.requests as web
 

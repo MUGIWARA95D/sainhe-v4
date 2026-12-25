@@ -9,7 +9,7 @@ Gravity: 5 a figure is wrong · 4 something cannot be used or is unsafe · 3 har
 Rank: gravity first, then how far over the limit. Read-only, no key."""
 import argparse, json, math, os, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import urldefrag, urljoin
 

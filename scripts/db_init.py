@@ -3,14 +3,9 @@ db_init.py — Initialise la base de données SQLite SAINHE.
 Idempotent : safe à re-run à tout moment (CREATE TABLE IF NOT EXISTS).
 """
 
-import sqlite3
-from pathlib import Path
-
 import db
 from config import (
     DB_PATH,
-    ALL_SECTOR_ETFS,
-    ALL_INDEX_TICKERS,
     SECTOR_TICKERS,
     INDICES,
     WATCHLIST,
@@ -32,31 +27,6 @@ CREATE TABLE IF NOT EXISTS prices (
     UNIQUE(ticker, date)
 );
 
-CREATE TABLE IF NOT EXISTS metrics (
-    id              INTEGER PRIMARY KEY AUTOINCREMENT,
-    ticker          TEXT    NOT NULL,
-    date            TEXT    NOT NULL,
-    dma_50          REAL,
-    dma_200         REAL,
-    above_dma200    INTEGER,
-    ret_1m          REAL,
-    ret_3m          REAL,
-    ret_6m          REAL,
-    ret_1y          REAL,
-    ret_2y          REAL,
-    score           REAL,
-    rvol            REAL,
-    rvol_dir        REAL,
-    obv             REAL,
-    obv_dir         INTEGER,
-    mfi             REAL,
-    rperf_1m        REAL,
-    rperf_3m        REAL,
-    rperf_6m        REAL,
-    rperf_1y        REAL,
-    UNIQUE(ticker, date)
-);
-
 CREATE TABLE IF NOT EXISTS ticker_info (
     ticker      TEXT    PRIMARY KEY,
     nom         TEXT,
@@ -66,14 +36,6 @@ CREATE TABLE IF NOT EXISTS ticker_info (
     devise      TEXT,
     volume_flag INTEGER DEFAULT 1,
     actif       INTEGER DEFAULT 1
-);
-
-CREATE TABLE IF NOT EXISTS intraday_volume (
-    id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    ticker      TEXT    NOT NULL,
-    ts          TEXT    NOT NULL,
-    volume      INTEGER,
-    UNIQUE(ticker, ts)
 );
 
 CREATE TABLE IF NOT EXISTS fx_rates (
@@ -135,6 +97,7 @@ CREATE TABLE IF NOT EXISTS snapshot (
     rvol_dir        REAL,
     obv_dir         INTEGER,
     mfi             REAL,
+    mfi_50d         REAL,
     rperf_1m        REAL,
     rperf_3m        REAL,
     rperf_6m        REAL,
@@ -227,16 +190,20 @@ CREATE TABLE IF NOT EXISTS app_state (
 
 """
 
+# UNIQUE and PRIMARY KEY already make an index, which SQLite reads in both directions: only what they do not cover is added here.
 INDEXES = [
-    "CREATE INDEX IF NOT EXISTS idx_prices_ticker_date   ON prices  (ticker, date DESC);",
-    "CREATE INDEX IF NOT EXISTS idx_metrics_ticker_date  ON metrics (ticker, date DESC);",
-    "CREATE INDEX IF NOT EXISTS idx_intraday_ticker_ts   ON intraday_volume (ticker, ts DESC);",
-    "CREATE INDEX IF NOT EXISTS idx_fx_pair_ts           ON fx_rates (pair, ts DESC);",
-    "CREATE INDEX IF NOT EXISTS idx_rperf_secteur_date   ON rperf (secteur, region, date DESC);",
     "CREATE INDEX IF NOT EXISTS idx_news_ts_pub          ON news (ts_pub DESC);",
     "CREATE INDEX IF NOT EXISTS idx_news_region          ON news (region, ts_pub DESC);",
-    "CREATE INDEX IF NOT EXISTS idx_fx_daily_pair_date ON fx_daily (pair, date DESC);",
-    "CREATE INDEX IF NOT EXISTS idx_macro_liq_date      ON macro_liquidity (date DESC);",
+]
+
+# What nothing reads any more, removed from the base once (tests/test_base_clean.py).
+DEAD = [
+    "DROP TABLE IF EXISTS sentiment_history",       # score of a box replaced by Rotation (22 Dec 2026)
+    "DROP TABLE IF EXISTS intraday_volume",         # never written since the first commit (25 Dec 2026)
+    "DROP TABLE IF EXISTS metrics",                 # past results, all computed again from prices; one figure was read, now in snapshot (25 Dec 2026)
+    *(f"DROP INDEX IF EXISTS idx_{n}" for n in (    # each repeated the UNIQUE or PRIMARY KEY of its table (25 Dec 2026)
+        "prices_ticker_date", "metrics_ticker_date", "intraday_ticker_ts", "fx_pair_ts", "rperf_secteur_date", "fx_daily_pair_date", "macro_liq_date")),
+    "DELETE FROM fx_daily WHERE pair = 'USD_ILS'",  # the line of Elbit Systems, gone since May 2026
 ]
 
 _REGION_DEVISE = {"MONDE": "USD", "USA": "USD", "EU": "EUR", "ASIE": "HKD"}
@@ -299,7 +266,8 @@ def init_db():
         PRAGMA temp_store   = MEMORY;
     """)
     cur.executescript(DDL)
-    cur.execute("DROP TABLE IF EXISTS sentiment_history")   # score of a box replaced by Rotation; nothing read it (22 Dec 2026)
+    for sql in DEAD:
+        cur.execute(sql)
     for idx in INDEXES:
         cur.execute(idx)
     seed_rows = _build_seed_rows()
@@ -311,13 +279,13 @@ def init_db():
         """,
         seed_rows,
     )
-    if RETIRED_TICKERS:
-        cur.executemany(
-            "UPDATE ticker_info SET actif = 0 WHERE ticker = ? AND actif != 0",
-            [(t,) for t in RETIRED_TICKERS],
-        )
-        print(f"[db_init] {cur.rowcount if cur.rowcount >= 0 else '?'} tickers retirés désactivés "
-              f"({len(RETIRED_TICKERS)} dans RETIRED_TICKERS)")
+    # config.py decides what is live, its name and its place. INSERT OR IGNORE never corrects a line already there: KAP.IL kept the
+    # name « Elbit Systems » of April and stayed switched off, so Kazatomprom was missing from the watchlist from 22 Nov to 25 Dec 2026.
+    cur.executemany("UPDATE ticker_info SET nom = ?, type = ?, region = ?, secteur = ?, volume_flag = ?, actif = 1 WHERE ticker = ?",
+                    [(r[1], r[2], r[3], r[4], r[6], r[0]) for r in seed_rows])
+    live = [r[0] for r in seed_rows if r[0] not in RETIRED_TICKERS]       # MOO, out of config.py since 26 Nov, was still computed and counted
+    off = cur.execute(f"UPDATE ticker_info SET actif = 0 WHERE actif != 0 AND ticker NOT IN ({','.join('?' * len(live))})", live).rowcount
+    print(f"[db_init] {off} tickers absents de config.py désactivés")
     watchlist_devises = [
         (info["devise"], ticker)
         for ticker, info in WATCHLIST.items()
@@ -345,6 +313,7 @@ def init_db():
             etf_devises,
         )
         print(f"[db_init] {len(etf_devises)} devises etf_sector mises à jour")
+    _add_col_if_missing(cur, "snapshot",        "mfi_50d",             "REAL")
     _add_col_if_missing(cur, "macro_liquidity", "hy_oas_em",           "REAL")
     _add_col_if_missing(cur, "macro_liquidity", "hy_oas_em_date",      "TEXT")
     _add_col_if_missing(cur, "macro_liquidity", "us_tips_10y",         "REAL")

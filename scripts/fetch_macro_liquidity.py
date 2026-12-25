@@ -75,32 +75,6 @@ HEADERS = {
 }
 TIMEOUT = 20
 
-# FRED series IDs → (column_name, description)
-FRED_SERIES = {
-    "WALCL"          : "Fed Total Assets (B USD, weekly)",
-    "RRPONTSYD"      : "Overnight Reverse Repo (B USD, daily)",
-    "WTREGEN"        : "Treasury General Account (B USD, weekly)",
-    "M2SL"           : "US M2 Money Stock (B USD, monthly)",
-    "ECBASSETSW"     : "ECB/Eurosystem Total Assets (M EUR, weekly) — fallback ECB",
-    # MYAGM2CNM189N (China M2) : série arrêtée en 2019-08 → retirée.
-    "BAMLH0A0HYM2"    : "US HY OAS — ICE BofA (%, daily)",
-    "BAMLHE00EHYIOAS" : "EU HY OAS — ICE BofA Euro (%, daily)",     # BAMLHE00EHY2EY discontinued
-    "IRLTLT01JPM156N": "JGB 10Y Yield (%, monthly)",
-    "IRLTLT01GBM156N": "UK Gilt 10Y Yield (%, monthly)",
-}
-
-# ECB SDW series → description
-ECB_SERIES = {
-    # ILM dataset — Internal Liquidity Management (weekly balance sheet)
-    ("ILM", ECB_TOTAL_ASSETS_KEY): "Eurosystem Total Assets (M EUR, weekly)",
-    # YC dataset — yield curve (daily)
-    ("YC",  "B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y")  : "Euro AAA 10Y Yield (daily)",
-    ("YC",  "B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y")   : "Euro AAA 2Y Yield (daily)",
-    # BSI dataset — balance sheet items (monthly M3)
-    ("BSI", "M.U2.Y.V.M30.X.I.U2.2300.Z01.E")    : "EU M3 Money Supply (monthly)",
-}
-
-
 # ── FRED ──────────────────────────────────────────────────────────────────────
 
 def _redact(msg) -> str:

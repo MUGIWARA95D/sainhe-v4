@@ -21,7 +21,6 @@ import sys
 import time
 import logging
 from datetime import datetime, timezone, timedelta
-from pathlib import Path
 
 import requests
 import yfinance as yf
