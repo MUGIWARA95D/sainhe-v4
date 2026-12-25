@@ -4,7 +4,7 @@
 
   /* Header */
   #hdr{padding:0 12px;gap:8px}
-  .logo{font-size:15px;letter-spacing:2px}
+  .logo{font-size:15px;letter-spacing:2px;display:flex;align-items:center;min-height:24px}
   /* book intro: shift right so cover has room to swing left */
   #bk-wrap{transform:translateX(77px)}
 
@@ -208,12 +208,12 @@ tr.lrn-flash{animation:none}
 .al-red{border-left:3px solid var(--red);background:rgba(106,50,18,.05)}
 .al-gold{border-left:3px solid var(--orange);background:rgba(160,106,60,.08)}
 /* ── Returns toggle */
-.pt-ret-toggle{display:inline-block;cursor:pointer;font-size:13px;font-weight:700;
+.pt-ret-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;margin:-5.5px 0;cursor:pointer;font-size:13px;font-weight:700;
   color:var(--gold);padding:0 4px;border-radius:var(--r-s);user-select:none;line-height:1;vertical-align:middle}
 .pt-ret-toggle:hover{background:var(--gold-bg)}
 #pt-table.pt-ret-collapsed .pt-ret{display:none}
 /* ── Momentum/detail toggle */
-.pt-sig-toggle{display:inline-block;cursor:pointer;font-size:13px;font-weight:700;
+.pt-sig-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;margin:-5.5px 0;cursor:pointer;font-size:13px;font-weight:700;
   color:var(--gold);padding:0 4px;border-radius:var(--r-s);user-select:none;line-height:1;vertical-align:middle}
 .pt-sig-toggle:hover{background:var(--gold-bg)}
 #pt-table.pt-sig-collapsed .pt-sig{display:none}
