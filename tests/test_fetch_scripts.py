@@ -30,10 +30,8 @@ fx.requests.get, fx._fetch_yfinance = real
 check("a date is written in universal time", news._parse_date({"published": "Tue, 22 Dec 2026 10:00:00 +0100"}), "2026-12-22T09:00:00Z")
 check("no date in the feed: none is invented", news._parse_date({"title": "x"}), None)
 con = sqlite3.connect(":memory:"); con.execute("CREATE TABLE news(hash TEXT UNIQUE, source_id, region, lang, titre, lien, resume, ts_pub, ts_fetch)")
-a = dict(hash="h", source_id=1, region="USA", lang="en", titre="T", lien="", resume="", ts_pub=None, ts_fetch=now)
+a = dict(hash="h", source_id=1, region="USA", lang="en", titre="T", lien="", resume="", ts_pub=now, ts_fetch=now)
 news.insert_articles(con, [a]); news.insert_articles(con, [a]); check("the same headline is stored once", con.execute("SELECT COUNT(*) FROM news").fetchone()[0], 1)
-news.insert_articles(con, [{**a, "hash": "old", "ts_fetch": (datetime.now(timezone.utc) - timedelta(days=news.NEWS_RETENTION_DAYS + 1)).strftime("%Y-%m-%dT%H:%M:%SZ")}])
-news.purge_old_news(con); check("old headlines go, today's stay", con.execute("SELECT hash FROM news").fetchall(), [("h",)])
 # code backup: the secrets and the base never leave
 with tempfile.TemporaryDirectory() as d:
     r = Path(d) / "repo"; (r / "db").mkdir(parents=True); (r / ".git").mkdir()

@@ -1,5 +1,5 @@
 <!-- ═══ BOX_03 — NEWS ═══════════════════════════════════════ -->
-<!-- DATA: box_news.map = {headlines:[{source,titre,lien,resume,ts_pub,regions,tabs,places,sorted_by,fresh}], points:{place:[x,y]}} ; agenda = {events, none} -->
+<!-- DATA: box_news.map = {headlines:[{source,titre,lien,resume,ts_pub,regions,tabs,places,sorted_by}], points:{place:[x,y]}} ; agenda = {events, none} -->
 <style>
 /* one card: the world and its headlines, then the days to come, which open into a calendar */
 #box-news{height:auto!important;overflow:hidden}
@@ -69,7 +69,7 @@
 {% include 'partials/_news_map.html' %}
   <g class="nw-hits"></g><g class="nw-arcs"></g><g class="nw-pts"></g><g class="nw-labs"></g>
   </svg>
-  <p class="nw-key">Number of headlines in the last 24 hours. The larger the circle, the more headlines name the place; a line joins two places named together. A newspaper gives at most one headline in three of a region.</p>
+  <p class="nw-key">Number of headlines since midnight, Paris time. The larger the circle, the more headlines name the place; a line joins two places named together. A newspaper gives at most one headline in three of a region.</p>
   </div>
   <div class="nw-read">
   <h3 class="nw-h">Just published</h3>
@@ -104,7 +104,7 @@
   </div>
 </section>
 <script>
-/* The world of the last 24 hours: the regions, the places named and the headlines (news_region.py sorts them, box_03_news.py keeps the day) */
+/* The world of the day: the regions, the places named and the headlines (news_region.py sorts them, box_03_news.py keeps the day) */
 (function(){
   const NEWS = {{ box_news.map | tojson }};
   const AREA = {GLOBAL: "World", USA: "USA", EU: "Europe", ASIE: "Asia"}, LABEL = {USA: [118, 210], EU: [392, 138], ASIE: [846, 160], GLOBAL: [560, 320]}, FEW = 6;
@@ -117,7 +117,7 @@
 
   Object.entries(LABEL).forEach(([r, [x, y]]) => {
     const g = sv("g", {class: "nw-lab", "data-r": r}, svg.querySelector(".nw-labs")); g.addEventListener("click", () => go(r));
-    sv("text", {class: "nw-n", x, y}, g).textContent = H.filter(a => a.fresh && r in a.tabs).length; sv("text", {class: "nw-l", x, y: y + (innerWidth > 900 ? 17 : 24)}, g).textContent = AREA[r];
+    sv("text", {class: "nw-n", x, y}, g).textContent = H.filter(a => r in a.tabs).length; sv("text", {class: "nw-l", x, y: y + (innerWidth > 900 ? 17 : 24)}, g).textContent = AREA[r];
   });
   svg.querySelectorAll(".nw-land[data-r]").forEach(p => { const h = sv("path", {class: "nw-hit", d: p.getAttribute("d")}, svg.querySelector(".nw-hits")); h.addEventListener("click", () => go(p.dataset.r)); });
 
@@ -133,7 +133,7 @@
   }
   function draw(){
     const mine = H.filter(a => zone in a.tabs).sort((a, b) => a.tabs[zone] - b.tabs[zone]), count = {}, pairs = {}, fresh = new Set();
-    mine.filter(a => a.fresh).forEach(a => {
+    mine.forEach(a => {
       a.places.forEach(p => { count[p] = (count[p] || 0) + 1; if(recent(a)) fresh.add(p); });
       const on = a.places.filter(p => XY[p]); on.forEach((p, i) => on.slice(i + 1).forEach(q => { const k = p + "|" + q; pairs[k] = (pairs[k] || 0) + 1; }));
     });
@@ -148,7 +148,7 @@
     const chips = $("#nw-places"); chips.textContent = ""; chips.hidden = !top.length;
     const few = top.slice(0, FEW); if(place && !few.some(([p]) => p === place)) few.push([place, count[place]]);
     few.forEach(([p, n]) => { const b = chips.appendChild(mk("button", null, p + " ")); b.type = "button"; b.setAttribute("aria-pressed", p === place); b.appendChild(mk("span", null, n)); b.addEventListener("click", () => pick(p)); });
-    const list = place ? mine.filter(a => a.fresh && a.places.includes(place)) : mine, wrap = $("#news-scroll"), shown = full || innerWidth > 900 ? list : list.slice(0, 5); wrap.textContent = ""; wrap.scrollTop = 0;
+    const list = place ? mine.filter(a => a.places.includes(place)) : mine, wrap = $("#news-scroll"), shown = full || innerWidth > 900 ? list : list.slice(0, 5); wrap.textContent = ""; wrap.scrollTop = 0;
     if(!list.length){ const e = wrap.appendChild(mk("div", null, I().news_empty || "No articles for this region")); e.style.cssText = "padding:20px;color:var(--muted);text-align:center"; }
     shown.forEach(a => wrap.appendChild(item(a)));
     if(shown.length < list.length){ const b = wrap.appendChild(mk("button", "nw-more", "Show the " + (list.length - shown.length) + " other headlines")); b.type = "button"; b.addEventListener("click", () => { full = true; draw(); }); }
