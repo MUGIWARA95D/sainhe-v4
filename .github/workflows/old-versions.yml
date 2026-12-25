@@ -1,0 +1,75 @@
+name: SAINHE — Old versions of the site
+
+# Each publication leaves a public copy of the whole site on Cloudflare, with the news of its day. Every day, those of
+# more than seven days are deleted for good (the owner, 25 Dec 2026: no old news link stays public).
+# The rule and its limits: .github/scripts/old_deployments.py
+#
+# Must live on main: GitHub runs « schedule » from the default branch only. A change to the rule only lists what it
+# would delete; the deletion waits for the next day, or for a run by hand with « delete ».
+
+on:
+  schedule:
+    - cron: "47 6 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "list: deletes nothing; delete: for good"
+        type: choice
+        options: [list, delete]
+        default: list
+  push:
+    branches: [main]
+    paths: [".github/workflows/old-versions.yml", ".github/scripts/*old_deployments.py"]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: old-versions
+  cancel-in-progress: false
+
+jobs:
+  clean:
+    name: Versions older than seven days
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      ISSUE_TITLE: "[auto] Old versions of the site not deleted"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+
+      - name: Test the rule
+        run: python3 .github/scripts/test_old_deployments.py
+
+      - name: List, or delete
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          DELETE: ${{ (github.event_name == 'schedule' || inputs.mode == 'delete') && '--delete' || '' }}
+        run: python3 .github/scripts/old_deployments.py $DELETE
+
+      - name: The site still answers
+        run: |
+          for u in https://sainhe.com/ https://sainhe.com/data/index.json https://sainhe.pages.dev/data/macro.json; do
+            curl -fsS --retry 3 -o /dev/null -w "%{http_code} $u\n" "$u"
+          done
+
+      - name: Say it when it fails
+        if: failure()
+        run: |
+          set -euo pipefail
+          n=$(gh issue list -R "$REPO" --state open --search "\"$ISSUE_TITLE\" in:title" --json number -q '.[0].number // empty')
+          body="Run: $GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID"
+          if [ -z "$n" ]; then gh issue create -R "$REPO" --title "$ISSUE_TITLE" --body "$body"; else gh issue comment "$n" -R "$REPO" --body "$body"; fi
+
+      - name: Close the alert when it works again
+        if: success() && github.event_name != 'push'
+        run: |
+          set -euo pipefail
+          for n in $(gh issue list -R "$REPO" --state open --search "\"$ISSUE_TITLE\" in:title" --json number -q '.[].number'); do
+            gh issue close "$n" -R "$REPO" --comment "Deleted again. Closed automatically."
+          done
