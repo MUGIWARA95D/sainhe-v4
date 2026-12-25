@@ -228,6 +228,11 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   dépendance `watchdog`, `pyproject.toml` + `sainhe.egg-info/` (métadonnées de paquet obsolètes, jamais utilisées :
   la CI installe `requirements.txt` avec `PYTHONPATH=.`), `sainhe_backend/tests/TESTCO_report_sample.json` (artefact
   de juin, les tests écrivent dans `tests/out/`). Arborescence à jour : README § Repository layout.
+- **Base et code propres (25 déc. 2026)** : `tests/test_base_clean.py` interdit le retour du mort : réglage de `config.py` que personne ne lit, table
+  sans lecteur, index qui répète un UNIQUE ou une PRIMARY KEY. « Mort » = aucun lecteur prouvé dans le code, les workflows et les boucles. Retirer une table
+  ou des lignes demande aussi `gdrive_sync.REMOVED` ou `PURGED`, sinon la garde refuse l'envoi. `metrics` (résultats passés, tous recalculables depuis `prices`) n'existe
+  plus : le MFI « 50d ago » est recalculé par `calc.calc_mfi_before`. `config.py` décide du nom, du type, de la région et de l'activité d'un ticker : `db_init.py` les
+  remet à chaque passage (Kazatomprom, resté « Elbit Systems » et éteint, manquait au site depuis le 22 nov.). Les prix des titres retirés sont gardés : ils ne se retrouvent plus.
 - NVIDIA : capex des exercices ≤ 2021 sous `nvda:PurchasesOfPropertyAndEquipmentAndIntangibleAssets`
   (lu dans 8 rapports annuels, pages d'index EDGAR archivées comprises).
 - `ANT` (Anthropic, IPO 2026-11-19) : historique de prix très court → exclu de Portfolio Sim (< 400 jours) ;
@@ -259,11 +264,6 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   sur trois d'une région (`NEWS_ONE_IN`, `box_03_news._balanced`) : ses plus récents restent, sans juger aucun mot (l'utilisateur refuse un filtre par mots). Ce qui est laissé de côté est compté
   dans `news.json` (`papers`). **Un jour seulement** : à chaque lecture, tout titre d'avant minuit (Paris, `NEWS_DAY_ZONE`) est effacé de la base (avec `VACUUM`), et le rendu
   ne montre que le jour (`news_filter.today_from`). Ajouter un journal : vérifier que son flux répond, qu'il est daté et en anglais ; `tests/test_news_share.py`.
-- **Base et code propres (25 déc. 2026)** : `tests/test_base_clean.py` interdit le retour du mort : réglage de `config.py` que personne ne lit, table
-  sans lecteur, index qui répète un UNIQUE ou une PRIMARY KEY. « Mort » = aucun lecteur prouvé dans le code, les workflows et les boucles. Retirer une table
-  ou des lignes demande aussi `gdrive_sync.REMOVED` ou `PURGED`, sinon la garde refuse l'envoi. `metrics` (résultats passés, tous recalculables depuis `prices`) n'existe
-  plus : le MFI « 50d ago » est recalculé par `calc.calc_mfi_before`. `config.py` décide du nom, du type, de la région et de l'activité d'un ticker : `db_init.py` les
-  remet à chaque passage (Kazatomprom, resté « Elbit Systems » et éteint, manquait au site depuis le 22 nov.). Les prix des titres retirés sont gardés : ils ne se retrouvent plus.
 
 ## Tickers
 
