@@ -28,7 +28,7 @@ const DERIVED = {'derived:pretax+interest': 'Computed by SAINHE from filed lines
   'derived:assets-equity_total': 'Computed by SAINHE from filed lines: total assets − total equity',
   'derived:net_income/eps_diluted': 'Computed by SAINHE from filed lines: net income / diluted EPS'};
 /* what a reader could take for more than it is (outside review of 25 Dec 2026: TSMC files its bonds on a line of their own, beside its long-term loans) */
-const DEBT = 'Only the filed line named in « XBRL tag »: loans, bonds or leases that the company files on other lines are not in it';
+const DEBT = 'Only what is named in « XBRL tag »: loans, bonds or leases that the company files on other lines are not in it';
 const filed = f => !!f && f.filing_form !== 'Yahoo' && !/^yahoo:/i.test(f.xbrl_tag || '') && typeof f.value === 'number' && isFinite(f.value);
 
 function how(tag){
