@@ -1,4 +1,4 @@
-/* The News section: the world of the last 24 hours, and « Coming up », the next days that open into a month where every date is on its day.
+/* The News section: the world of the day, and « Coming up », the next days that open into a month where every date is on its day.
  *   node tests_front/test_calendar.mjs [url]          No dependency: Node 22+ and Chrome. */
 import { openChrome } from "./content_contract.mjs";
 

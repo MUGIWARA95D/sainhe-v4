@@ -42,14 +42,15 @@ con = sqlite3.connect(":memory:")
 con.execute("CREATE TABLE news (hash TEXT, source_id INT, region TEXT, lang TEXT, titre TEXT, lien TEXT, resume TEXT, ts_pub TEXT, ts_fetch TEXT)")
 rows = [("a", 6, "EU", "Tokyo’s dying nightlife", "10:00"), ("b", 4, "ASIE", "US and China extend trade truce", "11:00"), ("c", 1, "GLOBAL", "ECB holds rates", "09:00")]
 con.executemany("INSERT INTO news VALUES (?,?,?,'EN',?,'https://x.test/'||?,'','2026-12-24T'||?||':00Z','')", [(h, s, r, t, h, d) for h, s, r, t, d in rows])
-box = box_03_news.render(con)["data"]
+box = box_03_news.render(con, now=datetime(2026, 12, 24, 12, tzinfo=timezone.utc))["data"]
 tabs = {k: [a["titre"] for a in v] for k, v in box["par_region"].items()}
 case("headlines stored before the change are sorted too", tabs, {"GLOBAL": [rows[1][3]], "USA": [rows[1][3]], "EU": [rows[2][3]], "ASIE": [rows[1][3], rows[0][3]]})
 a = box["par_region"]["ASIE"][0]
 case("each one names its paper, its regions and the words that decided", (a["source"], a["regions"], a["sorted_by"]), ("SCMP", ["GLOBAL", "USA", "ASIE"], ["US", "China"]))
 case("a headline in several tabs counts once", box["total"], 3)
-m = box_03_news.render(con, now=datetime(2026, 12, 25, 10, 30, tzinfo=timezone.utc))["data"]["map"]
-case("the map: the last 24 hours, and the older ones a tab needs, marked as such", [(a["titre"], a["fresh"]) for a in m["headlines"]], [(rows[1][3], True), (rows[0][3], False), (rows[2][3], False)])
+m = box["map"]
+case("the map: every headline of the day", [a["titre"] for a in m["headlines"]], [rows[1][3], rows[0][3], rows[2][3]])
+case("the day after, nothing is left of it", box_03_news.render(con, now=datetime(2026, 12, 25, 10, tzinfo=timezone.utc))["data"]["map"]["headlines"], [])
 case("the map: the places named together", m["headlines"][0]["places"], ["United States", "China"])
 case("every place is on the map once", (len({p[1] for p in PLACES}) == len(PLACES), all(100 < x < 930 and 10 < y < 410 for x, y in m["points"].values())), (True, True))
 sys.exit(1 if bad else 0)

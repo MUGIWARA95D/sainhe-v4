@@ -1,13 +1,15 @@
-"""No paper fills a region: at most one headline in three, and five papers at least per region.   python tests/test_news_share.py"""
-import sqlite3, sys
+"""No paper fills a region: at most one headline in three, five papers at least per region, and nothing of the day before.   python tests/test_news_share.py"""
+import sqlite3, sys, tempfile
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(ROOT), str(ROOT / "boxes")]
+sys.path[:0] = [str(ROOT), str(ROOT / "boxes"), str(ROOT / "scripts")]
 import box_03_news as box
+import fetch_news
 from config import RSS_SOURCES
+from news_filter import today_from
 from news_region import read
 
 bad = 0
@@ -19,7 +21,7 @@ def case(name, got, want):
     print("✓" if ok else "✗", name, "" if ok else f"→ {got}, want {want}")
 
 
-NOW = datetime(2026, 12, 25, 18, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 25, 22, tzinfo=timezone.utc)      # 23:00 in Paris: 23 hours of the day are behind
 ID = {s["name"]: i for i, s in RSS_SOURCES.items()}
 ago = lambda h: (NOW - timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -58,7 +60,19 @@ case("nothing is left aside when no paper weighs too much", sum(Counter(a["sourc
 two = day([("SCMP", h, f"Hong Kong story {h}") for h in range(1, 9)] + [("SCMP", 9.5, "US and China extend trade truce"), ("CNBC", 2, "Jobs report")] + [(p, 3, f"US {p}") for p in ("NYT", "FT")])
 truce = next(a for a in two["map"]["headlines"] if a["titre"].startswith("US and China"))
 case("a headline about two regions keeps both names even where a tab leaves it aside", (truce["regions"], "USA" in truce["tabs"], "ASIE" in truce["tabs"]), (["GLOBAL", "USA", "ASIE"], True, False))
-quiet = day([("Japan Today", 30, "Tokyo a"), ("CNA", 31, "Singapore b"), ("Korea Herald", 32, "Seoul c"), ("DigiTimes", 40, "Taiwan d"), ("TechNode", 5, "Beijing e"), ("SCMP", 100, "Hong Kong old")])
-case("a quiet day: the day before is added, not the older ones", [(a["source"], a["fresh"]) for a in tab(quiet, "ASIE")], [("TechNode", True), ("Japan Today", False), ("CNA", False), ("Korea Herald", False), ("DigiTimes", False)])
-case("a base not read for days still shows its last headlines", len(tab(day([("SCMP", 200, "Hong Kong old")]), "ASIE")), 1)
+# the day (the owner, 25 Dec 2026: « chaque jour tu effaces les liens de la veille »)
+case("midnight in Paris, winter then summer", (today_from(NOW), today_from(datetime(2026, 7, 1, 22, 30, tzinfo=timezone.utc))), ("2026-12-24T23:00:00Z", "2026-07-01T22:00:00Z"))
+late = day([("Japan Today", 22.9, "Tokyo today"), ("CNA", 23.1, "Tokyo yesterday"), ("SCMP", 100, "Hong Kong old")])
+case("one minute of yesterday is too old, even on a quiet day", [a["titre"] for a in late["map"]["headlines"]], ["Tokyo today"])
+case("nor in the data file", [a["titre"] for v in late["par_region"].values() for a in v], ["Tokyo today"])
+
+with tempfile.TemporaryDirectory() as d:
+    f = Path(d) / "x.db"; con = sqlite3.connect(f)
+    con.execute("CREATE TABLE news (hash TEXT UNIQUE, source_id INT, region TEXT, lang TEXT, titre TEXT, lien TEXT, resume TEXT, ts_pub TEXT, ts_fetch TEXT)")
+    row = lambda n, at: dict(hash=n, source_id=1, region="", lang="EN", titre=n, lien=f"https://x.test/{n}", resume="", ts_pub=at, ts_fetch=ago(0))
+    con.execute("INSERT INTO news VALUES ('left','1','','EN','left','https://x.test/left-from-yesterday','',?,?)", (ago(30), ago(1))); con.commit()
+    case("a feed still carries yesterday: only today enters the base", fetch_news.insert_articles(con, [row("today", ago(2)), row("yesterday", ago(24)), row("undated", None)], NOW), 1)
+    fetch_news.purge_old_news(con, NOW)
+    case("the base holds today only", [r[0] for r in con.execute("SELECT hash FROM news")], ["today"])
+    con.close(); case("erased from the file itself, not only from the table", b"left-from-yesterday" in f.read_bytes(), False)
 sys.exit(1 if bad else 0)
