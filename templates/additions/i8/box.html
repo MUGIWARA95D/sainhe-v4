@@ -27,12 +27,15 @@ const HEAD = ['Company', 'Ticker', 'Line', 'Value', 'Unit', 'Currency', 'Fiscal 
 const DERIVED = {'derived:pretax+interest': 'Computed by SAINHE from filed lines: pre-tax income + interest expense',
   'derived:assets-equity_total': 'Computed by SAINHE from filed lines: total assets − total equity',
   'derived:net_income/eps_diluted': 'Computed by SAINHE from filed lines: net income / diluted EPS'};
+/* what a reader could take for more than it is (outside review of 25 Dec 2026: TSMC files its bonds on a line of their own, beside its long-term loans) */
+const DEBT = 'Only the filed line named in « XBRL tag »: loans, bonds or leases that the company files on other lines are not in it';
 const filed = f => !!f && f.filing_form !== 'Yahoo' && !/^yahoo:/i.test(f.xbrl_tag || '') && typeof f.value === 'number' && isFinite(f.value);
 
 function how(tag){
   if(DERIVED[tag]) return DERIVED[tag];
   if(/^derived:/.test(tag)) return 'Computed by SAINHE from filed lines: ' + tag.slice(8);
   if(/^proxy:/.test(tag)) return 'Another filed line, used in its place';
+  if(/^Borrowings \(total/.test(tag)) return 'As filed: the total of the borrowings, current part included';
   return tag.includes('+') ? 'Sum of the filed lines named in « XBRL tag »' : 'As filed';
 }
 function table(row, rep){
@@ -46,10 +49,12 @@ function table(row, rep){
       return;
     }
     const share = /^shares_/.test(k), acc = String(f.accession || ''), esef = acc.indexOf('ESEF|') === 0, tag = String(f.xbrl_tag || '');
-    out.push(start.concat([f.value, share ? 'shares' : k === 'eps_diluted' ? 'per share' : 'amount', share ? '' : String(f.unit || cur).split('/')[0], f.fiscal_year, f.end_date || '',
+    const cover = k === 'shares_outstanding' && (f.end_date || '') > ((rep.meta || {}).fiscal_year_end || '9');      // counted on the date of the cover page, after the year of the report
+    out.push(start.concat([f.value, share ? 'shares' : k === 'eps_diluted' ? 'per share' : 'amount', share ? '' : String(f.unit || cur).split('/')[0], cover ? '' : f.fiscal_year, f.end_date || '',
       f.filing_form || '', esef ? 'on filings.xbrl.org since ' + acc.split('|')[1].slice(0, 10) : acc, tag.replace(/^(derived|proxy):/, ''), how(tag),
       /^https:\/\//.test(f.edgar_filing_url || '') ? f.edgar_filing_url : '',
-      f.fiscal_year < rep.fiscal_year ? 'Older line: not found in the reports after fiscal year ' + f.fiscal_year : '']));
+      [f.fiscal_year < rep.fiscal_year ? 'Older line: not found in the reports after fiscal year ' + f.fiscal_year : '', k === 'lt_debt' || k === 'st_debt' ? DEBT : '',
+        cover ? 'Counted on the date of the cover page of the report, after the end of its fiscal year' : ''].filter(Boolean).join('. ')]));
   });
   return out;
 }

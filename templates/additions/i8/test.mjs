@@ -58,12 +58,14 @@ async function run(name, w, h, touch, locale, tickers) {
       const rows = A.slice(1).map((r) => Object.fromEntries(COLS.map((c, i) => [c, r[i]]))), full = rows.filter((r) => r.Value !== ""), bad = [];
       const facts = new Map(F.financials.map((x) => [x.id.split(".financials.")[1], x])), keys = Object.keys(map).filter((k) => map[k].filing_form !== "Yahoo" && !/^yahoo:/i.test(map[k].xbrl_tag));
       ok(full.length === keys.length && new Set(rows.map((r) => r.Line)).size === rows.length, `${t}: ${full.length} filed lines, none lost, none twice`, `${full.length} against ${keys.length}`);
+      const cover = (k) => k === "shares_outstanding" && map[k].end_date > R.meta.fiscal_year_end;      // counted after the year of the report
       for (const k of keys) {
         const x = facts.get(k), label = String(x.label ?? x.name).replace(/, fiscal year \d+$/, ""), named = label !== k;
         const r = full.find((r) => named ? r.Line === label : r["XBRL tag"] === x.xbrl_tag.replace(/^(derived|proxy):/, "") && +r.Value === x.value);
-        if (!r || +r.Value !== x.value || +r["Fiscal year"] !== x.fiscal_year || r["Period end"] !== x.as_of || r["Link to the filing"] !== x.source_url || r["XBRL tag"] !== x.xbrl_tag.replace(/^(derived|proxy):/, "")
+        if (!r || +r.Value !== x.value || (cover(k) ? r["Fiscal year"] !== "" || !/cover page/.test(r.Note) : +r["Fiscal year"] !== x.fiscal_year) || r["Period end"] !== x.as_of || r["Link to the filing"] !== x.source_url || r["XBRL tag"] !== x.xbrl_tag.replace(/^(derived|proxy):/, "")
           || r.Currency !== (k.startsWith("shares") ? "" : (x.currency || F.currency).split("/")[0])) bad.push(`${k}: ${JSON.stringify(r)} against ${JSON.stringify(x)}`);
-        else if (/^(derived|proxy):|\+/.test(x.xbrl_tag) === (r["How it was read"] === "As filed")) bad.push(`${k}: ${x.xbrl_tag} said « ${r["How it was read"]} »`);
+        else if (/^(derived|proxy):|\+/.test(x.xbrl_tag) === /^As filed/.test(r["How it was read"])) bad.push(`${k}: ${x.xbrl_tag} said « ${r["How it was read"]} »`);
+        else if (/^(lt|st)_debt$/.test(k) && !/other lines are not in it/.test(r.Note)) bad.push(`${k}: a reader may take one line for the whole debt`);
         else if (x.fiscal_year < R.fiscal_year && !/^Older line/.test(r.Note)) bad.push(`${k}: of ${x.fiscal_year}, not said`);
       }
       ok(!bad.length, `${t}: every line equal to the public facts (value, currency, dates, tag, link)`, bad.slice(0, 2).join(" | "));
