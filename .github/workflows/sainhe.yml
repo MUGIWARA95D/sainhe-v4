@@ -175,7 +175,7 @@ jobs:
         run: python scripts/calc.py
         continue-on-error: true
 
-      - name: Render HTML — dev preview (STOCK_ANALYSIS_LIVE=true)
+      - name: Render HTML
         run: python render_html.py
         env:
           STOCK_ANALYSIS_LIVE: "true"
@@ -184,15 +184,6 @@ jobs:
       # contract, and 20 questions checked against the source JSON. Fails → nothing is deployed.
       - name: Edge tests (API + MCP)
         run: node tests_front/test_edge.mjs output && node tests_front/test_worker.mjs
-
-      - name: Deploy to Cloudflare Pages (dev preview)
-        if: github.ref != 'refs/heads/night'
-        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
-        with:
-          apiToken: ${{ secrets.CF_API_TOKEN }}
-          accountId: ${{ secrets.CF_ACCOUNT_ID }}
-          wranglerVersion: "3.99.0"
-          command: pages deploy output --project-name=sainhe --branch=${{ github.ref_name }}
 
       # The test address has its own Cloudflare Worker and its own key, which can reach nothing else (Hugo, 24 Dec 2026).
       - name: Night — make output/ ready for its Worker
@@ -207,12 +198,6 @@ jobs:
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
           wranglerVersion: "4.177.0"
           command: deploy --config wrangler.night.jsonc
-
-      - name: Render HTML — production (STOCK_ANALYSIS_LIVE=true, live since 2026-11-22)
-        if: github.ref == 'refs/heads/dev'
-        run: python render_html.py
-        env:
-          STOCK_ANALYSIS_LIVE: "true"
 
       - name: Upload DB to Google Drive
         if: |
@@ -337,20 +322,7 @@ jobs:
       - name: Calculate indicators
         run: python scripts/calc.py
 
-      - name: Render HTML — dev preview (STOCK_ANALYSIS_LIVE=true)
-        run: python render_html.py
-        env:
-          STOCK_ANALYSIS_LIVE: "true"
-
-      - name: Deploy to Cloudflare Pages (dev preview)
-        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
-        with:
-          apiToken: ${{ secrets.CF_API_TOKEN }}
-          accountId: ${{ secrets.CF_ACCOUNT_ID }}
-          wranglerVersion: "3.99.0"
-          command: pages deploy output --project-name=sainhe --branch=dev
-
-      - name: Render HTML — production (STOCK_ANALYSIS_LIVE=true, live since 2026-11-22)
+      - name: Render HTML
         run: python render_html.py
         env:
           STOCK_ANALYSIS_LIVE: "true"
@@ -422,20 +394,7 @@ jobs:
       - name: Fetch FX rates
         run: python scripts/fetch_fx.py
 
-      - name: Render HTML — dev preview (STOCK_ANALYSIS_LIVE=true)
-        run: python render_html.py
-        env:
-          STOCK_ANALYSIS_LIVE: "true"
-
-      - name: Deploy to Cloudflare Pages (dev preview)
-        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
-        with:
-          apiToken: ${{ secrets.CF_API_TOKEN }}
-          accountId: ${{ secrets.CF_ACCOUNT_ID }}
-          wranglerVersion: "3.99.0"
-          command: pages deploy output --project-name=sainhe --branch=dev
-
-      - name: Render HTML — production (STOCK_ANALYSIS_LIVE=true, live since 2026-11-22)
+      - name: Render HTML
         run: python render_html.py
         env:
           STOCK_ANALYSIS_LIVE: "true"
@@ -598,20 +557,7 @@ jobs:
       - name: Calculate indicators
         run: python scripts/calc.py
 
-      - name: Render HTML — dev preview (STOCK_ANALYSIS_LIVE=true)
-        run: python render_html.py
-        env:
-          STOCK_ANALYSIS_LIVE: "true"
-
-      - name: Deploy to Cloudflare Pages (dev preview)
-        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
-        with:
-          apiToken: ${{ secrets.CF_API_TOKEN }}
-          accountId: ${{ secrets.CF_ACCOUNT_ID }}
-          wranglerVersion: "3.99.0"
-          command: pages deploy output --project-name=sainhe --branch=dev
-
-      - name: Render HTML — production (STOCK_ANALYSIS_LIVE=true, live since 2026-11-22)
+      - name: Render HTML
         run: python render_html.py
         env:
           STOCK_ANALYSIS_LIVE: "true"

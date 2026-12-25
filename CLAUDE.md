@@ -33,7 +33,7 @@ sainhe_backend/        Stock Analysis + Portfolio Sim (edgar/, esef/, compute/, 
   portfolio_runner.py  Labo → data/stock/lab_data.json ; rapport USD → portfolio_report_USD.json
   quality_check.py     recoupement XBRL vs yfinance, régressions N/D, fraîcheur → data/stock/quality_report.json
 data/stock/            JSON versionnés (git = historique des analyses) ; publiés UNIQUEMENT en preview
-.github/workflows/sainhe.yml          pipeline -> Cloudflare Pages (preview dev : flag true ; prod : flag false)
+.github/workflows/sainhe.yml          pipeline -> Cloudflare Pages, un rendu et une publication par passage (26 déc. 2026)
 .github/workflows/stock-analysis.yml  (sur main) prix chaque jour ouvré 22:45 UTC (cache EDGAR/ESEF relu, TTL 120 j) ;
                                      dépôts rafraîchis 5 mars, 15 mai/août/nov 05:30 UTC (TTL 1 j) ou dispatch « filings » ;
                                      tests → backend → qualité → commit dev → redéploiement → issue si anomalies
@@ -43,8 +43,8 @@ data/stock/            JSON versionnés (git = historique des analyses) ; publi�
 ```
 
 `render_html.py` copie `data/stock` dans `output/data/stock` si `STOCK_ANALYSIS_LIVE=true` et **supprime**
-ce dossier sinon : les jobs CI rendent la preview puis la prod dans le même `output/` (sans ce nettoyage,
-les JSON de la preview partaient sur sainhe.com — fuite du 14 juin).
+ce dossier sinon (sans ce nettoyage, les JSON d'un rendu avec le flag partaient avec un rendu sans — fuite du 14 juin).
+Le rendu « dev preview » de `sainhe.yml`, identique à la production depuis le 22 nov., n'existe plus (26 déc. 2026).
 
 Branches : `main` = branche par défaut (les `schedule` GitHub ne tournent que depuis main, avec le
 `sainhe.yml` de main, qui fait un checkout du code de `dev`) ; `dev` = branche de travail, un push déploie.
