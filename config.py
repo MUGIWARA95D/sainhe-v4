@@ -325,6 +325,7 @@ SECTOR_PE_BAND = 0.25
 # the BUSINESS section of each paper. Each address was read that day with the site's own client. « home »: written for its own region,
 # a headline that names no place is about it. Refused or empty that day: Caixin, China Daily, Jakarta Post, Swissinfo, Kathimerini,
 # Politico Europe, Chicago Tribune, Boston Globe, Houston Chronicle, Arab News, Mexico News Daily. No date in the feed: Nikkei Asia, NL Times.
+# The Seattle Times answers here, but gives GitHub's machines a web page instead of its feed.
 RSS_SOURCES = {
     1: {"name": "Bloomberg", "url": "https://feeds.bloomberg.com/markets/news.rss",           "region": "GLOBAL", "lang": "EN", "city": "New York"},
     20: {"name": "The National", "url": "https://www.thenationalnews.com/arc/outboundfeeds/rss/category/business/?outputType=xml", "region": "GLOBAL", "lang": "EN", "city": "Abu Dhabi"},
@@ -337,7 +338,6 @@ RSS_SOURCES = {
     3: {"name": "MarketWatch", "url": "https://feeds.marketwatch.com/marketwatch/topstories",   "region": "USA",    "lang": "EN", "city": "New York", "home": True},
     30: {"name": "NYT", "url": "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml", "region": "USA",  "lang": "EN", "city": "New York", "home": True},
     31: {"name": "LA Times", "url": "https://www.latimes.com/business/rss2.0.xml",      "region": "USA",    "lang": "EN", "city": "Los Angeles", "home": True},
-    32: {"name": "Seattle Times", "url": "https://www.seattletimes.com/business/feed/", "region": "USA",    "lang": "EN", "city": "Seattle", "home": True},
     33: {"name": "Star Tribune", "url": "https://www.startribune.com/business/index.rss2", "region": "USA", "lang": "EN", "city": "Minneapolis", "home": True},
     34: {"name": "Philadelphia Inquirer", "url": "https://www.inquirer.com/arc/outboundfeeds/rss/category/business/?outputType=xml", "region": "USA", "lang": "EN", "city": "Philadelphia", "home": True},
     6: {"name": "FT", "url": "https://www.ft.com/rss/home/international",              "region": "EU",     "lang": "EN", "city": "London"},
