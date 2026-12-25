@@ -6,6 +6,8 @@ writes for (HOME), else World. A headline about two regions is in both, and in W
 import html
 import re
 
+from config import RSS_SOURCES
+
 # (region, place, its point on the map of templates/partials/_news_map.html, the words that name it). « ELSE » = outside the three regions:
 # such a headline belongs to World. Capitals count (« US » is not « us »). Companies: those whose name is often the subject of the news.
 PLACES = [
@@ -98,7 +100,7 @@ PLACES = [
      r"[Ee]merging[ -]market|EM"),
 ]
 REGIONS = ("USA", "EU", "ASIE")
-HOME = {"CNBC": "USA", "MarketWatch": "USA", "BBC": "EU"}      # papers written for one country: their headlines that name no place are about it
+HOME = {s["name"]: s["region"] for s in RSS_SOURCES.values() if s.get("home")}      # papers written for one country: their headlines that name no place are about it
 _FIND = [(region, place, re.compile(r"(?<![\w$])(?:" + words + r")(?!\w)")) for region, place, _, words in PLACES]
 
 

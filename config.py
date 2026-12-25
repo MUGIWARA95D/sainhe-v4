@@ -321,17 +321,46 @@ SECTOR_PE_BAND = 0.25
 #  6. SOURCES RSS — fetch_news.py (« region » = the paper's own; the tab of a headline: news_region.py)
 #  Reuters #1 toujours inclus
 # ============================================================
+# 2026-12-25 (the owner: five papers per region, local ones, no filter by words): the off-topic headlines are avoided by reading
+# the BUSINESS section of each paper. Each address was read that day with the site's own client. « home »: written for its own region,
+# a headline that names no place is about it. Refused or empty that day: Caixin, China Daily, Jakarta Post, Swissinfo, Kathimerini,
+# Politico Europe, Chicago Tribune, Boston Globe, Houston Chronicle, Arab News, Mexico News Daily. No date in the feed: Nikkei Asia, NL Times.
+# The Seattle Times answers here, but gives GitHub's machines a web page instead of its feed.
 RSS_SOURCES = {
-    1: {"name": "Bloomberg", "url": "https://feeds.bloomberg.com/markets/news.rss",           "region": "GLOBAL", "lang": "EN"},
+    1: {"name": "Bloomberg", "url": "https://feeds.bloomberg.com/markets/news.rss",           "region": "GLOBAL", "lang": "EN", "city": "New York"},
+    20: {"name": "The National", "url": "https://www.thenationalnews.com/arc/outboundfeeds/rss/category/business/?outputType=xml", "region": "GLOBAL", "lang": "EN", "city": "Abu Dhabi"},
+    21: {"name": "Globe and Mail", "url": "https://www.theglobeandmail.com/arc/outboundfeeds/rss/category/business/", "region": "GLOBAL", "lang": "EN", "city": "Toronto"},
+    22: {"name": "Buenos Aires Times", "url": "https://www.batimes.com.ar/feed",         "region": "GLOBAL", "lang": "EN", "city": "Buenos Aires"},
+    23: {"name": "Moneyweb", "url": "https://www.moneyweb.co.za/feed/",                 "region": "GLOBAL", "lang": "EN", "city": "Johannesburg"},
+    24: {"name": "ABC Australia", "url": "https://www.abc.net.au/news/feed/51892/rss.xml", "region": "GLOBAL", "lang": "EN", "city": "Sydney"},
     # 2026-11-20 : AP News (apnews.com/hub/financial-markets?format=rss) répond 403 → CNBC Markets
-    2: {"name": "CNBC", "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html",  "region": "USA",    "lang": "EN"},
-    3: {"name": "MarketWatch", "url": "https://feeds.marketwatch.com/marketwatch/topstories",   "region": "USA",    "lang": "EN"},
-    # 2026-12-24: the Business feed (92) instead of the general one (91: accidents, crime, street fairs)
-    4: {"name": "SCMP", "url": "https://www.scmp.com/rss/92/feed",                       "region": "ASIE",   "lang": "EN"},
-    6: {"name": "FT", "url": "https://www.ft.com/rss/home/international",              "region": "EU",     "lang": "EN"},
+    2: {"name": "CNBC", "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html",  "region": "USA",    "lang": "EN", "city": "Englewood Cliffs", "home": True},
+    3: {"name": "MarketWatch", "url": "https://feeds.marketwatch.com/marketwatch/topstories",   "region": "USA",    "lang": "EN", "city": "New York", "home": True},
+    30: {"name": "NYT", "url": "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml", "region": "USA",  "lang": "EN", "city": "New York", "home": True},
+    31: {"name": "LA Times", "url": "https://www.latimes.com/business/rss2.0.xml",      "region": "USA",    "lang": "EN", "city": "Los Angeles", "home": True},
+    33: {"name": "Star Tribune", "url": "https://www.startribune.com/business/index.rss2", "region": "USA", "lang": "EN", "city": "Minneapolis", "home": True},
+    34: {"name": "Philadelphia Inquirer", "url": "https://www.inquirer.com/arc/outboundfeeds/rss/category/business/?outputType=xml", "region": "USA", "lang": "EN", "city": "Philadelphia", "home": True},
+    6: {"name": "FT", "url": "https://www.ft.com/rss/home/international",              "region": "EU",     "lang": "EN", "city": "London"},
     # 2026-12-24: once sorted by the places they name, 1 headline of the FT out of 9 was about Europe
-    7: {"name": "BBC", "url": "https://feeds.bbci.co.uk/news/business/rss.xml",         "region": "EU",     "lang": "EN"},
+    7: {"name": "BBC", "url": "https://feeds.bbci.co.uk/news/business/rss.xml",         "region": "EU",     "lang": "EN", "city": "London", "home": True},
+    40: {"name": "Le Monde", "url": "https://www.lemonde.fr/en/economy/rss_full.xml",   "region": "EU",     "lang": "EN", "city": "Paris", "home": True},
+    41: {"name": "RTÉ", "url": "https://www.rte.ie/feeds/rss/?index=/news/business/",   "region": "EU",     "lang": "EN", "city": "Dublin", "home": True},
+    42: {"name": "Euronews", "url": "https://www.euronews.com/rss?level=vertical&name=business", "region": "EU", "lang": "EN", "city": "Brussels", "home": True},
+    43: {"name": "finews", "url": "https://www.finews.com/news/english-news?format=feed&type=rss", "region": "EU", "lang": "EN", "city": "Zurich", "home": True},
+    44: {"name": "Budapest Business Journal", "url": "https://bbj.hu/rss",              "region": "EU",     "lang": "EN", "city": "Budapest", "home": True},
+    45: {"name": "DW", "url": "https://rss.dw.com/rdf/rss-en-bus",                      "region": "EU",     "lang": "EN", "city": "Bonn", "home": True},
+    # 2026-12-24: the Business feed (92) instead of the general one (91: accidents, crime, street fairs)
+    4: {"name": "SCMP", "url": "https://www.scmp.com/rss/92/feed",                       "region": "ASIE",   "lang": "EN", "city": "Hong Kong"},
+    50: {"name": "Japan Today", "url": "https://japantoday.com/category/business/feed", "region": "ASIE",   "lang": "EN", "city": "Tokyo", "home": True},
+    51: {"name": "Korea Herald", "url": "https://www.koreaherald.com/rss/kh_Business",  "region": "ASIE",   "lang": "EN", "city": "Seoul", "home": True},
+    52: {"name": "DigiTimes", "url": "https://www.digitimes.com/rss/daily.xml",         "region": "ASIE",   "lang": "EN", "city": "Taipei", "home": True},
+    # CNA: mostly world wires, so a headline that names no place goes to World
+    53: {"name": "CNA", "url": "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6936", "region": "ASIE", "lang": "EN", "city": "Singapore"},
+    54: {"name": "The Hindu", "url": "https://www.thehindu.com/business/feeder/default.rss", "region": "ASIE", "lang": "EN", "city": "Chennai", "home": True},
+    55: {"name": "TechNode", "url": "https://technode.com/feed/",                       "region": "ASIE",   "lang": "EN", "city": "Shanghai", "home": True},
 }
+NEWS_SOURCES_LABEL = "RSS: " + ", ".join(s["name"] for s in RSS_SOURCES.values())
+NEWS_ONE_IN = 3     # a paper gives at most one headline in three of a region (the owner, 25 Dec 2026: the SCMP gave 34 of the 43 of Asia)
 
 NEWS_RETENTION_DAYS  = 3     # purge auto — keep last 3 days
 # Programme blurbs, not news: Bloomberg's feed carries the summaries of its TV and radio shows

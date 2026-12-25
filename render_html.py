@@ -40,6 +40,7 @@ from config import (
     WATCHLIST,
 )
 import schema
+from config import RSS_SOURCES
 from facts import macro_missing
 
 logging.basicConfig(
@@ -528,6 +529,8 @@ def render(currency: str = DEFAULT_CURRENCY):
         "accounts"           : ACCOUNTS,
         "site_pages"         : PAGES,          # menu panel: every page with its sections
         "build_date"         : ts_render[:10],
+        "news_papers"        : {name: [f"{s['name']} ({s['city']})" for s in RSS_SOURCES.values() if s["region"] == r]
+                                for r, name in (("GLOBAL", "World"), ("USA", "USA"), ("EU", "Europe"), ("ASIE", "Asia"))},   # Learn: who is read, and from where
     }
 
     # The next official dates, also written as calendars that a visitor adds to a phone (calendar_feed.py)

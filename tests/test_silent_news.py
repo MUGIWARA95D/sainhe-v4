@@ -11,6 +11,7 @@ import requests
 import box_03_news
 import fetch_news
 import measure_checks
+import schema
 from config import RSS_SOURCES
 
 bad = 0
@@ -23,7 +24,7 @@ def case(name, got, want):
 
 
 NAMES = [s.get("name") for s in RSS_SOURCES.values()]
-case("every feed has the name the site publishes", NAMES, ["Bloomberg", "CNBC", "MarketWatch", "SCMP", "FT", "BBC"])
+case("every feed has the name the site publishes", NAMES, schema.SOURCES["news"].removeprefix("RSS: ").split(", "))
 
 
 class Answer:
@@ -39,7 +40,7 @@ def rss(*titles):
 ANSWERS = {1: Answer(200, rss("Rates rise", "Oil falls")), 2: Answer(403, ""), 3: Answer(200, rss("The markets podcast")),
            4: Answer(200, "<html><body>This page has moved</body></html>"), 6: Answer(200, rss()), 7: Answer(200, rss("Gilts fall"))}
 BY_URL = {RSS_SOURCES[i]["url"]: a for i, a in ANSWERS.items()}
-fetch_news.requests.get = lambda url, **k: BY_URL[url]
+fetch_news.requests.get = lambda url, **k: BY_URL.get(url) or Answer(200, rss(f"News of {url}"))
 fetch_news.time.sleep = lambda s: None
 con = sqlite3.connect(":memory:")
 con.execute("CREATE TABLE news (hash TEXT UNIQUE, source_id INT, region TEXT, lang TEXT, titre TEXT, lien TEXT, resume TEXT, ts_pub TEXT, ts_fetch TEXT)")

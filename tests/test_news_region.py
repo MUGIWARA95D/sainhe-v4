@@ -48,8 +48,8 @@ case("headlines stored before the change are sorted too", tabs, {"GLOBAL": [rows
 a = box["par_region"]["ASIE"][0]
 case("each one names its paper, its regions and the words that decided", (a["source"], a["regions"], a["sorted_by"]), ("SCMP", ["GLOBAL", "USA", "ASIE"], ["US", "China"]))
 case("a headline in several tabs counts once", box["total"], 3)
-m = box_03_news._map(box_03_news._fetch_news(con), {"https://x.test/c"}, datetime(2026, 12, 25, 10, 30, tzinfo=timezone.utc))
-case("the map: the last 24 hours, and an older one only when a tab shows it", [(a["titre"], a["fresh"]) for a in m["headlines"]], [(rows[1][3], True), (rows[2][3], False)])
+m = box_03_news.render(con, now=datetime(2026, 12, 25, 10, 30, tzinfo=timezone.utc))["data"]["map"]
+case("the map: the last 24 hours, and the older ones a tab needs, marked as such", [(a["titre"], a["fresh"]) for a in m["headlines"]], [(rows[1][3], True), (rows[0][3], False), (rows[2][3], False)])
 case("the map: the places named together", m["headlines"][0]["places"], ["United States", "China"])
 case("every place is on the map once", (len({p[1] for p in PLACES}) == len(PLACES), all(100 < x < 930 and 10 < y < 410 for x, y in m["points"].values())), (True, True))
 sys.exit(1 if bad else 0)

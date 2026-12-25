@@ -15,6 +15,7 @@ Unit tokens (stable vocabulary for agents):
   index | pct | pct_points | bps | ratio | fx_per_usd | category
   trillion_usd | trillion_eur | billion_usd
 """
+from config import NEWS_SOURCES_LABEL
 
 # ── MACRO — scalar economic indicators (rich per-field) ──────────────────────
 # Each entry: key, path (tuple) into box_01_macro data dict, unit, thresholds|None
@@ -133,7 +134,7 @@ PORTFOLIO_UNITS = {
 SOURCES = {
     "macro":     "FRED, ECB SDW, Bundesbank, MoF Japan, ChinaBond CCDC, shillerdata.com, yfinance",
     "indices":   "Yahoo Finance (curl_cffi)",
-    "news":      "RSS: Bloomberg, CNBC, MarketWatch, SCMP, FT, BBC",
+    "news":      NEWS_SOURCES_LABEL,
     "sectors":   "Yahoo Finance (curl_cffi)",
     "rotation":  "Rotation — 16 sectors × 4 regions, alpha vs World benchmark + DMA/MFI/OBV independent signals",
     "portfolio": "Yahoo Finance (curl_cffi)",

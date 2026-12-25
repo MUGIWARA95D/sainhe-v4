@@ -1,5 +1,5 @@
 <!-- ═══ BOX_03 — NEWS ═══════════════════════════════════════ -->
-<!-- DATA: box_news.map = {headlines:[{source,titre,lien,resume,ts_pub,regions,places,sorted_by,fresh}], points:{place:[x,y]}} ; agenda = {events, none} -->
+<!-- DATA: box_news.map = {headlines:[{source,titre,lien,resume,ts_pub,regions,tabs,places,sorted_by,fresh}], points:{place:[x,y]}} ; agenda = {events, none} -->
 <style>
 /* one card: the world and its headlines, then the days to come, which open into a calendar */
 #box-news{height:auto!important;overflow:hidden}
@@ -69,7 +69,7 @@
 {% include 'partials/_news_map.html' %}
   <g class="nw-hits"></g><g class="nw-arcs"></g><g class="nw-pts"></g><g class="nw-labs"></g>
   </svg>
-  <p class="nw-key">Number of headlines in the last 24 hours. The larger the circle, the more headlines name the place; a line joins two places named together.</p>
+  <p class="nw-key">Number of headlines in the last 24 hours. The larger the circle, the more headlines name the place; a line joins two places named together. A newspaper gives at most one headline in three of a region.</p>
   </div>
   <div class="nw-read">
   <h3 class="nw-h">Just published</h3>
@@ -117,7 +117,7 @@
 
   Object.entries(LABEL).forEach(([r, [x, y]]) => {
     const g = sv("g", {class: "nw-lab", "data-r": r}, svg.querySelector(".nw-labs")); g.addEventListener("click", () => go(r));
-    sv("text", {class: "nw-n", x, y}, g).textContent = H.filter(a => a.fresh && a.regions.includes(r)).length; sv("text", {class: "nw-l", x, y: y + (innerWidth > 900 ? 17 : 24)}, g).textContent = AREA[r];
+    sv("text", {class: "nw-n", x, y}, g).textContent = H.filter(a => a.fresh && r in a.tabs).length; sv("text", {class: "nw-l", x, y: y + (innerWidth > 900 ? 17 : 24)}, g).textContent = AREA[r];
   });
   svg.querySelectorAll(".nw-land[data-r]").forEach(p => { const h = sv("path", {class: "nw-hit", d: p.getAttribute("d")}, svg.querySelector(".nw-hits")); h.addEventListener("click", () => go(p.dataset.r)); });
 
@@ -132,7 +132,7 @@
     return it;
   }
   function draw(){
-    const mine = H.filter(a => a.regions.includes(zone)), count = {}, pairs = {}, fresh = new Set();
+    const mine = H.filter(a => zone in a.tabs).sort((a, b) => a.tabs[zone] - b.tabs[zone]), count = {}, pairs = {}, fresh = new Set();
     mine.filter(a => a.fresh).forEach(a => {
       a.places.forEach(p => { count[p] = (count[p] || 0) + 1; if(recent(a)) fresh.add(p); });
       const on = a.places.filter(p => XY[p]); on.forEach((p, i) => on.slice(i + 1).forEach(q => { const k = p + "|" + q; pairs[k] = (pairs[k] || 0) + 1; }));
