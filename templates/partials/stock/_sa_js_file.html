@@ -508,6 +508,9 @@ function renderFacts(row, rep, cur){
     tile('shares', 'Diluted shares', 'weighted average') +
     tile('consensus', 'Analyst targets', 'external · median', '', dualSub(((rep.bloc_A_verdict || {}).consensus || {}).target_median, cur, 'money')) +
     '</div><p class="sa-note" style="margin-top:12px">Underlined figures open their source: formula, inputs, XBRL tag and filing. Ratios and rates carry no currency.</p>';
+  // >>> addition:i8
+  if(window.saI8) window.saI8(row, rep);
+  // <<< addition:i8
 }
 
 /* — simulator: single stage (default) and two-stage fade — */

@@ -48,6 +48,9 @@
   {% include "partials/stock/_sa_sections.html" %}
   {# scripts inside <main>: the swipe engine swaps <main> and re-runs only what it contains. The chart library first: the page script needs it #}
   <script src="/chart.umd.min.js"></script>
+  {# >>> addition:i8 #}
+  {% include 'additions/i8/box.html' %}
+  {# <<< addition:i8 #}
   {% include "partials/stock/_sa_calc.html" %}{% include "partials/stock/_sa_js.html" %}
   <script>
   /* header anchors: highlight the section in view (each whole band is watched, like Learn) */

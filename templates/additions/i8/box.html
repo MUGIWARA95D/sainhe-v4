@@ -1,0 +1,95 @@
+{# Addition i8: the filed accounts of a company file, as a table for a spreadsheet (CSV). Nothing is fetched or computed here: the lines are those of the
+   report already on the page (drill_down.source_map_per_tag), the same as /data/facts/company/<TICKER>.json. Plugged in by window.saI8, called after « The record ». #}
+<style>
+.add-i8{margin-top:14px;padding-top:14px;border-top:1px solid var(--border-lt);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.add-i8 .sa-note{margin:0;flex:1 1 280px;min-width:0}
+.add-i8-alt{background:none;border:0;padding:0;font:inherit;color:var(--gold);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.add-i8-alt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:700px){.add-i8 .sa-btn{width:100%}.add-i8-alt{min-height:44px}}
+</style>
+<script>
+(function(){
+'use strict';
+/* the lines SAINHE reads in an annual report, in the order of the accounts; the names are those of facts.py where it has one */
+const LINES = {revenue: 'Revenue', cogs: 'Cost of goods sold', gross_profit: 'Gross profit', opex: 'Operating expenses', sga: 'Selling, general and administrative',
+  rnd: 'Research and development', restructuring: 'Restructuring costs', acquisition_costs: 'Acquisition costs', goodwill_impairment: 'Goodwill impairment',
+  asset_disposal_gain: 'Gain on asset disposals', ebit: 'Operating income (EBIT)', interest_expense: 'Interest expense', pretax_income: 'Pre-tax income',
+  tax_expense: 'Income tax expense', net_income: 'Net income', eps_diluted: 'Diluted EPS', shares_diluted: 'Diluted shares', shares_outstanding: 'Shares outstanding',
+  cash: 'Cash and equivalents', st_investments: 'Short-term investments', ar: 'Accounts receivable', inventory: 'Inventory', current_assets: 'Current assets',
+  ppe_net: 'Property, plant and equipment (net)', rou_asset: 'Right-of-use assets', goodwill: 'Goodwill', intangibles: 'Intangible assets',
+  stake_equity_method: 'Holdings accounted by the equity method', stake_unlisted: 'Holdings in unlisted companies', total_assets: 'Total assets',
+  ap: 'Accounts payable', current_liabilities: 'Current liabilities', st_debt: 'Short-term debt', lt_debt: 'Long-term debt',
+  operating_lease_liab: 'Operating lease liabilities', finance_lease_liab: 'Finance lease liabilities', total_liabilities: 'Total liabilities',
+  minority_interest: 'Minority interests', retained_earnings: 'Retained earnings', equity: "Shareholders' equity",
+  ocf: 'Operating cash flow', dep_amort: 'Depreciation and amortisation', sbc: 'Stock-based compensation', income_taxes_paid: 'Income taxes paid (cash)',
+  capex: 'Capital expenditure', debt_issued: 'Debt issued', debt_repaid: 'Debt repaid', buybacks: 'Share buybacks', dividends_paid: 'Dividends paid'};
+const HEAD = ['Company', 'Ticker', 'Line', 'Value', 'Unit', 'Currency', 'Fiscal year', 'Period end', 'Report', 'Filing number', 'XBRL tag', 'How it was read', 'Link to the filing', 'Note'];
+const DERIVED = {'derived:pretax+interest': 'Computed by SAINHE from filed lines: pre-tax income + interest expense',
+  'derived:assets-equity_total': 'Computed by SAINHE from filed lines: total assets − total equity',
+  'derived:net_income/eps_diluted': 'Computed by SAINHE from filed lines: net income / diluted EPS'};
+const filed = f => !!f && f.filing_form !== 'Yahoo' && !/^yahoo:/i.test(f.xbrl_tag || '') && typeof f.value === 'number' && isFinite(f.value);
+
+function how(tag){
+  if(DERIVED[tag]) return DERIVED[tag];
+  if(/^derived:/.test(tag)) return 'Computed by SAINHE from filed lines: ' + tag.slice(8);
+  if(/^proxy:/.test(tag)) return 'Another filed line, used in its place';
+  return tag.includes('+') ? 'Sum of the filed lines named in « XBRL tag »' : 'As filed';
+}
+function table(row, rep){
+  const map = (rep.drill_down || {}).source_map_per_tag || {}, cur = (rep.meta || {}).reporting_currency || row.currency || '';
+  const keys = Object.keys(LINES).concat(Object.keys(map).filter(k => !LINES[k])), out = [];
+  keys.forEach(k => {
+    const f = map[k], start = [row.name, row.ticker, LINES[k] || k];
+    if(!filed(f)){
+      out.push(start.concat(['', '', '', '', '', '', '', '', '', '', f ? 'Empty: the figure shown on the page comes from Yahoo Finance, not from the filing'
+        : 'Empty: not found in the annual reports under the XBRL tags SAINHE reads. The company may not have this line, or may file it under another name']));
+      return;
+    }
+    const share = /^shares_/.test(k), acc = String(f.accession || ''), esef = acc.indexOf('ESEF|') === 0, tag = String(f.xbrl_tag || '');
+    out.push(start.concat([f.value, share ? 'shares' : k === 'eps_diluted' ? 'per share' : 'amount', share ? '' : String(f.unit || cur).split('/')[0], f.fiscal_year, f.end_date || '',
+      f.filing_form || '', esef ? 'on filings.xbrl.org since ' + acc.split('|')[1].slice(0, 10) : acc, tag.replace(/^(derived|proxy):/, ''), how(tag),
+      /^https:\/\//.test(f.edgar_filing_url || '') ? f.edgar_filing_url : '',
+      f.fiscal_year < rep.fiscal_year ? 'Older line: not found in the reports after fiscal year ' + f.fiscal_year : '']));
+  });
+  return out;
+}
+/* two habits: « , » between columns with a decimal point, or « ; » with a decimal comma (Excel in French, German, Spanish, Italian…) */
+function csv(rows, semi){
+  const sep = semi ? ';' : ',', quoted = /[",;\r\n]/;
+  const cell = v => {
+    if(typeof v === 'number') return semi ? String(v).replace('.', ',') : String(v);
+    let s = String(v == null ? '' : v); if(/^[=+\-@\t]/.test(s)) s = "'" + s;      // a text is never run as a formula
+    return quoted.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  return '\ufeff' + [HEAD].concat(rows).map(r => r.map(cell).join(sep)).join('\r\n') + '\r\n';      // the mark at the start tells Excel the accents are UTF-8
+}
+const commaDecimal = () => { try{ return (1.5).toLocaleString().includes(','); }catch(e){ return false; } };
+function save(row, rep, semi){
+  const url = URL.createObjectURL(new Blob([csv(table(row, rep), semi)], {type: 'text/csv;charset=utf-8'})), a = document.createElement('a');
+  a.href = url; a.download = 'sainhe_' + row.ticker + '_filed-accounts_FY' + rep.fiscal_year + '.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+window.saI8 = function(row, rep){
+  const at = document.getElementById('sa-facts'); if(!at || !row || !rep) return;
+  const rows = table(row, rep), full = rows.filter(r => r[3] !== ''), box = document.createElement('div'), note = document.createElement('p');
+  box.className = 'add-i8'; note.className = 'sa-note';
+  if(!full.length) note.textContent = 'No spreadsheet of filed accounts for this company: its figures come from Yahoo Finance, a secondary source, not from a filing SAINHE can read.';
+  else {
+    const semi = commaDecimal(), b = document.createElement('button'), alt = document.createElement('button'), empty = rows.length - full.length;
+    b.type = alt.type = 'button'; b.className = 'sa-btn'; b.textContent = 'Download the filed accounts (CSV)'; b.dataset.i8 = 'main';
+    b.addEventListener('click', () => save(row, rep, semi));
+    alt.className = 'add-i8-alt'; alt.dataset.i8 = 'alt'; alt.textContent = semi ? 'Take the version with commas and decimal points' : 'Take the version with semicolons and decimal commas';
+    alt.addEventListener('click', () => save(row, rep, !semi));
+    note.append(full.length + ' lines, each with its currency, date, XBRL tag and link to the filing. ' +
+      (empty ? empty + ' more stay' + (empty === 1 ? 's' : '') + ' empty, with the reason. ' : '') + 'Everything in one column when you open it? ', alt, '.');
+    box.append(b);
+    const head = document.querySelector('#sa-head .sa-badges');      // the same file from the top of the company file, where « All filings » is
+    if(head && !head.querySelector('[data-i8]')){
+      const top = document.createElement('button'); top.type = 'button'; top.className = 'sa-btn'; top.dataset.i8 = 'top'; top.textContent = 'Accounts (CSV) ↓';
+      top.title = 'The ' + full.length + ' filed lines of this company as a spreadsheet, each with its source'; top.addEventListener('click', () => save(row, rep, semi)); head.append(top);
+    }
+  }
+  box.append(note); at.append(box);
+};
+})();
+</script>
