@@ -25,7 +25,6 @@ import db
 from news_filter import is_programme_blurb, today_from
 from config import (
     RSS_SOURCES,
-    CACHE_NEWS,
 )
 
 # ============================================================

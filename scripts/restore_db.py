@@ -13,7 +13,6 @@ those only. Same environment variables as gdrive_sync.py. Tried on a fake Drive 
 
 import argparse
 import sqlite3
-import sys
 import tempfile
 from pathlib import Path
 

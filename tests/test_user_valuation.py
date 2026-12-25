@@ -1,5 +1,5 @@
 """scripts/user_valuation.py on small false filings and a false Yahoo: each trap that once gave a wrong figure is a case. No network."""
-import copy, datetime, json, os, re, shutil, subprocess, sys, tempfile, types
+import datetime, json, os, re, shutil, subprocess, sys, tempfile, types
 from pathlib import Path
 import pandas as pd
 import requests
@@ -375,7 +375,6 @@ ok(p.stderr == "" and len(p.stdout.splitlines()) == 1 and "a b" not in p.stdout,
 now = on_disk(); ok(now == START, "nothing is written in data/ nor in the cache of the repository", sorted(set(now.items()) ^ set(START.items()))[:4])
 
 # ---- the night job
-import sqlite3
 import user_tickers as U
 rows = [(str(d.date()), 100 + i % 7, 100 + i % 7) for i, d in enumerate(DAYS)]
 with tempfile.TemporaryDirectory() as tmp:

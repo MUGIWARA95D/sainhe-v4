@@ -30,10 +30,10 @@ templates/             HTML/CSS/JS (Chart.js) ; stock-analysis.html derrière le
   partials/stock/      page Stock Analysis phase 1 (_sa_style, _sa_sections, _sa_js) — preview seulement
 sainhe_backend/        Stock Analysis + Portfolio Sim (edgar/, esef/, compute/, portfolio/, output/, tests/)
   pipeline.py          --coverage : US 10-K + ADR 20-F (EDGAR) + Europe ESEF (filings.xbrl.org) → data/stock/
-  portfolio_runner.py  Portfolio Sim USD/EUR/CHF/HKD → data/stock/portfolio_report_{DEV}.json
+  portfolio_runner.py  Labo → data/stock/lab_data.json ; rapport USD → portfolio_report_USD.json
   quality_check.py     recoupement XBRL vs yfinance, régressions N/D, fraîcheur → data/stock/quality_report.json
 data/stock/            JSON versionnés (git = historique des analyses) ; publiés UNIQUEMENT en preview
-.github/workflows/sainhe.yml          pipeline -> Cloudflare Pages (preview dev : flag true ; prod : flag false)
+.github/workflows/sainhe.yml          pipeline -> Cloudflare Pages, un rendu et une publication par passage (26 déc. 2026)
 .github/workflows/stock-analysis.yml  (sur main) prix chaque jour ouvré 22:45 UTC (cache EDGAR/ESEF relu, TTL 120 j) ;
                                      dépôts rafraîchis 5 mars, 15 mai/août/nov 05:30 UTC (TTL 1 j) ou dispatch « filings » ;
                                      tests → backend → qualité → commit dev → redéploiement → issue si anomalies
@@ -43,8 +43,8 @@ data/stock/            JSON versionnés (git = historique des analyses) ; publi�
 ```
 
 `render_html.py` copie `data/stock` dans `output/data/stock` si `STOCK_ANALYSIS_LIVE=true` et **supprime**
-ce dossier sinon : les jobs CI rendent la preview puis la prod dans le même `output/` (sans ce nettoyage,
-les JSON de la preview partaient sur sainhe.com — fuite du 14 juin).
+ce dossier sinon (sans ce nettoyage, les JSON d'un rendu avec le flag partaient avec un rendu sans — fuite du 14 juin).
+Le rendu « dev preview » de `sainhe.yml`, identique à la production depuis le 22 nov., n'existe plus (26 déc. 2026).
 
 Branches : `main` = branche par défaut (les `schedule` GitHub ne tournent que depuis main, avec le
 `sainhe.yml` de main, qui fait un checkout du code de `dev`) ; `dev` = branche de travail, un push déploie.
@@ -228,6 +228,11 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   dépendance `watchdog`, `pyproject.toml` + `sainhe.egg-info/` (métadonnées de paquet obsolètes, jamais utilisées :
   la CI installe `requirements.txt` avec `PYTHONPATH=.`), `sainhe_backend/tests/TESTCO_report_sample.json` (artefact
   de juin, les tests écrivent dans `tests/out/`). Arborescence à jour : README § Repository layout.
+- **Base et code propres (25 déc. 2026)** : `tests/test_base_clean.py` interdit le retour du mort : réglage de `config.py` que personne ne lit, table
+  sans lecteur, index qui répète un UNIQUE ou une PRIMARY KEY. « Mort » = aucun lecteur prouvé dans le code, les workflows et les boucles. Retirer une table
+  ou des lignes demande aussi `gdrive_sync.REMOVED` ou `PURGED`, sinon la garde refuse l'envoi. `metrics` (résultats passés, tous recalculables depuis `prices`) n'existe
+  plus : le MFI « 50d ago » est recalculé par `calc.calc_mfi_before`. `config.py` décide du nom, du type, de la région et de l'activité d'un ticker : `db_init.py` les
+  remet à chaque passage (Kazatomprom, resté « Elbit Systems » et éteint, manquait au site depuis le 22 nov.). Les prix des titres retirés sont gardés : ils ne se retrouvent plus.
 - NVIDIA : capex des exercices ≤ 2021 sous `nvda:PurchasesOfPropertyAndEquipmentAndIntangibleAssets`
   (lu dans 8 rapports annuels, pages d'index EDGAR archivées comprises).
 - `ANT` (Anthropic, IPO 2026-11-19) : historique de prix très court → exclu de Portfolio Sim (< 400 jours) ;
@@ -264,7 +269,7 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
 
 Vérifier leur santé avant toute modification de `config.py` : un ticker sans cotation depuis 7 jours est mort.
 Yahoo limite les requêtes : passer par `curl_cffi` (`Session(impersonate="chrome")`), comme `fetch_prices.py`.
-`db_init.py` fait `INSERT OR IGNORE` : un ticker retiré de `config.py` reste dans `ticker_info`.
+Un ticker retiré de `config.py` reste dans `ticker_info`, désactivé par `db_init.py` ; `RETIRED_TICKERS` garde la raison.
 
 ## Skills utiles pour ce projet
 

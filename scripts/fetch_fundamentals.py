@@ -10,10 +10,8 @@ Lancement :
     python scripts/fetch_fundamentals.py
 """
 
-import sqlite3
 import logging
 from datetime import datetime, timezone
-from pathlib import Path
 
 from curl_cffi import requests as cffi
 

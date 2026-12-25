@@ -18,7 +18,6 @@ Variables d'environnement requises:
     DB_PATH         : chemin local de la DB (défaut: db/sainhe.db)
 """
 
-import io
 import json
 import logging
 import os
@@ -43,7 +42,8 @@ log = logging.getLogger(__name__)
 SCOPES   = ["https://www.googleapis.com/auth/drive"]
 DB_PATH  = Path(os.environ.get("DB_PATH", "db/sainhe.db"))
 SNAPSHOT_EVERY_DAYS = 7
-PURGED = {"news", "fx_rates", "missing_asks"}      # emptied by age: normal, never a loss
+PURGED = {"news", "fx_rates", "missing_asks", "rperf"}      # emptied by age: normal, never a loss
+REMOVED = {"metrics", "intraday_volume"}                    # tables that db_init.py removes on purpose (25 Dec 2026): nothing read them
 KEEP_MIN = 0.95          # share of the price lines an upload must still hold (a repair of dates removes far less)
 KEEP_ONE = 0.8           # and share of each history taken alone (one company, one table), once it has FROM lines:
 FROM     = 40            # fetch_prices never removes more than 8 sessions of a company at once, a fifth of 40
@@ -161,6 +161,8 @@ def loss_problem(new: Path, old: Path) -> str | None:
         return None
     a, b = row_counts(new), row_counts(old)
     for table in PURGED & a.keys():         # emptied by age: that must not stop the prices; a purged table that is gone is a loss
+        b.pop(table, None)
+    for table in REMOVED:
         b.pop(table, None)
     if a.get("prices", 0) < b.get("prices", 0) * KEEP_MIN:
         return f"table prices: {a.get('prices', 0)} lines against {b['prices']} on Drive"

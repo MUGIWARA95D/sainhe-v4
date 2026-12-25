@@ -242,7 +242,6 @@ def check(x):
             if c in fx["rates"] and near(v, fx["rates"][c], 0.0005, True):
                 return ("OK" if day == "latest" else "STALE"), f"ECB ref (frankfurter {fx['date']}) = {fx['rates'][c]}"
         return "DIFF", f"ECB ref latest = {FX['rates'].get(c)}"
-        return yclose(f"{c}=X", v, None)
     if i in ("rate.EUR.10y.latest", "rate.EUR.10y.at_valuation", "macro.bund_10y", "macro.bund_2y"):
         from verify_live import bundesbank_obs
         obs = bundesbank_obs("R10XX" if "10y" in i else "R02XX", 5)

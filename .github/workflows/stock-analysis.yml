@@ -12,7 +12,7 @@ name: SAINHE — Stock Analysis (prix quotidiens · dépôts trimestriels)
 #   2. sainhe_backend/pipeline.py --coverage : US 10-K + ADR 20-F (SEC EDGAR) + Europe ESEF
 #      (filings.xbrl.org) → un nouveau 10-K / 20-F / rapport ESEF est capté automatiquement
 #      dans la semaine qui suit sa publication (automatisation annuelle du XBRL)
-#   3. portfolio_runner.py : Portfolio Sim en USD / EUR / CHF / HKD
+#   3. portfolio_runner.py : Labo et rapport USD
 #   4. quality_check.py : recoupement XBRL vs yfinance, régressions N/D, fraîcheur
 #   5. commit de data/stock/ sur dev (git = historique versionné des analyses, plan §6)
 #   6. redéploiement : les JSON ne sont publiés QUE sur la preview (STOCK_ANALYSIS_LIVE=true)
@@ -129,7 +129,7 @@ jobs:
           path: sainhe_backend/cache
           key: sainhe-xbrl-${{ github.run_id }}
 
-      - name: Portfolio Sim (USD, EUR, CHF, HKD)
+      - name: Portfolio Sim (USD)
         working-directory: sainhe_backend
         run: python portfolio_runner.py
 

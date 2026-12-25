@@ -47,6 +47,13 @@ with tempfile.TemporaryDirectory() as d:
     check("a company listed lately and wholly lost is refused", "YOUNG" in (g.loss_problem(fill(new, young=0), fill(d / "young.db", young=23)) or ""))
     check("the largest clean-up of fetch_prices (8 sessions) goes through", g.loss_problem(fill(new, young=33), old) is None)
     check("a macro history cut to one line is refused", "macro_liquidity" in (g.loss_problem(fill(new, macro=1), old) or ""))
+    # 25 Dec 2026: two tables that nothing read are gone, and past regional results are kept 30 days.
+    with closing(sqlite3.connect(fill(old))) as c:
+        for t in ("metrics", "intraday_volume", "rperf"): c.execute(f"CREATE TABLE {t} (id INTEGER)"); c.executemany(f"INSERT INTO {t} VALUES (?)", [(i,) for i in range(500)])
+        c.commit()
+    with closing(sqlite3.connect(fill(new))) as c: c.execute("CREATE TABLE rperf (id INTEGER)"); c.execute("INSERT INTO rperf VALUES (1)"); c.commit()
+    check("the tables taken out on purpose do not block the upload", g.loss_problem(new, old) is None)
+    fill(old)
     # The list of closes asked again empties itself after 30 days: the news job must still be able to save (real clean-up).
     fill(new)
     with closing(sqlite3.connect(new)) as c:

@@ -39,7 +39,6 @@ import argparse
 import os
 from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
-from pathlib import Path
 
 from curl_cffi import requests as cffi
 

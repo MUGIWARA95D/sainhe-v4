@@ -195,14 +195,13 @@ scripts/
   gdrive_sync.py          DB download / upload (refuses a corrupt DB) / weekly dated snapshot
   verify_live.py          the live site against its sources (weekly)
   verify_data.py          manual: audit the prices table for partial intraday rows
-  gdrive_backup_code.py   manual: git bundle + source zip to a Drive folder
 sainhe_backend/           Stock Analysis and portfolio engine
   edgar/ esef/            filing clients and XBRL parsing (US-GAAP, IFRS, company extensions)
   compute/                metrics, WACC and valuation, scores, market inputs
   portfolio/              returns, risk, HRP, Monte Carlo, stress
   secondary/              Yahoo statements (secondary source)
   pipeline.py             companies -> data/stock/*_report.json + valuation_map.json
-  portfolio_runner.py     allocation lab, crises -> data/stock/lab_data.json, portfolio_report_*.json
+  portfolio_runner.py     allocation lab, crises -> data/stock/lab_data.json, portfolio_report_USD.json
   quality_check.py        cross-source checks -> data/stock/quality_report.json
   coherence.py            accounting identities per company
   tests/                  engine tests, no network (fixtures/testco.py)
