@@ -24,7 +24,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from config import SITE_NAME, SITE_URL, WATCHLIST
+from config import NEWS_SOURCES_LABEL, SITE_NAME, SITE_URL, WATCHLIST
 
 DISCLAIMER = ("Informational only, not investment advice. SAINHE publishes measurements computed from public "
               "data; it does not recommend buying or selling any security.")
@@ -188,7 +188,7 @@ def dashboard_tables(data: Path) -> tuple[str, list[Table]]:
     news = (_load(data / "news.json") or {}).get("data", {}).get("par_region", {})
     items = sorted({a.get("lien") or a.get("titre"): a for reg in news.values() for a in reg}.values(), key=lambda a: a.get("ts_pub") or "", reverse=True)[:12]
     rows = [[(a.get("ts_pub") or "")[:16].replace("T", " "), a.get("titre"), a.get("lien")] for a in items]
-    tables.append(Table("Latest headlines", ["Published (UTC)", "Headline", "Link"], rows, "RSS: Bloomberg, CNBC, MarketWatch, SCMP, FT, BBC."))
+    tables.append(Table("Latest headlines", ["Published (UTC)", "Headline", "Link"], rows, NEWS_SOURCES_LABEL + "."))
     return macro.get("as_of", ""), tables
 
 

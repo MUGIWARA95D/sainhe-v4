@@ -252,9 +252,12 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   titres, puis « Coming up » (`calendar_feed.agenda`), qui s'agrandit au clic en un mois de calendrier ; essayé avec 20 publications le même jour (`test_calendar.mjs`). `fetch_news.py` relit
   les dates avec les actualités (`official.py --dates`) et les garde dans `app_state` (clés `dates:…`) ; `calendar_feed.newest` prend le plus récent du fichier du
   dépôt ou de la base. Une source muette ne vide jamais la liste.
-- **Région d'une nouvelle (24 déc. 2026)** : `news_region.py` la lit dans les lieux cités (titre, sinon résumé, sinon pays du journal pour CNBC, MarketWatch, BBC,
+- **Région d'une nouvelle (24 déc. 2026)** : `news_region.py` la lit dans les lieux cités (titre, sinon résumé, sinon région du journal s'il porte `home` dans `RSS_SOURCES`,
   sinon World), jamais dans le journal : sur 69 titres du 24 déc., 27 étaient hors de leur région. Liste de mots fixe, à compléter quand un titre est mal rangé, avec
   un cas dans `tests/test_news_region.py`. Lue au rendu (`box_03_news.py`) : `news.region` en base n'est plus que la région du journal. Rythme : `news_due` dans `sainhe.yml`, 4 h.
+- **Journaux (25 déc. 2026)** : au moins 5 par région, page économie du journal quand elle existe (`RSS_SOURCES`, avec `city`). Un journal donne au plus un titre
+  sur trois d'une région (`NEWS_ONE_IN`, `box_03_news._balanced`) : ses plus récents restent, sans juger aucun mot (l'utilisateur refuse un filtre par mots). Ce qui est laissé de côté est compté
+  dans `news.json` (`papers`). Ajouter un journal : vérifier que son flux répond, qu'il est daté et en anglais ; `tests/test_news_share.py`.
 
 ## Tickers
 
