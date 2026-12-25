@@ -248,7 +248,7 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   sur le flux des quatre derniers trimestres (`ttm.fcf_adj` du rapport ; même EV, même WACC). Calculée à la publication, jamais écrite dans
   `data/stock/`. Flux ≤ 0 ou pas de comptes trimestriels lus → N/D avec la raison. Taux sans risque : si `macro.json` est illisible, le backend
   s'arrête (les chiffres de la veille restent, une issue s'ouvre) ; `DEFAULT_RISK_FREE` ne sert plus qu'aux tests sans réseau.
-- **Actualités et dates à venir (24 déc. 2026)** : une seule carte : la carte du monde des 24 dernières heures (`_news_map.html`, points de `news_region.PLACES`, données `box_news.map`) et ses
+- **Actualités et dates à venir (24 déc. 2026)** : une seule carte : la carte du monde du jour (`_news_map.html`, points de `news_region.PLACES`, données `box_news.map`) et ses
   titres, puis « Coming up » (`calendar_feed.agenda`), qui s'agrandit au clic en un mois de calendrier ; essayé avec 20 publications le même jour (`test_calendar.mjs`). `fetch_news.py` relit
   les dates avec les actualités (`official.py --dates`) et les garde dans `app_state` (clés `dates:…`) ; `calendar_feed.newest` prend le plus récent du fichier du
   dépôt ou de la base. Une source muette ne vide jamais la liste.
@@ -257,7 +257,8 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   un cas dans `tests/test_news_region.py`. Lue au rendu (`box_03_news.py`) : `news.region` en base n'est plus que la région du journal. Rythme : `news_due` dans `sainhe.yml`, 4 h.
 - **Journaux (25 déc. 2026)** : au moins 5 par région, page économie du journal quand elle existe (`RSS_SOURCES`, avec `city`). Un journal donne au plus un titre
   sur trois d'une région (`NEWS_ONE_IN`, `box_03_news._balanced`) : ses plus récents restent, sans juger aucun mot (l'utilisateur refuse un filtre par mots). Ce qui est laissé de côté est compté
-  dans `news.json` (`papers`). Ajouter un journal : vérifier que son flux répond, qu'il est daté et en anglais ; `tests/test_news_share.py`.
+  dans `news.json` (`papers`). **Un jour seulement** : à chaque lecture, tout titre d'avant minuit (Paris, `NEWS_DAY_ZONE`) est effacé de la base (avec `VACUUM`), et le rendu
+  ne montre que le jour (`news_filter.today_from`). Ajouter un journal : vérifier que son flux répond, qu'il est daté et en anglais ; `tests/test_news_share.py`.
 
 ## Tickers
 

@@ -362,7 +362,7 @@ RSS_SOURCES = {
 NEWS_SOURCES_LABEL = "RSS: " + ", ".join(s["name"] for s in RSS_SOURCES.values())
 NEWS_ONE_IN = 3     # a paper gives at most one headline in three of a region (the owner, 25 Dec 2026: the SCMP gave 34 of the 43 of Asia)
 
-NEWS_RETENTION_DAYS  = 3     # purge auto — keep last 3 days
+NEWS_DAY_ZONE = "Europe/Paris"     # a headline lives until midnight there: those of the day before are erased (the owner, 25 Dec 2026)
 # Programme blurbs, not news: Bloomberg's feed carries the summaries of its TV and radio shows
 # ("Join hosts…", "Bookmarked: …", "(Source: Bloomberg)"). Matched on title + summary, case-insensitive.
 NEWS_EXCLUDE_PATTERNS = [

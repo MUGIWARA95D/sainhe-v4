@@ -1,7 +1,7 @@
 """
 fetch_news.py — Scrape les flux RSS et stocke dans news (dédupliqué par hash MD5).
 Toutes les sources actives (RSS_SOURCES) sont fetched à chaque run.
-Purge automatique des articles > NEWS_RETENTION_DAYS.
+Seuls les titres du jour entrent dans la base ; ceux de la veille en sont effacés à chaque lecture.
 
 Lancement :
     python scripts/fetch_news.py
@@ -13,7 +13,7 @@ import subprocess
 import sys
 import time
 import logging
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
@@ -22,10 +22,9 @@ import requests
 
 import calendar_feed
 import db
-from news_filter import is_programme_blurb
+from news_filter import is_programme_blurb, today_from
 from config import (
     RSS_SOURCES,
-    NEWS_RETENTION_DAYS,
     CACHE_NEWS,
 )
 
@@ -168,8 +167,10 @@ def _why_empty(feed, blurbs: int) -> str:
 #  INSERT + PURGE
 # ============================================================
 
-def insert_articles(con: sqlite3.Connection, articles: list[dict]) -> int:
-    """INSERT OR IGNORE — dédupliqué par hash MD5. Retourne le nb inséré."""
+def insert_articles(con: sqlite3.Connection, articles: list[dict], now: datetime | None = None) -> int:
+    """INSERT OR IGNORE — dédupliqué par hash MD5. Retourne le nb inséré. A feed still carries the days before: only today's enter."""
+    since = today_from(now)
+    articles = [a for a in articles if (a["ts_pub"] or "") >= since]
     if not articles:
         return 0
 
@@ -187,19 +188,13 @@ def insert_articles(con: sqlite3.Connection, articles: list[dict]) -> int:
     return cur.rowcount
 
 
-def purge_old_news(con: sqlite3.Connection):
-    """Supprime les articles plus vieux que NEWS_RETENTION_DAYS."""
-    cutoff = (
-        datetime.now(timezone.utc) - timedelta(days=NEWS_RETENTION_DAYS)
-    ).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-    cur = con.cursor()
-    cur.execute("DELETE FROM news WHERE ts_fetch < ?", (cutoff,))
-    deleted = cur.rowcount
+def purge_old_news(con: sqlite3.Connection, now: datetime | None = None):
+    """Erases every headline published before today, and its trace in the file: a plain DELETE leaves the text in the free pages."""
+    deleted = con.execute("DELETE FROM news WHERE ts_pub IS NULL OR ts_pub < ?", (today_from(now),)).rowcount
     con.commit()
-
     if deleted:
-        log.info("Purge — %d articles supprimés (> %d jours)", deleted, NEWS_RETENTION_DAYS)
+        con.execute("VACUUM")
+        log.info("%d headlines of the days before erased", deleted)
 
 
 def record_fetch(con: sqlite3.Connection, rows: list[tuple]):
