@@ -156,7 +156,7 @@ Daily price series are not redistributed.
 | shillerdata.com | Shiller CAPE |
 | Yahoo Finance | Prices, FX fallback, analyst consensus, and statements for 10 companies with no machine-readable filing (shown as secondary) |
 | Moscow Exchange (ISS API) | Gazprom prices, which have had no Western quote since 2022 |
-| RSS (Bloomberg, CNBC, MarketWatch, SCMP, FT, BBC) | Headlines, with TV and podcast blurbs filtered out |
+| RSS of 28 newspapers, five at least per region (`RSS_SOURCES` in `config.py`) | Headlines, one in three at most from the same paper, with TV and podcast blurbs filtered out |
 
 ## Automation
 
