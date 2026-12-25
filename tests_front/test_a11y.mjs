@@ -44,8 +44,9 @@ async function page(path, w) {
       const under = []; for (let i = 0; i < 8; i++) { await key("Tab", 9); const u = await js(`const e=document.activeElement;return e.closest(".sm-cell:not(.zoomed)")?e.dataset.key:""`); if (u) under.push(u); } ok(T + "a square open: Tab never goes to the squares it covers", !under.length, under);
       await js(`${cell}.focus({preventScroll:true})`); await key("Escape", 27); }
     const at = (sel) => js(`const e=document.querySelector(${JSON.stringify(sel)});if(!e)return false;e.scrollIntoView({block:"center",behavior:"instant"});e.focus({preventScroll:true});return document.activeElement===e`);
-    const first = () => js(`return [...document.querySelectorAll("#box-portfolio tbody tr")].map(r=>r.textContent).join("|")`), was = await first(), head = await at("#th-ticker"); await key("Enter", 13);
-    ok(T + "Portfolio: Enter on a header sorts, the order is said", head && (await first()) !== was && await js(`return /ending$/.test(document.querySelector("#th-ticker").getAttribute("aria-sort"))`), [head, was.slice(0, 40), (await first()).slice(0, 40)]);
+    // the whole order, not the first row: on 24 Dec 2026 the best over 3 months was also the last of the alphabet, and stayed first
+    const order = () => js(`return [...document.querySelectorAll("#box-portfolio tbody tr")].map(r=>r.textContent.trim().slice(0,40)).join("|")`), was = await order(), head = await at("#th-ticker"); await key("Enter", 13);
+    ok(T + "Portfolio: Enter on a header sorts, the order is said", head && (await order()) !== was && await js(`return /ending$/.test(document.querySelector("#th-ticker").getAttribute("aria-sort"))`), [head, was.slice(0, 160), (await order()).slice(0, 160)]);
     const row = await at("#box-portfolio tbody tr"); await key("Enter", 13); const shown = await js(`return !!document.querySelector(".pt-expand-row")`); await key(" ", 32);
     await key("Enter", 13); await key("Escape", 27); ok(T + "Portfolio: Enter opens the detail of a row, Space or Escape closes it", row && shown && await js(`return !document.querySelector(".pt-expand-row")`), [row, shown]);
     const n0 = await js(`return document.querySelectorAll("#box-portfolio tbody tr:not(.pt-row-hidden)").length`), more = await at(".pt-toggle-row"); await key("Enter", 13);
