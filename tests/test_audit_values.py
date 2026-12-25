@@ -41,6 +41,9 @@ case("no time zone name: Yahoo's offset of the place", AX, 8788.3, 8875.3, "12-2
 case("New York, dated in New York: nothing changes", [("12-17 14:30", 10.0), ("12-18 14:30", 11.0)], 10.0, 11.0, "12-18 21:00", "12-18 14:30", "12-18 21:00", "12-19 09:00", [("12-17", 10.0), ("12-18", 11.0)], tz={"exchangeTimezoneName": "America/New_York", "gmtoffset": -18000})
 case("ordinary closed day: nothing changes", [("12-17 14:30", 10.0), ("12-18 14:30", 11.0)], 10.0, 11.0, "12-18 21:00", "12-18 14:30", "12-18 21:00", "12-19 09:00", [("12-17", 10.0), ("12-18", 11.0)])
 case("159928.SZ: 0.2 % apart, nobody can tell: the bar stays", [("12-17 01:30", 0.725), ("12-18 01:30", 0.7277), ("12-21 01:30", None)], 0.729, 0.724, "12-21 07:00", "12-22 01:30", "12-22 07:00", "12-21 18:32", [("12-18", 0.728), ("12-21", 0.724)], 0.728)
+# 25 Dec 2026: Yahoo's quote of the dollar index carried a time (04:59) earlier than the session it closes (bar of 14:30): the close of the 24th was written on the 23rd too, change 0
+case("DXY: a quote dated before its own session closes that session, not the one before", [("12-22 05:00", 106.11), ("12-23 05:00", 106.37), ("12-24 14:30", 106.064)], 106.37, 106.06, "12-24 04:59", "12-24 05:00", "12-25 04:59", "12-25 05:15",
+     [("12-22", 106.11), ("12-23", 106.37), ("12-24", 106.06)], tz={"exchangeTimezoneName": "America/New_York"})
 # 23 Dec 2026: XLV was already wrong on the site (+0.01 % for a real +0.41 %, dividend not taken off): +0.5 point landed on the truth.
 TRUE = {"xlv": 0.00414, "ixj": 0.003884, "late": 0.02}
 judge = lambda x: "NOSRC" if x["id"] == "none" else "DIFF" if abs(x["value"] - TRUE[x["id"]]) > 0.0015 else "STALE" if x["id"] == "late" else "OK"

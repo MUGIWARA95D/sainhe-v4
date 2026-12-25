@@ -38,6 +38,8 @@ def finished(chart, prev, now, last_trade=None, other=None):
     if not bars or not at:
         return [(day(t, m), c, x) for t, c, x in bars if c is not None]
     k = max((i for i, b in enumerate(bars) if b[0] <= at), default=len(bars) - 1)       # the session of the last quote
+    if k == len(bars) - 2 and px and bars[-1][1] and abs(px / bars[-1][1] - 1) < 1e-4 < abs(px / (bars[k][1] or px * 2) - 1):
+        k += 1                                                                               # the quote's time is behind its own session (DXY, 25 Dec 2026)
     per = m.get("currentTradingPeriod", {}).get("regular", {})
     if k and prev:
         b = bars[k - 1]
