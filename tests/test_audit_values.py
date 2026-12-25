@@ -44,6 +44,10 @@ case("159928.SZ: 0.2 % apart, nobody can tell: the bar stays", [("12-17 01:30", 
 # 25 Dec 2026: Yahoo's quote of the dollar index carried a time (04:59) earlier than the session it closes (bar of 14:30): the close of the 24th was written on the 23rd too, change 0
 case("DXY: a quote dated before its own session closes that session, not the one before", [("12-22 05:00", 106.11), ("12-23 05:00", 106.37), ("12-24 14:30", 106.064)], 106.37, 106.06, "12-24 04:59", "12-24 05:00", "12-25 04:59", "12-25 05:15",
      [("12-22", 106.11), ("12-23", 106.37), ("12-24", 106.06)], tz={"exchangeTimezoneName": "America/New_York"})
+case("the same with a quote rounded to two decimals on a low price", [("12-23 05:00", 10.37), ("12-24 14:30", 10.064)], 10.37, 10.06, "12-24 04:59", "12-24 05:00", "12-25 04:59", "12-25 05:15", [("12-23", 10.37), ("12-24", 10.06)], tz={"exchangeTimezoneName": "America/New_York"})
+AVG = [("12-17 14:30", 50.0), ("12-18 14:30", 50.6), ("12-21 14:30", 51.2)]
+case("before the opening, a bar that only repeats the last price: the official close still replaces the average", AVG, 50.0, 51.2, "12-18 21:00", "12-21 14:30", "12-21 21:00", "12-21 12:00", [("12-17", 50.0), ("12-18", 51.2), ("12-21", 51.2)])
+case("the same with an empty bar for the last session", [AVG[0], ("12-18 14:30", None), AVG[2]], 50.0, 51.2, "12-18 21:00", "12-21 14:30", "12-21 21:00", "12-21 12:00", [("12-17", 50.0), ("12-18", 51.2), ("12-21", 51.2)])
 # 23 Dec 2026: XLV was already wrong on the site (+0.01 % for a real +0.41 %, dividend not taken off): +0.5 point landed on the truth.
 TRUE = {"xlv": 0.00414, "ixj": 0.003884, "late": 0.02}
 judge = lambda x: "NOSRC" if x["id"] == "none" else "DIFF" if abs(x["value"] - TRUE[x["id"]]) > 0.0015 else "STALE" if x["id"] == "late" else "OK"
