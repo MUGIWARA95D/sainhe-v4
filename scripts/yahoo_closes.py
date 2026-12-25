@@ -38,9 +38,12 @@ def finished(chart, prev, now, last_trade=None, other=None):
     if not bars or not at:
         return [(day(t, m), c, x) for t, c, x in bars if c is not None]
     k = max((i for i, b in enumerate(bars) if b[0] <= at), default=len(bars) - 1)       # the session of the last quote
-    same = lambda x, y: bool(x and y) and abs(x / y - 1) < 1e-3
-    if k == len(bars) - 2 and same(px, bars[-1][1]) and same(prev, bars[k][1]) and not same(prev, px):   # and the « previous close » is this session's: it is over
-        k += 1                                                                               # the quote's time is behind its own session (DXY, 25 Dec 2026)
+    same = lambda quote, bar: bool(quote and bar) and (abs(quote / bar - 1) < 1e-3 or round(bar, 2) == quote)      # a quote can be rounded to two decimals
+    if k == len(bars) - 2 and same(px, bars[-1][1]):
+        # the quote's time can be behind its own session (DXY, 25 Dec 2026): it then closes the last bar, and the « previous close » is that of session k.
+        # Session k without a bar: the « previous close » is its own only if it is not the close of the session before.
+        if same(prev, bars[k][1]) if bars[k][1] is not None else k and prev and not same(prev, bars[k - 1][1]):
+            k += 1
     per = m.get("currentTradingPeriod", {}).get("regular", {})
     if k and prev:
         b = bars[k - 1]
