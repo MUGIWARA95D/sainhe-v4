@@ -109,6 +109,7 @@ def audit(funds):
 
 EXV1, two = [36.195, None, 37.025, 37.275], 37.025 / 36.195 - 1
 sunday = max(d for d in (date.today() - timedelta(days=k) for k in range(1, 15)) if d.weekday() == 6 and d > DAYS[0] and any(x > d for x in DAYS)); monday = min(x for x in DAYS if x > sunday); k = DAYS.index(monday) - len(DAYS)
+MONDAY = "STALE" if (date.today() - monday).days > 4 else "OK"          # at the weekend that Monday is past MAX_LATE_DAYS: checked, then called late
 flat = lambda n: [30.0 + i / 10 for i in range(n)]
 R = audit({"TWO.DE": (EXV1, 37.025, 37.025, -2, {"chg_pct": two}, {}), "NODATE.DE": (EXV1, 37.025, 37.025, 0, {"chg_pct": two}, {}), "STORED.DE": (EXV1, 37.025, 37.025, -2, {"chg_pct": 37.025 / 36.65 - 1}, {}),
            "KNOWN.DE": (EXV1[:3], 36.65, 37.025, -1, {"chg_pct": 37.025 / 36.65 - 1}, {}), "WRONG.DE": (EXV1[:3], 36.65, 37.025, -1, {"chg_pct": two}, {}),
@@ -119,7 +120,7 @@ for name, key, want in [
     ("empty_session: the right change is not called wrong either: nobody can check it", "STORED.DE.EU.chg_pct", "NOSRC"),
     ("empty_session: with the official previous close, the right change is OK", "KNOWN.DE.EU.chg_pct", "OK"), ("empty_session: and the change over two sessions is a gap", "WRONG.DE.EU.chg_pct", "DIFF"),
     ("empty_session: a close of the empty session itself cannot be checked, its previous close being an older one", "EMPTY.DE.EU.close", "NOSRC"), ("empty_session: nor its change", "EMPTY.DE.EU.chg_pct", "NOSRC"),
-    ("full bars: judged as before", "FULL.DE.EU.chg_pct", "OK"), ("an empty Sunday bar (dollar index) is not a session", "SUNDAY.EU.chg_pct", "OK")]:
+    ("full bars: judged as before", "FULL.DE.EU.chg_pct", "OK"), ("an empty Sunday bar (dollar index) is not a session", "SUNDAY.EU.chg_pct", MONDAY)]:
     ok = R[key][0] == want; fails += not ok; print("✓" if ok else "✗", name, "" if ok else f"got {R[key]}, want {want}")
 ok = DAYS[-3].isoformat() in R["TWO.DE.EU.chg_pct"][1]; fails += not ok; print("✓" if ok else "✗", "empty_session: the note names the empty day", "" if ok else R["TWO.DE.EU.chg_pct"][1])
 print(f"audit_values: {'all good' if not fails else str(fails) + ' to fix'}")
