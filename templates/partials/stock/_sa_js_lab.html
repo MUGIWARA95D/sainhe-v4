@@ -1,6 +1,6 @@
 /* ═════════════ 4 · ALLOCATION LAB ═════════════ */
 let LAB = null;
-const lab = {cur: 'USD', pts: {}, swap: {}, preset: 'equal', fit: null};
+const lab = {cur: 'USD', pts: {}, held: {}, ref: {}, swap: {}, preset: 'equal', fit: null};
 let growthChart = null, crisisChart = null, crisisSel = 'DotCom_2000';
 const CRISES = [['DotCom_2000', 'Dot-com bust 2000–02'], ['GFC_2008', 'Financial crisis 2008–09'],
                 ['COVID_2020', 'Covid crash 2020'], ['Rate_Shock_2022', 'Rate shock 2022']];
@@ -41,9 +41,28 @@ function to100(w){
   H.forEach(h => { out[h.t] = s > 0 ? Math.max(0, +w[h.t] || 0) / s * 100 : 0; });
   return out;
 }
+/* A share set by hand (typed, or moved with its slider) is held. The companies not set share what is left of the 100%,
+ * in the proportions of the last starting mix (lab.ref). Held shares above 100% are never cut: renderAlloc says it. */
+function shareRest(){
+  const free = LAB.holdings.filter(h => !lab.held[h.t]), left = Math.max(0, 100 - LAB.holdings.reduce((a, h) => a + (lab.held[h.t] ? lab.pts[h.t] || 0 : 0), 0));
+  const s = free.reduce((a, h) => a + (lab.ref[h.t] || 0), 0);
+  free.forEach(h => { lab.pts[h.t] = s > 0 ? (lab.ref[h.t] || 0) / s * left : 0; });
+}
+/* a mix as a whole (starting mix, link, saved): its shares become the proportions of the companies not set */
+function takeMix(held){ lab.held = held || {}; lab.ref = Object.assign({}, lab.pts); }
+const allHeld = () => LAB.holdings.reduce((o, h) => { o[h.t] = true; return o; }, {});
+function byHand(){   // the mix is the reader's own from now on
+  lab.preset = 'custom'; lab.optNote = ''; lab.fit = null;
+  $$('#sa-lab-card .sa-chip[data-preset]').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); renderPresetDesc(); scheduleLab();
+}
+/* what is typed: « 12.5 », « 12,5 », « 12.5 % »; null when it is not a share between 0 and 100 */
+function readShare(txt){
+  const x = txt.replace(/[\s%]/g, '').replace(',', '.'), v = /^(\d{1,3}(\.\d*)?|\.\d+)$/.test(x) ? parseFloat(x) : NaN;
+  return v >= 0 && v <= 100 ? Math.round(v * 100) / 100 : null;
+}
 const allocSum = () => LAB.holdings.reduce((a, h) => a + (lab.pts[h.t] || 0), 0);
 function presetWeights(name){
-  const H = LAB.holdings; let w = {};
+  const H = LAB.holdings; let w = {}, held = null;
   if(name !== 'minvol' && name !== 'lowbeta') lab.fit = null;
   if(name === 'hrp') H.forEach(h => { w[h.t] = Math.max(0, +(LAB.presets.hrp || {})[h.t] || 0); });
   else if(name === 'invvol'){
@@ -51,14 +70,15 @@ function presetWeights(name){
     H.forEach((h, k) => { const q = pos[k], r = refSeries(LAB.M, q.t, q.cur, lab.cur); if(!r){ w[h.t] = 0; return; }
       const a = Array.from(r).filter(isFinite), m = avg(a), sd = Math.sqrt(avg(a.map(v => (v - m) * (v - m))));
       w[h.t] = sd > 0 ? 1 / sd : 0; });
-  } else if(name === 'mine'){ try{ w = JSON.parse(localStorage.getItem('sainhe_lab_mix') || '{}').pts || {}; }catch(e){ w = {}; }
+  } else if(name === 'mine'){ try{ const m = JSON.parse(localStorage.getItem('sainhe_lab_mix') || '{}'); w = m.pts || {}; held = m.held; }catch(e){ w = {}; }
     const s = H.reduce((a, h) => a + Math.max(0, +w[h.t] || 0), 0);
-    if(s > 0 && s <= 100.05){ H.forEach(h => { lab.pts[h.t] = Math.max(0, +w[h.t] || 0); }); lab.preset = name;
+    if(s > 0 && s <= 100.05){ H.forEach(h => { lab.pts[h.t] = Math.max(0, +w[h.t] || 0); }); takeMix(held || (Math.abs(s - 100) > 0.05 ? allHeld() : {})); lab.preset = name;
       $$('#sa-lab-card .sa-chip[data-preset]').forEach(b => { const on = b.dataset.preset === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
       renderPresetDesc(); return; } }
   else if(name === 'minvol' || name === 'lowbeta'){ w = optimisedWeights(name); if(!w) return; }
   else H.forEach(h => { w[h.t] = 1; });
   Object.assign(lab.pts, to100(w));   // each slider shows the holding's real share; the presets fill exactly 100%
+  takeMix();
   lab.preset = name;
   $$('#sa-lab-card .sa-chip[data-preset]').forEach(b => { const on = b.dataset.preset === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   renderPresetDesc();
@@ -120,7 +140,7 @@ function buildLab(){
   const rows = LAB.holdings.map(h => { const c = LAB.competitors[h.t];
     return '<div class="sa-row" data-t="' + esc(h.t) + '"><div class="sa-row-n"><span class="sa-tk">' + esc(h.t) + '</span><span>' + esc(h.name) + '</span></div>' +
       '<input type="range" class="sa-range" min="0" max="100" step="0.1" aria-label="Share of the portfolio in ' + esc(h.name) + ', in %">' +
-      '<div class="sa-row-w">—</div>' +
+      '<label class="sa-row-w"><input type="text" class="sa-pc" inputmode="decimal" autocomplete="off" enterkeyhint="next" maxlength="8" aria-label="Type the share of ' + esc(h.name) + ', in %"><span aria-hidden="true">%</span></label>' +
       '<button class="sa-swap" aria-pressed="false"' + (c ? ' title="Swap for ' + esc(c.name) + ' — ' + esc(c.market) + '"' : ' disabled title="No listed direct rival"') + ' aria-label="Swap ' + esc(h.name) + ' for its rival">⇄</button></div>'; }).join('');
   const excl = (LAB.excluded || []).map(x => esc(x.t)).join(', ');
   const nonCo = LAB.holdings.filter(h => !ROW[h.t]).map(h => h.t);
@@ -128,7 +148,7 @@ function buildLab(){
   const rub = LAB.holdings.filter(h => h.cur === 'RUB').map(h => h.name);   // Moscow Exchange feed: no dividend adjustment
   el.innerHTML = '<div class="sa-lab-grid">' +
     '<div class="sa-lab-l"><div class="sa-lab-li"><div class="sa-alloc" id="sa-alloc" aria-live="polite"></div><div class="sa-rows" id="sa-rows">' + rows + '</div>' +
-      '<p class="sa-note sa-lab-foot">Each slider is a share of the portfolio. While the total is not 100%, the figures spread the gap in proportion to the weights you set. <strong>Selection bias:</strong> these companies are on the list today, partly because they did well. Replaying the last five years of a list chosen now flatters it. ⇄ swaps a holding for its direct listed rival on one common market (editorial pairing).' +
+      '<p class="sa-note sa-lab-foot">Each slider is a share of the portfolio, and you can type it in its box. A number you set stays; the companies you have not set share the rest, in the proportions of the starting mix, so the total stays at 100%. Empty a box to hand it back, type 0 to leave the company out. While the total is not 100%, the figures spread the gap in proportion to the weights you set. <strong>Selection bias:</strong> these companies are on the list today, partly because they did well. Replaying the last five years of a list chosen now flatters it. ⇄ swaps a holding for its direct listed rival on one common market (editorial pairing).' +
       (nonCo.length ? ' ' + esc(andList(nonCo)) + (nonCo.length > 1 ? ' have' : ' has') + ' no machine-readable company accounts, so ' + (nonCo.length > 1 ? 'they appear' : 'it appears') + ' here but not in the Quality × Price map.' : '') +
       (excl ? ' Not in the Lab (price history too short or no live quote): ' + excl + '.' : '') +
       (rub.length ? ' ' + esc(andList(rub)) + ': Moscow Exchange prices in roubles, price only (dividends not included).' : '') + '</p></div></div>' +
@@ -146,24 +166,37 @@ function buildLab(){
         '<div><div class="sa-h3">Sectors</div><div class="sa-bars" id="sa-expo-s"></div></div>' +
         '<div><div class="sa-h3">Currencies</div><div class="sa-bars" id="sa-expo-c"></div></div></div>' +
     '</div></div>';
-  $('#sa-rows').addEventListener('input', e => { const inp = e.target.closest('input[type=range]'); if(!inp) return;
-    lab.pts[inp.closest('.sa-row').dataset.t] = +inp.value; lab.preset = 'custom'; lab.optNote = ''; lab.fit = null;
-    $$('#sa-lab-card .sa-chip[data-preset]').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); renderPresetDesc(); scheduleLab(); });
-  $('#sa-alloc').addEventListener('click', e => { if(!e.target.closest('#sa-alloc-fit')) return;
-    Object.assign(lab.pts, to100(lab.pts)); lab.preset = 'custom'; lab.optNote = ''; lab.fit = null; renderPresetDesc(); scheduleLab(); });
+  const tOf = el => el.closest('.sa-row').dataset.t, set = (t, v) => { if(v === null) delete lab.held[t]; else { lab.held[t] = true; lab.pts[t] = v; } shareRest(); byHand(); };
+  $('#sa-rows').addEventListener('input', e => { const inp = e.target;
+    if(inp.type === 'range') return set(tOf(inp), +inp.value);
+    const v = readShare(inp.value); if(v !== null) set(tOf(inp), v); });   // while typing, the others follow; the box being typed in is left alone
+  $('#sa-rows').addEventListener('change', e => { const inp = e.target; if(!inp.classList.contains('sa-pc')) return;
+    if(!inp.value.trim() && lab.held[tOf(inp)]) set(tOf(inp), null); });
+  $('#sa-rows').addEventListener('focusin', e => { if(e.target.classList.contains('sa-pc')) e.target.select(); });
+  $('#sa-rows').addEventListener('focusout', () => setTimeout(() => { if(GEN === window._saGen && $('#sa-rows')) syncSliders(); }, 0));   // refused letters: the number comes back
+  $('#sa-rows').addEventListener('keydown', e => { if(e.key !== 'Enter' || !e.target.classList.contains('sa-pc')) return;
+    const all = $$('#sa-rows .sa-pc'), next = all[all.indexOf(e.target) + 1]; e.preventDefault(); if(next) next.focus(); else e.target.blur(); });
+  $('#sa-alloc').addEventListener('click', e => {
+    if(e.target.closest('#sa-alloc-fit')) Object.assign(lab.pts, to100(lab.pts));
+    else if(e.target.closest('#sa-alloc-rest')) LAB.holdings.forEach(h => { if(!lab.held[h.t]){ lab.held[h.t] = true; lab.pts[h.t] = 0; } });
+    else return;
+    byHand(); });
   $('#sa-rows').addEventListener('click', e => { const b = e.target.closest('.sa-swap'); if(!b || b.disabled) return;
     const t = b.closest('.sa-row').dataset.t; lab.swap[t] = !lab.swap[t]; if(!lab.swap[t]) delete lab.swap[t];
     if(lab.preset === 'invvol'){ presetWeights('invvol'); } syncSliders(); scheduleLab(); });
 }
+/* a number set by hand is shown as set (two decimals at most), an automatic one to one decimal */
+const shareTxt = t => lab.held[t] ? String(+(lab.pts[t] || 0).toFixed(2)) : (lab.pts[t] || 0).toFixed(1);
 function syncSliders(){
   const pos = positions();
   $$('#sa-rows .sa-row').forEach((row, k) => { const t = row.dataset.t, sw = !!lab.swap[t], q = pos[k], h = LAB.holdings[k];
-    row.querySelector('input').value = lab.pts[t] || 0;
+    row.querySelector('.sa-range').value = lab.pts[t] || 0;
+    row.classList.toggle('held', !!lab.held[t]);
     row.classList.toggle('swapped', sw);
     row.querySelector('.sa-swap').setAttribute('aria-pressed', sw);
     row.querySelector('.sa-tk').textContent = q.t;
     row.querySelector('.sa-row-n span:last-child').textContent = sw ? q.name + ' · instead of ' + h.name : h.name;
-    row.querySelector('.sa-row-w').textContent = (lab.pts[t] || 0).toFixed(1) + '%'; });
+    const box = row.querySelector('.sa-pc'); if(box !== document.activeElement) box.value = shareTxt(t); });
   renderAlloc();
 }
 /* the 100% budget: how much is left to place, or how far over it the sliders are */
@@ -171,11 +204,14 @@ function renderAlloc(){
   const el = $('#sa-alloc'); if(!el) return;
   const s = allocSum(), gap = 100 - s, ok = Math.abs(gap) < 0.05;
   const fill = Math.min(100, s), over = Math.max(0, Math.min(100, s - 100));
+  const n = LAB.holdings.filter(h => !lab.held[h.t]).length, restW = LAB.holdings.reduce((a, h) => a + (lab.held[h.t] ? 0 : lab.pts[h.t] || 0), 0);
+  const split = n < LAB.holdings.length && restW > 0.005;   // some set by hand, the rest shared: say it, and offer to do without
   el.className = 'sa-alloc' + (ok ? ' ok' : gap > 0 ? ' under' : ' over');
   el.innerHTML = '<div class="sa-alloc-h"><span class="sa-alloc-t">' +
     (ok ? '<strong>100% allocated</strong>' : gap > 0 ? '<strong>' + gap.toFixed(1) + '% left to allocate</strong>' : '<strong>' + (-gap).toFixed(1) + '% over 100%</strong>') +
     '<span class="sa-alloc-s">total ' + s.toFixed(1) + '%</span></span>' +
     (ok ? '' : '<button class="sa-btn" id="sa-alloc-fit" title="Keep the proportions, bring the total to 100%">Scale to 100%</button>') + '</div>' +
+    (split ? '<div class="sa-alloc-h sa-alloc-r"><span>Set by you: ' + (s - restW).toFixed(1) + '%. The other ' + n + ' share ' + restW.toFixed(1) + '%.</span><button class="sa-btn" id="sa-alloc-rest">Set the others to 0</button></div>' : '') +
     '<div class="sa-alloc-bar" aria-hidden="true"><span style="width:' + fill.toFixed(1) + '%"></span>' + (over > 0 ? '<i style="width:' + over.toFixed(1) + '%"></i>' : '') + '</div>';
 }
 let labRaf = 0;
@@ -189,7 +225,7 @@ function renderLabStats(){
   if(!LAB || GEN !== window._saGen || !$('#sa-metrics')) return;   // page left meanwhile
   const B = LAB.M, R = lab.cur, P = pal(), pos = positions();
   if(!(allocSum() > 0)){   // 14 Dec 2026 audit: 0% everywhere showed "return 0.0%, volatility 0.0%, beta 0.00" — no such portfolio
-    $('#sa-metrics').innerHTML = '<div class="sa-loading">Nothing allocated yet: move a slider or pick a starting mix. No figure is shown for an empty portfolio.</div>';
+    $('#sa-metrics').innerHTML = '<div class="sa-loading">Nothing allocated yet: type a share, move a slider or pick a starting mix. No figure is shown for an empty portfolio.</div>';
     return; }
   const port = portfolio(B, pos, R), loc = portfolio(B, pos, R, true);
   const eqPos = pos.map(q => Object.assign({}, q, {w: 1 / pos.length})), eq = portfolio(B, eqPos, R);
@@ -277,18 +313,21 @@ restyle.push(() => { if(growthChart){ growthChart.destroy(); growthChart = null;
 
 /* share / save */
 function hashState(){
-  return 'lab=' + encodeURIComponent(lab.cur) + '|' + LAB.holdings.map(h => h.t + '~' + +(lab.pts[h.t] || 0).toFixed(2)).join(',') + '|' + Object.keys(lab.swap).join(',');
+  return 'lab=' + encodeURIComponent(lab.cur) + '|' + LAB.holdings.map(h => h.t + '~' + +(lab.pts[h.t] || 0).toFixed(2)).join(',') + '|' + Object.keys(lab.swap).join(',') +
+    '|' + LAB.holdings.filter(h => lab.held[h.t]).map(h => h.t).join(',');   // set by hand
 }
 let hashT = 0;
 function saveHash(){ clearTimeout(hashT); hashT = setTimeout(() => { if(/^#lab=|^#$|^$/.test(location.hash) || lab.preset === 'custom' || Object.keys(lab.swap).length){
   try{ history.replaceState(history.state, '', '#' + hashState()); }catch(e){} } }, 400); }
 function readHash(){
   let hs = location.hash; try{ hs = decodeURIComponent(hs); }catch(e){}   // browsers may store « | » as %7C
-  const m = /^#lab=([^|]*)\|([^|]*)\|?(.*)$/.exec(hs); if(!m) return false;
+  const m = /^#lab=([^|]*)\|([^|]*)\|?([^|]*)(\|.*)?$/.exec(hs); if(!m) return false;
   const c = decodeURIComponent(m[1]); if(LAB.currencies_display.indexOf(c) >= 0){ lab.cur = c; window._sainheSetCurrency(c, true); }   // this visit only: the reader's own choice is kept
   m[2].split(',').forEach(x => { const i = x.lastIndexOf('~'); if(i > 0){ const t = decodeURIComponent(x.slice(0, i)); if(LAB.holdings.some(h => h.t === t)) lab.pts[t] = Math.max(0, Math.min(100, +x.slice(i + 1) || 0)); } });
   (m[3] || '').split(',').filter(Boolean).forEach(t => { t = decodeURIComponent(t); if(LAB.competitors[t]) lab.swap[t] = true; });
-  if(allocSum() > 100.05) Object.assign(lab.pts, to100(lab.pts));   // links made before the 100% budget (relative scores)
+  if(!m[4] && allocSum() > 100.5) Object.assign(lab.pts, to100(lab.pts));   // links made before the 100% budget (relative scores)
+  const held = {}; (m[4] || '').slice(1).split(',').filter(Boolean).forEach(t => { held[decodeURIComponent(t)] = true; });
+  takeMix(m[4] || Math.abs(allocSum() - 100) < 0.5 ? held : allHeld()); shareRest();   // an older link that does not add up to 100%: every number was set by hand
   lab.preset = 'custom'; lab.fit = null; return true;
 }
 $('#sa-lab-share').addEventListener('click', e => {
@@ -300,7 +339,7 @@ $('#sa-lab-share').addEventListener('click', e => {
 });
 $('#sa-lab-save').addEventListener('click', e => {
   if(!LAB) return; const btn = e.currentTarget;
-  try{ localStorage.setItem('sainhe_lab_mix', JSON.stringify({pts: lab.pts, swap: lab.swap})); $('#sa-preset-mine').hidden = false; btn.textContent = 'Saved'; }
+  try{ localStorage.setItem('sainhe_lab_mix', JSON.stringify({pts: lab.pts, held: lab.held, swap: lab.swap})); $('#sa-preset-mine').hidden = false; btn.textContent = 'Saved'; }
   catch(err){ btn.textContent = 'Storage blocked'; }
   setTimeout(() => { btn.textContent = 'Save my mix'; }, 1800);
 });
