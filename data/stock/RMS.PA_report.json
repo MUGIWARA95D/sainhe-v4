@@ -6,9 +6,9 @@
   "bloc_A_verdict": {
     "prix": 1207.0,
     "EPV": {
-      "epv_ev": 55718892168.88177,
-      "epv_equity": 67923892168.88177,
-      "epv_per_share": 646.658275,
+      "epv_ev": 55718868129.63628,
+      "epv_equity": 67923868129.63628,
+      "epv_per_share": 646.658046,
       "inputs": {
         "ebit_adj": 6569000000.0,
         "tax": 0.334022,
@@ -18,16 +18,16 @@
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 724.080307,
-      "central": 646.658275,
-      "plus_100bps": 586.729641
+      "minus_100bps": 724.080006,
+      "central": 646.658046,
+      "plus_100bps": 586.729461
     },
     "RE_valuation": {
-      "re_value_equity": 57619039705.132416,
-      "re_value_per_share": 548.552617,
+      "re_value_equity": 57619014846.091156,
+      "re_value_per_share": 548.552381,
       "inputs": {
         "B0": 18840000000.0,
-        "RE": 3044763962.117752,
+        "RE": 3044763323.91889,
         "ke": 0.078516,
         "g": 0.0,
         "g_sgr": "N/D",
@@ -59,14 +59,26 @@
       }
     },
     "SGR": {
-      "sgr": "N/D",
-      "rr": "N/D",
+      "sgr": -0.001055,
+      "rr": -0.0016,
       "roic": 0.659353,
-      "note": "Absent from the accounts of fiscal year 2025: total depreciation and amortisation."
+      "status": "n/m",
+      "nm_reason": "negative_net_reinvestment",
+      "invested_capital_share_of_assets": 0.272798
     },
     "flag_growth_unfinanceable": "N/D"
   },
   "bloc_B_flags": [
+    {
+      "id": "sgr_not_meaningful",
+      "severity": "info",
+      "message": "SGR non significatif (negative_net_reinvestment) : taux de réinvestissement -0%",
+      "details": {
+        "reason": "negative_net_reinvestment",
+        "rr": -0.0016,
+        "sgr": -0.001055
+      }
+    },
     {
       "id": "currency_rate_gap",
       "severity": "medium",
@@ -149,7 +161,12 @@
       "2024": 0.2657,
       "2025": 0.2401
     },
-    "owner_earnings_10y": {},
+    "owner_earnings_10y": {
+      "2022": 3399000000.0,
+      "2023": 3452000000.0,
+      "2024": 4153000000.0,
+      "2025": 4316000000.0
+    },
     "revenue_10y": {
       "2019": 6883400000.0,
       "2020": 6389000000.0,
@@ -161,7 +178,7 @@
     }
   },
   "bloc_E_health": {
-    "net_debt_ebitda": "N/D",
+    "net_debt_ebitda": -1.628419,
     "interest_coverage": "N/D",
     "lt_debt_payback": {
       "years": 0.007515,
@@ -180,9 +197,9 @@
     "ocf_ni": 1.187887,
     "accruals_pct_rev": -0.053118,
     "retained_earnings_test": {
-      "ratio": 12.058254,
+      "ratio": 12.058253,
       "retained_5y": 11021000000.0,
-      "delta_mcap": 132894017866.70644,
+      "delta_mcap": 132894011467.4868,
       "passes": true,
       "window": [
         2020,
@@ -238,7 +255,7 @@
         563.0,
         596.29,
         638.44,
-        693.53,
+        693.52,
         768.58
       ],
       [
@@ -283,7 +300,7 @@
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 1.146492,
-      "beta_raw": 1.218644,
+      "beta_raw": 1.218645,
       "mode": "all-equity: cost of debt N/D (cautious: the WACC is overstated)",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
@@ -583,6 +600,12 @@
         "2023": 5244000000.0,
         "2024": 5750000000.0,
         "2025": 5476000000.0
+      },
+      "dep_amort": {
+        "2022": 730000000.0,
+        "2023": 772000000.0,
+        "2024": 844000000.0,
+        "2025": 926000000.0
       }
     },
     "source_map_per_tag": {
@@ -865,6 +888,16 @@
         "xbrl_tag": "derived:assets-equity_total",
         "unit": "EUR",
         "edgar_filing_url": "https://filings.xbrl.org/969500Y4IJGHJE2MTJ13/2026-12-31/ESEF/FR/0/hermes-2025-12-31-1/reports/ixbrlviewer.html"
+      },
+      "dep_amort": {
+        "value": 926000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "ESEF|2026-03-24 16:22:17.512541|/969500Y4IJGHJE2MTJ13/2026-12-31/ESEF/FR/0/hermes-2025-12-31-1/reports/ixbrlviewer.html",
+        "filing_form": "ESEF",
+        "xbrl_tag": "hermes:DepreciationOfFixedAssetsRightOfUseAssetsAndImpairmentLosses",
+        "unit": "EUR",
+        "edgar_filing_url": "https://filings.xbrl.org/969500Y4IJGHJE2MTJ13/2026-12-31/ESEF/FR/0/hermes-2025-12-31-1/reports/ixbrlviewer.html"
       }
     },
     "edgar_filings_index": "https://filings.xbrl.org/api/entities/969500Y4IJGHJE2MTJ13/filings"
@@ -889,11 +922,8 @@
     "reason": "European issuers publish half-year reports without tagged quarterly XBRL"
   },
   "missing_reasons": {
-    "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth needs total depreciation and amortisation: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
-    "bloc_A_verdict.SGR.sgr": "Sustainable growth needs total depreciation and amortisation: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
-    "bloc_A_verdict.SGR.rr": "Sustainable growth needs total depreciation and amortisation: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
-    "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth needs total depreciation and amortisation: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
-    "bloc_E_health.net_debt_ebitda": "Net debt / EBITDA needs total depreciation and amortisation: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth is not meaningful for fiscal year 2025: net reinvestment is negative.",
+    "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth is not meaningful for fiscal year 2025: net reinvestment is negative.",
     "bloc_E_health.interest_coverage": "Interest coverage needs interest expense: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
     "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
     "bloc_I_macro.geographic_exposure.us_pct": "Head office: France. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
