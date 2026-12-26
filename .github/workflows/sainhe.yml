@@ -112,7 +112,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Price rules (last session, live bars, orphans)
-        run: python tests/test_fetch_prices.py && python tests/test_wrong_dates.py && python tests/test_upload_guard.py && python tests/test_units_said.py
+        run: python tests/test_fetch_prices.py && python tests/test_wrong_dates.py && python tests/test_upload_guard.py && python tests/test_units_said.py && python tests/test_news_links.py
 
       # night has no key of the Drive, which could overwrite the database of sainhe.com: it reads the last copy saved by main
       - name: Night — last copy of the DB
@@ -218,7 +218,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
-          wranglerVersion: "3.99.0"
+          wranglerVersion: "4.177.0"
           command: pages deploy output --project-name=sainhe --branch=main
 
   # ════════════════════════════════════════════════════════════
@@ -338,7 +338,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
-          wranglerVersion: "3.99.0"
+          wranglerVersion: "4.177.0"
           command: pages deploy output --project-name=sainhe --branch=main
 
       # night reads this copy and holds no key of the Drive: a branch cannot change what main has saved in GitHub's cache
@@ -410,7 +410,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
-          wranglerVersion: "3.99.0"
+          wranglerVersion: "4.177.0"
           command: pages deploy output --project-name=sainhe --branch=main
 
       - name: Copy of the DB that night can read
@@ -573,7 +573,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
-          wranglerVersion: "3.99.0"
+          wranglerVersion: "4.177.0"
           command: pages deploy output --project-name=sainhe --branch=main
 
       - name: Copy of the DB that night can read
