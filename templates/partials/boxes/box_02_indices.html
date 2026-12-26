@@ -27,6 +27,8 @@
 
   const REGIONS = {{ box_indices.par_region | tojson }};
   const ORDER   = ["USA","EU","ASIE","GLOBAL"], NAMES = {EU:"Europe", ASIE:"Asia"};   /* the keys are those of the data */
+  {%- if accounts %}
+  const HUB = ORDER.flatMap(r => REGIONS[r] || []); if(window.SainheGuest) SainheGuest.regions(REGIONS, ORDER);   // guest: VIX and DXY stay under the table, whatever the list{% endif %}
   const tb      = document.getElementById("idx-tb");
 
   /* sparkline registry — destroyed before each re-render */
@@ -132,7 +134,7 @@
     });
 
     /* Hub VIX + DXY — toujours en valeur native (indicateurs dimensionnels) */
-    const flat = ORDER.flatMap(r => REGIONS[r] || []);
+    const flat = {% if accounts %}HUB{% else %}ORDER.flatMap(r => REGIONS[r] || []){% endif %};
     const vix  = flat.find(x => x.ticker === "^VIX");
     const dxy  = flat.find(x => x.ticker === "DX-Y.NYB");
     let hub = "";

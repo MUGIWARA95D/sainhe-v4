@@ -5,12 +5,25 @@
  *   GET    /api/me/export            everything kept about the person, as a file
  *   POST   /api/me/tickers           { ticker } puts it in the night's queue: no call to Yahoo ever starts from here
  *   DELETE /api/me/tickers/TICKER
+ *   POST   /api/me/settings          the lists the person made of SAINHE (26 Dec 2026): { picks, indices, desk, currencies, seen }, replaced whole
  * No route takes a user id. Closed as long as the database and the door are not both set. */
 import { whoIs } from "./auth.js";
 
 export const LIMITS = { users: 50, tickers_per_user: 10, tickers_in_all: 150, adds_per_day: 5 };
-export const NOTICE = "2026-12-23";                         // date of the privacy notice accepted
+export const NOTICE = "2026-12-26";                         // date of the privacy notice accepted
 const TICKER = /^[A-Z0-9^][A-Z0-9.^=-]{0,14}$/;
+/* The lists of a guest. null = follows SAINHE's own; a list = the guest's, which SAINHE's later changes never touch. `seen` = SAINHE's two lists as
+ * the guest last saw them: what changed since is said once. A list may hold a company of SAINHE: only what the night must fetch counts in LIMITS. */
+export const SETTINGS = { bytes: 12000, currencies: 6, always: ["USD", "EUR"] };
+const LISTS = { picks: [1, 80, TICKER], indices: [0, 80, TICKER], desk: [0, 80, /^[msc]:[^\u0000-\u001f<>"]{1,60}$/], currencies: [2, SETTINGS.currencies, /^[A-Z]{3}$/] };
+const list = (v, [min, max, shape]) => Array.isArray(v) && v.length >= min && v.length <= max && new Set(v).size === v.length && v.every((x) => typeof x === "string" && shape.test(x));
+export function settings(o) {                              // the same object with its known fields only, or null when one is wrong
+  if (!o || Object.keys(o).some((k) => k !== "seen" && !Object.hasOwn(LISTS, k))) return null;
+  const s = {}; for (const [k, rule] of Object.entries(LISTS)) { const v = o[k] ?? null; if (v !== null && !list(v, rule)) return null; s[k] = v; }
+  if (s.currencies && !SETTINGS.always.every((c) => s.currencies.includes(c))) return null;
+  const n = o.seen ?? null; if (n !== null && !(typeof n === "object" && Object.keys(n).length === 2 && list(n.picks, LISTS.picks) && list(n.indices, LISTS.indices))) return null;
+  return { ...s, seen: n && { picks: n.picks, indices: n.indices } };
+}
 const out = (status, body, more = {}) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "private, no-store",
   "x-content-type-options": "nosniff", "vary": "Cookie, Cf-Access-Jwt-Assertion", ...more } });
 /* the queue counts the tickers somebody follows. One nobody follows any more keeps its figures 30 days; one never computed leaves at once,
@@ -18,15 +31,16 @@ const out = (status, body, more = {}) => new Response(JSON.stringify(body), { st
 const IN_QUEUE = "(SELECT COUNT(*) FROM tickers WHERE orphan_since IS NULL)", NEVER_COMPUTED = "DELETE FROM tickers WHERE orphan_since IS NOT NULL AND result IS NULL AND ticker NOT IN (SELECT ticker FROM follows)";
 const no = (status, error, message) => out(status, { error, message });
 
-async function body(request) {
+async function body(request, most = 1000) {
   if (!/^application\/json\b/i.test(request.headers.get("content-type") || "")) return null;
-  const t = await request.text(); if (t.length > 1000) return null;
+  const t = await request.text(); if (t.length > most) return null;
   try { const o = JSON.parse(t); return o && typeof o === "object" && !Array.isArray(o) ? o : null; } catch { return null; }
 }
 
 async function profile(db, user, email) {
   const { results } = await db.prepare("SELECT f.ticker, f.added_at, t.state, t.reason, t.updated_at, t.result FROM follows f JOIN tickers t ON t.ticker = f.ticker WHERE f.user_id = ? ORDER BY f.added_at, f.ticker").bind(user.id).all();
-  return { account: { email, created_at: user.created_at, notice: user.notice }, limits: LIMITS,
+  const own = await db.prepare("SELECT body FROM settings WHERE user_id = ?").bind(user.id).first("body");
+  return { account: { email, created_at: user.created_at, notice: user.notice }, limits: LIMITS, settings: own ? JSON.parse(own) : null,
     tickers: results.map((r) => ({ ...r, result: r.result ? JSON.parse(r.result) : null })) };
 }
 
@@ -58,7 +72,7 @@ export async function handleMe(request, env, deps = {}) {
   if (!path.length && verb === "DELETE") {
     if ((await body(request))?.confirm !== "delete my account") return no(400, "confirm", "Write « delete my account » to confirm.");
     await db.batch([
-      db.prepare("DELETE FROM follows WHERE user_id = ?").bind(user.id), db.prepare("DELETE FROM adds WHERE user_id = ?").bind(user.id),
+      db.prepare("DELETE FROM settings WHERE user_id = ?").bind(user.id), db.prepare("DELETE FROM follows WHERE user_id = ?").bind(user.id), db.prepare("DELETE FROM adds WHERE user_id = ?").bind(user.id),
       db.prepare("DELETE FROM identities WHERE user_id = ?").bind(user.id), db.prepare("DELETE FROM users WHERE id = ?").bind(user.id),
       db.prepare("UPDATE tickers SET orphan_since = ? WHERE orphan_since IS NULL AND ticker NOT IN (SELECT ticker FROM follows)").bind(now), db.prepare(NEVER_COMPUTED)]);
     return out(200, { deleted: true });
@@ -67,6 +81,12 @@ export async function handleMe(request, env, deps = {}) {
     const { results } = await db.prepare("SELECT day, n FROM adds WHERE user_id = ?").bind(user.id).all();
     return out(200, { exported_at: now, ...(await profile(db, user, who.email)), sign_in: { provider: who.provider, subject: who.subject }, internal_id: user.id, additions_counted: results },
       { "content-disposition": 'attachment; filename="sainhe-my-data.json"' });
+  }
+  if (path[0] === "settings" && path.length === 1 && verb === "POST") {
+    const s = settings(await body(request, SETTINGS.bytes)); if (!s) return no(400, "format", "These lists cannot be kept: load the page again.");
+    if (Object.values(s).every((v) => v === null)) await db.prepare("DELETE FROM settings WHERE user_id = ?").bind(user.id).run();
+    else await db.prepare("INSERT INTO settings (user_id, body, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT (user_id) DO UPDATE SET body = ?2, updated_at = ?3").bind(user.id, JSON.stringify(s), now).run();
+    return out(200, await profile(db, user, who.email));
   }
   if (path[0] === "tickers" && path.length === 1 && verb === "POST") {
     const t = String((await body(request))?.ticker ?? "").trim().toUpperCase(), day = now.slice(0, 10);

@@ -23,7 +23,7 @@
   function run(button, p, done) { button.disabled = true; say(""); p.then(function (r) { button.disabled = false; if (r.s >= 200 && r.s < 300) done(r.b); else say(r.b.message || (r.s === 0 ? "No answer: check your connection and try again." : "That did not work. Load the page again.")); }); }
 
   function show(b) {
-    var acc = !!b.account; $("pf-new").hidden = acc; $("pf-ticks").hidden = $("pf-data").hidden = !acc;
+    var acc = !!b.account; $("pf-new").hidden = acc; $("pf-ticks").hidden = $("pf-lists").hidden = $("pf-data").hidden = !acc;
     if (b.limits) root.querySelectorAll("[data-l]").forEach(function (e) { e.textContent = b.limits[e.dataset.l]; });
     if (!acc) { $("pf-state").textContent = "You have no account yet."; $("pf-mail").textContent = b.email || ""; return; }
     $("pf-state").textContent = "Signed in as " + b.account.email + ". Account created on " + day(b.account.created_at) + ".";
@@ -37,15 +37,15 @@
     });
   }
   $("pf-ok").addEventListener("change", function () { $("pf-make").disabled = !this.checked; });
-  $("pf-make").addEventListener("click", function () { run(this, call("POST", "", { accept: root.dataset.notice }), function (r) { show(r); $("pf-in").focus(); }); });
+  $("pf-make").addEventListener("click", function () { run(this, call("POST", "", { accept: root.dataset.notice }), function (r) { guest(true); show(r); $("pf-in").focus(); }); });
   $("pf-add").addEventListener("submit", function (e) { e.preventDefault(); var i = $("pf-in"); run(this.querySelector("button"), call("POST", "/tickers", { ticker: i.value }), function (r) { show(r); i.value = ""; i.focus(); }); });
   $("pf-del").addEventListener("input", function () { $("pf-gone").disabled = this.value.trim().toLowerCase() !== "delete my account"; });
-  $("pf-gone").addEventListener("click", function () { run(this, call("DELETE", "", { confirm: "delete my account" }), function () { $("pf-ticks").hidden = $("pf-data").hidden = $("pf-new").hidden = true; $("pf-state").textContent = "Your account and everything kept about you are erased."; }); });
+  $("pf-gone").addEventListener("click", function () { run(this, call("DELETE", "", { confirm: "delete my account" }), function () { $("pf-ticks").hidden = $("pf-lists").hidden = $("pf-data").hidden = $("pf-new").hidden = true; $("pf-state").textContent = "Your account and everything kept about you are erased."; }); });
 
-  function guest(on) { try { on ? localStorage.setItem("sainhe_guest", "1") : localStorage.removeItem("sainhe_guest"); } catch (e) { /* the menu says « Sign in » */ } }   // read by the menu
+  function guest(on) { try { on ? localStorage.setItem("sainhe_guest", "1") : ["sainhe_guest", "sainhe_guest_space"].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { /* the menu says « Sign in » */ } }   // read by the menu
 
   call("GET", "").then(function (r) {
-    if (r.s === 200 || r.s === 401 || r.s === 503) guest(r.s === 200);
+    if (r.s === 200 || r.s === 401 || r.s === 503) guest(r.s === 200 && !!r.b.account);
     if (r.s === 200) return show(r.b);
     $("pf-state").textContent = r.s === 503 ? "Accounts are not open yet. Once they are, an account lets you follow a few tickers of your own, computed once a night. The whole site stays free to read without one." : r.s === 401 ? "You are not signed in. Load this page again to receive a code by e-mail." : "The account service does not answer. Try again in a few minutes.";
   });

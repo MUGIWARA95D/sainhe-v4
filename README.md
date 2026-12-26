@@ -192,6 +192,7 @@ scripts/
   db_init.py              schema (idempotent)
   fetch_prices.py fetch_fx.py fetch_macro_liquidity.py fetch_news.py fetch_fundamentals.py
   calc.py                 indicators: moving averages, MFI, OBV, momentum
+  user_tickers.py         the tickers guests add: prices, site columns, valuation; ecb_rates.py: the ECB's own rate file
   gdrive_sync.py          DB download / upload (refuses a corrupt DB) / weekly dated snapshot
   verify_live.py          the live site against its sources (weekly)
   verify_data.py          manual: audit the prices table for partial intraday rows
@@ -207,6 +208,7 @@ sainhe_backend/           Stock Analysis and portfolio engine
   coherence.py            accounting identities per company
   tests/                  engine tests, no network (fixtures/testco.py)
 functions/ edge/          read-only REST API (/api) and MCP server (/mcp), Cloudflare Pages Functions
+guest/                    the lists of an invited guest laid over the pages; built where accounts exist only, one folder to remove
 templates/                pages (dashboard, stock-analysis, learn, contact) and partials/
   partials/boxes/         one template per dashboard box
   partials/stock/         Stock Analysis: _sa_calc (pure arithmetic, tested), _sa_js, _sa_sections, _sa_style

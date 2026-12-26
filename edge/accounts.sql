@@ -7,5 +7,6 @@ CREATE TABLE IF NOT EXISTS tickers    (ticker TEXT PRIMARY KEY, state TEXT NOT N
 CREATE TABLE IF NOT EXISTS follows    (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, ticker TEXT NOT NULL REFERENCES tickers(ticker) ON DELETE CASCADE,
                                        added_at TEXT NOT NULL, PRIMARY KEY (user_id, ticker));
 CREATE TABLE IF NOT EXISTS adds       (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (user_id, day));
+CREATE TABLE IF NOT EXISTS settings   (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, body TEXT NOT NULL, updated_at TEXT NOT NULL);   -- body: the guest's lists (accounts.js, settings)
 CREATE INDEX IF NOT EXISTS follows_ticker ON follows (ticker);
 CREATE INDEX IF NOT EXISTS identities_user ON identities (user_id);

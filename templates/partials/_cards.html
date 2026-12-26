@@ -90,4 +90,5 @@ Object.assign(SainheCards, {
   write: l => { try{ localStorage.setItem("sainhe_desk", JSON.stringify(l)); return true; }catch(e){ return false; } },
   load: () => fetch("/data/decks.json", {cache: "no-cache"}).then(r => { if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
 });
-{% endraw %}</script>
+{% endraw %}{% if accounts %}if(window.SainheGuest) SainheGuest.cards();   // guest
+{% endif %}</script>
