@@ -22,7 +22,7 @@ import requests
 
 import calendar_feed
 import db
-from news_filter import is_programme_blurb, today_from
+from news_filter import is_programme_blurb, safe_link, today_from
 from config import (
     RSS_SOURCES,
 )
@@ -125,7 +125,7 @@ def fetch_feed(source_id: int) -> tuple[list[dict], str | None]:
             if not titre:
                 continue
 
-            lien   = entry.get("link", "").strip()
+            lien   = safe_link(entry.get("link"))
             resume = (entry.get("summary") or entry.get("description") or "").strip()
             # Tronque le résumé à 500 chars pour éviter de stocker du HTML long
             if len(resume) > 500:

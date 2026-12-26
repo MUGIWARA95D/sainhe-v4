@@ -83,6 +83,9 @@ py render_html.py      # build dans output/
 py serve.py            # http://localhost:7723
 ```
 
+Paquets Python (26 déc. 2026) : on modifie `requirements.in` (et `sainhe_backend/requirements.in`), jamais `requirements.txt`, qui fige
+tous les paquets avec leur empreinte : `pip` refuse un fichier différent. Le refaire : la commande en tête de chaque `requirements.txt`.
+
 Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYTHONUTF8='1'`, sinon la console cp1252 plante.
 
 ## Chantier en cours : Stock Analysis + Portfolio Sim

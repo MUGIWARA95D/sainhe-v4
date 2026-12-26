@@ -34,9 +34,10 @@ on:
         type: boolean
         default: false
 
+# Two jobs (26 Dec 2026). « stock » runs the engine and its Python packages: it can read the repository, nothing more.
+# « publish » runs no package: it takes the JSON files of the first, checks them, and is the only one that can write.
 permissions:
-  contents: write
-  issues: write
+  contents: read
 
 concurrency:
   group: stock-analysis
@@ -50,9 +51,10 @@ jobs:
     env:
       PYTHONIOENCODING: utf-8
       EDGAR_CONTACT_EMAIL: ${{ secrets.EDGAR_CONTACT_EMAIL }}
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       REPO: ${{ github.repository }}
-      ISSUE_TITLE: "[auto] Stock Analysis — anomalies de données"
+    outputs:
+      issues: ${{ steps.quality.outputs.issues }}
+      filings: ${{ steps.mode.outputs.filings }}
 
     steps:
       - name: Secret EDGAR_CONTACT_EMAIL présent ?
@@ -65,7 +67,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
         with:
           ref: dev
-          fetch-depth: 0     # historique complet : le pull --rebase avant push en a besoin
+          persist-credentials: false
 
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6
         with:
@@ -146,7 +148,71 @@ jobs:
           echo "issues=$(jq -r '.n_issues' /tmp/quality.json)" >> "$GITHUB_OUTPUT"
           echo "stale=$(jq -r '.n_stale' /tmp/quality.json)" >> "$GITHUB_OUTPUT"
 
+      - name: Files for the job « publish »
+        uses: actions/upload-artifact@v4
+        with:
+          name: stock-data
+          path: |
+            data/stock
+            data/calendar.json
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    name: Save and publish
+    needs: stock
+    if: always()               # a failed computation must still open its alert
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read            # the files of the first job
+      contents: write          # commit on dev, then repository_dispatch
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      COMPUTED: ${{ needs.stock.result }}
+      FILINGS: ${{ needs.stock.outputs.filings }}
+
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        if: needs.stock.result == 'success'
+        with:
+          ref: dev
+          fetch-depth: 0     # historique complet : le pull --rebase avant push en a besoin
+
+      # Only JSON files at the places expected are taken: nothing from the first job is ever run here.
+      - name: Take the files of the day
+        if: needs.stock.result == 'success'
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" -R "$REPO" -n stock-data -D "$RUNNER_TEMP/new"
+          python3 -I - "$RUNNER_TEMP/new" data <<'PY'
+          import json, re, shutil, sys
+          from pathlib import Path
+          new, old = Path(sys.argv[1]), Path(sys.argv[2])
+          SHAPE = re.compile(r"calendar\.json|stock/(rivals/)?[A-Za-z0-9^][A-Za-z0-9._^=-]*\.json")
+          names = lambda d: {p.relative_to(d).as_posix() for p in d.rglob("*") if p.is_symlink() or not p.is_dir()}
+          got = names(new)
+          for n in sorted(got):
+              p = new / n
+              if not SHAPE.fullmatch(n) or p.is_symlink() or p.stat().st_size > 20_000_000:
+                  sys.exit(f"::error::file refused: {n!r}")
+              json.loads(p.read_text(encoding="utf-8"))
+          had = {n for n in names(old) if n == "calendar.json" or n.startswith("stock/")}
+          if "stock/valuation_map.json" not in got or len(got) < 0.8 * len(had):
+              sys.exit(f"::error::{len(got)} files received, {len(had)} on dev: nothing is saved")
+          for n in had - got:
+              (old / n).unlink()
+          for n in got:
+              (old / n).parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(new / n, old / n)
+          print(f"{len(got)} files taken, {len(had - got)} removed")
+          PY
+
       - name: Commit data/stock sur dev
+        if: needs.stock.result == 'success'
         run: |
           git config user.name "sainhe-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -154,7 +220,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Aucun changement dans data/stock"
           else
-            if [ "${{ steps.mode.outputs.filings }}" = "true" ]; then what="dépôts et prix"; else what="prix du jour"; fi
+            if [ "$FILINGS" = "true" ]; then what="dépôts et prix"; else what="prix du jour"; fi
             git commit -m "data(stock): $what $(date -u +%F)"
             git pull --rebase --autostash origin dev
             git push origin HEAD:dev
@@ -162,7 +228,8 @@ jobs:
 
       # Un push fait avec GITHUB_TOKEN ne déclenche pas d'autre workflow, sauf
       # repository_dispatch : on relance le job « news » (rendu + déploiement léger).
-      - name: Redéployer le site (preview incluse)
+      - name: Redéployer le site
+        if: needs.stock.result == 'success'
         run: gh api "repos/$REPO/dispatches" -f event_type=news
 
       # Une exécution qui s'arrête (test, pipeline, commit) laisse sainhe.com sur les données de la veille.
@@ -171,38 +238,39 @@ jobs:
         if: always()
         env:
           FAIL_TITLE: "[auto] Stock Analysis — exécution en échec"
+          SAVED: ${{ job.status }}
         run: |
           set -euo pipefail
-          run_url="${{ github.server_url }}/$REPO/actions/runs/${{ github.run_id }}"
           open=$(gh issue list -R "$REPO" --state open --search "\"$FAIL_TITLE\" in:title" --json number -q '.[0].number // empty')
-          if [ "${{ job.status }}" != "success" ]; then
+          if [ "$COMPUTED" != "success" ] || [ "$SAVED" != "success" ]; then
             body="L'exécution Stock Analysis s'est arrêtée : les prix et valorisations publiés sur sainhe.com ne sont plus mis à jour
           (date des données : champ \`as_of\` de https://sainhe.com/data/stock/valuation_map.json).
 
-          Étape en échec et journal : $run_url"
+          Étape en échec et journal : $RUN_URL"
             if [ -z "$open" ]; then gh issue create -R "$REPO" --title "$FAIL_TITLE" --body "$body"
-            else gh issue comment "$open" -R "$REPO" --body "Toujours en échec : $run_url"; fi
+            else gh issue comment "$open" -R "$REPO" --body "Toujours en échec : $RUN_URL"; fi
           elif [ -n "$open" ]; then
-            gh issue close "$open" -R "$REPO" --comment "Exécution complète ($run_url). Fermeture automatique."
+            gh issue close "$open" -R "$REPO" --comment "Exécution complète ($RUN_URL). Fermeture automatique."
           fi
 
       - name: Alerte qualité (issue ouverte / fermée)
         if: always()
+        env:
+          ISSUE_TITLE: "[auto] Stock Analysis — anomalies de données"
+          N: ${{ needs.stock.outputs.issues }}
         run: |
           set -euo pipefail
-          n="${{ steps.quality.outputs.issues }}"
           open=$(gh issue list -R "$REPO" --state open --search "\"$ISSUE_TITLE\" in:title" --json number -q '.[0].number // empty')
-          run_url="${{ github.server_url }}/$REPO/actions/runs/${{ github.run_id }}"
-          if [ -z "$n" ]; then
+          if ! [[ "$N" =~ ^[0-9]+$ ]]; then
             echo "Contrôle qualité non exécuté (étape précédente en échec)"; exit 0
           fi
-          if [ "$n" != "0" ]; then
-            body="Le contrôle hebdomadaire a trouvé **$n anomalie(s)** (écarts XBRL vs yfinance, régressions N/D ou échecs du pipeline).
+          if [ "$N" != "0" ]; then
+            body="Le contrôle hebdomadaire a trouvé **$N anomalie(s)** (écarts XBRL vs yfinance, régressions N/D ou échecs du pipeline).
 
-          Détail : \`data/stock/quality_report.json\` sur la branche dev · exécution : $run_url"
+          Détail : \`data/stock/quality_report.json\` sur la branche dev · exécution : $RUN_URL"
             # une issue ouverte n'est commentée qu'aux rafraîchissements de dépôts (pas chaque jour)
             if [ -z "$open" ]; then gh issue create -R "$REPO" --title "$ISSUE_TITLE" --body "$body"
-            elif [ "${{ steps.mode.outputs.filings }}" = "true" ]; then gh issue comment "$open" -R "$REPO" --body "$body"; fi
+            elif [ "$FILINGS" = "true" ]; then gh issue comment "$open" -R "$REPO" --body "$body"; fi
           elif [ -n "$open" ]; then
-            gh issue close "$open" -R "$REPO" --comment "Contrôle qualité propre ($run_url). Fermeture automatique."
+            gh issue close "$open" -R "$REPO" --comment "Contrôle qualité propre ($RUN_URL). Fermeture automatique."
           fi
