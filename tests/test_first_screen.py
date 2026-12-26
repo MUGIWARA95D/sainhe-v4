@@ -20,7 +20,7 @@ NAV = next(p for p in PAGES if p["id"] == "dashboard")["nav"]
 FULL = {
     "box_01_macro": {"ts": "2026-12-26T04:50:00Z", "erp": {"valeur": -0.00574, "pe_read_at": "2026-12-24T22:10:00Z"}},
     "box_02_indices": {"par_region": {"USA": [{"ticker": "^IXIC", "chg_pct": .5}, {"ticker": "^GSPC", "chg_pct": 0.0071, "change_days": "23 → 24 Dec"}]}},
-    "box_03_news": {"total": 12, "map": {"headlines": [{"titre": "First", "source": "Paper"}, {"titre": "Second", "source": "Other"}]}},
+    "box_03_news": {"total": 12, "map": {"headlines": [{"titre": "First", "source": "Paper", "ts_pub": "2026-12-25T23:30:00Z"}, {"titre": "Second", "source": "Other"}]}},
     "box_04_sectors": {"secteurs": [{"nom": "A", "regions": {"MONDE": {"ticker": "A1", "chg_pct": 0.01}}}, {"nom": "B", "regions": {"MONDE": {"ticker": "B1", "chg_pct": -0.02}}},
                                     {"nom": "C", "regions": {"MONDE": None}}, {"nom": "D", "regions": {"MONDE": {"ticker": "D1", "chg_pct": 0.00001}}}],
                        "price_dates": {"A1": "2026-12-24", "B1": "2026-12-26"}, "change_days": {"B1": "25 → 26 Dec"}},
@@ -34,7 +34,7 @@ r = rows(FULL)
 case("the seven sections, in the order of the menu", list(r), [n["label"] for n in NAV])
 case("macro: under its mark, both readings dated", r["Macro"], ("−0.57%", "yield gap, under the 1% mark", "24–26 Dec"))
 case("indices: the S&P 500, not another one", r["Indices"], ("S&P 500 +0.71%", "last close, against the one before", "23 → 24 Dec"))
-case("news: the newest", r["News"], ("First", "Paper · 12 today", ""))
+case("news: the newest, on its day in Paris", r["News"], ("First", "Paper · 12 on 26 Dec", ""))
 case("valuation: widest move whatever its sign; a flat sector is not up", r["Valuation"], ("B −2.00%", "widest move, 1 of 3 up", "25 → 26 Dec"))
 case("rotation", r["Rotation"], ("24 of 55", "funds above their 200-day average", "24–26 Dec"))
 case("portfolio: counted as in its section, a frozen price does not date it", r["Portfolio"], ("1 of 3", "above their 200-day average", "23–24 Dec"))

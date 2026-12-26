@@ -2,8 +2,9 @@
 Nothing is computed twice: every figure is taken from the data of the section it leads to, with the days it covers.
 A section without a figure says N/D and why. Shown by templates/partials/_today.html; test: tests/test_first_screen.py."""
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
-from config import ERP_THRESHOLDS
+from config import ERP_THRESHOLDS, NEWS_DAY_ZONE
 
 
 def _day(iso):
@@ -45,7 +46,8 @@ def _news(d):
     n, first = d.get("total") or 0, next(iter((d.get("map") or {}).get("headlines") or []), None)
     if not n or not first:
         return "No headline yet", "the day starts at midnight in Paris", ""
-    return first["titre"], f"{first['source']} · {n} today", ""
+    paris = datetime.fromisoformat(first["ts_pub"].replace("Z", "+00:00")).astimezone(ZoneInfo(NEWS_DAY_ZONE)).isoformat()     # « today » would be wrong on a page read after midnight
+    return first["titre"], f"{first['source']} · {n} on {_day(paris)}", ""
 
 
 def _valuation(d):
