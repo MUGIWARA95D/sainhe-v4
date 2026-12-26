@@ -154,7 +154,8 @@ tr.lrn-flash{animation:none}
 /* no room for the side menu: « All topics » stays on top of the topic being read */
 @media(max-width:900px){.lrn-toc,.lrn-wide{display:none}.tp-bar{display:block}}
 @media(max-width:680px){
-  .ci-curve text[font-size]{font-size:21px}.ci-curve .ci-note{display:none}.ci-curve rect[rx="3"]{fill:none;stroke:none}.gr-grid{grid-template-columns:minmax(0,1fr)}
+  .ci-curve text[font-size]{font-size:21px}.ci-curve text[x="62"]:not([y="253"]) [data-cur-name]{display:none}   /* « USD 75k » was cut into « D 75k »: the currency stays on the zero line, on the curve and under the chart */
+  .ci-curve .ci-note{display:none}.ci-curve rect[rx="3"]{fill:none;stroke:none}.gr-grid{grid-template-columns:minmax(0,1fr)}
   .tp-deck{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(270px,78%);overflow-x:auto;scroll-snap-type:x proximity;padding:6px 8px 20px;margin:0 -8px;scroll-padding:0 8px}.tp-card{scroll-snap-align:start;scroll-margin:8px}.tp-card button:focus-visible::after{outline-offset:1px}   /* the scrolling row would cut a wider ring */
   .lrn-panel-row{grid-template-columns:minmax(0,1fr)}.tp-nav .tp-btn{flex:1 1 40%;padding:6px 12px}.tp-nav [data-tp=all]{order:3;flex-basis:100%}
 }
