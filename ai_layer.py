@@ -312,6 +312,9 @@ Public repository: {GITHUB}
 ## Legal
 
 {DISCLAIMER} No cookies, no tracking, no analytics. Hosted by Cloudflare. Full text: {SITE_URL}/contact#ct-legal
+
+This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis. Credit spreads are ICE BofA
+indices (ICE Data Indices, LLC), index levels come from Yahoo Finance. Headlines and short extracts belong to the publishers named.
 """
 
 
