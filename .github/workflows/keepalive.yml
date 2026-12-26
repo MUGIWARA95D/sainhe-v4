@@ -93,21 +93,30 @@ jobs:
 
       - name: Données fraîches — fermer l'alerte éventuelle
         if: steps.fresh.outputs.stale == 'false'
+        env:                          # read from the site: passed as values, never written into the script
+          GENERATED: ${{ steps.fresh.outputs.generated }}
         run: |
           set -euo pipefail
           for n in $(gh issue list -R "$REPO" --state open --search "\"$ISSUE_TITLE\" in:title" --json number -q '.[].number'); do
             gh issue close "$n" -R "$REPO" \
-              --comment "Données de nouveau fraîches (générées ${{ steps.fresh.outputs.generated }}). Fermeture automatique."
+              --comment "Données de nouveau fraîches (générées $GENERATED). Fermeture automatique."
           done
 
       - name: Données périmées — ouvrir une alerte et échouer
         if: steps.fresh.outputs.stale == 'true'
+        env:
+          GENERATED: ${{ steps.fresh.outputs.generated }}
+          AGE_H: ${{ steps.fresh.outputs.age_h }}
+          STOCK_ASOF: ${{ steps.fresh.outputs.stock_asof }}
+          STOCK_AGE_D: ${{ steps.fresh.outputs.stock_age_d }}
+          PRICE_ASOF: ${{ steps.fresh.outputs.price_asof }}
+          PRICE_AGE_D: ${{ steps.fresh.outputs.price_age_d }}
         run: |
           set -euo pipefail
           open=$(gh issue list -R "$REPO" --state open --search "\"$ISSUE_TITLE\" in:title" --json number -q 'length')
-          body="Dashboard : **${{ steps.fresh.outputs.age_h }} h** (généré ${{ steps.fresh.outputs.generated }}, seuil ${MAX_AGE_HOURS} h).
-          Stock Analysis : données du **${{ steps.fresh.outputs.stock_asof }}**, ${{ steps.fresh.outputs.stock_age_d }} jour(s) (seuil ${MAX_STOCK_AGE_DAYS} j).
-          Watchlist : dernière clôture du **${{ steps.fresh.outputs.price_asof }}**, ${{ steps.fresh.outputs.price_age_d }} jour(s) (seuil ${MAX_PRICE_AGE_DAYS} j).
+          body="Dashboard : **${AGE_H} h** (généré ${GENERATED}, seuil ${MAX_AGE_HOURS} h).
+          Stock Analysis : données du **${STOCK_ASOF}**, ${STOCK_AGE_D} jour(s) (seuil ${MAX_STOCK_AGE_DAYS} j).
+          Watchlist : dernière clôture du **${PRICE_ASOF}**, ${PRICE_AGE_D} jour(s) (seuil ${MAX_PRICE_AGE_DAYS} j).
 
           À vérifier :
           - onglet Actions : **SAINHE — Data Pipeline** ou **SAINHE — Stock Analysis** échoue-t-il ?
@@ -119,5 +128,5 @@ jobs:
           else
             echo "Alerte déjà ouverte, pas de doublon."
           fi
-          echo "::error::Données périmées : dashboard ${{ steps.fresh.outputs.age_h }} h, Stock Analysis ${{ steps.fresh.outputs.stock_age_d }} j, prix watchlist ${{ steps.fresh.outputs.price_age_d }} j"
+          echo "::error::Données périmées : dashboard ${AGE_H} h, Stock Analysis ${STOCK_AGE_D} j, prix watchlist ${PRICE_AGE_D} j"
           exit 1

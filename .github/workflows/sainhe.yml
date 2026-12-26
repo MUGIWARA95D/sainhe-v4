@@ -92,9 +92,9 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6
         with:
           python-version: "3.11"
           cache: pip
@@ -170,11 +170,11 @@ jobs:
           GDRIVE_FILE_ID: ${{ secrets.GDRIVE_FILE_ID }}
 
       - name: Deploy to Cloudflare Pages (main → sainhe.com)
-        uses: cloudflare/wrangler-action@v4
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
-          wranglerVersion: "3.99.0"
+          wranglerVersion: "4.177.0"
           command: pages deploy output --project-name=sainhe --branch=main
 
   # ════════════════════════════════════════════════════════════
@@ -238,11 +238,11 @@ jobs:
     if: needs.news_due.outputs.due == 'true'
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
         with:
           ref: dev
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6
         with:
           python-version: "3.11"
           cache: pip
@@ -290,17 +290,17 @@ jobs:
           GDRIVE_FILE_ID: ${{ secrets.GDRIVE_FILE_ID }}
 
       - name: Deploy to Cloudflare Pages (main → sainhe.com)
-        uses: cloudflare/wrangler-action@v4
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
-          wranglerVersion: "3.99.0"
+          wranglerVersion: "4.177.0"
           command: pages deploy output --project-name=sainhe --branch=main
 
       # night reads this copy and holds no key of the Drive: a branch cannot change what main has saved in GitHub's cache
       - name: Copy of the DB that night can read
         continue-on-error: true      # the site is already published
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
         with:
           path: db/sainhe.db
           key: sainhe-db-${{ github.run_id }}-${{ github.run_attempt }}
@@ -326,11 +326,11 @@ jobs:
       (github.event_name == 'repository_dispatch' && github.event.action == 'fx')
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
         with:
           ref: dev
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6
         with:
           python-version: "3.11"
           cache: pip
@@ -362,16 +362,16 @@ jobs:
           GDRIVE_FILE_ID: ${{ secrets.GDRIVE_FILE_ID }}
 
       - name: Deploy to Cloudflare Pages (main → sainhe.com)
-        uses: cloudflare/wrangler-action@v4
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
-          wranglerVersion: "3.99.0"
+          wranglerVersion: "4.177.0"
           command: pages deploy output --project-name=sainhe --branch=main
 
       - name: Copy of the DB that night can read
         continue-on-error: true      # the site is already published
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
         with:
           path: db/sainhe.db
           key: sainhe-db-${{ github.run_id }}-${{ github.run_attempt }}
@@ -468,11 +468,11 @@ jobs:
     if: needs.market_pause.outputs.skip != 'true'
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
         with:
           ref: dev
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6
         with:
           python-version: "3.11"
           cache: pip
@@ -525,16 +525,16 @@ jobs:
           GDRIVE_FILE_ID: ${{ secrets.GDRIVE_FILE_ID }}
 
       - name: Deploy to Cloudflare Pages (main → sainhe.com)
-        uses: cloudflare/wrangler-action@v4
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0   # v4
         with:
           apiToken: ${{ secrets.CF_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
-          wranglerVersion: "3.99.0"
+          wranglerVersion: "4.177.0"
           command: pages deploy output --project-name=sainhe --branch=main
 
       - name: Copy of the DB that night can read
         continue-on-error: true      # the site is already published
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
         with:
           path: db/sainhe.db
           key: sainhe-db-${{ github.run_id }}-${{ github.run_attempt }}
