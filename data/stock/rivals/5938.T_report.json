@@ -1,33 +1,33 @@
 {
   "ticker": "5938.T",
   "cik": 0,
-  "as_of": "2026-12-25",
+  "as_of": "2026-12-26",
   "fiscal_year": 2026,
   "bloc_A_verdict": {
-    "prix": 1678.0,
+    "prix": 1697.5,
     "EPV": {
-      "epv_ev": 453714665899.0742,
-      "epv_equity": -2619334100.925781,
-      "epv_per_share": -9.112825,
+      "epv_ev": 452187373714.5467,
+      "epv_equity": -4146626285.453308,
+      "epv_per_share": -14.426369,
       "inputs": {
         "ebit_adj": 28403000000.0,
         "tax": 0.441558,
-        "wacc": 0.034959,
+        "wacc": 0.035077,
         "net_debt": 456334000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 623.324656,
-      "central": -9.112825,
-      "plus_100bps": -360.210713
+      "minus_100bps": 612.914375,
+      "central": -14.426369,
+      "plus_100bps": -363.425812
     },
     "RE_valuation": {
-      "re_value_equity": 141725912521.9253,
-      "re_value_per_share": 493.073204,
+      "re_value_equity": 141725976568.239,
+      "re_value_per_share": 493.073427,
       "inputs": {
         "B0": 664838000000.0,
-        "RE": -30055913223.878334,
+        "RE": -30055895961.696533,
         "ke": 0.057456,
         "g": 0.0,
         "g_sgr": "N/D",
@@ -45,13 +45,13 @@
       "dispersion": 0.276052
     },
     "reverse_dcf": {
-      "implied_g": -0.007206,
+      "implied_g": -0.006852,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 938647943248.0,
+        "ev": 944252902660.0,
         "stakes": 0.0,
         "fcf_adj": 39865000000.0,
-        "wacc": 0.034959,
+        "wacc": 0.035077,
         "fcf_basis": "last_year",
         "fcf_years": [
           2026
@@ -74,13 +74,13 @@
       "severity": "high",
       "message": "Altman Z = 1.34 < 1.81 : zone de détresse financière",
       "details": {
-        "z": 1.33885,
+        "z": 1.341617,
         "zone": "distress",
         "components": {
           "WC/TA": 0.084113,
           "RE/TA": 0.105859,
           "EBIT/TA": 0.015076,
-          "MVE/TL": 0.396781,
+          "MVE/TL": 0.401392,
           "Sales/TA": 0.801891
         }
       }
@@ -217,11 +217,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.034959,
+      "wacc": 0.035077,
       "ke": 0.057456,
       "kd": 0.029094,
       "tax_rate": 0.441558,
-      "E": 482313943248.0,
+      "E": 487918902660.0,
       "D": 579881000000.0,
       "rf": 0.02774,
       "rf_source": "sainhe macro.json jgb_10y (https://sainhe.pages.dev/data/macro.json)",
@@ -233,8 +233,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.748513,
-      "beta_raw": 0.624646,
+      "beta": 0.748512,
+      "beta_raw": 0.624645,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
@@ -818,9 +818,9 @@
     "source": "Yahoo Finance statements (secondary) — Japan: EDINET requires an API key",
     "listing_currency": "JPY",
     "reporting_currency": "JPY",
-    "price_listing": 1678.0,
-    "price_in_reporting_currency": 1678.0,
-    "price_date": "2026-12-24",
+    "price_listing": 1697.5,
+    "price_in_reporting_currency": 1697.5,
+    "price_date": "2026-12-25",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "5938.T",

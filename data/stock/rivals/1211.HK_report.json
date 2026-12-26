@@ -1,57 +1,57 @@
 {
   "ticker": "1211.HK",
   "cik": 0,
-  "as_of": "2026-12-25",
+  "as_of": "2026-12-26",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 48.600894,
+    "prix": 48.555257,
     "EPV": {
-      "epv_ev": 938438538895.1122,
-      "epv_equity": 957895673895.1122,
-      "epv_per_share": 105.130881,
+      "epv_ev": 935842469636.5236,
+      "epv_equity": 955299604636.5236,
+      "epv_per_share": 104.845957,
       "inputs": {
         "ebit_adj": 40184709000.0,
         "tax": 0.150738,
-        "wacc": 0.036366,
+        "wacc": 0.036467,
         "net_debt": -19457135000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 144.194459,
-      "central": 105.130881,
-      "plus_100bps": 82.917362
+      "minus_100bps": 143.652988,
+      "central": 104.845957,
+      "plus_100bps": 82.741982
     },
     "RE_valuation": {
-      "re_value_equity": 804473141657.2837,
-      "re_value_per_share": 88.292465,
+      "re_value_equity": 801901966205.8292,
+      "re_value_per_share": 88.010273,
       "inputs": {
         "B0": 246274606000.0,
-        "RE": 22633310389.28522,
-        "ke": 0.040547,
+        "RE": 22601292739.197327,
+        "ke": 0.040677,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.01537
+        "g_cap": 0.0155
       }
     },
     "consensus": {
       "available": true,
-      "target_mean": 86.674421,
-      "target_median": 90.361644,
-      "target_high": 114.552989,
-      "target_low": 50.912218,
+      "target_mean": 86.533953,
+      "target_median": 90.215199,
+      "target_high": 114.367349,
+      "target_low": 50.829711,
       "n_analysts": 23,
       "warning_few_analysts": false,
       "dispersion": 0.734251
     },
     "reverse_dcf": {
-      "implied_g": -0.052561,
+      "implied_g": -0.052549,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 423367900965.7723,
+        "ev": 422952077936.24866,
         "stakes": 0.0,
         "fcf_adj": 39737450000.0,
-        "wacc": 0.036366,
+        "wacc": 0.036467,
         "fcf_basis": "median_5y",
         "fcf_years": [
           2022,
@@ -77,13 +77,13 @@
       "severity": "high",
       "message": "Altman Z = 1.54 < 1.81 : zone de détresse financière",
       "details": {
-        "z": 1.536945,
+        "z": 1.536546,
         "zone": "distress",
         "components": {
           "WC/TA": -0.109744,
           "RE/TA": 0.131327,
           "EBIT/TA": 0.045472,
-          "MVE/TL": 0.708304,
+          "MVE/TL": 0.707639,
           "Sales/TA": 0.909741
         }
       }
@@ -115,13 +115,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the CNY risk-free rate (1.54%) against the common USD rate (5.03%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the CNY risk-free rate (1.55%) against the common USD rate (5.03%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.01537,
+        "rf": 0.0155,
         "rf_currency": "CNY",
         "rf_common": 0.05028,
         "common_currency": "USD",
-        "gap": -0.03491,
+        "gap": -0.03478,
         "threshold": 0.01
       }
     }
@@ -230,46 +230,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0038,
+      0.0039,
       0.0077,
-      0.0115,
-      0.0154
+      0.0116,
+      0.0155
     ],
     "matrix": [
       [
-        92.12,
-        97.93,
-        105.1,
-        114.17,
-        126.01
+        91.82,
+        97.64,
+        104.83,
+        113.93,
+        125.83
       ],
       [
-        92.38,
-        98.21,
-        105.41,
-        114.52,
-        126.4
+        92.08,
+        97.92,
+        105.13,
+        114.27,
+        126.22
       ],
       [
-        104.34,
-        111.24,
-        119.76,
-        130.53,
-        144.59
+        104.0,
+        110.91,
+        119.45,
+        130.26,
+        144.4
       ],
       [
-        117.06,
-        125.1,
-        135.03,
-        147.57,
-        163.95
+        116.69,
+        124.74,
+        134.68,
+        147.28,
+        163.75
       ],
       [
-        119.63,
-        127.9,
-        138.1,
-        151.01,
-        167.85
+        119.25,
+        127.53,
+        137.76,
+        150.71,
+        167.65
       ]
     ]
   },
@@ -289,13 +289,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.036366,
-      "ke": 0.040547,
+      "wacc": 0.036467,
+      "ke": 0.040677,
       "kd": 0.023092,
       "tax_rate": 0.150738,
-      "E": 442825035965.7723,
+      "E": 442409212936.24866,
       "D": 110500153000.0,
-      "rf": 0.01537,
+      "rf": 0.0155,
       "rf_source": "sainhe macro.json cgb_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "CNY",
       "rf_proxy": false,
@@ -306,7 +306,7 @@
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 0.634183,
-      "beta_raw": 0.454004,
+      "beta_raw": 0.454005,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
@@ -924,9 +924,9 @@
     "listing_currency": "HKD",
     "reporting_currency": "CNY",
     "price_listing": 57.05,
-    "price_in_reporting_currency": 48.60089394450188,
+    "price_in_reporting_currency": 48.55525657236576,
     "price_date": "2026-12-24",
-    "fx_listing_to_reporting": 0.8518999814987183,
+    "fx_listing_to_reporting": 0.8511000275611877,
     "adr_ratio": 1.0,
     "quote_ticker": "1211.HK",
     "fiscal_year_end": "2025-12-31",

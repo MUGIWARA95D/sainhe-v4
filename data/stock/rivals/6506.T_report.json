@@ -1,33 +1,33 @@
 {
   "ticker": "6506.T",
   "cik": 0,
-  "as_of": "2026-12-25",
+  "as_of": "2026-12-26",
   "fiscal_year": 2026,
   "bloc_A_verdict": {
-    "prix": 4541.0,
+    "prix": 4374.0,
     "EPV": {
-      "epv_ev": 487563071764.9361,
-      "epv_equity": 441919071764.9361,
-      "epv_per_share": 1701.835669,
+      "epv_ev": 488694330137.0608,
+      "epv_equity": 443050330137.0608,
+      "epv_per_share": 1706.192158,
       "inputs": {
         "ebit_adj": 47307000000.0,
         "tax": 0.261909,
-        "wacc": 0.071615,
+        "wacc": 0.071449,
         "net_debt": 45644000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 2006.568107,
-      "central": 1701.835669,
-      "plus_100bps": 1471.778756
+      "minus_100bps": 2012.455665,
+      "central": 1706.192158,
+      "plus_100bps": 1475.132125
     },
     "RE_valuation": {
-      "re_value_equity": 461390881520.4167,
-      "re_value_per_share": 1776.821843,
+      "re_value_equity": 461390872375.59863,
+      "re_value_per_share": 1776.821807,
       "inputs": {
         "B0": 483542000000.0,
-        "RE": -1691852714.228325,
+        "RE": -1691853446.221725,
         "ke": 0.076378,
         "g": 0.0,
         "g_sgr": "N/D",
@@ -45,13 +45,13 @@
       "dispersion": 0.470257
     },
     "reverse_dcf": {
-      "implied_g": 0.066452,
+      "implied_g": 0.066098,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 1224814552000.0,
+        "ev": 1181449328000.0,
         "stakes": 0.0,
         "fcf_adj": 5930000000.0,
-        "wacc": 0.071615,
+        "wacc": 0.071449,
         "fcf_basis": "last_year",
         "fcf_years": [
           2026
@@ -84,9 +84,9 @@
       "severity": "info",
       "message": "Croissance implicite à moins d'un point du coût du capital : elle suit le taux d'actualisation plus que le flux de trésorerie",
       "details": {
-        "implied_g": 0.066452,
-        "wacc": 0.071615,
-        "gap": 0.005163
+        "implied_g": 0.066098,
+        "wacc": 0.071449,
+        "gap": 0.005351
       }
     },
     {
@@ -266,11 +266,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.071615,
+      "wacc": 0.071449,
       "ke": 0.076378,
       "kd": 0.027874,
       "tax_rate": 0.261909,
-      "E": 1179170552000.0,
+      "E": 1135805328000.0,
       "D": 110029000000.0,
       "rf": 0.02774,
       "rf_source": "sainhe macro.json jgb_10y (https://sainhe.pages.dev/data/macro.json)",
@@ -283,7 +283,7 @@
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 1.225132,
-      "beta_raw": 1.336018,
+      "beta_raw": 1.336019,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
@@ -900,9 +900,9 @@
     "source": "Yahoo Finance statements (secondary) — Japan: EDINET requires an API key",
     "listing_currency": "JPY",
     "reporting_currency": "JPY",
-    "price_listing": 4541.0,
-    "price_in_reporting_currency": 4541.0,
-    "price_date": "2026-12-24",
+    "price_listing": 4374.0,
+    "price_in_reporting_currency": 4374.0,
+    "price_date": "2026-12-25",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "6506.T",
