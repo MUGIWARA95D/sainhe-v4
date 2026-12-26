@@ -80,10 +80,13 @@ jobs:
 
       - name: Régime (prix quotidiens ou dépôts trimestriels)
         id: mode
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          ASKED: ${{ inputs.filings == true }}
         run: |
-          case "${{ github.event.schedule }}" in
+          case "$SCHEDULE" in
             "30 5 5 3 *"|"30 5 15 5,8,11 *") filings=true ;;
-            *) filings="${{ inputs.filings == true }}" ;;
+            *) filings="$ASKED" ;;
           esac
           if [ "$filings" = "true" ]; then days=1; else days=120; fi
           echo "filings=$filings" >> "$GITHUB_OUTPUT"

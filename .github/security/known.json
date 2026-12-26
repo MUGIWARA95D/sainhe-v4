@@ -1,0 +1,103 @@
+[
+ {
+  "read": "2026-12-26",
+  "why": "The names of tables and columns come from the code; every value is passed apart (?), and no visitor reaches these queries.",
+  "findings": [
+   "semgrep | formatted-sql-query | scripts/db_init.py | 749a8c53c029",
+   "semgrep | formatted-sql-query | scripts/db_init.py | 977c7298acdc",
+   "semgrep | formatted-sql-query | scripts/fetch_macro_liquidity.py | bcc8e523e7cc",
+   "semgrep | formatted-sql-query | scripts/gdrive_sync.py | a3a39f7c4c28",
+   "semgrep | formatted-sql-query | scripts/restore_db.py | 97bd2a6891ed",
+   "semgrep | sqlalchemy-execute-raw-query | boxes/_base.py | 7316a42fce2b",
+   "semgrep | sqlalchemy-execute-raw-query | boxes/_base.py | d598c936396c",
+   "semgrep | sqlalchemy-execute-raw-query | boxes/box_04_sectors.py | 917f452d29ab",
+   "semgrep | sqlalchemy-execute-raw-query | boxes/box_05_rotation.py | 7ed337eceb9b",
+   "semgrep | sqlalchemy-execute-raw-query | boxes/box_05_rotation.py | d9a5b776320f",
+   "semgrep | sqlalchemy-execute-raw-query | boxes/box_05_rotation.py | e465285bbd1b",
+   "semgrep | sqlalchemy-execute-raw-query | scripts/db_init.py | 71abebcae40e",
+   "semgrep | sqlalchemy-execute-raw-query | scripts/db_init.py | 749a8c53c029",
+   "semgrep | sqlalchemy-execute-raw-query | scripts/db_init.py | 977c7298acdc",
+   "semgrep | sqlalchemy-execute-raw-query | scripts/fetch_macro_liquidity.py | 05928ab00f11",
+   "semgrep | sqlalchemy-execute-raw-query | scripts/fetch_macro_liquidity.py | bcc8e523e7cc",
+   "semgrep | sqlalchemy-execute-raw-query | scripts/gdrive_sync.py | a3a39f7c4c28",
+   "semgrep | sqlalchemy-execute-raw-query | scripts/restore_db.py | 97bd2a6891ed"
+  ]
+ },
+ {
+  "read": "2026-12-26",
+  "why": "The words come from the code of the site, autoescape is on, and data is written with tojson.",
+  "findings": [
+   "semgrep | direct-use-of-jinja2 | render_html.py | 8b30acb2b968",
+   "semgrep | direct-use-of-jinja2 | render_html.py | b7dc9b5d27be",
+   "semgrep | var-in-href | templates/404.html | bdbde7a24720",
+   "semgrep | var-in-href | templates/partials/_header.html | abc5f54080fc",
+   "semgrep | var-in-href | templates/partials/_menu.html | 9737fa99eff7",
+   "semgrep | var-in-href | templates/partials/_menu.html | f15e59f9b9e5",
+   "semgrep | var-in-href | templates/partials/_today.html | 6200eb5cfa2a",
+   "semgrep | var-in-script-tag | templates/contact.html | 5bd21be0419f",
+   "semgrep | var-in-script-tag | templates/dashboard.html | 5bd21be0419f",
+   "semgrep | var-in-script-tag | templates/learn.html | 5bd21be0419f",
+   "semgrep | var-in-script-tag | templates/partials/stock/_sa_sections.html | 9eac5014f6b0",
+   "semgrep | var-in-script-tag | templates/stock-analysis.html | 5bd21be0419f"
+  ]
+ },
+ {
+  "read": "2026-12-26",
+  "why": "A test, run by hand or in CI on our own files.",
+  "findings": [
+   "semgrep | detect-non-literal-regexp | tests_front/measure_reader.mjs | e0ac7dca48af",
+   "semgrep | insecure-object-assign | tests_front/test_calc.js | 66cc67e6eeb0",
+   "semgrep | path-join-resolve-traversal | tests_front/test_calc.js | 7b945a415fbe",
+   "semgrep | unsafe-formatstring | tests_front/test_a11y.mjs | b06d3466c1bb"
+  ]
+ },
+ {
+  "read": "2026-12-26",
+  "why": "defusedxml is installed (requirements.in); the import kept as a fallback is the one reported.",
+  "findings": [
+   "semgrep | use-defused-xml | sainhe_backend/edgar/instance.py | 511d3dfe0936"
+  ]
+ },
+ {
+  "read": "2026-12-26",
+  "why": "A short name to recognise the same headline, not a protection.",
+  "findings": [
+   "semgrep | insecure-hash-algorithm-md5 | scripts/fetch_news.py | 122795542a73"
+  ]
+ },
+ {
+  "read": "2026-12-26",
+  "why": "The module, the program or the address is chosen in the code, never by a visitor.",
+  "findings": [
+   "semgrep | dynamic-urllib-use-detected | scripts/open_accounts.py | f7a20e7e6c57",
+   "semgrep | non-literal-import | render_html.py | dbece36fedc1",
+   "semgrep | python36-compatibility-Popen2 | scripts/user_valuation.py | 2800d42ff01f"
+  ]
+ },
+ {
+  "read": "2026-12-26",
+  "why": "The object is the browser's own list of weights, numbers only; nothing is sent.",
+  "findings": [
+   "semgrep | insecure-object-assign | templates/partials/stock/_sa_js_lab.html.js | df05ba6a50e3"
+  ]
+ },
+ {
+  "read": "2026-12-26",
+  "why": "The value is a schedule written in this same file, or a box ticked by someone who can already write to the repository.",
+  "findings": [
+   "semgrep | run-shell-injection | .github/workflows/stock-analysis.yml | beaf5c197ce9"
+  ]
+ },
+ {
+  "read": "2026-12-26",
+  "why": "The version for Python older than 3.11.5, never installed: the workflows use a newer 3.11, which takes soupsieve 4.1.6. Goes away with the next build of requirements.txt.",
+  "findings": [
+   "trivy | CVE-2026-126190 | requirements.txt | soupsieve 2.10",
+   "trivy | CVE-2026-126190 | sainhe_backend/requirements.txt | soupsieve 2.10",
+   "trivy | CVE-2026-126191 | requirements.txt | soupsieve 2.10",
+   "trivy | CVE-2026-126191 | sainhe_backend/requirements.txt | soupsieve 2.10",
+   "trivy | CVE-2026-126193 | requirements.txt | soupsieve 2.10",
+   "trivy | CVE-2026-126193 | sainhe_backend/requirements.txt | soupsieve 2.10"
+  ]
+ }
+]

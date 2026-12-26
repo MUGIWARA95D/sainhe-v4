@@ -1,0 +1,95 @@
+name: SAINHE — Security check of the code
+
+# Every day, Semgrep Community Edition reads the code and Trivy reads the packages, the keys left by mistake and the settings of dev and
+# night. It protects nothing by itself: it warns. The logs and the issues of this repository are public, so they give a number only;
+# the findings are read elsewhere with « python .github/security/scan.py --show FOLDER ».
+#
+# Trivy: the program itself, with its exact fingerprint, and never the GitHub action (its versions were replaced by thieves in March 2026,
+# CVE-2026-33634). Fingerprint of 0.77.0 checked against its Sigstore signature on 26 Dec 2026. The job that runs both tools holds no key.
+# Must live on main: schedules only start from there.
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: security
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    name: Semgrep and Trivy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      new: ${{ steps.scan.outputs.new }}
+    env:
+      TRIVY_VERSION: "0.77.0"
+      TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          persist-credentials: false
+          path: main
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          persist-credentials: false
+          ref: dev
+          path: dev
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          persist-credentials: false
+          ref: night
+          path: night
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6
+        with:
+          python-version: "3.12"
+
+      - name: Install the two tools, fingerprints checked
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install --quiet --require-hashes --only-binary :all: -r main/.github/security/requirements.txt
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/trivy.tgz" "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "$TRIVY_SHA256  $RUNNER_TEMP/trivy.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/trivy.tgz" -C "$RUNNER_TEMP/tools/bin" trivy
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+
+      - name: Read dev and night
+        id: scan
+        run: python main/.github/security/scan.py dev night
+
+  alert:
+    name: Say that there is something to read
+    needs: scan
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      TITLE: "[auto] Contrôle de sécurité du code : à relire"
+      RESULT: ${{ needs.scan.result }}
+      NEW: ${{ needs.scan.outputs.new }}
+    steps:
+      - name: Open or close the issue
+        run: |
+          set -euo pipefail
+          open=$(gh issue list -R "$REPO" --state open --search "\"$TITLE\" in:title" --json number -q '.[0].number // empty')
+          if [ "$RESULT" = "success" ] && [ "$NEW" = "0" ]; then
+            if [ -n "$open" ]; then gh issue close "$open" -R "$REPO" --comment "Plus rien à relire. Fermeture automatique."; fi
+            exit 0
+          fi
+          if [ "$RESULT" = "success" ] && [[ "$NEW" =~ ^[0-9]+$ ]]; then body="$NEW point(s) à relire. Le détail n'est pas écrit ici : ce dépôt est public."
+          else body="Le contrôle n'a pas pu aller au bout."; fi
+          if [ -z "$open" ]; then gh issue create -R "$REPO" --title "$TITLE" --body "$body"; fi
