@@ -12,8 +12,6 @@ on:
   schedule:
     - cron: "17 4 * * *"
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-noz2hg]      # trial, removed before review
 
 permissions: {}
 
@@ -72,7 +70,7 @@ jobs:
   alert:
     name: Say that there is something to read
     needs: scan
-    if: false
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
