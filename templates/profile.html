@@ -8,7 +8,7 @@
 {% include "partials/_header.html" %}
 <main id="main">
   <style>
-    .pf{max-width:860px;margin:32px auto 64px;padding:0 20px;display:grid;gap:18px}
+    .pf{max-width:860px;margin:32px auto 64px;padding:0 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
     .pf-card{background:var(--card);color:var(--p);border:1px solid var(--border-lt);border-radius:16px;padding:28px 30px;box-shadow:0 2px 14px rgba(60,40,20,.08)}
     .pf h1,.pf h2{color:var(--h);font-family:var(--serif);font-weight:400;line-height:1.2;margin:0 0 10px}
     .pf h1{font-size:clamp(28px,5vw,38px)}.pf h2{font-size:21px}
@@ -24,7 +24,7 @@
     .pf input[type=checkbox]{width:22px;height:22px;flex:none}
     .pf-list{list-style:none;margin:16px 0 0;padding:0}
     .pf-list li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border-lt)}
-    .pf-list b{color:var(--h);overflow-wrap:anywhere}.pf-list small{display:block;font-size:13px}
+    .pf-list b{color:var(--h);overflow-wrap:anywhere}.pf-list small{display:block;font-size:13px;overflow-wrap:anywhere}
     .pf-say{min-height:24px;font-size:14px}
     @media(max-width:520px){.pf{margin-top:20px;padding:0 12px}.pf-card{padding:22px 18px}}
   </style>

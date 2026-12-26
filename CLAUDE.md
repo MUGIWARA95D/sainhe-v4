@@ -259,6 +259,9 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   sur trois d'une région (`NEWS_ONE_IN`, `box_03_news._balanced`) : ses plus récents restent, sans juger aucun mot (l'utilisateur refuse un filtre par mots). Ce qui est laissé de côté est compté
   dans `news.json` (`papers`). **Un jour seulement** : à chaque lecture, tout titre d'avant minuit (Paris, `NEWS_DAY_ZONE`) est effacé de la base (avec `VACUUM`), et le rendu
   ne montre que le jour (`news_filter.today_from`). Ajouter un journal : vérifier que son flux répond, qu'il est daté et en anglais ; `tests/test_news_share.py`.
+- **Labo, part écrite au clavier (26 déc. 2026)** : chaque société a une case (`.sa-pc`). Un nombre posé à la main (case ou curseur, `lab.held`) ne bouge plus ;
+  les autres se partagent le reste selon les proportions du dernier départ (`lab.ref`, `shareRest`) : le total reste à 100 %. Au-dessus de 100 %, rien n'est changé en silence.
+  Case vidée = retour au partage ; 0 = exclue. Le lien `#lab=` porte une 4e partie (nombres posés à la main) ; les anciens liens s'ouvrent. `tests_front/test_lab_percent.mjs`.
 
 ## Tickers
 

@@ -1375,7 +1375,7 @@
   "page": "/learn",
   "kind": "text",
   "item": "The SAINHE watchlist with a weight slider per holding, recomputed in your browser from five years of daily prices. ⇄ swaps a holding for its largest listed rival on one common market (an editorial pairing, not a full peer group). Each slider is a share of the portfolio; while the total is not 100%, the figures spread the gap in proportion to the weights set.",
-  "now": "The SAINHE watchlist with a weight slider per holding, recomputed in your browser from five years of daily prices. The ⇄ button swaps a holding for its direct listed rival on one common market (an editorial pairing, not a full peer group). Each slider is a share of the portfolio; while the total is not 100%, the figures spread the gap in proportion to the weights set.",
+  "now": "The SAINHE watchlist with a weight slider per holding, recomputed in your browser from five years of daily prices. The ⇄ button swaps a holding for its direct listed rival on one common market (an editorial pairing, not a full peer group). Each slider is a share of the portfolio, which can also be typed. A number set by hand stays, and the other companies share the rest in the proportions of the starting mix; while the total is not 100%, the figures spread the gap in proportion to the weights set.",
   "reason": "Facts only, no word close to advice: the information stays, the wording changes",
   "agreed": "2026-12-23, owner: « PAS de mot proche de conseil, que des faits »"
  },
@@ -1391,7 +1391,7 @@
   "page": "/stock-analysis",
   "kind": "text",
   "item": "Each slider is a share of the portfolio. While the total is not 100%, the figures spread the gap in proportion to the weights you set. Selection bias: these companies are on the list today, partly because they did well; replaying the last five years of a list chosen now flatters it. ⇄ swaps a holding for its largest listed rival on one common market (editorial pairing). GLD and BTC-USD have no machine-readable company accounts, so they appear here but not in the Quality × Price map. Not in the Lab (price history too short or no live quote): ANT, SPCX, GAZP.",
-  "now": "Each slider is a share of the portfolio. While the total is not 100%, the figures spread the gap in proportion to the weights you set. Selection bias: these companies are on the list today, partly because they did well. Replaying the last five years of a list chosen now flatters it. ⇄ swaps a holding for its direct listed rival on one common market (editorial pairing). GLD and BTC-USD have no machine-readable company accounts, so they appear here but not in the Quality × Price map. Not in the Lab (price history too short or no live quote): ANT, SPCX, GAZP.",
+  "now": "Each slider is a share of the portfolio, and you can type it in its box. A number you set stays; the companies you have not set share the rest, in the proportions of the starting mix, so the total stays at 100%. Empty a box to hand it back, type 0 to leave the company out. While the total is not 100%, the figures spread the gap in proportion to the weights you set. Selection bias: these companies are on the list today, partly because they did well. Replaying the last five years of a list chosen now flatters it. ⇄ swaps a holding for its direct listed rival on one common market (editorial pairing). GLD and BTC-USD have no machine-readable company accounts, so they appear here but not in the Quality × Price map. Not in the Lab (price history too short or no live quote): ANT, SPCX, GAZP.",
   "reason": "Facts only, no word close to advice: the information stays, the wording changes",
   "agreed": "2026-12-23, owner: « PAS de mot proche de conseil, que des faits »"
  },
@@ -1985,6 +1985,30 @@
   "now": "RSS: Bloomberg, The National, Globe and Mail, Buenos Aires Times, Moneyweb, ABC Australia, CNBC, MarketWatch, NYT, LA Times, Star Tribune, Philadelphia Inquirer, FT, BBC, Le Monde, RTÉ, Euronews, finews, Budapest Business Journal, DW, SCMP, Japan Today, Korea Herald, DigiTimes, CNA, The Hindu, TechNode.",
   "reason": "five papers per region are read since this day",
   "agreed": "2026-12-25, owner: five different sources per region, local ones, the SCMP at one third"
+ },
+ {
+  "page": "/learn",
+  "kind": "text",
+  "item": "Here you build a basket of companies and see how it would have behaved over five years. Each company has a slider: its share of the portfolio, in %. A line above the sliders shows how much is left to allocate (or how far over 100% you are), with a button to bring the total back to 100%. You can start from six ready-made mixes, from the simplest (the same amount everywhere) to ones calculated on past data. The calculated mixes always look good on the past, because they were made to fit it. That is why the page tests them on a period they did not see. The ⇄ button swaps a company for its closest rival to compare. You can choose the currency you measure in: a European holding US shares also lives with the dollar's moves. The tiles give the yearly return, how bumpy the ride was, the worst fall, and the return per unit of risk. Bars show which companies carry most of the risk — often not the biggest weights. It is history, not a forecast.",
+  "now": "Here you build a basket of companies and see how it would have behaved over five years. Each company has a slider and a box where you can type: its share of the portfolio, in %. A number you set stays, and the companies you have not set share the rest. A line above the sliders shows how much is left to allocate (or how far over 100% you are), with a button to bring the total back to 100%. You can start from six ready-made mixes, from the simplest (the same amount everywhere) to ones calculated on past data. The calculated mixes always look good on the past, because they were made to fit it. That is why the page tests them on a period they did not see. The ⇄ button swaps a company for its closest rival to compare. You can choose the currency you measure in: a European holding US shares also lives with the dollar's moves. The tiles give the yearly return, how bumpy the ride was, the worst fall, and the return per unit of risk. Bars show which companies carry most of the risk — often not the biggest weights. It is history, not a forecast.",
+  "reason": "a share can also be typed in the Allocation Lab; everything the text said before is still said",
+  "agreed": "2026-12-26, owner: « je veux pouvoir ecrire le %age de combien d‘une entrepirse je veux investir »"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "string",
+  "item": "input[type=range]",
+  "now": "range",
+  "reason": "a name used inside the script, never shown",
+  "agreed": "2026-12-26, owner: « je veux pouvoir ecrire le %age de combien d‘une entrepirse je veux investir »"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "string",
+  "item": "Nothing allocated yet: move a slider or pick a starting mix. No figure is shown for an empty portfolio.",
+  "now": "Nothing allocated yet: type a share, move a slider or pick a starting mix. No figure is shown for an empty portfolio.",
+  "reason": "a share can also be typed in the Allocation Lab; everything the text said before is still said",
+  "agreed": "2026-12-26, owner: « je veux pouvoir ecrire le %age de combien d‘une entrepirse je veux investir »"
  },
  {
   "page": "/contact",

@@ -42,7 +42,10 @@
   $("pf-del").addEventListener("input", function () { $("pf-gone").disabled = this.value.trim().toLowerCase() !== "delete my account"; });
   $("pf-gone").addEventListener("click", function () { run(this, call("DELETE", "", { confirm: "delete my account" }), function () { $("pf-ticks").hidden = $("pf-data").hidden = $("pf-new").hidden = true; $("pf-state").textContent = "Your account and everything kept about you are erased."; }); });
 
+  function guest(on) { try { on ? localStorage.setItem("sainhe_guest", "1") : localStorage.removeItem("sainhe_guest"); } catch (e) { /* the menu says « Sign in » */ } }   // read by the menu
+
   call("GET", "").then(function (r) {
+    if (r.s === 200 || r.s === 401 || r.s === 503) guest(r.s === 200);
     if (r.s === 200) return show(r.b);
     $("pf-state").textContent = r.s === 503 ? "Accounts are not open yet. Once they are, an account lets you follow a few tickers of your own, computed once a night. The whole site stays free to read without one." : r.s === 401 ? "You are not signed in. Load this page again to receive a code by e-mail." : "The account service does not answer. Try again in a few minutes.";
   });
