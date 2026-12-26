@@ -32,7 +32,7 @@ rows = lambda data, m=MAP: {r["name"]: (r["figure"], r["says"], r["days"]) for r
 
 r = rows(FULL)
 case("the seven sections, in the order of the menu", list(r), [n["label"] for n in NAV])
-case("macro: under its mark, both readings dated", r["Macro"], ("−0.57%", "yield gap, under the 1% mark", "24–26 Dec"))
+case("macro: under its mark, both readings dated", r["Macro"], ("−0.57%", "yield gap, under the 1% mark", "read 24–26 Dec"))
 case("indices: the S&P 500, not another one", r["Indices"], ("S&P 500 +0.71%", "last close, against the one before", "23 → 24 Dec"))
 case("news: the newest, on its day in Paris", r["News"], ("First", "Paper · 12 on 26 Dec", ""))
 case("valuation: widest move whatever its sign; a flat sector is not up", r["Valuation"], ("B −2.00%", "widest move, 1 of 3 up", "25 → 26 Dec"))

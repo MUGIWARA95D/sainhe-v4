@@ -32,7 +32,8 @@ def _macro(d):
     if v is None:
         return None, "yield gap: a source gave no figure", ""
     where = f"under the {lo:.0%} mark" if v < lo else f"above the {hi:.0%} mark" if v >= hi else f"between {lo:.0%} and {hi:.0%}"
-    return _pct(v, sign=False), f"yield gap, {where}", _span([e.get("pe_read_at"), d.get("ts")])     # it joins two readings: the P/E and the 10-year bond
+    read = _span([e.get("pe_read_at"), d.get("ts")])     # it joins the P/E and the 10-year bond: the days they were read, as on its card
+    return _pct(v, sign=False), f"yield gap, {where}", f"read {read}" if read else ""
 
 
 def _indices(d):
