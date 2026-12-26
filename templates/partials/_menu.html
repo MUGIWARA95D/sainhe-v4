@@ -1,5 +1,5 @@
-{# ═══ MENU PANEL (21 Dec 2026), as in the approved mockup: every page with its sections already open, then the reader's
-   own settings. Outside <main>, it survives page swaps. Test: tests_front/test_menu.mjs
+{# ═══ MENU PANEL (21 Dec 2026), as in the approved mockup: the search, the guest's door (night only until accounts open), the reader's
+   settings, then every page with its sections already open. Outside <main>, it survives page swaps. Test: tests_front/test_menu.mjs
    The field at the top (23 Dec 2026): its script, static/search.js, and its names come when it is touched. Test: test_i7.mjs #}
 <div id="nav-veil"></div>
 <div id="nav-panel" role="dialog" aria-modal="true" aria-label="Menu: all pages and sections" data-no-swipe inert>
@@ -10,25 +10,28 @@
     <ul id="np-rs" role="listbox" aria-label="Results" hidden></ul>
     <p id="np-say" role="status"></p>
   </div>
+  {% if accounts %}
   <section class="np-prof" aria-labelledby="np-prof-t">
-    <h2 id="np-prof-t">My profile</h2>
-    <p>Your choices are kept in this browser only. SAINHE has no accounts.</p>
-    <div class="np-sets">
-    <div class="np-set"><span>Currency of every amount</span>
-      <div class="np-seg" id="dd-cur" role="group" aria-label="Display currency">
+    <div><h2 id="np-prof-t">My profile</h2>
+      <p data-guest="out">For invited guests. The site is open to everyone.</p><p data-guest="in" hidden>You are signed in.</p></div>
+    <div class="np-acts"><a data-guest="out" class="main" href="/profile">Sign in</a><a data-guest="in" class="main" href="/profile" hidden>Open</a><a data-guest="in" href="/cdn-cgi/access/logout" data-signout hidden>Sign out</a></div>
+  </section>
+  {% endif %}
+  <section class="np-sets" aria-labelledby="np-sets-t">
+    <div class="np-sh"><h2 id="np-sets-t">Settings</h2><p>Kept in this browser only.{% if not accounts %} SAINHE has no accounts.{% endif %}</p></div>
+    <div class="np-set"><span>Currency</span>
+      <div class="np-seg" id="dd-cur" role="group" aria-label="Currency of every amount">
         {% for c in currencies %}<button type="button" data-cur="{{ c }}" aria-pressed="{{ 'true' if c == currency else 'false' }}">{{ c }}</button>{% endfor %}
       </div></div>
     <div class="np-set"><span>Theme</span>
       <div class="np-seg" id="np-theme" role="group" aria-label="Theme">
         <button type="button" data-theme-set="light" aria-pressed="true">Light</button><button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
       </div></div>
-    <div class="np-set"><span><i class="np-i" aria-hidden="true">i</i> marks</span>
-      <div class="np-seg" id="np-ci" role="group" aria-label="The (i) marks">
+    <div class="np-set"><span>Explanations <i class="np-i" aria-hidden="true">i</i></span>
+      <div class="np-seg" id="np-ci" role="group" aria-label="Explanations: the (i) marks">
         <button type="button" data-ci-set="on" aria-pressed="true">Shown</button><button type="button" data-ci-set="off" aria-pressed="false">Hidden</button>
       </div></div>
-    <div class="np-set"><span>Help</span>
-      <div class="np-seg"><button type="button" id="onb-help">Guided tour</button></div></div>
-    </div>
+    <button type="button" class="np-tour" id="onb-help">Guided tour</button>
   </section>
   <nav class="np-grid" aria-label="All pages and sections">
     {% for p in site_pages %}
@@ -55,22 +58,32 @@
 #nav-panel{position:fixed;z-index:111;inset:0 0 0 auto;width:min(600px,100vw);overflow-y:auto;overscroll-behavior:contain;background:#EBDFC6;
   padding:0 clamp(14px,4vw,32px) 40px;transform:translateX(102%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
 .nav-open #nav-panel{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-[data-theme="dark"] #nav-panel{background:#28201A}
+[data-theme="dark"] #nav-panel{background:var(--bg)}
 .np-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;margin:0 -8px 0 0;padding:12px 0 10px;background:inherit;font:400 24px var(--serif);color:var(--h)}
 .np-find{position:relative;z-index:1;margin-bottom:14px}
 .np-find label{display:block;margin-bottom:6px;font-size:14.5px;color:var(--p)}
 #np-q{display:block;width:100%;height:48px;padding:0 14px;border:1.5px solid var(--muted);border-radius:var(--r);background:var(--card);color:var(--h);font:400 17px var(--sans)}
 #np-say{font-size:14.5px;color:var(--p)}#np-say:not(:empty){padding-top:8px}
-.np-prof{background:#3E200C;border-radius:var(--r-l);padding:16px 18px 18px;margin-bottom:14px}
-[data-theme="dark"] .np-prof{background:#1E1208}
-.np-prof h2{font-size:20px;color:#FBF3E2}.np-prof p{font-size:13px;color:#DCCBB0;margin:2px 0 14px}
-.np-sets{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
-.np-set>span{display:flex;align-items:center;gap:6px;min-height:20px;margin-bottom:6px;font-size:13px;color:#FBF3E2}
-.np-i{display:inline-grid;place-items:center;width:18px;height:18px;border:1.5px solid #8FCBEB;border-radius:50%;font:italic 700 11px/1 Georgia,serif;color:#8FCBEB}
-.np-seg{display:flex;gap:4px}
-.np-seg button{flex:1;min-height:44px;min-width:44px;padding:0 6px;border:1px solid rgba(251,243,226,.35);border-radius:var(--r);background:none;color:#FBF3E2;font:500 13px var(--sans);cursor:pointer}
-.np-seg button:hover{background:rgba(251,243,226,.12)}
-.np-seg button[aria-pressed="true"]{background:#8FCBEB;border-color:#8FCBEB;color:#2E1608;font-weight:700}
+.np-prof{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;background:#3E200C;border-radius:var(--r-l);padding:16px;margin-bottom:14px}
+.np-prof>div:first-child{flex:1 1 180px}.np-prof [hidden]{display:none}
+.np-prof h2{font-size:20px;color:#FBF3E2}.np-prof p{font-size:14.5px;line-height:1.45;color:#E6D8BE;margin-top:2px;text-wrap:balance}
+.np-acts{display:flex;gap:8px}
+.np-acts a{display:flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid rgba(251,243,226,.5);border-radius:var(--r);color:#FBF3E2;font-size:15px;font-weight:600}
+.np-acts a.main{background:#8FCBEB;border-color:#8FCBEB;color:#2E1608}.np-acts a:hover{text-decoration:underline;text-underline-offset:4px}
+.np-sets{background:var(--card);border-radius:var(--r-l);padding:14px 16px 4px;margin-bottom:14px}
+.np-sh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 14px;margin-bottom:10px}
+.np-sets h2{font-size:20px;color:var(--h)}.np-sets p{font-size:14.5px;color:var(--p)}
+/* one setting, one line: its name on the left, its choices on the right, in a column of one width */
+.np-set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,188px);align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--border-lt)}
+.np-set>span{white-space:nowrap}.np-set>span,.np-tour{font:400 16px/1.3 var(--sans);color:var(--h)}
+.np-i{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:3px;border:1.5px solid var(--gold);border-radius:50%;font:italic 700 11px/1 Georgia,serif;color:var(--gold)}
+.np-seg{display:flex;padding:3px;border-radius:var(--r);background:var(--bg2)}
+.np-seg button{flex:1 1 0;min-width:44px;min-height:44px;padding:0 4px;border:0;border-radius:calc(var(--r) - 2px);background:none;color:var(--p);font:500 15px var(--sans);cursor:pointer}
+.np-seg button:hover{color:var(--h);text-decoration:underline;text-underline-offset:4px}
+.np-seg button[aria-pressed="true"]{background:var(--h);color:var(--card);font-weight:600;text-decoration:none}
+.np-tour{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;padding:0;border:0;border-top:1px solid var(--border-lt);background:none;text-align:left;cursor:pointer}
+.np-tour::after{content:"";width:9px;height:9px;margin-right:6px;border:solid var(--gold);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.np-tour:hover{color:var(--gold)}
 .np-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .np-cat{background:var(--card);border-radius:var(--r-l);padding:12px 16px 10px}
 .np-cat a{display:flex;align-items:center;min-height:44px}
@@ -78,7 +91,8 @@
 .np-cat li{list-style:none}.np-cat li a{font-size:14.5px;color:var(--p);border-radius:var(--r);padding:0 8px;margin:0 -8px}
 .np-cat a:hover{color:var(--gold)}.np-cat li a:hover{background:var(--hover)}
 .np-cat li a[aria-current]{background:var(--gold-bg);color:var(--h);font-weight:600}
-@media(max-width:480px){.np-grid{gap:10px}.np-cat{padding:10px 12px}.np-cat h2 a{font-size:18px}.np-prof{padding:14px}.np-sets{gap:12px}.np-set:nth-child(1),.np-set:nth-child(4){grid-column:1/-1}}
+@media(max-width:480px){.np-grid{gap:10px}.np-cat{padding:10px 12px}.np-cat h2 a{font-size:18px}}
+@media(max-width:379px){.np-set .np-i{display:none}}@media(max-width:339px){.np-set{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){#nav-panel,.nav-open #nav-panel,#nav-veil{transition:none}}
 {% endraw %}</style>
 <script>
@@ -94,6 +108,8 @@
       Array.prototype.forEach.call(c.querySelectorAll('li a'), function(a){
         here && on && a.hash === on.hash ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'); });
     });
+    var guest = 0; try{ guest = localStorage.getItem('sainhe_guest'); }catch(x){}      /* written by /profile once signed in: no other page asks who is reading */
+    each('[data-guest]', function(e){ e.hidden = (e.dataset.guest === 'in') !== !!guest; });
     each('#dd-cur button', function(b){ b.setAttribute('aria-pressed', b.dataset.cur === window.SAINHE_CUR); });
     each('#np-theme button', function(b){ b.setAttribute('aria-pressed', b.dataset.themeSet === root.dataset.theme); });
     each('#np-ci button', function(b){ b.setAttribute('aria-pressed', b.dataset.ciSet === (root.dataset.ci === 'off' ? 'off' : 'on')); });
@@ -153,6 +169,7 @@
     if(b && b.dataset.cur){ window._sainheSetCurrency(b.dataset.cur); }
     else if(b && b.dataset.themeSet){ if(root.dataset.theme !== b.dataset.themeSet) document.getElementById('thm').click(); marks(); }
     else if(b && b.dataset.ciSet){ root.dataset.ci = b.dataset.ciSet; try{ localStorage.setItem('sainhe_ci', b.dataset.ciSet); }catch(x){} marks(); }
+    else if(a && a.hasAttribute('data-signout')){ try{ localStorage.removeItem('sainhe_guest'); }catch(x){} }
     else if(a && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)){
       e.preventDefault(); menu(false);
       var cat = a.closest('.np-cat'), byKey = !e.detail;            /* « My profile » and « page not found » have no swipe engine: the link loads its page */
