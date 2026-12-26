@@ -17,7 +17,7 @@ class Cloud:
     def __init__(self, team="t.cloudflareaccess.com", base=None, where="eu"): self.team, self.bases, self.where, self.pins, self.apps, self.orders = team, [base] if base else [], where, [], [], []
     def __call__(self, verb, path, body=None):
         if verb != "GET": self.orders.append((verb, path, body))
-        if path == "/accounts": return [{"id": "acc"}]
+        if path == "/zones": return [{"name": "sainhe.com", "account": {"id": "acc"}}]
         if path.endswith("/organizations"): return {"auth_domain": self.team} if self.team else None
         if "/d1/database?name=" in path: return [{"name": b, "uuid": "u1"} for b in self.bases]
         if path.endswith("/d1/database/u1"): return {"uuid": "u1", "jurisdiction": self.where}

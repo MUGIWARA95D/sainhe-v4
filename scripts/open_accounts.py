@@ -49,9 +49,9 @@ def door(mails: list[str], pin: str) -> dict:
 
 
 def run(call=web, do: str = "", mails: str = "", say=print) -> dict:
-    owners = call("GET", "/accounts")
+    owners = {z["account"]["id"] for z in call("GET", "/zones")}      # a key limited to D1 and Access may not list the accounts (seen on 26 Dec 2026): the domain names its own
     if len(owners) != 1: raise Stop(f"the key reaches {len(owners)} Cloudflare accounts: one is expected")
-    a = f"/accounts/{owners[0]['id']}"; apps = [x for x in call("GET", a + "/access/apps") if x.get("name") == NAME]
+    a = f"/accounts/{owners.pop()}"; apps = [x for x in call("GET", a + "/access/apps") if x.get("name") == NAME]
     if do == "close":
         for x in apps: call("DELETE", f"{a}/access/apps/{x['id']}")
         say(f"door closed ({len(apps)} removed); the database is kept"); return {}

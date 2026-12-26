@@ -272,7 +272,8 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   SAINHE proposait à sa dernière visite, d'où l'avis). Une société ajoutée passe par `user_tickers.py`, dont `site_row` calcule la ligne avec les fonctions
   de `calc.py` : rendements en dollars, comme le tableau. Devises : fichier de la BCE (`scripts/ecb_rates.py`), un appel par rendu. Manque encore : l'exécution
   planifiée de `user_tickers.py` (à ajouter à l'ouverture des comptes). Ouverture sur night : `scripts/open_accounts.py`
-  (lecture seule sans option ; `--open` crée la base en juridiction « eu » et la porte Access ; `--close` retire la porte), lancé à la main, jamais par un workflow. Tests : `tests/test_guest_build.py`, `tests_front/test_guest.mjs`.
+  (lecture seule sans option ; `--open` crée la base en juridiction « eu » et la porte Access ; `--close` retire la porte), lancé à la main, jamais par un workflow. **Ouvert sur night le 26 déc. 2026** pour deux adresses de
+  l'utilisateur, avec un code par e-mail ; la liaison est dans `wrangler.night.jsonc`. sainhe.com : toujours fermé. Tests : `tests/test_guest_build.py`, `tests_front/test_guest.mjs`.
 
 ## Tickers
 
