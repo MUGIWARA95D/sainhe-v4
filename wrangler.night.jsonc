@@ -5,7 +5,14 @@
   "compatibility_date": "2026-04-23",          // the same as the Pages project
   "workers_dev": true,
   "preview_urls": false,
-  "keep_vars": true,                           // the sign-in door's settings are typed in Cloudflare, never erased by a deployment
+  "keep_vars": true,
+  // the accounts, open since 26 Dec 2026 for a list of addresses kept in Cloudflare (scripts/open_accounts.py). None of these values is a secret: to close, --close or REGISTRATION_MODE "closed"
+  "d1_databases": [{ "binding": "ACCOUNTS_DB", "database_name": "sainhe-accounts", "database_id": "92be58e1-009a-4acb-b4fd-6ae0266c91fc" }],
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "bitter-river-9526.cloudflareaccess.com",
+    "ACCESS_AUD": "374ccf542ab41f1ff2283a2a4715c6c22ceb9fe535f187bdbb140a1bbde7774f",
+    "REGISTRATION_MODE": "invite"
+  },
   "assets": {
     "directory": "output",
     "binding": "ASSETS",
