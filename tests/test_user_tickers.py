@@ -46,6 +46,18 @@ with tempfile.TemporaryDirectory() as tmp:
     # the real program: closed without its secrets; silent about names even when the price reader complains
     p = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts/user_tickers.py")], capture_output=True, text=True, encoding="utf-8", env={k: v for k, v in __import__("os").environ.items() if k not in ("ACCOUNTS_D1", "CLOUDFLARE_D1_TOKEN")})
     ok(p.returncode == 0 and "not open" in p.stdout, "without its secrets it does nothing", p.stdout + p.stderr)
+# the line of the site's own table (26 Dec 2026): same functions, returns in US dollars
+import calc, ecb_rates, pandas as pd
+def bars(n, p=lambda i: 100 + i * .1): return [(d, c - .5, c + 1, c - 1, c, c, 1000 + i % 9) for i, (d, c, _) in enumerate(closes(n, p=p))]
+B = bars(400); FX = {d: {"CHF": 0.8 + i * .0005} for i, (d, *_) in enumerate(B)}; src3 = lambda cur: lambda t: (None, [(b[0], b[4], b[5]) for b in B], cur, {"name": "Good Company", "bars": B})
+usd, chf, twd = (U.one("X", src3(c), {}, NOW.date(), FX)[2]["row"] for c in ("USD", "CHF", "TWD"))
+df = pd.DataFrame([b[1:4] + (b[5], b[6]) for b in B], columns=["open", "high", "low", "close", "volume"], index=pd.to_datetime([b[0] for b in B]))
+ok(usd["name"] == "Good Company" and usd["ret_3m"] == calc.calc_momentum(df)["3M"] and usd["mfi"] == calc.calc_mfi(df) and usd["rvol"] == calc.calc_rvol(df)[0] and usd["signal"] in ("UPTREND", "MIXED", "DOWNTREND"), "a line has the site's own figures, computed by the site's own functions", usd)
+d0 = [d for d, *_ in B if d <= "2025-12-22"][-1]; p = {b[0]: b[5] for b in B}; want = (p[B[-1][0]] / FX[B[-1][0]]["CHF"]) / (p[d0] / FX[d0]["CHF"]) - 1
+ok(abs(chf["ret_1y"] - want) < 1e-12 and chf["chg_pct"] == usd["chg_pct"], "in francs: the year is in US dollars, recomputed by hand; the day stays in francs, as on the site", (chf["ret_1y"], want))
+ok(twd["ret_1y"] is None and twd["ret_3m"] is None and twd["signal"] == "N/A" and twd["close"] and twd["mfi"] is not None, "without a published rate: no return, no trend, never a return in the wrong currency", twd)
+ok(U.one("X", lambda t: src3("USD")(t)[:3], {}, NOW.date())[2]["row"] is None, "a source without its daily bars: no line, the rest is written")
+ok(ecb_rates.one({"2026-12-22": {"GBP": .75}}, "GBp") == {"2026-12-22": .75} and ecb_rates.one({"2026-12-22": {"GBP": .75}}, "SAR") == {}, "pence follow the pound; a currency the ECB does not publish is empty")
 src = (ROOT / "scripts/user_tickers.py").read_text(encoding="utf-8"); ok("user_id" not in src and "FROM users" not in src and "identities" not in src, "the job never asks who follows what")
 ok("logging.disable(logging.CRITICAL)" in src, "the price reader's own log, which names tickers, is off")
 print("user tickers:", f"{bad} to fix" if bad else "all good"); sys.exit(bool(bad))

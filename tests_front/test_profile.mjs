@@ -1,23 +1,14 @@
 /* The profile page in a real browser, with the real account code, a local database and a local sign-in door:
  * create, follow, remove, export, delete; closed and signed-out states; phone and desktop; keyboard; night theme.
  *   node tests_front/test_profile.mjs [output folder]        No network. Node 22.13+ and Chrome. */
-import http from "node:http"; import { readFileSync, writeFileSync, existsSync } from "node:fs"; import { join, extname } from "node:path";
-import { openChrome } from "./content_contract.mjs"; import { d1, door, token, TEAM, AUD } from "./local_accounts.mjs"; import { handleMe } from "../edge/accounts.js";
+import { writeFileSync, existsSync } from "node:fs"; import { join } from "node:path";
+import { openChrome } from "./content_contract.mjs"; import { site } from "./local_accounts.mjs";
 
 const OUT = process.argv[2] || "output"; let fails = 0; const ok = (c, n, w = "") => { fails += !c; console.log(c ? "✓" : "✗", n, c ? "" : "→ " + JSON.stringify(w)); };
 if (!existsSync(join(OUT, "profile.html"))) { console.log("✗ no profile.html: build with GITHUB_REF_NAME=night"); process.exit(1); }
-const TYPE = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".png": "image/png", ".svg": "image/svg+xml" }, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function site() {                                     // Cloudflare in small: the files, and /api/me behind the door
-  const S = { env: { ACCOUNTS_DB: d1(), ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, REGISTRATION_MODE: "invite" }, who: "alice" };
-  const srv = http.createServer(async (q, a) => { const url = `http://${q.headers.host}${q.url}`, p = new URL(url).pathname;
-    if (p.startsWith("/api/me")) { const b = []; for await (const c of q) b.push(c); const h = new Headers(q.headers); if (S.who) h.set("cf-access-jwt-assertion", await token(S.who, { exp: 9e9 }));
-      const r = await handleMe(new Request(url, { method: q.method, headers: h, ...(b.length ? { body: Buffer.concat(b) } : {}) }), S.env, { fetcher: door.fetcher }); a.writeHead(r.status, Object.fromEntries(r.headers)); return a.end(await r.text()); }
-    let f = join(OUT, p === "/" ? "index.html" : p); if (!existsSync(f)) f += ".html"; if (!existsSync(f)) { a.writeHead(404); return a.end(); }
-    a.writeHead(200, { "content-type": TYPE[extname(f)] || "application/octet-stream" }); a.end(readFileSync(f)); });
-  await new Promise((r) => srv.listen(0, "127.0.0.1", r)); S.url = `http://127.0.0.1:${srv.address().port}`; S.close = () => srv.close(); return S;
-}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function run(name, w, h, touch) {
-  const S = await site(), C = await openChrome(), errs = [], say = (c, n, x) => ok(c, `${name}: ${n}`, x);
+  const S = await site(OUT), C = await openChrome(), errs = [], say = (c, n, x) => ok(c, `${name}: ${n}`, x);
   try {
     const { targetId } = await C.send("Target.createTarget", { url: "about:blank" }), { sessionId: X } = await C.send("Target.attachToTarget", { targetId, flatten: true }), s = (m, p) => C.send(m, p, X);
     C.on((m) => { if (m.sessionId === X && m.method === "Runtime.exceptionThrown") errs.push(m.params.exceptionDetails.exception?.description?.slice(0, 200)); });

@@ -19,7 +19,8 @@ def check(name, ok, why=""):
 page = read("templates/contact.html"); draft = re.sub(r"<[^>]+>|\s+", " ", page[page.index("{% if accounts %}"):page.index("{% endif %}\n            <div", page.index("{% if accounts %}"))])
 SAID = {"users.id": "random internal number", "users.created_at": "date it was created", "users.notice": "version of this notice", "identities.provider": "sign-in service", "identities.subject": "identifier the sign-in service gives you",
         "identities.user_id": "random internal number", "follows.user_id": "random internal number", "follows.ticker": "tickers you follow", "follows.added_at": "when you added each one",
-        "adds.user_id": "random internal number", "adds.day": "the last day you added one", "adds.n": "how many you added the last day"}
+        "adds.user_id": "random internal number", "adds.day": "the last day you added one", "adds.n": "how many you added the last day",
+        "settings.user_id": "random internal number", "settings.body": "the lists you made (companies, indices, currencies, the cards of your desk), the lists of SAINHE you last saw", "settings.updated_at": "the date of your last change"}
 base = sqlite3.connect(":memory:")                                      # the tables a database really makes, however they are written
 for f in sorted(p for d in ("edge", "functions") for p in (ROOT / d).rglob("*.sql")): base.executescript(f.read_text(encoding="utf-8"))
 QUEUE = {"ticker", "state", "reason", "asked_at", "updated_at", "orphan_since", "result"}      # tickers and their figures, nobody's name

@@ -392,7 +392,7 @@ function renderCompare(){
 }
 /* a company beside its rival: prices first, the same days and one currency for both, with the Lab's own functions */
 let pairChart = null, labErr = '';
-const labJSON = () => getJSON('lab_data.json').then(d => { d.M = d.M || decode(d.main); return d; }, e => { delete cache['lab_data.json']; throw e; });
+const labJSON = () => getJSON('lab_data.json'){% if accounts %}.then(d => window.SainheGuest ? SainheGuest.lab(d) : d){% endif %}.then(d => { d.M = d.M || decode(d.main); return d; }, e => { delete cache['lab_data.json']; throw e; });
 let PRICES = null;
 function pairPrices(cols){
   const d = PRICES, B = d.M, R = d.currencies_display.indexOf(displayCurrency()) >= 0 ? displayCurrency() : 'USD';

@@ -512,6 +512,9 @@ def render(currency: str = DEFAULT_CURRENCY):
             fx_rates[cur] = round(1 / x["usd_per_unit"], 6)
             fx_info[cur] = {"date": x.get("date"), "source": x.get("source")}
 
+    import guest.build as guest_lists          # guest: output/guest, where accounts exist only
+    guest_mark = guest_lists.build(OUTPUT_DIR, con, {k: v.get("data", {}) for k, v in boxes_by_id.items()}, STOCK_DATA_SRC / "lab_data.json") if ACCOUNTS else guest_lists.remove(OUTPUT_DIR)
+
     # Shared base context (EN-only build)
     base_ctx = {
         "site_name"          : SITE_NAME,
@@ -527,6 +530,7 @@ def render(currency: str = DEFAULT_CURRENCY):
         "stock_vmap"         : stock_vmap,
         "site_url"           : SITE_URL,
         "accounts"           : ACCOUNTS,
+        "guest_mark"         : guest_mark,     # guest: the lists of the invited guests (guest/)
         "site_pages"         : PAGES,          # menu panel: every page with its sections
         "build_date"         : ts_render[:10],
         "news_papers"        : {name: [f"{s['name']} ({s['city']})" for s in RSS_SOURCES.values() if s["region"] == r]

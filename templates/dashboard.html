@@ -219,6 +219,8 @@ if(_TB) _TB.addEventListener("click",function(){setTheme(_H.dataset.theme==="dar
 (function(){
   const REGIONS = {{ box_indices.par_region | tojson }};
   const ORDER   = ["USA","EU","ASIE","GLOBAL"];
+  {%- if accounts %}
+  if(window.SainheGuest) SainheGuest.regions(REGIONS, ORDER);   // guest{% endif %}
   const all     = ORDER.flatMap(r=>REGIONS[r]||[]);
   const el      = document.getElementById("tksc");
   if(!el||!all.length) return;

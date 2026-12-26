@@ -54,6 +54,8 @@
 <script>
 (function(){
   const PORT = {{ box_portfolio.tickers | tojson }};
+  {%- if accounts %}
+  if(window.SainheGuest) SainheGuest.port(PORT);   // guest{% endif %}
   const tb   = document.getElementById("ptb");
   var ptSparks = {};
   var PT_PREVIEW  = 12;
@@ -174,6 +176,8 @@
 
   function sortedPort(){
     return PORT.slice().sort(function(a,b){
+      {%- if accounts %}
+      if(!!a.mine!==!!b.mine) return a.mine?-1:1;   // guest: what they added comes first{% endif %}
       var va=a[sortCol], vb=b[sortCol];
       if(typeof va==="string"||typeof vb==="string")
         return sortDir*(va||"").localeCompare(vb||"");

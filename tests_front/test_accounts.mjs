@@ -11,7 +11,7 @@ const call = async (verb, path, { t, body, headers = {}, e = env, now = NOW } = 
   const r = await handleMe(new Request(SITE + path, { method: verb, headers: { ...(t ? { "cf-access-jwt-assertion": t } : {}), ...(verb === "GET" ? {} : { origin: SITE, "x-sainhe": "1", "content-type": "application/json" }), ...headers }, ...(body === undefined ? {} : { body: typeof body === "string" ? body : JSON.stringify(body) }) }), e, { fetcher, now });
   const text = await r.text(); let b; try { b = JSON.parse(text); } catch { b = text; } return { s: r.status, b, h: r.headers }; };
 const A = await token("alice"), B = await token("bob"), rows = (q) => env.ACCOUNTS_DB.raw.prepare(q).all();
-const ROUTES = [["GET", "/api/me"], ["POST", "/api/me", { accept: NOTICE }], ["DELETE", "/api/me", { confirm: "delete my account" }], ["GET", "/api/me/export"], ["POST", "/api/me/tickers", { ticker: "KO" }], ["DELETE", "/api/me/tickers/KO"]];
+const ROUTES = [["GET", "/api/me"], ["POST", "/api/me", { accept: NOTICE }], ["DELETE", "/api/me", { confirm: "delete my account" }], ["GET", "/api/me/export"], ["POST", "/api/me/tickers", { ticker: "KO" }], ["DELETE", "/api/me/tickers/KO"], ["POST", "/api/me/settings", { picks: ["KO"] }]];
 
 // closed until everything is set
 for (const [n, e] of [["nothing set (as on the site today)", {}], ["no database", { ...env, ACCOUNTS_DB: undefined }], ["no door", { ...env, ACCESS_AUD: "" }], ["mode not chosen", { ...env, REGISTRATION_MODE: undefined }]])
@@ -56,6 +56,20 @@ ok((await call("POST", "/api/me/tickers", { t: A, body: { ticker: "KO" }, header
   for (const p of ["/api/me/alice", "/api/me/tickers/KO/x", "/api/me/%E0%A4%A", "/api/me/../me/x"]) ok([404].includes((await call("GET", p, { t: B })).s), "no such address: " + p); 
   const h = (await call("GET", "/api/me", { t: A })).h; ok(/private/.test(h.get("cache-control")) && /no-store/.test(h.get("cache-control")) && !h.get("access-control-allow-origin"), "never kept in a cache, never readable by another site"); }
 
+// the lists a guest makes of SAINHE (26 Dec 2026)
+{ const post = (body, t = A) => call("POST", "/api/me/settings", { t, body }), none = { picks: null, indices: null, desk: null, currencies: null, seen: null };
+  ok((await call("GET", "/api/me", { t: A })).b.settings === null, "a new guest follows SAINHE's lists: nothing is kept");
+  const mine = { ...none, picks: ["NVDA", "NOVO-B.CO"], desk: ["m:vix", "s:Tech & Semis", "c:NVDA"], currencies: ["USD", "EUR", "GBP"], seen: { picks: ["NVDA", "ZTS"], indices: ["^GSPC"] } }, r = await post(mine);
+  ok(r.s === 200 && JSON.stringify(r.b.settings) === JSON.stringify(mine), "the lists are kept as sent", r.b.settings);
+  ok(JSON.stringify((await call("GET", "/api/me", { t: A })).b.settings) === JSON.stringify(mine) && (await call("GET", "/api/me", { t: B })).b.settings === null, "Alice finds them again, Bob does not see them");
+  ok(JSON.stringify((await call("GET", "/api/me/export", { t: A })).b.settings) === JSON.stringify(mine), "the export holds them");
+  const wrong = { "an unknown field": { theme: "dark" }, "no company left": { picks: [] }, "81 companies": { picks: Array.from({ length: 81 }, (_, i) => "T" + i) }, "the same one twice": { picks: ["KO", "KO"] }, "a trapped ticker": { picks: ["<b>KO</b>"] }, "a text for a list": { indices: "^GSPC" },
+    "a number in a list": { indices: [1] }, "without the euro": { currencies: ["USD", "GBP"] }, "seven currencies": { currencies: ["USD", "EUR", "CHF", "HKD", "GBP", "SEK", "JPY"] }, "a card that is none": { desk: ["x:1"] }, "half of what was seen": { seen: { picks: ["KO"] } }, "a list for the whole": ["KO"] };
+  for (const [n, b] of Object.entries(wrong)) ok((await post(b)).s === 400, "refused, nothing changes: " + n);
+  ok((await post(JSON.stringify({ picks: ["KO"], x: "y".repeat(13000) }))).s === 400 && JSON.stringify((await call("GET", "/api/me", { t: A })).b.settings) === JSON.stringify(mine), "a body too long is refused, the lists have not moved");
+  const eighty = Array.from({ length: 80 }, (_, i) => "ABCDEFGHIJK." + (10 + i)); ok((await post({ picks: eighty, indices: eighty, desk: eighty.map((x) => "c:" + x), seen: { picks: eighty, indices: eighty } })).s === 200, "the longest lists allowed fit");
+  ok((await post(none)).b.settings === null && !rows("SELECT * FROM settings").length, "back to SAINHE's lists: the line is erased"); await post(mine); }
+
 // limits
 { ok((await call("POST", "/api/me/tickers", { t: A, body: { ticker: "PEP" } })).s === 429, "a sixth addition in a day is refused");
   env.ACCOUNTS_DB.raw.prepare("INSERT INTO tickers (ticker, asked_at) VALUES ('QUEUED', '')").run();                            // already in the queue: only the last of the three statements guards it
@@ -86,7 +100,7 @@ ok((await call("POST", "/api/me/tickers", { t: A, body: { ticker: "KO" }, header
   env.ACCOUNTS_DB.raw.prepare("UPDATE tickers SET state = 'ready', result = '{}' WHERE ticker = 'NESN.SW'").run();
   const id = e.b.internal_id; ok((await call("DELETE", "/api/me", { t: A, body: { confirm: "yes" } })).s === 400, "deleting asks for the sentence");
   ok((await call("DELETE", "/api/me", { t: A, body: { confirm: "delete my account" } })).b.deleted === true, "the account is deleted");
-  const left = ["users", "identities", "follows", "adds", "tickers"].filter((t) => JSON.stringify(rows(`SELECT * FROM ${t}`)).match(new RegExp(`${id}|alice`))); ok(!left.length, "nothing of Alice is left in any table", left);
+  const left = ["users", "identities", "follows", "adds", "tickers", "settings"].filter((t) => JSON.stringify(rows(`SELECT * FROM ${t}`)).match(new RegExp(`${id}|alice`))); ok(!left.length, "nothing of Alice is left in any table", left);
   ok(rows("SELECT orphan_since o FROM tickers WHERE ticker = 'NESN.SW'")[0].o && !rows("SELECT orphan_since o FROM tickers WHERE ticker = 'KO'")[0].o, "a ticker nobody follows any more is marked for removal, the others stay");
   ok((await call("GET", "/api/me", { t: A })).b.account === null, "coming back starts from nothing"); }
 

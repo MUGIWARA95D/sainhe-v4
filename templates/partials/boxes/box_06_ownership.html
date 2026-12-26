@@ -87,6 +87,8 @@ if('IntersectionObserver' in window){
 } else bring();
 
 function draw(DATA){
+  {%- if accounts %}
+  if(window.SainheGuest) SainheGuest.owner(DATA);   // guest{% endif %}
 const mk = (tag, text, cls) => { const e = document.createElement(tag); if(text != null) e.textContent = text; if(cls) e.className = cls; return e; };
 const phone = matchMedia('(max-width:700px)').matches || matchMedia('(pointer:coarse)').matches;
 const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;

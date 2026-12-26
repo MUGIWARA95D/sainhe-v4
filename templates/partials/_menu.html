@@ -169,7 +169,7 @@
     if(b && b.dataset.cur){ window._sainheSetCurrency(b.dataset.cur); }
     else if(b && b.dataset.themeSet){ if(root.dataset.theme !== b.dataset.themeSet) document.getElementById('thm').click(); marks(); }
     else if(b && b.dataset.ciSet){ root.dataset.ci = b.dataset.ciSet; try{ localStorage.setItem('sainhe_ci', b.dataset.ciSet); }catch(x){} marks(); }
-    else if(a && a.hasAttribute('data-signout')){ try{ localStorage.removeItem('sainhe_guest'); }catch(x){} }
+    else if(a && a.hasAttribute('data-signout')){ try{ localStorage.removeItem('sainhe_guest');{% if accounts %} localStorage.removeItem('sainhe_guest_space');{% endif %} }catch(x){} }
     else if(a && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)){
       e.preventDefault(); menu(false);
       var cat = a.closest('.np-cat'), byKey = !e.detail;            /* « My profile » and « page not found » have no swipe engine: the link loads its page */

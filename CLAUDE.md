@@ -262,6 +262,13 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
 - **Labo, part écrite au clavier (26 déc. 2026)** : chaque société a une case (`.sa-pc`). Un nombre posé à la main (case ou curseur, `lab.held`) ne bouge plus ;
   les autres se partagent le reste selon les proportions du dernier départ (`lab.ref`, `shareRest`) : le total reste à 100 %. Au-dessus de 100 %, rien n'est changé en silence.
   Case vidée = retour au partage ; 0 = exclue. Le lien `#lab=` porte une 4e partie (nombres posés à la main) ; les anciens liens s'ouvrent. `tests_front/test_lab_percent.mjs`.
+- **Listes des invités (26 déc. 2026)** : un invité connecté part des listes de SAINHE et en fait les siennes (entreprises, indices et ETF, devises,
+  bureau). Tout est dans `guest/` : `build.py` écrit `output/guest/` au rendu (seulement si `ACCOUNTS`, sinon le dossier est supprimé), `layer.js` se pose sur
+  les pages. Un visiteur sans compte ne demande aucun de ces fichiers, et le rendu de sainhe.com est identique au caractère près. Dans les gabarits : les
+  seules lignes marquées « guest ». Serveur : `POST /api/me/settings`, table `settings` (null = suit SAINHE ; une liste = la sienne, figée ; `seen` = ce que
+  SAINHE proposait à sa dernière visite, d'où l'avis). Une société ajoutée passe par `user_tickers.py`, dont `site_row` calcule la ligne avec les fonctions
+  de `calc.py` : rendements en dollars, comme le tableau. Devises : fichier de la BCE (`scripts/ecb_rates.py`), un appel par rendu. Manque encore : l'exécution
+  planifiée de `user_tickers.py` (à ajouter à l'ouverture des comptes). Tests : `tests/test_guest_build.py`, `tests_front/test_guest.mjs`.
 
 ## Tickers
 

@@ -683,6 +683,10 @@ code,pre,kbd{font-variant-numeric:slashed-zero}
   };
   window.addEventListener('storage', function(e){ if(e.key === 'sainhe_currency' && e.newValue) _sainheSetCurrency(e.newValue, true); });   /* another tab */
   </script>
+  {%- if accounts %}{# guest (26 Dec 2026): the lists of an invited guest, laid over the pages before they draw. Nobody else asks for these files. #}
+  <script>
+  try{ if(localStorage.getItem('sainhe_guest')) document.write('<link rel="stylesheet" href="/guest/layer.css?{{ guest_mark }}"><script src="/guest/data.js?{{ guest_mark }}"><\/script><script src="/guest/layer.js?{{ guest_mark }}"><\/script>'); }catch(e){}
+  </script>{% endif %}
 
   <!-- miniChart — shared sparkline helper (used by box_02, box_04, box_06). Chart.js itself is called inside <main> by the two pages that draw charts -->
   <script>
