@@ -5,7 +5,7 @@
 {% include "partials/_path.html" %}
 <div id="rt" data-no-swipe>
   <div class="sec-band sec-creme dk-band" id="nav-route">
-    <div class="dk-top"><div><h2>The route</h2><p>From the economy down to the accounts: four stops, always in the same order.</p></div>
+    <div class="dk-top"><div><h2>The route</h2></div>
       <label class="rt-pick">Company <select disabled><option>Loading…</option></select></label></div>
     <div class="rt-path" id="rp" role="group" aria-label="The four stops of the route"></div>
     <div id="rs"></div>
@@ -13,7 +13,7 @@
 </div>
 <style>{% raw %}
 #rt .rt-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#rt .rt-pick select{height:48px;max-width:100%;border-radius:var(--r);border:1px solid #A58A6B;background:var(--card);color:var(--ink);padding:0 12px;font:inherit;font-size:16px}
-#rt h3{font:400 clamp(22px,2.5vw,30px)/1.2 var(--serif);color:var(--ink)}#rt h3 span{color:var(--oncr)}#rt h3:focus{outline:none}.rt-q{margin:8px 0 18px;color:var(--oncr);max-width:66ch}
+#rt h3{font:400 clamp(22px,2.5vw,30px)/1.2 var(--serif);color:var(--ink)}#rt h3 span{color:var(--oncr)}#rt h3:focus{outline:none}#rt #rs>h3{margin-bottom:18px}
 .rt-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;min-height:var(--dk-h)}.rt-row>*{max-width:340px}
 .rt-fact{height:var(--dk-h);border-radius:var(--r-l);background:var(--card);color:var(--p);box-shadow:var(--sh);padding:18px 18px 16px;display:flex;flex-direction:column;overflow:hidden}
 #rt .rt-fact h3{font:400 16px/1.3 var(--sans);color:var(--soft)}.rt-fact .rt-src{margin-top:auto;font-size:13px;color:var(--soft)}
@@ -28,12 +28,7 @@
 (function(){
   "use strict";
   const root = document.getElementById("rt"), $ = s => root.querySelector(s), sel = $("select"), box = $("#rs"), {esc, pc, REG, START} = SainheCards;
-  /* the site's own words for the four steps (roadmap of the Contact page) */
-  const STOPS = [
-    ["Macro check", "What do the macro readings show? VIX regime, ERP, yield curve, global liquidity."],
-    ["Sector health", "Is the sector in a growth or rotation phase? Relative strength, valuation vs peers."],
-    ["Volume validation", "Does volume confirm the price move? OBV trend, RVOL, MFI signal."],
-    ["SEC analysis", "What does the actual filing say? Revenue quality, debt structure, guidance vs reality."]];
+  const STOPS = ["Macro check", "Sector health", "Volume validation", "SEC analysis"];   /* the steps of the roadmap, Contact page */
   const MACRO = ["m:vix", "m:erp", "m:yield_curve_10y_3m", "m:global_cb_trend"], FIRST = "NVDA";
   const desk = () => SainheCards.read() || START, cap = v => v && v !== "na" ? v[0].toUpperCase() + v.slice(1) : "N/D";
   let D, C, co = FIRST, stop = 1, seen = 1;
@@ -65,8 +60,8 @@
   function show(anim){
     seen = Math.max(seen, stop); path(stop, seen);
     const c = C.CO[co], i = stop - 1;
-    box.innerHTML = `<h3 tabindex="-1">${esc(STOPS[i][0])} <span>for ${esc(c.n)}</span></h3><p class="rt-q">${esc(STOPS[i][1])}</p><div class="rt-row${anim ? " rt-in" : ""}" tabindex="0" role="group" aria-label="Figures of this stop">${body()}</div>
-      <div class="dk-acts">${i ? `<button type="button" class="dk-btn" data-stop="${i}">Back to ${esc(STOPS[i - 1][0])}</button>` : ""}${i < 3 ? `<button type="button" class="dk-btn dk-main" data-stop="${stop + 1}">Next: ${esc(STOPS[i + 1][0])}</button>` : `<button type="button" class="dk-btn dk-main" data-file>Open the file of ${esc(c.n)}</button><button type="button" class="dk-btn" data-keep>Keep this route on my desk</button>`}</div>
+    box.innerHTML = `<h3 tabindex="-1">${esc(STOPS[i])} <span>for ${esc(c.n)}</span></h3><div class="rt-row${anim ? " rt-in" : ""}" tabindex="0" role="group" aria-label="Figures of this stop">${body()}</div>
+      <div class="dk-acts">${i ? `<button type="button" class="dk-btn" data-stop="${i}">Back to ${esc(STOPS[i - 1])}</button>` : ""}${i < 3 ? `<button type="button" class="dk-btn dk-main" data-stop="${stop + 1}">Next: ${esc(STOPS[i + 1])}</button>` : `<button type="button" class="dk-btn dk-main" data-file>Open the file of ${esc(c.n)}</button><button type="button" class="dk-btn" data-keep>Keep this route on my desk</button>`}</div>
       ${i === 3 ? '<p class="rt-end">You have read the four stops. SAINHE measures; it does not recommend buying or selling.</p>' : ""}<p class="rt-say" role="status"></p>`;
   }
   function go(n){ if(!D) return; stop = n; show(true); keepLink(); }
@@ -77,7 +72,7 @@
     t = t || co; const b = [...document.querySelectorAll("#sa-pick [data-pick]")].find(x => x.dataset.pick === t); if(b) b.click();
     const f = document.getElementById("sa-sec-file"); if(f) f.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
   }
-  const path = SainhePath($("#rp"), {stops: STOPS.map(s => [s[0]]), attr: "stop", go});
+  const path = SainhePath($("#rp"), {stops: STOPS.map(s => [s]), attr: "stop", go});
 
   function onClick(e){
     if(!D || e.target.closest(".rt-path")) return;
@@ -109,7 +104,7 @@
 
   /* the space is kept while the figures load, so that a link to a section below lands on it */
   const linked = fromLink(), blank = '<div class="rt-fact"></div>'; path(stop, stop);
-  box.innerHTML = `<h3>${STOPS[stop - 1][0]}</h3><p class="rt-q">${STOPS[stop - 1][1]}</p><div class="rt-row" aria-busy="true">${blank.repeat(stop === 1 ? 4 : 3)}</div><div style="height:102px"></div>`;
+  box.innerHTML = `<h3>${STOPS[stop - 1]}</h3><div class="rt-row" aria-busy="true">${blank.repeat(stop === 1 ? 4 : 3)}</div><div style="height:102px"></div>`;
   if(linked) setTimeout(() => $("#nav-route").scrollIntoView(), 60);
   SainheCards.load().then(d => {
     if(!root.isConnected) return;

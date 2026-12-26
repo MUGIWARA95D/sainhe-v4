@@ -272,6 +272,9 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   SAINHE proposait à sa dernière visite, d'où l'avis). Une société ajoutée passe par `user_tickers.py`, dont `site_row` calcule la ligne avec les fonctions
   de `calc.py` : rendements en dollars, comme le tableau. Devises : fichier de la BCE (`scripts/ecb_rates.py`), un appel par rendu. Manque encore : l'exécution
   planifiée de `user_tickers.py` (à ajouter à l'ouverture des comptes). Tests : `tests/test_guest_build.py`, `tests_front/test_guest.mjs`.
+- **Ne pas dire deux fois (26 déc. 2026, demandé par l'utilisateur)** : pas de texte pour ce que le titre, le libellé ou le chiffre à côté disent déjà (« News » suivi de « Live Market
+  Intelligence »). On garde ce qui n'est pas instinctif : lecture de la carte Quality × Price, définitions, limites (biais de sélection, sociétés absentes et pourquoi), gestes cachés, sources,
+  dates, N/D, mentions légales. Une règle utile dans un seul cas s'affiche dans ce cas (parts du Labo : au-dessus des curseurs quand le total n'est pas à 100 %), sinon dans le (i) ou Learn.
 
 ## Tickers
 
