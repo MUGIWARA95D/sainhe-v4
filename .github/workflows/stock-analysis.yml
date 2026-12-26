@@ -14,7 +14,7 @@ name: SAINHE — Stock Analysis (prix quotidiens · dépôts trimestriels)
 #      dans la semaine qui suit sa publication (automatisation annuelle du XBRL)
 #   3. portfolio_runner.py : Labo et rapport USD
 #   4. quality_check.py : recoupement XBRL vs yfinance, régressions N/D, fraîcheur
-#   5. commit de data/stock/ sur dev (git = historique versionné des analyses, plan §6)
+#   5. (job « publish ») contrôle des fichiers, puis commit de data/stock/ sur dev (git = historique versionné des analyses, plan §6)
 #   6. redéploiement : les JSON ne sont publiés QUE sur la preview (STOCK_ANALYSIS_LIVE=true)
 #   7. issue GitHub ouverte si anomalies, fermée automatiquement quand tout redevient sain
 #
@@ -149,7 +149,7 @@ jobs:
           echo "stale=$(jq -r '.n_stale' /tmp/quality.json)" >> "$GITHUB_OUTPUT"
 
       - name: Files for the job « publish »
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02   # v4
         with:
           name: stock-data
           path: |
