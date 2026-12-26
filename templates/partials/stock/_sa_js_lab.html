@@ -11,10 +11,11 @@ const PRESET_TXT = {
   minvol: 'The mix that moved the least. It looks at the movements of the past, never at the return.',
   lowbeta: 'The mix that gave the most return per unit of wobble in the past, with its market beta held at 0.6 or less, so the result does not simply come from owning the market. Fitted to history: it flatters the past, which is why the out-of-sample check is shown with it.',
   mine: 'The weights you saved in this browser.'};
+const PAST = {invvol: 1, hrp: 1};   // the two optimised mixes say it in their own note, with an out-of-sample check
 const PRESET_NAME = {equal: 'Equal weight', invvol: 'Inverse volatility', hrp: 'Risk clusters (HRP)', minvol: 'Lowest volatility', lowbeta: 'Best Sharpe, low market beta', mine: 'My saved mix'};
 function renderPresetDesc(){
   const el = $('#sa-preset-desc'); if(!el) return;
-  el.innerHTML = PRESET_TXT[lab.preset] ? '<strong>' + esc(PRESET_NAME[lab.preset]) + '</strong> — ' + esc(PRESET_TXT[lab.preset]) : '<strong>Your own weights</strong> — moved by hand from a preset.';
+  el.innerHTML = PRESET_TXT[lab.preset] ? '<strong>' + esc(PRESET_NAME[lab.preset]) + '</strong> — ' + esc(PRESET_TXT[lab.preset]) + (PAST[lab.preset] ? ' Set on the same past prices as the figures below, which flatters them.' : '') : '<strong>Your own weights</strong> — moved by hand from a preset.';
 }
 function positions(){   // current rows → [{t, cur, name, sector, base, w}]
   const tot = LAB.holdings.reduce((s, h) => s + (lab.pts[h.t] || 0), 0) || 1;
@@ -143,13 +144,11 @@ function buildLab(){
       '<label class="sa-row-w"><input type="text" class="sa-pc" inputmode="decimal" autocomplete="off" enterkeyhint="next" maxlength="8" aria-label="Type the share of ' + esc(h.name) + ', in %"><span aria-hidden="true">%</span></label>' +
       '<button class="sa-swap" aria-pressed="false"' + (c ? ' title="Swap for ' + esc(c.name) + ' — ' + esc(c.market) + '"' : ' disabled title="No listed direct rival"') + ' aria-label="Swap ' + esc(h.name) + ' for its rival">⇄</button></div>'; }).join('');
   const excl = (LAB.excluded || []).map(x => esc(x.t)).join(', ');
-  const nonCo = LAB.holdings.filter(h => !ROW[h.t]).map(h => h.t);
   const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
   const rub = LAB.holdings.filter(h => h.cur === 'RUB').map(h => h.name);   // Moscow Exchange feed: no dividend adjustment
   el.innerHTML = '<div class="sa-lab-grid">' +
     '<div class="sa-lab-l"><div class="sa-lab-li"><div class="sa-alloc" id="sa-alloc" aria-live="polite"></div><div class="sa-rows" id="sa-rows">' + rows + '</div>' +
-      '<p class="sa-note sa-lab-foot">Each slider is a share of the portfolio, and you can type it in its box. A number you set stays; the companies you have not set share the rest, in the proportions of the starting mix, so the total stays at 100%. Empty a box to hand it back, type 0 to leave the company out. While the total is not 100%, the figures spread the gap in proportion to the weights you set. <strong>Selection bias:</strong> these companies are on the list today, partly because they did well. Replaying the last five years of a list chosen now flatters it. ⇄ swaps a holding for its direct listed rival on one common market (editorial pairing).' +
-      (nonCo.length ? ' ' + esc(andList(nonCo)) + (nonCo.length > 1 ? ' have' : ' has') + ' no machine-readable company accounts, so ' + (nonCo.length > 1 ? 'they appear' : 'it appears') + ' here but not in the Quality × Price map.' : '') +
+      '<p class="sa-note sa-lab-foot"><strong>Selection bias:</strong> these companies are on the list today partly because they did well, so replaying their last five years flatters the result.' +
       (excl ? ' Not in the Lab (price history too short or no live quote): ' + excl + '.' : '') +
       (rub.length ? ' ' + esc(andList(rub)) + ': Moscow Exchange prices in roubles, price only (dividends not included).' : '') + '</p></div></div>' +
     '<div class="sa-lab-r sa-body">' +
@@ -211,7 +210,8 @@ function renderAlloc(){
     (ok ? '<strong>100% allocated</strong>' : gap > 0 ? '<strong>' + gap.toFixed(1) + '% left to allocate</strong>' : '<strong>' + (-gap).toFixed(1) + '% over 100%</strong>') +
     '<span class="sa-alloc-s">total ' + s.toFixed(1) + '%</span></span>' +
     (ok ? '' : '<button class="sa-btn" id="sa-alloc-fit" title="Keep the proportions, bring the total to 100%">Scale to 100%</button>') + '</div>' +
-    (split ? '<div class="sa-alloc-h sa-alloc-r"><span>Set by you: ' + (s - restW).toFixed(1) + '%. The other ' + n + ' share ' + restW.toFixed(1) + '%.</span><button class="sa-btn" id="sa-alloc-rest">Set the others to 0</button></div>' : '') +
+    (split ? '<div class="sa-alloc-h sa-alloc-r"><span>Set by you: ' + (s - restW).toFixed(1) + '%. The other ' + n + ' share ' + restW.toFixed(1) + '%. Empty a box to hand it back.</span><button class="sa-btn" id="sa-alloc-rest">Set the others to 0</button></div>' : '') +
+    (ok || !(s > 0) ? '' : '<div class="sa-alloc-h sa-alloc-r"><span>Until the total is 100%, the figures scale these weights in proportion.</span></div>') +
     '<div class="sa-alloc-bar" aria-hidden="true"><span style="width:' + fill.toFixed(1) + '%"></span>' + (over > 0 ? '<i style="width:' + over.toFixed(1) + '%"></i>' : '') + '</div>';
 }
 let labRaf = 0;

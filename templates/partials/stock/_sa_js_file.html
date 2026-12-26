@@ -255,7 +255,7 @@ function fxShown(from){
 /* header of every panel that shows amounts: which currency is shown, which one computes */
 function curLine(accountsCurrency){
   const a = '<strong>' + esc(accountsCurrency) + '</strong>', d = '<strong>' + esc(displayCurrency()) + '</strong>';
-  return '<p class="sa-curline">' + (sameCur(accountsCurrency) ? 'Amounts in ' + a + ', the currency of the accounts and your currency: nothing converted.'
+  return '<p class="sa-curline">' + (sameCur(accountsCurrency) ? 'Amounts in ' + a + ', the currency of the accounts.'
     : window.fxRateTo(accountsCurrency) === null ? 'Amounts in ' + a + ', the currency of the accounts: no rate to ' + d + ' is published, nothing converted.'
     : 'Amounts shown in ' + d + ', the currency you chose in the menu · computed in ' + a + ', the currency of the accounts.<span class="sa-co">' + esc(fxShown(accountsCurrency)) + '</span>') + '</p>';
 }
@@ -276,7 +276,7 @@ function buildPicker(){
   el.innerHTML = ROWS.slice().sort((a, b) => a.ticker.localeCompare(b.ticker))
     .map(r => '<button class="sa-chip" data-pick="' + esc(r.ticker) + '" title="' + esc(r.name) + '">' + esc(r.ticker) + '</button>').join('') +
     '<span class="sa-note sa-universe">' + ROWS.length + ' companies: ' + (ROWS.length - nSec) + ' read from their filings, ' + nSec +
-    ' from Yahoo Finance statements (secondary source, grey on the map) — the same universe as the coverage table.</span>';
+    ' from Yahoo Finance statements (secondary source, grey on the map).</span>';
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-pick]'); if(!b) return;
     if(st.cmpMode){ toggleCompare(b.dataset.pick, st.compare.indexOf(b.dataset.pick) < 0); syncPickChips(); }
@@ -682,7 +682,7 @@ function updateSim(rescale){
   const vEl = $('#sim-view'), here = atPrice();
   try{ if(here || untouched) sessionStorage.removeItem(viewKey(selected)); else sessionStorage.setItem(viewKey(selected), viewString()); }catch(e){}
   vEl.innerHTML = here
-    ? '<p class="sa-note">At the price-implied rate the value equals the price by construction. <strong>Move a slider, or pick an anchor above, to state your view</strong> — the gap with the market appears here.</p>'
+    ? '<p class="sa-note">At the price-implied rate the value equals the price by construction. <strong>Move a slider, or pick an anchor above, to state your view.</strong></p>'
     : untouched
     ? '<p class="sa-view-l"><strong>At the slider’s ' + (capped ? 'highest' : 'starting') + ' rate:</strong> ' + H(money(val, cur)) + ' per share · ' + H(isNum(val) ? pctS(val / S.price - 1, 0) : 'N/D') + ' vs price (' + esc(S.priceDate || S.asOf || 'N/D') + ')</p>' +
       '<p class="sa-note">' + (capped ? 'The price requires ' + esc(pct(imp)) + ' a year: more than this slider can show, because it stops one point below the cost of capital. ' : '') + '<strong>Move a slider, or pick an anchor above, to state your view.</strong></p>'
