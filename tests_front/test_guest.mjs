@@ -7,7 +7,7 @@ import { openChrome } from "./content_contract.mjs"; import { site } from "./loc
 const OUT = process.argv[2] || "output", SIZES = { desktop: [1280, 900, false], phone: [390, 844, true] }; let fails = 0; const ok = (c, n, w = "") => { fails += !c; console.log(c ? "✓" : "✗", n, c ? "" : "→ " + JSON.stringify(w)?.slice(0, 600)); };
 if (!existsSync(join(OUT, "guest/data.js"))) { console.log("✗ no guest/data.js: build with GITHUB_REF_NAME=night"); process.exit(1); }
 const raw = readFileSync(join(OUT, "guest/data.js"), "utf8"), D = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf(";"))), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const LINES = Object.keys(D.picks), IND = Object.keys(D.indices), GONE = LINES.find((t) => t === "BTC-USD") || LINES[0], KEPT = LINES.filter((t) => t !== GONE), FUND = D.funds[0];
+const LINES = Object.keys(D.picks), IND = Object.keys(D.indices), GONE = LINES.find((t) => t === "BTC-USD") || LINES[0], KEPT = LINES.filter((t) => t !== GONE), FUND = D.funds[0], UP = JSON.parse(readFileSync(join(OUT, "data/portfolio.json"), "utf8")).data.tickers.filter((x) => x.above_dma200 === 1 && x.ticker !== GONE).length, OWN = D.owners.length - D.owners.includes(GONE.split(".")[0]);
 const row = { name: "<img src=x onerror=window.bad=1> Novo Nordisk", close: 273.95, chg_pct: 0.0018, ret_1m: 0.0039, ret_3m: 0.0163, ret_1y: -0.216, above_dma200: 0, rvol: 0.72, mfi: 55.6, obv_dir: -1, sparkline: "[270.1,271.2,273.95]", native_devise: "DKK", price_date: "2026-12-23", previous_price_date: "2026-12-22", change_days: "22 → 23 Dec", signal: "DOWNTREND" };
 
 async function run(size) {
@@ -52,6 +52,8 @@ async function run(size) {
     const st = await js(`return {n:${table},sg:T("#sg"),first:T("#ptb tr"),all:T("#ptb"),idx:T("#idx-tb"),hub:T("#shub"),tags:$$(".sg-tag").length}`);
     say(st.n === seen.n && /NOVO-B\.CO/.test(st.first) && /Waiting for tonight/i.test(st.first) && /With tonight’s fetch: NOVO-B\.CO/.test(st.sg), "their company comes first and says it waits for the night", st.first);
     say(!new RegExp(GONE.replace(/[.^]/g, "\\$&")).test(st.all) && !/\^GDAXI/.test(st.idx) && st.idx.includes(FUND.ticker) && st.tags === 2, "what was taken out is gone, « Your version » marks both sections", st.idx.slice(0, 200)); say(/VIX:.*DXY:/s.test(st.hub), "VIX and DXY stay under the table");
+    const td = await js(`const v=(i,c)=>T('#today a[href="#nav-'+i+'"] '+c);return {rows:${table},up:v("portfolio",".td-v"),own:v("ownership",".td-v"),gap:$("#sg").getBoundingClientRect().top-$("#today").getBoundingClientRect().bottom,before:!!($("#sg").compareDocumentPosition($("#dk"))&4)}`);
+    say(td.up === `${UP} of ${td.rows}` && td.own === `${OWN} companies` && td.gap >= 0 && td.before, "the first screen counts their companies; the strip comes after it, before My desk", { ...td, UP, OWN });
     say(/2 changes to the stock picks · 2 changes to the indices · 2 changes to the currencies/.test(st.sg), "the strip counts what is theirs", st.sg);
 
     // the night has passed
@@ -64,7 +66,7 @@ async function run(size) {
     say(m.b.join() === "USD,EUR,HKD,GBP" && m.cur === "GBP" && m.ch === 1 && !m.over, "the menu offers their currencies, and the pound works", m); await shot("menu"); await js(`$("#sg-cur").click()`); say(await until(`$(".sg-dlg")&&/Currencies/.test(T(".sg-tabs button[aria-pressed=true]"))`), "« Change my currencies » opens that list"); await js(`B(".sg-foot button","Cancel").click()`); await js(`_sainheSetCurrency("USD")`);
 
     // my desk
-    const star = await js(`const p=$$("#dk .dk-card:not(.pinned) .dk-pin").find(b=>b.checkVisibility())||$("#dk .dk-pin");const id=p.closest(".dk-card").dataset.id;p.click();return id`); await sleep(1100); const dk = kept().desk; say(Array.isArray(dk) && dk.includes(star), "a star reaches the account", { star, dk });
+    const star = await js(`const free=()=>$$("#dk .dk-card:not(.pinned) .dk-pin").find(b=>b.checkVisibility());for(const t of $$("#dk-tabs button"))if(!free()&&t.checkVisibility())t.click();const p=free(),id=p.closest(".dk-card").dataset.id;p.click();return id`); await sleep(1100); const dk = kept().desk; say(Array.isArray(dk) && dk.includes(star), "a star reaches the account", { star, dk });
     await open(); say(await js(`return [...new Set($$("#dk .dk-card.pinned").map(c=>c.dataset.id))].includes(${JSON.stringify(star)})`), "it is still there at the next visit");
     say(await js(`return $$("#dk-decks .dk-grid, #dk-decks .dk-row").every(g=>{const p=[...g.querySelectorAll(".dk-card")].map(c=>c.classList.contains("pinned"));return p.lastIndexOf(true)<(p.indexOf(false)<0?99:p.indexOf(false))})`), "the favourites come first in each deck");
 

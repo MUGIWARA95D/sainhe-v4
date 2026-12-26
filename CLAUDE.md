@@ -259,11 +259,14 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   sur trois d'une région (`NEWS_ONE_IN`, `box_03_news._balanced`) : ses plus récents restent, sans juger aucun mot (l'utilisateur refuse un filtre par mots). Ce qui est laissé de côté est compté
   dans `news.json` (`papers`). **Un jour seulement** : à chaque lecture, tout titre d'avant minuit (Paris, `NEWS_DAY_ZONE`) est effacé de la base (avec `VACUUM`), et le rendu
   ne montre que le jour (`news_filter.today_from`). Ajouter un journal : vérifier que son flux répond, qu'il est daté et en anglais ; `tests/test_news_share.py`.
+- **Premier écran (26 déc. 2026, choisi par l'utilisateur : « Sept sections, un chiffre chacune »)** : `first_screen.py` ne calcule rien, il choisit un chiffre déjà affiché par chaque
+  section, avec ses jours (`partials/_today.html`, N/D avec la raison). En-tête court : la présentation est dans « What is SAINHE? » (`_hero.html`). Sur téléphone, un paquet de cartes à la
+  fois (boutons `#dk-tabs`) et My desk glisse de côté. Tests : `tests/test_first_screen.py`, `tests_front/test_home.mjs` (`pick(paquet)` avant tout clic dans un paquet).
 - **Labo, part écrite au clavier (26 déc. 2026)** : chaque société a une case (`.sa-pc`). Un nombre posé à la main (case ou curseur, `lab.held`) ne bouge plus ;
   les autres se partagent le reste selon les proportions du dernier départ (`lab.ref`, `shareRest`) : le total reste à 100 %. Au-dessus de 100 %, rien n'est changé en silence.
   Case vidée = retour au partage ; 0 = exclue. Le lien `#lab=` porte une 4e partie (nombres posés à la main) ; les anciens liens s'ouvrent. `tests_front/test_lab_percent.mjs`.
 - **Listes des invités (26 déc. 2026)** : un invité connecté part des listes de SAINHE et en fait les siennes (entreprises, indices et ETF, devises,
-  bureau). Tout est dans `guest/` : `build.py` écrit `output/guest/` au rendu (seulement si `ACCOUNTS`, sinon le dossier est supprimé), `layer.js` se pose sur
+  bureau) ; les chiffres « Portfolio » et « Ownership » du premier écran suivent (`counts`, même compte que `first_screen.py`). Tout est dans `guest/` : `build.py` écrit `output/guest/` au rendu (seulement si `ACCOUNTS`, sinon le dossier est supprimé), `layer.js` se pose sur
   les pages. Un visiteur sans compte ne demande aucun de ces fichiers, et le rendu de sainhe.com est identique au caractère près. Dans les gabarits : les
   seules lignes marquées « guest ». Serveur : `POST /api/me/settings`, table `settings` (null = suit SAINHE ; une liste = la sienne, figée ; `seen` = ce que
   SAINHE proposait à sa dernière visite, d'où l'avis). Une société ajoutée passe par `user_tickers.py`, dont `site_row` calcule la ligne avec les fonctions

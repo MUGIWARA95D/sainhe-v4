@@ -25,6 +25,7 @@ from jinja2 import Environment, FileSystemLoader
 
 import calendar_feed
 import db
+import first_screen
 import last_quarters
 from config import (
     SITE_URL,
@@ -553,6 +554,7 @@ def render(currency: str = DEFAULT_CURRENCY):
         "page_title"      : _page_title(dash),
         "page_description": _page_description(dash),
         "page_nav"        : dash["nav"],
+        "today"           : first_screen.rows(_data, json.loads((STOCK_DATA_SRC.parent / "ownership_map.json").read_text(encoding="utf-8")), dash["nav"]),   # first screen: one figure per section
         "box_macro"       : _data("box_01_macro"),
         "agenda"          : calendar_feed.agenda(next_dates, next_results, names),
         "box_indices"     : _data("box_02_indices"),

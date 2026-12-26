@@ -73,7 +73,8 @@ def build(output: Path, con, boxes: dict, lab_file: Path) -> str:
     out = Path(output) / "guest"; remove(output); out.mkdir(parents=True)
     port, idx = boxes["box_06_portfolio"]["tickers"], [x for r in boxes["box_02_indices"]["par_region"].values() for x in r]
     lab = json.loads(lab_file.read_text(encoding="utf-8")) if lab_file.exists() else None
-    data = {"picks": {x["ticker"]: x["nom"] for x in port}, "indices": {x["ticker"]: x["nom"] for x in idx}, "suggested": {t: n for t, n in SUGGESTED.items() if t not in {x["ticker"] for x in idx}}, "funds": funds(con), "fx": currencies(out, lab)}
+    data = {"picks": {x["ticker"]: x["nom"] for x in port}, "indices": {x["ticker"]: x["nom"] for x in idx}, "suggested": {t: n for t, n in SUGGESTED.items() if t not in {x["ticker"] for x in idx}}, "funds": funds(con),
+            "owners": [c["ticker"] for c in json.loads((HERE.parent / "data" / "ownership_map.json").read_text(encoding="utf-8"))["companies"]], "fx": currencies(out, lab)}
     (out / "data.js").write_text(f"window.SAINHE_GUEST = {dump(data)};\n", encoding="utf-8")
     for f in ("layer.js", "layer.css"): shutil.copyfile(HERE / f, out / f)
     log.info("guests: %d companies, %d indices, %d funds, %d currencies", len(data["picks"]), len(data["indices"]), len(data["funds"]), len(data["fx"]))

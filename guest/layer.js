@@ -65,21 +65,31 @@
     ["close", "chg_pct", "ret_1m", "ret_3m", "ret_1y", "rvol", "mfi", "signal", "above_dma200", "sparkline", "price_date"].forEach(function (c) { if (x[c] === undefined) x[c] = null; }); x.change_days = x.change_days || ""; return x;
   }
   function fill(list, now) { list.length = 0; now.forEach(function (x) { list.push(x); }); }
-  function port(list) { ALL = list.slice(); fill(list, picks().map(function (t) { return ALL.filter(function (x) { return x.ticker === t; })[0] || line(t); })); }
+  function port(list) { ALL = list.slice(); table = list; fill(list, picks().map(function (t) { return ALL.filter(function (x) { return x.ticker === t; })[0] || line(t); })); }
   function regions(R, order) {                                             // SAINHE's order, the guest's own first
     if (!set.indices) return; Object.keys(R).forEach(function (k) { R[k] = R[k].filter(function (x) { return has(set.indices, x.ticker); }); });
     var added = set.indices.filter(function (t) { return !D.indices[t]; }).map(function (t) { return line(t, true); }); if (added.length) { R["Added by you"] = added; order.unshift("Added by you"); }
   }
 
   /* ---------- the pages ---------- */
-  var short = function (t) { return t.split(".")[0]; }, none = false, off = [];
+  var short = function (t) { return t.split(".")[0]; }, none = false, off = [], table = [];
   function owner(d) {
     var l = picks().map(short), site = SITE.map(short), kept = d.companies.filter(function (c) { return has(l, c.ticker) || !has(site, c.ticker); }), there = d.companies.map(function (c) { return c.ticker; });
     if (!set.picks) return; var missing = picks().filter(function (t) { return !has(there, short(t)) && !/^(GLD|BTC-USD)$/.test(t); }), foot = document.getElementById("ow-foot");
     var say = !kept.length ? "None of your companies is on this map: SAINHE’s own map is shown." : missing.length ? "N/D for " + missing.map(name).join(", ") + ": SAINHE reads stakes by hand in official filings, for its own selection only." : "";
     if (foot && say && !document.getElementById("sg-ow")) { var p = el("p", say, "sg-note"); p.id = "sg-ow"; foot.before(p); } if (kept.length) d.companies = kept;
   }
-  function vmap(v) {                                                       // the map, the table, the comparison and the files of Stock Analysis read this one list
+  function counts() {                                                      // the first screen: its two figures that depend on the companies, counted as first_screen.py does
+    if (!set.picks || !document.getElementById("today") || !table.length) return;
+    var put = function (id, c, v) { var e = document.querySelector('#today a[href="#nav-' + id + '"] .' + c); if (e) e.textContent = v; };
+    var M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], say = function (d) { return +d.slice(8, 10) + " " + M[d.slice(5, 7) - 1]; };
+    var days = table.filter(function (x) { return x.price_date && !x.price_stale; }).map(function (x) { return x.price_date.slice(0, 10); }).sort(), a = days[0], b = days[days.length - 1];
+    var read = table.some(function (x) { return x.above_dma200 !== null && x.above_dma200 !== undefined; }), up = table.filter(function (x) { return x.above_dma200 === 1; }).length;
+    put("portfolio", "td-v", read ? up + " of " + table.length : "N/D"); put("portfolio", "td-s", read ? "above their 200-day average" : "no 200-day average read");
+    put("portfolio", "td-d", !a || !read ? "" : a === b ? say(b) : a.slice(0, 7) === b.slice(0, 7) ? +a.slice(8) + "–" + say(b) : say(a) + " – " + say(b));
+    var l = picks().map(short), site = SITE.map(short), n = D.owners.filter(function (t) { return has(l, t) || !has(site, t); }).length; if (n) put("ownership", "td-v", n + (n > 1 ? " companies" : " company"));
+  }
+  function vmap(v) {                                                    // the map, the table, the comparison and the files of Stock Analysis read this one list
     none = false; off = []; if (!set.picks || !v.rows) return; var l = picks(), rows = v.rows.filter(function (r) { return mine(r.ticker); }), oos = v.out_of_scope || {}; if (!rows.length) { none = true; return; }
     v.rows = rows; v.out_of_scope = {}; l.forEach(function (t) { if (oos[t]) v.out_of_scope[t] = oos[t]; });
     off = l.filter(function (t) { return !oos[t] && !rows.some(function (r) { return r.ticker === t; }); });
@@ -217,7 +227,7 @@
     var b = document.querySelector("#box-indices .badge"), p = document.getElementById("pt-cur-badge"); if (b && set.indices) b.textContent = set.indices.length + " lines"; if (p && set.picks && p.firstChild.nodeType === 3) p.firstChild.nodeValue = set.picks.length + " tickers · ";
   }
   function page() {
-    if (!document.getElementById("sg")) strip(); edits(); menu();
+    if (!document.getElementById("sg")) strip(); edits(); menu(); counts();
     var p = document.querySelector("#nav-desk .dk-top p"); if (p) p.textContent = p.textContent.replace("on this device", "on every device you sign in from");
   }
 
