@@ -10,6 +10,7 @@
   </div>
   <div class="sec-band sec-choc dk-band" id="nav-decks">
     <div class="dk-top"><div><h2>The decks</h2><p>One card, one measure. Go through a deck, spread it on the table, or turn a card over to see where its number comes from.</p></div></div>
+    <div class="dk-tabs" id="dk-tabs" role="group" aria-label="Choose a deck" hidden></div>
     <div class="dk-decks" id="dk-decks"></div>
     <p class="dk-key"><span><i></i>Fund above its 200-day average</span><span><i class="lo"></i>Fund below it</span></p>
   </div>
@@ -17,6 +18,7 @@
   <div id="dk-toast" role="status"></div>
 </div>
 <style>{% raw %}
+.dk-tabs{display:none}
 .dk-shared{margin:-8px 0 18px;color:var(--oncr)}.dk-shared[hidden]{display:none}#dk .dk-shared button{min-height:44px;text-decoration:underline;text-underline-offset:4px;color:var(--skyt)}
 .dk-decks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 34px}.dk-deck.spread{grid-column:1/-1}
 .dk-dh{display:flex;align-items:center;gap:10px;margin-bottom:12px}#dk .dk-dh h3{font-size:22px;margin-right:auto}#dk .dk-dh button{min-height:44px;padding:0 6px;color:var(--on2);text-decoration:underline;text-underline-offset:4px}#dk .dk-dh button:hover{color:var(--on)}
@@ -31,7 +33,11 @@
 @media(min-width:760px) and (min-height:640px){.dk-zoom{zoom:1.65}}
 @media(max-height:520px){.dk-prin{display:grid;grid-template-columns:290px auto;gap:12px 28px;align-content:center;justify-content:center;justify-items:center}.dk-zoom{grid-row:1/3}}
 @media(max-width:1000px){.dk-decks{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:680px){.dk-decks{grid-template-columns:minmax(0,1fr);gap:36px}.dk-deck:not(.spread) .dk-pile{margin-right:14px}#dk .dk-band{padding-top:28px}#dk-desk{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.dk-decks{grid-template-columns:minmax(0,1fr);gap:36px}.dk-deck:not(.spread) .dk-pile{margin-right:14px}#dk .dk-band{padding-top:28px}
+  /* on a phone: the desk is a row that slides, and one deck shows at a time, chosen by its button (26 Dec 2026, the owner) */
+  #dk-desk{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;margin:0 -14px;padding:4px 14px 12px;scroll-padding:0 14px;scrollbar-width:none}#dk-desk::-webkit-scrollbar,.dk-tabs::-webkit-scrollbar{display:none}#dk-desk>*{flex:0 0 min(84%,300px);scroll-snap-align:start}#dk-desk>:only-child{flex-basis:100%}
+  .dk-tabs:not([hidden]){display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;margin:0 -14px 20px;padding:2px 14px;scrollbar-width:none}#dk .dk-tabs button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--on2);border-radius:var(--r);color:var(--on);font-size:14px;white-space:nowrap}#dk .dk-tabs button[aria-pressed="true"]{background:#8FCBEB;border-color:#8FCBEB;color:#2E1608;font-weight:600}
+  .dk-deck:not(.on){display:none}}
 @media(prefers-reduced-motion:no-preference){.deal .dk-card{animation:dk-deal .42s var(--ease)}.deal.back .dk-card{animation-name:dk-deal2}@keyframes dk-deal{from{transform:translate(46px,10px) rotate(5deg);opacity:.2}}@keyframes dk-deal2{from{transform:translate(-46px,10px) rotate(-5deg);opacity:.2}}.spread.deal .dk-card{animation:dk-fan .45s var(--ease) both;animation-delay:calc(var(--i)*22ms)}@keyframes dk-fan{from{transform:translateY(-26px) rotate(-3deg);opacity:0}}}
 @media(prefers-reduced-motion:reduce){#dk *,.dk-pile::before,.dk-pile::after{transition:none!important}}
 {% endraw %}</style>
@@ -42,10 +48,10 @@
   const {esc, START} = SainheCards;
   const save = () => { $("#dk-shared").hidden = true; return SainheCards.write(P.desk); };
   const fromLink = () => { const m = /^#desk=(.*)$/.exec(location.hash); return m ? m[1].split(",").map(x => { try{ return decodeURIComponent(x); }catch(e){ return ""; } }).filter(Boolean) : null; };
-  const P = {desk: [], at: {}, spread: null, pr: 0}; let D, front, card, valid, mark, flip, tm;
+  const P = {desk: [], at: {}, spread: null, tab: "", pr: 0}; let D, front, card, valid, mark, flip, tm;
   function deck(k, cls){
     const [, t, ids] = D.decks.find(d => d[0] === k), i = P.at[k] || 0, sp = P.spread === k;
-    return `<section class="dk-deck${sp ? " spread" : ""} ${cls || ""}${i === ids.length - 1 ? " last" : ""}" data-deck="${k}" aria-label="${esc(t)}, ${ids.length} cards"><div class="dk-dh"><h3>${esc(t)}</h3><button type="button" data-spread aria-expanded="${sp}">${sp ? "Stack again" : "Spread all " + ids.length}</button></div><div class="dk-pile"${sp ? "" : " data-no-swipe"}>${sp ? ids.map((x, j) => card(x, j)).join("") : card(ids[i])}</div>` +
+    return `<section class="dk-deck${sp ? " spread" : ""}${P.tab === k ? " on" : ""} ${cls || ""}${i === ids.length - 1 ? " last" : ""}" data-deck="${k}" aria-label="${esc(t)}, ${ids.length} cards"><div class="dk-dh"><h3>${esc(t)}</h3><button type="button" data-spread aria-expanded="${sp}">${sp ? "Stack again" : "Spread all " + ids.length}</button></div><div class="dk-pile"${sp ? "" : " data-no-swipe"}>${sp ? ids.map((x, j) => card(x, j)).join("") : card(ids[i])}</div>` +
       `<div class="dk-nav"><button type="button" data-mv="-1" class="ar ar-l" aria-label="Previous card, ${esc(t)}"></button><span aria-live="polite">${i + 1} of ${ids.length}</span><button type="button" data-mv="1" class="ar" aria-label="Next card, ${esc(t)}"></button></div></section>`;
   }
   const at = k => $(`[data-deck="${k}"]`);
@@ -73,7 +79,8 @@
     if(!D || e.target.closest("a")) return;
     const b = e.target.closest("button"), c = e.target.closest(".dk-card"), d = b && b.dataset;
     if(!b){ if(c && !String(getSelection())) flip(c); return; }
-    if("pin" in d) pin(c.dataset.id);
+    if(d.tab){ P.tab = d.tab; tabs(); $$(".dk-deck").forEach(x => x.classList.toggle("on", x.dataset.deck === P.tab)); }
+    else if("pin" in d) pin(c.dataset.id);
     else if("flip" in d) flip(c, true);
     else if("spread" in d){ const k = b.closest(".dk-deck").dataset.deck, was = P.spread; P.spread = was === k ? null : k; if(was && was !== k) paint(was); paint(k, "deal", "[data-spread]"); at(k).scrollIntoView({block: "nearest"}); }
     else if(d.mv) move(b.closest(".dk-deck").dataset.deck, +d.mv, true);
@@ -90,17 +97,21 @@
     const k = e.target.closest(".dk-deck:not(.spread)");
     if($("#dk-pr").open){ e.stopPropagation(); step(s); } else if(k){ e.stopPropagation(); move(k.dataset.deck, s, true); }
   });
+  /* the row of the desk settles on a card: a button reached with the keyboard must not be left off the screen */
+  $("#dk-desk").addEventListener("focusin", e => { const s = e.target.closest(".dk-slot"), r = $("#dk-desk"); if(s && r.scrollWidth > r.clientWidth) r.scrollLeft += s.getBoundingClientRect().left - r.getBoundingClientRect().left - 14; });
   let sx = null;
   root.addEventListener("pointerdown", e => { const p = e.target.closest(".dk-deck:not(.spread) .dk-pile"); sx = p && [e.clientX, e.clientY, p.closest(".dk-deck").dataset.deck]; });
   root.addEventListener("pointerup", e => { if(!sx) return; const [x, y, k] = sx, dx = e.clientX - x; sx = null;
     if(D && Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(e.clientY - y)){ const stop = q => q.stopPropagation(); addEventListener("click", stop, true); setTimeout(() => { removeEventListener("click", stop, true); if(root.isConnected) move(k, dx < 0 ? 1 : -1); }, 30); } });
 
   function mine(){ $("#dk-shared").hidden = true; P.desk = [...new Set(SainheCards.read() || START)].filter(valid); }
-  function all(){ desk(); $("#dk-decks").innerHTML = D.decks.map(d => deck(d[0])).join(""); }
+  /* the buttons show on a phone only (CSS): elsewhere the decks lie side by side */
+  function tabs(){ const t = $("#dk-tabs"); t.hidden = false; if(!t.childElementCount) t.innerHTML = D.decks.map(d => `<button type="button" data-tab="${d[0]}">${esc(d[1])}</button>`).join(""); [...t.children].forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === P.tab)); }
+  function all(){ desk(); P.tab = P.tab || D.decks[0][0]; tabs(); $("#dk-decks").innerHTML = D.decks.map(d => deck(d[0])).join(""); }
   /* the space is kept while the figures load, so that nothing below moves */
   const blank = '<article class="dk-card"><div class="dk-in"><div class="dk-f"></div></div></article>', want = fromLink() || SainheCards.read() || START;
   $("#dk-desk").innerHTML = (want.length ? want : [0]).slice(0, 40).map(() => `<div style="padding-bottom:44px">${blank}</div>`).join("");
-  $("#dk-decks").innerHTML = Array(6).fill(`<section class="dk-deck" style="padding:56px 0 66px"><div class="dk-pile">${blank}</div></section>`).join("");
+  $("#dk-decks").innerHTML = Array(6).fill(0).map((_, i) => `<section class="dk-deck${i ? "" : " on"}" style="padding:56px 0 66px"><div class="dk-pile">${blank}</div></section>`).join("");
   SainheCards.load().then(d => {
     if(!root.isConnected) return;
     D = d; ({front, card, valid, mark, flip} = SainheCards(d, id => P.desk.includes(id), {route: true}));
