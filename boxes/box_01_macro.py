@@ -109,29 +109,6 @@ def _cape_text(cape):
             f"The price is divided by ten years of earnings, corrected for inflation.")
 
 
-def _hy_text(bps, variant="US"):
-    if bps is None:
-        return ""
-    if variant == "US":
-        avg, pre_gfc, label = 525, 240, "ICE BofA US HY"
-    else:
-        avg, pre_gfc, label = 600, 280, "ICE BofA EM HY"
-    if bps < pre_gfc + 20:
-        return (f"{bps:.0f}bps — approaching pre-GFC lows (~{pre_gfc}bps, mid-2007). "
-                f"{label}: extreme compression. Lenders ask very little extra yield for credit risk.")
-    if bps < 350:
-        return (f"{bps:.0f}bps — well below {label} long-run avg (~{avg}bps). "
-                f"Comparable to 2006–2007 pre-GFC and 2021 post-COVID troughs. Compressed spreads = little extra yield for credit risk.")
-    if bps < 500:
-        return (f"{bps:.0f}bps — below {label} long-run avg (~{avg}bps). "
-                f"Orderly credit conditions. No systemic stress per Fed Financial Stability Report framework.")
-    if bps < 700:
-        return (f"{bps:.0f}bps — {label} stress zone (>500bps). "
-                f"Consistent with Fed FSR 'elevated vulnerability' classification. Monitor for spread widening acceleration.")
-    return (f"{bps:.0f}bps — {label} crisis level (>700bps). "
-            f"Consistent with GFC peak (2000bps, 2008) and COVID spike (1100bps, 2020). Systemic stress signal.")
-
-
 def _tips_text(real_rate, breakeven=None):
     if real_rate is None:
         return ""
@@ -466,9 +443,6 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
     yc_text     = _yc_text(yc_val)
     dxy_text    = _dxy_text(dxy.get("close"))
     cape_text   = _cape_text(liq.get("cape_us"))
-    hy_us_text  = _hy_text(liq.get("hy_oas_us"), "US")
-    hy_eu_text  = _hy_text(liq.get("hy_oas_eu"), "EU")
-    hy_em_text  = _hy_text(liq.get("hy_oas_em"), "EM")
     tips_text   = _tips_text(liq.get("us_tips_10y"), liq.get("us_breakeven_10y"))
     copper_text = _copper_text(liq.get("copper_price"), liq.get("copper_gold_ratio"))
     cgb_text    = _cgb_text(liq.get("cgb_spread"))
@@ -513,9 +487,9 @@ def render(con: sqlite3.Connection, lang: str = "EN", currency: str = "USD") -> 
                 "china_m2_yoy": liq.get("china_m2_yoy"), "china_m2_date": liq.get("china_m2_date"),
                 "japan_m2_yoy": liq.get("japan_m2_yoy"), "japan_m2_date": liq.get("japan_m2_date"),
                 "global_cb_trend": liq.get("global_cb_trend"),
-                "hy_oas_us": liq.get("hy_oas_us"), "hy_oas_us_date": liq.get("hy_oas_us_date"), "hy_oas_us_text": hy_us_text,
-                "hy_oas_eu": liq.get("hy_oas_eu"), "hy_oas_eu_date": liq.get("hy_oas_eu_date"), "hy_oas_eu_text": hy_eu_text,
-                "hy_oas_em": liq.get("hy_oas_em"), "hy_oas_em_date": liq.get("hy_oas_em_date"), "hy_oas_em_text": hy_em_text,
+                "hy_oas_us": liq.get("hy_oas_us"), "hy_oas_us_date": liq.get("hy_oas_us_date"),
+                "hy_oas_eu": liq.get("hy_oas_eu"), "hy_oas_eu_date": liq.get("hy_oas_eu_date"),
+                "hy_oas_em": liq.get("hy_oas_em"), "hy_oas_em_date": liq.get("hy_oas_em_date"),
                 "bund_10y": liq.get("bund_10y"), "bund_2y": liq.get("bund_2y"),
                 "bund_spread": liq.get("bund_spread"), "bund_signal": liq.get("bund_signal"), "bund_date": liq.get("bund_date"),
                 "jgb_10y": liq.get("jgb_10y"), "jgb_10y_date": liq.get("jgb_10y_date"),

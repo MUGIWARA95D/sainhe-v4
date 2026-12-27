@@ -206,6 +206,8 @@ def _build_macro_dataset(macro_data: dict, ts_render: str) -> dict:
             obj["read_at"] = (json.loads(kept) if kept else {}).get(m["path"][1]) or _dig(macro_data, read_path)   # hour it was read at its source, which can be days before the build
         if m.get("thresholds"):
             obj["thresholds"] = m["thresholds"]
+        if m.get("past"):
+            obj["past"] = m["past"]                               # where it stood over the last years, no judgement
         regime_path = schema.MACRO_REGIME_PATHS.get(m["key"])
         if regime_path:
             reg = _dig(macro_data, regime_path)
@@ -531,6 +533,7 @@ def render(currency: str = DEFAULT_CURRENCY):
         "stock_vmap"         : stock_vmap,
         "site_url"           : SITE_URL,
         "accounts"           : ACCOUNTS,
+        "hy"                 : schema.HY,      # high-yield spreads: their own past (Learn)
         "guest_mark"         : guest_mark,     # guest: the lists of the invited guests (guest/)
         "site_pages"         : PAGES,          # menu panel: every page with its sections
         "build_date"         : ts_render[:10],

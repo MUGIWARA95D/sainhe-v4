@@ -43,7 +43,7 @@ window.SainheCards = function(D, kept, o){
   function scale(x){
     if(!num(x.n) || !x.t.length) return "";
     const a = [x.n, ...x.t.map(t => t[1])], lo = Math.min(...a), hi = Math.max(...a), g = (hi - lo || 1) * .08, f = v => (v - lo + g) / (hi - lo + 2 * g) * 100, l = x.t.map(t => f(t[1]));
-    return `<div class="dk-sc" aria-hidden="true">${x.t.map((t, i) => `<i style="left:${l[i]}%"></i>${i && l[i] - l[i - 1] < 13 ? "" : `<span style="left:${l[i]}%">${neg(t[1])}</span>`}`).join("")}<b style="left:${f(x.n)}%"></b></div><p class="dk-sub">${x.t.map(t => neg(t[1]) + " " + esc(t[0])).join(" · ")}</p>`;
+    return `<div class="dk-sc" aria-hidden="true">${x.t.map((t, i) => `<i style="left:${l[i]}%"></i>${i && l[i] - l[i - 1] < 13 ? "" : `<span style="left:${l[i]}%">${neg(t[1])}</span>`}`).join("")}<b style="left:${f(x.n)}%"></b></div><p class="dk-sub">${x.t.map(t => neg(t[1]) + " " + esc(t[0])).join(" · ")}${x.tl ? " in three years" : ""}</p>`;
   }
   /* a sector card is dated by the newest close of its funds; a fund whose last close is older says its own day */
   const lastDay = k => Object.values(SEC[k].r).map(f => f.d || "").sort().pop() || D.sectors_as_of, dayOf = d => +d.slice(8, 10) + " " + "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[d.slice(5, 7) - 1];
@@ -61,7 +61,7 @@ window.SainheCards = function(D, kept, o){
   const SPY = _ciHTML("SPY is the ticker of a fund that follows the S&P 500, the index of 500 large US companies. SAINHE reads the P/E of the fund in place of the index's own.", "macro", "erp");
   function back(id){
     const k = id.slice(2), dl = a => `<dl tabindex="0">${a.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d).replace(/\bSPY\b/, m => m + SPY)}</dd>`).join("")}</dl>`;
-    if(id[0] === "m"){ const x = D.macro[k]; return `<p class="dk-w">${esc(x.w)}</p>` + dl([["Source", x.s], ["Date", x.d], ...(x.t.length ? [["SAINHE’s reference marks", x.t.map(t => t[0] + " " + neg(t[1])).join(" · ")]] : [])]); }
+    if(id[0] === "m"){ const x = D.macro[k]; return `<p class="dk-w">${esc(x.w)}</p>` + dl([["Source", x.s], ["Date", x.d], ...(x.t.length ? [[x.tl ? "Its own past, " + x.tl : "SAINHE’s reference marks", x.t.map(t => t[0] + " " + neg(t[1])).join(" · ")]] : [])]); }
     if(id[0] === "s") return `<p class="dk-w">One fund stands for the sector in each region.</p>` + dl(Object.entries(SEC[k].r).map(([q, f]) => [`${REG[q]} · ${f.e}`, `${f.d ? `close of ${dayOf(f.d)} · ` : ""}1 year ${pc(f.y, 1)} · ${f.a == null ? "200-day average N/D" : (f.a ? "above" : "below") + " 200-day average"} · volume: ${f.o || "N/D"}`]));
     const c = CO[k]; return `<p class="dk-w">The growth the price assumes makes a cash-flow value equal to today’s price.</p>` + dl([["Accounts", `${c.s}, year ending ${c.fy}`], ["Cost of capital", pc(c.w)], ["Value without any growth", num(c.ep) ? `${Math.abs(c.ep * 100).toFixed(0)}% ${c.ep < 0 ? "below" : "above"} the price` : "N/D" + (c.epw ? ": " + c.epw : "")]]);
   }

@@ -3,6 +3,7 @@
 One card = one measure already published on the site (same figure, date and source). Nothing is computed here.
 A figure the registry does not have is "N/D"; an unknown one is left out. Read by templates/partials/_decks.html."""
 import json
+from datetime import date
 from pathlib import Path
 
 # id: (label, one plain sentence saying what the figure is, never what to do)
@@ -78,14 +79,20 @@ def _num(v):
     return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
+def _day(d: str) -> str:
+    return date.fromisoformat(d).strftime("%d %b %Y").lstrip("0")
+
+
 def macro_card(x: dict, label: str, what: str) -> dict:
     f = 100 if x["unit"] == "fraction" else 1                    # the scale is drawn in the unit shown
     v, show = _num(x["value"]), x["display"]
     if show != "N/D":
         show = (show.capitalize() if isinstance(x["value"], str) else show).replace(" pts", " pt").replace(" per USD", "")
+    p = x.get("past")                                            # measured, not judged: its own lowest, average and highest
+    past = {"t": [["lowest", p["low"]], ["average", p["average"]], ["highest", p["high"]]], "tl": f"{_day(p['from'])} to {_day(p['to'])}"} if p else {}
     return {"l": label, "w": what, "v": show, "s": x["source"], **({"y": x["note"]} if show == "N/D" and x.get("note") else {}), "d": x.get("observation_date") or "read " + x["as_of"][:10],
             "n": None if v is None else round(v * f, 4),
-            "t": [[a.replace("_", " "), round(b * f, 4)] for a, b in (x.get("thresholds") or {}).items()]}
+            "t": [[a.replace("_", " "), round(b * f, 4)] for a, b in (x.get("thresholds") or {}).items()], **past}
 
 
 def region(t: str) -> str:

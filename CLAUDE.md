@@ -244,6 +244,11 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   `config.RESULTS_FEEDS`, sinon dates recopiées avec source et jour de lecture, `config.RESULTS_DATES` ; sans date → `RESULTS_NOT_YET`, jamais
   d'estimation). `calendar_feed.py` en fait `/calendar/{all,companies,institutions}.ics`, l'abonnement Apple (`webcal://`) et Google (`?cid=`).
   `RESULTS_DATES` est à relire à la main en janvier, avril, juillet et octobre.
+- **High yield et comparaison (27 déc. 2026, choisis par l'utilisateur)** : aucun seuil ni couleur ni mot « stress » pour le high yield (« trop arbitraire ») ;
+  la carte et Learn montrent le plus bas, la moyenne et le plus haut des trois dernières années (`data/high_yield.json`, écrit par `scripts/high_yield_past.py`,
+  à relancer à la main avec `RESULTS_DATES` ; FRED ne publie plus que trois ans, la moyenne longue est N/D). La pastille Regime (`box_05`) garde ses repères 400 et 600.
+  Comparaison : tableau complet pour une société et son concurrent direct (`isPair`, paires de `COMPETITORS`) ; sinon deux mesures, croissance implicite et
+  ROIC moins WACC, avec un avertissement (`acrossRows`).
 - **Deux croissances implicites (24 déc. 2026)** : `last_quarters.py` ajoute à chaque ligne publiée de `valuation_map.json` la croissance implicite
   sur le flux des quatre derniers trimestres (`ttm.fcf_adj` du rapport ; même EV, même WACC). Calculée à la publication, jamais écrite dans
   `data/stock/`. Flux ≤ 0 ou pas de comptes trimestriels lus → N/D avec la raison. Taux sans risque : si `macro.json` est illisible, le backend
