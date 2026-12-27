@@ -1,6 +1,6 @@
 name: SAINHE — Security check of the code
 
-# Every three days (the owner, 27 Dec 2026), Semgrep Community Edition reads the code and Trivy reads the packages, the keys left by mistake and the settings of dev and
+# Every day, Semgrep Community Edition reads the code and Trivy reads the packages, the keys left by mistake and the settings of dev and
 # night. It protects nothing by itself: it warns. The logs and the issues of this repository are public, so they give a number only;
 # the findings are read elsewhere with « python .github/security/scan.py --show FOLDER ».
 #
@@ -10,7 +10,7 @@ name: SAINHE — Security check of the code
 
 on:
   schedule:
-    - cron: "17 4 */3 * *"      # the 1st, 4th, 7th… of each month, 28th and 31st included
+    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions: {}
