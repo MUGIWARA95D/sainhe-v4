@@ -449,11 +449,12 @@ function renderCompareInto(el, list, prices){
   const all = list.map(t => ROW[t] || READ[t] || RIV[t]).filter(Boolean), cols = all.filter(r => ROW[r.ticker] || READ[r.ticker]), blind = all.filter(r => cols.indexOf(r) < 0);
   if(prices && pairChart){ pairChart.destroy(); pairChart = null; }
   if(!all.length){ el.hidden = true; el.innerHTML = ''; return; }
-  const duel = prices && list.some(a => list.some(b => facing(a, b)));
+  const across = all.length > 1 && !isPair(list), duel = prices && isPair(list);   // the full table is for a company and its direct rival (owner, 27 Dec 2026)
+  const need = duel || (across && prices && list.some(t => !ROW[t]));   // the accounts of a rival are loaded with the first comparison that shows them
   if(duel && !PRICES && !labErr) labJSON().then(d => { PRICES = d; }, e => { labErr = e.message; }).then(() => { if(GEN === window._saGen) renderCompare(); });
-  if(duel) loadAccounts(list);
-  const ready = duel && rivalsMap && cols.every(r => READ[r.ticker] || REP[r.ticker]);
-  const P = duel && PRICES ? pairPrices(all) : null, one = duel && isPair(list) ? (cols.find(r => r.rival && list.indexOf(r.rival.t) >= 0) || {}).rival : null;
+  if(need) loadAccounts(list);
+  const ready = need && rivalsMap && cols.every(r => READ[r.ticker] || REP[r.ticker]);
+  const P = duel && PRICES ? pairPrices(all) : null, one = duel ? (cols.find(r => r.rival && list.indexOf(r.rival.t) >= 0) || {}).rival : null;
   const table = (cs, rows, x) => '<div class="sa-tbl-wrap"><table class="sa-tbl sa-cmp-tbl" role="table" style="--n:' + cs.length + '"><thead role="rowgroup"><tr role="row"><th class="l" scope="col" role="columnheader">Metric</th>' +
     cs.map(r => '<th class="l" scope="col" role="columnheader"><span class="sa-tk">' + esc(r.ticker) + '</span>' + (x ? '<button class="xb s sa-cmp-x" data-uncmp="' + esc(r.ticker) +
       '" aria-label="Remove ' + esc(r.name) + ' from the comparison"></button>' : '') + '<div class="sa-co" style="margin:2px 0 0">' + esc(r.name) + '</div></th>').join('') +
@@ -461,7 +462,7 @@ function renderCompareInto(el, list, prices){
       cs.map((r, i) => '<td class="l" role="cell">' + df[1](r, i) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
   const D = cols.map(r => derive(r, st.dW));
   const defs = [
-    ['Implied growth', (r, d) => H(pct(d.g)) + (!duel && cols.length > 1 && r !== cols[0] && isNum(d.g) && isNum(D[0].g) ? ' <span class="sa-co">' + esc(pts(d.g - D[0].g)) + ' vs ' + esc(cols[0].ticker) + '</span>' : ''), 'growth a year, forever, that today’s price assumes', 'implied_growth'],
+    ['Implied growth', (r, d) => H(pct(d.g)), 'growth a year, forever, that today’s price assumes', 'implied_growth'],
     ['Implied growth, last four quarters', (r, d) => isNum(d.gq) ? H(pct(d.gq)) + ' <span class="sa-co">to ' + esc((r.last_quarters || {}).period_end || 'N/D') + '</span>' : 'N/D <span class="sa-co">' + esc(quarterWhy(r)) + '</span>', 'the same growth, on the cash flow of the last four quarters instead of the last fiscal year'],
     ['Above risk-free', r => { const d = derive(r, st.dW), x = isNum(d.g) && isNum(r.rf) ? d.g - r.rf : null; return H(isNum(x) ? pts(x) : 'N/D'); }, 'the same growth, minus the rate of a ten-year government bond', 'implied_minus_risk_free'],
     ['Sustainable growth', (r, d) => sgrCell(r, d) + nmWhy(d.sgrNm, r), 'growth a year the accounts can finance by reinvesting', 'sgr'],
@@ -477,27 +478,45 @@ function renderCompareInto(el, list, prices){
     ['Accounts', r => esc(SRC_NAME[r.src_kind]) + '<br>FY end ' + esc(r.fiscal_year_end || 'N/D') + (r.stale_financials ? ' <span class="badge badge-red">old</span>' : ''), 'the report the figures come from, and the last day of its fiscal year']
   ];
   let accounts = defs.map(df => [df[0], (r, i) => df[1](r, D[i]), df[2]]), thin = '';
-  const withAcc = (!blind.length || cols.length > 1) && (!duel || !!ready);
-  if(duel && withAcc) [accounts, thin] = duelRows(cols, D, defs, isPair(list));
+  const withAcc = (!blind.length || cols.length > 1) && (!need || !!ready);
+  if(duel && withAcc) [accounts, thin] = duelRows(cols, D, defs);
+  if(across) accounts = acrossRows(D, defs);
   const names = a => a.map(r => esc(r.name)).join(' and '), conv = P ? P.q.filter(x => x.cur !== P.R).map(x => x.name + ' from ' + x.cur) : [];
   el.hidden = false;
   el.innerHTML = '<div class="sa-h3"><span>Side by side</span><em>' + (one ? 'common market: ' + esc(one.market) : all.length + ' of 4 · kept while you filter') + '</em>' +
-    '<button class="sa-btn" data-sharecmp title="Copy a link that opens this comparison" style="margin-left:auto">Copy link</button></div>' +
-    (duel ? P ? '<p class="sa-note sa-pair-w">Share prices, ' + esc(P.dates[0]) + ' → ' + esc(P.dates[P.dates.length - 1]) + ', measured in ' + esc(P.R) + ': the same days and the same scale for ' + (all.length > 2 ? 'all' : 'both') +
+    '<button class="sa-btn" data-sharecmp title="Copy a link that opens this comparison" style="margin-left:auto">Copy link</button></div>' + (across ? acrossNote(cols) : '') +
+    (duel ? P ? '<p class="sa-note sa-pair-w">Share prices, ' + esc(P.dates[0]) + ' → ' + esc(P.dates[P.dates.length - 1]) + ', measured in ' + esc(P.R) + ': the same days and the same scale for both' +
         (P.late ? '. The period starts with the first price of ' + esc(P.late.name) : '') + '.</p><div class="sa-growth"><canvas role="img" aria-label="' +
         esc('Growth of 100 from ' + P.dates[0] + ' to ' + P.dates[P.dates.length - 1] + ', in ' + P.R + ': ' + all.map((r, k) => r.name + ' ' + num(100 * (1 + P.st[k].total))).join(', ') + '.') + '"></canvas></div>'
       : '<p class="sa-note sa-pair-w" role="status">' + (labErr ? 'Price history unavailable (' + esc(labErr) + ').' : PRICES ? 'Fewer than a year of common prices: no figure is shown.' : 'Loading five years of daily prices…') + '</p>' : '') +
     (duel ? P || !withAcc ? table(all, P ? PRICE_ROWS(P.bench).map(df => [df[0], (r, i) => df[1](P.st[i]), df[2]]).concat(withAcc && !blind.length ? accounts : []) : [], true) : '' : '') +
     (withAcc && !(P && !blind.length) ? table(cols, accounts, !P) : '') +
-    thin + (duel && !ready ? '<p class="sa-note sa-pair-w" role="status" style="margin-top:12px">Loading the accounts…</p>' : blind.length && accErr ? '<p class="sa-note sa-pair-w" style="margin-top:12px">The accounts of ' + names(blind) + ' could not be loaded (' + esc(accErr) + ').</p>' :
+    thin + (need && !ready ? '<p class="sa-note sa-pair-w" role="status" style="margin-top:12px">Loading the accounts…</p>' : blind.length && accErr ? '<p class="sa-note sa-pair-w" style="margin-top:12px">The accounts of ' + names(blind) + ' could not be loaded (' + esc(accErr) + ').</p>' :
       blind.length ? '<p class="sa-note sa-pair-w" style="margin-top:12px">SAINHE does not read the accounts of ' + names(blind) + ' yet: no figure from them is shown.' + (withAcc ? '' : ' Those of ' + names(cols) + ' are in the company file above.') + '</p>' : '') +
     '<p class="sa-note" style="margin-top:8px">Side by side, not a ranking: the order is the order you picked. ' + (withAcc && duel ? 'Valuation of ' + cols.map(r => esc((READ[r.ticker] ? r.as_of : VM.as_of) || 'N/D') + ' for ' + esc(r.name)).join(', ') + '.' : withAcc ? 'Valuation of ' + esc(VM.as_of || 'N/D') +
-    '; the date of each price is in its company file. « vs ' + esc(cols[0].ticker) + ' » measures from the first column only.' : '') +
+    '; the date of each price is in its company file.' : '') +
     (P ? ' Source of the price history: Yahoo Finance daily closes' + (conv.length ? '; converted to ' + esc(P.R) + ' every day at that day’s rate (' + esc(conv.join(', ')) + ')' : '') + '. History, not a forecast.' : '') + '</p>';
   if(P) drawPair(all, P);
 }
+/* companies that are not direct rivals: the growth the price assumes, and what the capital earns above its cost; nothing else (owner, 27 Dec 2026) */
+function acrossNote(cols){
+  const cur = Array.from(new Set(cols.map(r => r.currency))), duo = cols.filter(r => r.rival).map(r => r.name + ' with ' + r.rival.name);
+  return '<p class="sa-note sa-pair-w sa-across"><strong>Not direct rivals: read with care.</strong> Margins, debt and price ratios depend on the business, so only two measures are shown. ' +
+    (cur.length > 1 && st.rv !== 'common' ? 'Each is in the currency of the accounts (' + esc(cur.join(', ')) + '), whose interest rates differ. ' : '') +
+    'The full table is for a company and its direct rival' + (duo.length ? ': ' + esc(duo.join(', ')) : '') + '.</p>';
+}
+function acrossRows(D, defs){
+  const by = k => defs.find(d => d[0] === k), last = d => d.cells[d.cells.length - 1];
+  return [
+    ['Implied growth', (r, i) => { const x = isNum(D[i].g) && isNum(r.rf) ? D[i].g - r.rf : null;
+      return isNum(D[i].g) ? H(pct(D[i].g)) + (isNum(x) ? ' <span class="sa-co">' + esc(pts(x)) + ' vs the risk-free rate</span>' : '') : NDH + ' <span class="sa-co sa-cause">' + esc((r.missing_reasons || r.reasons || {}).implied_growth || 'not in the accounts read') + '</span>'; }, by('Implied growth')[2]],
+    ['ROIC minus WACC', (r, i) => { const c = last(D[i]);
+      return c && isNum(c.d) ? H(pts(c.d)) + ' <span class="sa-co">fiscal year ' + esc(c.y) + '</span>' : (c && c.s === 'nm' ? H('n/m') : NDH) + ' <span class="sa-co sa-cause">' + esc(c && c.s === 'nm' ? 'not meaningful in ' + c.y + ': ' + NM_WHY.invested_capital_near_zero : (r.missing_reasons || r.reasons || {}).roic_years_above_wacc || 'not in the accounts read') + '</span>'; },
+      'what the invested capital earned in the last fiscal year, minus today’s cost of that capital'],
+    ['Accounts', (r, i) => by('Accounts')[1](r, D[i]), by('Accounts')[2]]];
+}
 /* a company and its rival, from their accounts: margins and debt, then the figures of the valuation. No amount is converted; an empty figure says why. */
-function duelRows(cols, D, defs, pair){
+function duelRows(cols, D, defs){
   const A = cols.map(accountsOf), acc = (k, f) => (r, d, i) => H(isNum(A[i].a[k]) ? f(A[i].a[k], r.currency) : 'N/D');
   const lease = i => isNum(A[i].a.total_debt) && A[i].a.total_debt && A[i].a.leases_in_debt != null ? ' <span class="sa-co">leases ' + (A[i].a.leases_in_debt ? 'included' : 'not counted') + '</span>' : '';
   const source = (r, d, i) => { const y = r.src_kind === 'YF', why = y && /— (.*)$/.exec(r.source || ''), u = String(A[i].url || '');
@@ -525,7 +544,7 @@ function duelRows(cols, D, defs, pair){
     return {empty, html: NDH + ' <span class="sa-co sa-cause">' + (first ? 'same cause as « ' + esc(first) + ' »' : esc(why)) + '</span>'};
   }));
   // more than half of a rival's figures empty: one sentence, not a wall of N/D
-  const half = rows.filter(d => d[3]).length / 2, w = pair ? cols.findIndex((r, i) => READ[r.ticker] && gone[i].length > half) : -1;
+  const half = rows.filter(d => d[3]).length / 2, w = cols.findIndex((r, i) => READ[r.ticker] && gone[i].length > half);
   const kept = rows.map((d, k) => k).filter(k => w < 0 || !cells[k][w].empty), cur = Array.from(new Set(cols.map(r => r.currency)));
   const head = 'From the accounts<span class="sa-co sa-why">' + (cur.length === 1 ? 'Amounts in ' + esc(cur[0]) + ', the currency of the accounts: nothing converted.'
     : 'Amounts in the currency of each company’s accounts (' + cols.map(r => esc(r.currency) + ' for ' + esc(r.name)).join(', ') + '): nothing converted. Margins and debt ratios compare directly, amounts do not' + (st.rv === 'common' ? '' : '; growth and WACC follow the interest rate of each currency') + '.') + '</span>';
