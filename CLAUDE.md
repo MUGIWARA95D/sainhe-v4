@@ -246,7 +246,7 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
   `RESULTS_DATES` est à relire à la main en janvier, avril, juillet et octobre.
 - **High yield et comparaison (27 déc. 2026, choisis par l'utilisateur)** : aucun seuil ni couleur ni mot « stress » pour le high yield (« trop arbitraire ») ;
   la carte et Learn montrent le plus bas, la moyenne et le plus haut des trois dernières années (`data/high_yield.json`, écrit par `scripts/high_yield_past.py`,
-  à relancer à la main avec `RESULTS_DATES` ; FRED ne publie plus que trois ans, la moyenne longue est N/D). La pastille Regime (`box_05`) garde ses repères 400 et 600.
+  à relancer à la main avec `RESULTS_DATES` ; FRED ne publie plus que trois ans, la moyenne longue est N/D). La pastille Regime (`box_05`) n'utilise plus le high yield (28 déc.) : VIX et courbe seulement, N/D si l'un manque.
   Comparaison : tableau complet pour une société et son concurrent direct (`isPair`, paires de `COMPETITORS`) ; sinon deux mesures, croissance implicite et
   ROIC moins WACC, avec un avertissement (`acrossRows`).
 - **Deux croissances implicites (24 déc. 2026)** : `last_quarters.py` ajoute à chaque ligne publiée de `valuation_map.json` la croissance implicite

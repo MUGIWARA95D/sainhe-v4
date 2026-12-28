@@ -315,7 +315,6 @@
     const parts = [];
     if(r.vix    != null) parts.push(`VIX ${r.vix}`);
     if(r.curve  != null) parts.push(`10Y-3M ${r.curve > 0 ? "+" : ""}${r.curve || 0}%`);
-    if(r.hy_oas != null) parts.push(`HY ${r.hy_oas}bps`);
     rSub.textContent = parts.join(" · ");
   }
 
@@ -522,9 +521,9 @@
   // What the regime of the day is made of (boxes/box_05_rotation.py). Until 23 Dec 2026: a list of « historical winners »
   // typed by hand, whose source could not be found again.
   const REGIME_IS = {
-    "RISK-ON":  "VIX below 20, yield curve above zero and high-yield spread below 400 bps.",
-    "NEUTRAL":  "neither the three calm readings together, nor one of the RISK-OFF readings.",
-    "RISK-OFF": "VIX above 30, or high-yield spread above 600 bps."
+    "RISK-ON":  "VIX below 20 and yield curve above zero.",
+    "NEUTRAL":  "neither the two calm readings together, nor a VIX above 30.",
+    "RISK-OFF": "VIX above 30."
   };
   function regimeNarrative(regimeLabel){
     return REGIME_IS[regimeLabel] ? "Regime of the day, " + regimeLabel + ": " + REGIME_IS[regimeLabel] : null;
@@ -704,7 +703,7 @@
     const bLbl = document.querySelector("#sm-hero .sm-hero-block:first-child .sm-hero-label");
     if(bLbl) bLbl.appendChild(window._ci("Market participation — % of all sector ETFs above their 200-day average. Healthy ≥60% · Narrowing 40–60% · Risk-off <40%. On narrow breadth, a few sectors carry the average.", 'rotation', 'rot-breadth'));
     const rLbl = document.querySelector("#sm-hero .sm-hero-block:nth-child(2) .sm-hero-label");
-    if(rLbl) rLbl.appendChild(window._ci("Macro regime from 3 inputs: VIX, 10Y-3M yield curve, HY OAS. Risk-On requires all three (VIX<20, curve>0, HY<400bps). Risk-Off triggers on any extreme (VIX>30 or HY>600bps). It is a context: the cells do not change with it.", 'rotation', 'rot-regime'));
+    if(rLbl) rLbl.appendChild(window._ci("Macro regime from 2 inputs: VIX and 10Y-3M yield curve. Risk-On requires both (VIX<20, curve>0). Risk-Off: VIX>30. It is a context: the cells do not change with it.", 'rotation', 'rot-regime'));
   }
 })();
 </script>
