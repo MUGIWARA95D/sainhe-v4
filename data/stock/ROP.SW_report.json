@@ -1,33 +1,33 @@
 {
   "ticker": "ROP.SW",
   "cik": 0,
-  "as_of": "2026-12-26",
+  "as_of": "2026-12-29",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 410.4,
+    "prix": 412.3,
     "EPV": {
-      "epv_ev": 482810308286.59485,
-      "epv_equity": 466650308286.59485,
-      "epv_per_share": 581.133634,
+      "epv_ev": 482832116086.2219,
+      "epv_equity": 466672116086.2219,
+      "epv_per_share": 581.160792,
       "inputs": {
         "ebit_adj": 18476000000.0,
         "tax": 0.187003,
-        "wacc": 0.031111,
+        "wacc": 0.03111,
         "net_debt": 16160000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 865.935398,
-      "central": 581.133634,
-      "plus_100bps": 434.882897
+      "minus_100bps": 865.994379,
+      "central": 581.160792,
+      "plus_100bps": 434.898449
     },
     "RE_valuation": {
-      "re_value_equity": 497614268043.8772,
-      "re_value_per_share": 619.693983,
+      "re_value_equity": 497614278983.0594,
+      "re_value_per_share": 619.693996,
       "inputs": {
         "B0": 33802000000.0,
-        "RE": 11839658355.078972,
+        "RE": 11839658373.68918,
         "ke": 0.030778,
         "g": 0.0058,
         "g_sgr": 0.048016,
@@ -45,13 +45,13 @@
       "dispersion": 0.61485
     },
     "reverse_dcf": {
-      "implied_g": -0.00408,
+      "implied_g": -0.003932,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 345711200000.0,
+        "ev": 347236900000.0,
         "stakes": 0.0,
         "fcf_adj": 12216000000.0,
-        "wacc": 0.031111,
+        "wacc": 0.03111,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -72,13 +72,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the CHF risk-free rate (0.58%) against the common USD rate (5.03%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the CHF risk-free rate (0.58%) against the common USD rate (5.04%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.0058,
         "rf_currency": "CHF",
-        "rf_common": 0.05028,
+        "rf_common": 0.05036,
         "common_currency": "USD",
-        "gap": -0.04448,
+        "gap": -0.04456,
         "threshold": 0.01
       }
     }
@@ -246,11 +246,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.031111,
+      "wacc": 0.03111,
       "ke": 0.030778,
       "kd": 0.042546,
       "tax_rate": 0.187003,
-      "E": 329551200000.0,
+      "E": 331076900000.0,
       "D": 31636000000.0,
       "rf": 0.0058,
       "rf_source": "FRED IRLTLT01CHM156N (OECD long-term yield, 2026-11-01)",
@@ -910,9 +910,9 @@
     "source": "Yahoo Finance statements (secondary) — Switzerland: no ESEF, no SEC filing",
     "listing_currency": "CHF",
     "reporting_currency": "CHF",
-    "price_listing": 410.4,
-    "price_in_reporting_currency": 410.4,
-    "price_date": "2026-12-23",
+    "price_listing": 412.3,
+    "price_in_reporting_currency": 412.3,
+    "price_date": "2026-12-28",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "ROP.SW",

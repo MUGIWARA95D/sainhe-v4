@@ -1,36 +1,37 @@
 {
   "ticker": "VIE.PA",
   "cik": 0,
-  "as_of": "2026-12-23",
+  "as_of": "2026-12-29",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 35.62,
+    "prix": 36.11,
     "EPV": {
-      "epv_ev": 43511974132.85666,
-      "epv_equity": 34869974132.85666,
-      "epv_per_share": 47.683172,
+      "epv_ev": 43210373192.995804,
+      "epv_equity": 34568373192.995804,
+      "epv_per_share": 47.224554,
       "inputs": {
         "ebit_adj": 3208000000.0,
         "tax": 0.252582,
-        "wacc": 0.055105,
-        "net_debt": 8642000000.0
+        "wacc": 0.055489,
+        "net_debt": 8642000000.0,
+        "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 60.87484,
-      "central": 47.683172,
-      "plus_100bps": 38.543945
+      "minus_100bps": 60.201327,
+      "central": 47.224554,
+      "plus_100bps": 38.210795
     },
     "RE_valuation": {
-      "re_value_equity": 17770100415.451344,
-      "re_value_per_share": 24.299839,
+      "re_value_equity": 17652799925.142883,
+      "re_value_per_share": 24.115847,
       "inputs": {
         "B0": 10855000000.0,
-        "RE": 473586361.857963,
-        "ke": 0.068486,
+        "RE": 468646477.8381,
+        "ke": 0.068941,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.0328
+        "g_cap": 0.0333
       }
     },
     "consensus": {
@@ -46,12 +47,13 @@
     "reverse_dcf": {
       "implied_g": "N/D",
       "flag_unrealistic": false,
-      "note": "FCF ajusté ≤ 0 (y compris en médiane) ou inputs manquants (dont dette nette)"
+      "note": "The reverse DCF needs a positive free cash flow (this year or in the median of the last years), a share count and a known net debt."
     },
     "SGR": {
       "sgr": "N/D",
       "rr": "N/D",
-      "note": "inputs manquants"
+      "roic": 0.122979,
+      "note": "Absent from the accounts of fiscal year 2025: capital expenditure."
     },
     "flag_growth_unfinanceable": "N/D"
   },
@@ -61,13 +63,13 @@
       "severity": "high",
       "message": "Altman Z = 0.88 < 1.81 : zone de détresse financière",
       "details": {
-        "z": 0.879421,
+        "z": 0.883436,
         "zone": "distress",
         "components": {
           "WC/TA": -0.059077,
           "RE/TA": -0.071387,
           "EBIT/TA": 0.045393,
-          "MVE/TL": 0.453749,
+          "MVE/TL": 0.460441,
           "Sales/TA": 0.628207
         }
       }
@@ -75,13 +77,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.28%) against the common USD rate (5.01%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.33%) against the common USD rate (5.04%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.0328,
+        "rf": 0.0333,
         "rf_currency": "EUR",
-        "rf_common": 0.0501,
+        "rf_common": 0.05036,
         "common_currency": "USD",
-        "gap": -0.017299999999999996,
+        "gap": -0.01706,
         "threshold": 0.01
       }
     }
@@ -139,12 +141,12 @@
     "owner_earnings_10y": {
       "2022": 954000000.0,
       "2023": 1956000000.0,
-      "2024": 1917000000.0,
+      "2024": 2042000000.0,
       "2025": 2077000000.0
     },
     "revenue_10y": {
-      "2022": 42886000000.0,
-      "2023": 45352000000.0,
+      "2022": 42885000000.0,
+      "2023": 45351000000.0,
       "2024": 44692000000.0,
       "2025": 44396000000.0
     }
@@ -170,15 +172,15 @@
     "accruals_pct_rev": -0.088657,
     "retained_earnings_test": {
       "ratio": "N/D",
-      "note": "moins de 6 ans de données"
+      "note": "Needs 6 fiscal years of net income: the accounts read give 4."
     }
   },
   "bloc_F_peers": {
-    "note": "rempli par peer_batch.build_peer_blocks() sur l'univers complet"
+    "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
     "value": "N/D",
-    "note": "pas de dépôts d'initiés accessibles pour cette source"
+    "note": "Insider filings (Forms 3, 4 and 5) exist only at the US regulator, where this company does not file its accounts."
   },
   "bloc_H_sensitivity": {
     "margin_axis": [
@@ -190,46 +192,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0082,
-      0.0164,
-      0.0246,
-      0.0328
+      0.0083,
+      0.0167,
+      0.025,
+      0.0333
     ],
     "matrix": [
       [
-        29.85,
-        31.42,
-        33.48,
-        36.31,
-        40.43
+        29.63,
+        31.18,
+        33.23,
+        36.06,
+        40.22
       ],
       [
-        32.8,
-        34.67,
-        37.13,
-        40.52,
-        45.46
+        32.55,
+        34.41,
+        36.87,
+        40.26,
+        45.23
       ],
       [
-        40.27,
-        42.92,
-        46.41,
-        51.2,
-        58.19
+        39.96,
+        42.6,
+        46.09,
+        50.9,
+        57.95
       ],
       [
-        44.86,
-        47.99,
-        52.11,
-        57.77,
-        66.03
+        44.52,
+        47.64,
+        51.76,
+        57.44,
+        65.77
       ],
       [
-        50.89,
-        54.65,
-        59.6,
-        66.39,
-        76.31
+        50.51,
+        54.26,
+        59.21,
+        66.03,
+        76.04
       ]
     ]
   },
@@ -244,18 +246,18 @@
       "non_us_pct": "N/D",
       "source": "yfinance country (HQ)",
       "country": "France",
-      "note": "HQ France ; ventilation US/non-US indisponible en v1"
+      "note": "Head office: France. Revenue by country sits in detailed tables of the annual report that SAINHE does not read."
     }
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.055105,
-      "ke": 0.068486,
+      "wacc": 0.055489,
+      "ke": 0.068941,
       "kd": 0.048113,
       "tax_rate": 0.252582,
-      "E": 26048361263.339996,
+      "E": 26432520000.0,
       "D": 18207000000.0,
-      "rf": 0.0328,
+      "rf": 0.0333,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "EUR",
       "rf_proxy": false,
@@ -265,10 +267,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.898887,
-      "beta_raw": 0.849086,
+      "beta": 0.897756,
+      "beta_raw": 0.847397,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -299,6 +301,12 @@
       "st_investments_deducted": true,
       "net_debt": 8642000000.0
     },
+    "stakes_detail": {
+      "fy": 2025,
+      "in_epv": 0.0,
+      "in_ev": 0.0,
+      "equity_method_inside_ebit": false
+    },
     "tax_detail": {
       "rate": 0.252582,
       "source": "year",
@@ -309,8 +317,8 @@
     },
     "three_statement_10y": {
       "revenue": {
-        "2022": 42886000000.0,
-        "2023": 45352000000.0,
+        "2022": 42885000000.0,
+        "2023": 45351000000.0,
         "2024": 44692000000.0,
         "2025": 44396000000.0
       },
@@ -367,6 +375,18 @@
         "2023": 937000000.0,
         "2024": 1098000000.0,
         "2025": 1217000000.0
+      },
+      "eps_diluted": {
+        "2022": 1.0,
+        "2023": 1.19,
+        "2024": 1.4,
+        "2025": 1.54
+      },
+      "shares_diluted": {
+        "2022": 714000000.0,
+        "2023": 731000000.0,
+        "2024": 741000000.0,
+        "2025": 732000000.0
       },
       "cash": {
         "2022": 9012000000.0,
@@ -497,7 +517,7 @@
       "dep_amort": {
         "2022": 3194000000.0,
         "2023": 3049000000.0,
-        "2024": 3121000000.0,
+        "2024": 2996000000.0,
         "2025": 3076000000.0
       }
     },
@@ -508,7 +528,7 @@
         "end_date": "2025-12-31",
         "accession": "YAHOO|VIE.PA",
         "filing_form": "Yahoo",
-        "xbrl_tag": "yahoo:Operating Revenue",
+        "xbrl_tag": "yahoo:Total Revenue",
         "unit": "EUR",
         "edgar_filing_url": "https://finance.yahoo.com/quote/VIE.PA/financials"
       },
@@ -600,6 +620,26 @@
         "filing_form": "Yahoo",
         "xbrl_tag": "yahoo:Net Income Common Stockholders",
         "unit": "EUR",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/VIE.PA/financials"
+      },
+      "eps_diluted": {
+        "value": 1.54,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|VIE.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Diluted EPS",
+        "unit": "EUR/shares",
+        "edgar_filing_url": "https://finance.yahoo.com/quote/VIE.PA/financials"
+      },
+      "shares_diluted": {
+        "value": 732000000.0,
+        "fiscal_year": 2025,
+        "end_date": "2025-12-31",
+        "accession": "YAHOO|VIE.PA",
+        "filing_form": "Yahoo",
+        "xbrl_tag": "yahoo:Diluted Average Shares",
+        "unit": "shares",
         "edgar_filing_url": "https://finance.yahoo.com/quote/VIE.PA/financials"
       },
       "cash": {
@@ -877,9 +917,9 @@
     "source": "Yahoo Finance statements (secondary) — ESEF report of fiscal 2025 not indexed on filings.xbrl.org",
     "listing_currency": "EUR",
     "reporting_currency": "EUR",
-    "price_listing": 35.62,
-    "price_in_reporting_currency": 35.62,
-    "price_date": "2026-12-22",
+    "price_listing": 36.11,
+    "price_in_reporting_currency": 36.11,
+    "price_date": "2026-12-28",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "VIE.PA",
@@ -892,6 +932,18 @@
     "available": false,
     "reason": "secondary source: quarterly statements not used"
   },
+  "missing_reasons": {
+    "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth needs capital expenditure: the Yahoo Finance statements used for this company do not give it for fiscal year 2025.",
+    "bloc_A_verdict.SGR.sgr": "Sustainable growth needs capital expenditure: the Yahoo Finance statements used for this company do not give it for fiscal year 2025.",
+    "bloc_A_verdict.SGR.rr": "Sustainable growth needs capital expenditure: the Yahoo Finance statements used for this company do not give it for fiscal year 2025.",
+    "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth needs capital expenditure: the Yahoo Finance statements used for this company do not give it for fiscal year 2025.",
+    "bloc_E_health.retained_earnings_test.ratio": "Needs 6 fiscal years of net income: the accounts read give 4.",
+    "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
+    "bloc_I_macro.geographic_exposure.us_pct": "Head office: France. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: France. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
+    "drill_down.wacc_detail.rf_proxy_reason": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment.",
+    "drill_down.wacc_detail.rf_inflation": "Not applicable: the risk-free rate is the published 10-year rate of the currency, with no stand-in and no inflation adjustment."
+  },
   "rival_checks": [
     {
       "field": "revenue",
@@ -900,7 +952,7 @@
       "xbrl_tag": "ESEF",
       "second_source": "Yahoo statements",
       "second_source_row": "revenue",
-      "second_value": 42886000000.0,
+      "second_value": 42885000000.0,
       "gap_pct": 0.0,
       "tolerance_pct": 3.0,
       "status": "ok"
@@ -912,7 +964,7 @@
       "xbrl_tag": "ESEF",
       "second_source": "Yahoo statements",
       "second_source_row": "revenue",
-      "second_value": 45352000000.0,
+      "second_value": 45351000000.0,
       "gap_pct": 0.0,
       "tolerance_pct": 3.0,
       "status": "ok"
@@ -1064,13 +1116,24 @@
     {
       "check": "gross profit = revenue − cost of revenue",
       "year": "2023",
-      "lhs": 7500000000.0,
+      "lhs": 7499000000.0,
       "rhs": 7500000000.0,
-      "gap_pct": 0.0,
+      "gap_pct": 0.01,
       "tolerance_pct": 2.0,
       "status": "ok",
       "note": "",
       "field": "gross profit = revenue − cost of revenue"
+    },
+    {
+      "check": "net income ≈ diluted EPS × diluted shares",
+      "year": "2023",
+      "lhs": 869890000.0,
+      "rhs": 937000000.0,
+      "gap_pct": 7.16,
+      "tolerance_pct": 5.0,
+      "status": "gap",
+      "note": "",
+      "field": "net income ≈ diluted EPS × diluted shares"
     },
     {
       "check": "cash ≤ current assets ≤ total assets",
@@ -1106,6 +1169,17 @@
       "field": "gross profit = revenue − cost of revenue"
     },
     {
+      "check": "net income ≈ diluted EPS × diluted shares",
+      "year": "2024",
+      "lhs": 1037399999.9999999,
+      "rhs": 1098000000.0,
+      "gap_pct": 5.52,
+      "tolerance_pct": 5.0,
+      "status": "gap",
+      "note": "",
+      "field": "net income ≈ diluted EPS × diluted shares"
+    },
+    {
       "check": "cash ≤ current assets ≤ total assets",
       "year": "2024",
       "lhs": 9601000000.0,
@@ -1137,6 +1211,17 @@
       "status": "ok",
       "note": "",
       "field": "gross profit = revenue − cost of revenue"
+    },
+    {
+      "check": "net income ≈ diluted EPS × diluted shares",
+      "year": "2025",
+      "lhs": 1127280000.0,
+      "rhs": 1217000000.0,
+      "gap_pct": 7.37,
+      "tolerance_pct": 5.0,
+      "status": "gap",
+      "note": "",
+      "field": "net income ≈ diluted EPS × diluted shares"
     },
     {
       "check": "cash ≤ current assets ≤ total assets",
