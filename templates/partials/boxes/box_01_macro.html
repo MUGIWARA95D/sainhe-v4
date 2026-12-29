@@ -88,7 +88,6 @@
 .liq-card-val.sig-y{color:var(--orange)}
 .liq-card-val.na{color:var(--muted)}
 .liq-card-sub{font-size:13px;color:var(--muted);line-height:1.5;word-break:break-word}
-.liq-card-inf{font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px;font-style:italic;opacity:.85;word-break:break-word}
 .liq-footer{font-size:12px;color:var(--muted);text-align:right;padding:2px 16px 10px}
 .liq-divider-label{
   font-size:13px;font-weight:700;text-transform:uppercase;
@@ -224,7 +223,6 @@
   function amtT(v, cur){ return v!=null ? {html: fxSpan(v*1e12, cur||"USD", "b")} : "—"; }
   function amtB(v){ return v!=null ? {html: fxSpan(v*1e9, "USD", "b")} : "—"; }
   function fmtPct(v,dec){ dec=dec||1; return v!=null?window.SAINHE_FMT.pc(v,dec,true):"—"; }
-  function fmtCuAu(v){ return v!=null ? v.toFixed(4) : null; }
   function fmtJpy(v){ return v!=null ? v.toFixed(2) : null; }
   function fmtEur(v){ return v!=null ? v.toFixed(4) : null; }
   function fmtAud(v){ return v!=null ? v.toFixed(4) : null; }

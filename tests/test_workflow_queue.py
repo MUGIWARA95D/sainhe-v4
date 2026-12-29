@@ -45,4 +45,9 @@ for a in sorted(db):
 ok("a price fetch does not cancel waiting news or FX either", survivors(["deploy", "news", "fx", "pipeline"]) == ["deploy", "news", "fx", "pipeline"])
 upload_if = re.search(r"- name: Upload DB to Google Drive\n        if: \|\n((?:          .*\n)+)", jobs["deploy"])
 ok("a push replaces the database from dev only, never from preview or night", upload_if and "github.ref == 'refs/heads/dev' && (" in upload_if[1], upload_if and upload_if[1].split("\n")[0].strip())
+# The same render was published twice, « dev » then « main », from 22 Nov to 26 Dec 2026: twice the versions to erase on Cloudflare.
+for k in sorted(writers):
+    pages = re.findall(r"command: pages deploy output .*--branch=(\S+)", jobs[k])
+    ok(f"{k}: publishes sainhe.com once, and nothing else on Pages", pages == ["main"], pages)
+    ok(f"{k}: renders the page once, before it is saved and published", jobs[k].count("run: python render_html.py") == 1 and jobs[k].index("render_html.py") < jobs[k].index("gdrive_sync.py upload") < jobs[k].index("pages deploy output"))
 sys.exit(1 if bad else 0)

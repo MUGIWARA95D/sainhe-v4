@@ -2,7 +2,7 @@
 par AUCUN programme : le module existait mais ne produisait rien.
 
 Usage (depuis sainhe_backend/) :
-    python portfolio_runner.py                 # 4 devises : USD EUR CHF HKD
+    python portfolio_runner.py                 # USD, le seul rapport lu (poids HRP du Labo, tests_front/test_calc.js)
     python portfolio_runner.py --currencies USD CHF --sims 2000
 
 Entrées
@@ -502,7 +502,7 @@ def main(currencies: list[str], n_sims: int) -> dict:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--currencies", nargs="+", default=CURRENCIES)
+    ap.add_argument("--currencies", nargs="+", default=["USD"], choices=CURRENCIES)   # EUR, CHF et HKD étaient écrits à chaque passage et lus par personne (25 déc. 2026)
     ap.add_argument("--sims", type=int, default=10_000)
     ap.add_argument("--repair-fx", action="store_true", help="complète lab_data.json depuis la copie figée, sans réseau")
     a = ap.parse_args()

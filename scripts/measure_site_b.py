@@ -2,7 +2,6 @@
 reader, does it hold when something goes wrong, can it be found, can it be maintained? ». Same rules: see measure_site.py."""
 import json, re, subprocess, time
 from pathlib import Path
-from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin

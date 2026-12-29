@@ -1,6 +1,5 @@
 """scripts/user_tickers.py on a local database and a false Yahoo: states, reasons, dates, nothing said that names a ticker. No network."""
-import io, json, logging, sqlite3, subprocess, sys, tempfile
-from contextlib import redirect_stderr, redirect_stdout
+import json, subprocess, sys, tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]

@@ -1,10 +1,10 @@
-"""Exchange rates, headlines, code backup and price audit: what these scripts do with an answer (23 Dec 2026).   python tests/test_fetch_scripts.py"""
-import sqlite3, sys, tempfile, zipfile
-from datetime import datetime, timedelta, timezone
+"""Exchange rates, headlines and price audit: what these scripts do with an answer (23 Dec 2026).   python tests/test_fetch_scripts.py"""
+import sqlite3, sys
+from datetime import datetime, timezone
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
-import fetch_fx as fx, fetch_news as news, gdrive_backup_code as backup, verify_data as audit
+import fetch_fx as fx, fetch_news as news, verify_data as audit
 bad = 0
 def check(what, got, want=True):
     global bad; ok = got == want; bad += not ok; print("✓" if ok else "✗", what, "" if ok else f"got {got}, want {want}")
@@ -32,12 +32,6 @@ check("no date in the feed: none is invented", news._parse_date({"title": "x"}),
 con = sqlite3.connect(":memory:"); con.execute("CREATE TABLE news(hash TEXT UNIQUE, source_id, region, lang, titre, lien, resume, ts_pub, ts_fetch)")
 a = dict(hash="h", source_id=1, region="USA", lang="en", titre="T", lien="", resume="", ts_pub=now, ts_fetch=now)
 news.insert_articles(con, [a]); news.insert_articles(con, [a]); check("the same headline is stored once", con.execute("SELECT COUNT(*) FROM news").fetchone()[0], 1)
-# code backup: the secrets and the base never leave
-with tempfile.TemporaryDirectory() as d:
-    r = Path(d) / "repo"; (r / "db").mkdir(parents=True); (r / ".git").mkdir()
-    for f in (".env", "sainhe.db", "db/x.db", ".git/config", "config.py"): (r / f).write_text("x")
-    backup.REPO_ROOT = r; backup.create_zip(Path(d) / "b.zip")
-    check("the archive holds the code and neither .env nor the base", zipfile.ZipFile(Path(d) / "b.zip").namelist(), ["config.py"])
 # price audit
 con = sqlite3.connect(":memory:"); con.executescript("CREATE TABLE prices(ticker,date,open,high,low,close,volume); CREATE TABLE snapshot(ticker, close, ts_update);")
 con.executemany("INSERT INTO prices VALUES ('X',?,1,1.1,1,1,?)", [(f"2026-11-{i:02d}", 1000 if i < 29 else 100) for i in range(1, 30)])

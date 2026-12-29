@@ -1,6 +1,6 @@
 """The Lab figures of a user's ticker against an independent calculation (numpy, other order of operations), and against the
 formulas the page itself runs (templates/partials/stock/_sa_calc.html). 40 random histories, no network."""
-import re, sys
+import sys
 from datetime import date, timedelta
 from pathlib import Path
 import numpy as np

@@ -1,6 +1,6 @@
 """
 calc.py — Calcule tous les indicateurs techniques depuis prices.
-Écrit dans : metrics (historique), snapshot (dernière valeur par ticker), rperf.
+Écrit dans : snapshot (dernière valeur par ticker), rperf, macro_bandeau.
 Toutes les formules sont en pandas pur (pas de pandas-ta).
 
 Lancement :
@@ -28,6 +28,8 @@ from config import (
     DMA_SHORT,
     DMA_LONG,
     MFI_PERIOD,
+    MFI_COMPARE_DAYS,
+    RPERF_RETENTION_DAYS,
     OBV_DIR_WINDOW,
     RVOL_WINDOW,
     SPARKLINE_DAYS,
@@ -265,6 +267,17 @@ def calc_mfi(df: pd.DataFrame, period: int = MFI_PERIOD) -> float | None:
     return _f(mfi_val)
 
 
+def calc_mfi_before(df: pd.DataFrame, days: int = MFI_COMPARE_DAYS) -> float | None:
+    """MFI as it stood `days` calendar days before the last session, from the prices themselves. No session within
+    MOMENTUM_MAX_GAP_DAYS before that day → None. Until 25 Dec 2026 it was read in a table of past results: the table had
+    no line from 15 Aug to 19 Nov, and the page showed a figure of August as « 50d ago »."""
+    target = df.index[-1] - pd.Timedelta(days=days)
+    past = df[df.index <= target]
+    if past.empty or (target - past.index[-1]).days > MOMENTUM_MAX_GAP_DAYS:
+        return None
+    return calc_mfi(past)
+
+
 def calc_sparkline(df: pd.DataFrame, days: int = SPARKLINE_DAYS) -> str:
     """Retourne les N dernières closes sous forme de JSON array."""
     closes = df["close"].iloc[-days:].round(4).tolist()
@@ -321,31 +334,6 @@ def calc_rperf_for_sector(
 #  WRITE TO DB
 # ============================================================
 
-def upsert_metrics(con: sqlite3.Connection, ticker: str, date: str, vals: dict):
-    con.execute(
-        """
-        INSERT OR REPLACE INTO metrics (
-            ticker, date,
-            dma_50, dma_200, above_dma200,
-            ret_1m, ret_3m, ret_6m, ret_1y, ret_2y,
-            score,
-            rvol, rvol_dir,
-            obv, obv_dir, mfi,
-            rperf_1m, rperf_3m, rperf_6m, rperf_1y
-        ) VALUES (
-            :ticker, :date,
-            :dma_50, :dma_200, :above_dma200,
-            :ret_1m, :ret_3m, :ret_6m, :ret_1y, :ret_2y,
-            :score,
-            :rvol, :rvol_dir,
-            :obv, :obv_dir, :mfi,
-            :rperf_1m, :rperf_3m, :rperf_6m, :rperf_1y
-        )
-        """,
-        {"ticker": ticker, "date": date, **vals},
-    )
-
-
 def upsert_snapshot(con: sqlite3.Connection, ticker: str, df: pd.DataFrame, vals: dict):
     close_now  = df["close"].iloc[-1]
     close_prev = df["close"].iloc[-2] if len(df) >= 2 else None
@@ -360,7 +348,7 @@ def upsert_snapshot(con: sqlite3.Connection, ticker: str, df: pd.DataFrame, vals
             ret_1m, ret_3m, ret_6m, ret_1y, ret_2y,
             score,
             rvol, rvol_dir,
-            obv_dir, mfi,
+            obv_dir, mfi, mfi_50d,
             rperf_1m, rperf_3m, rperf_6m, rperf_1y,
             sparkline_json
         ) VALUES (
@@ -370,7 +358,7 @@ def upsert_snapshot(con: sqlite3.Connection, ticker: str, df: pd.DataFrame, vals
             :ret_1m, :ret_3m, :ret_6m, :ret_1y, :ret_2y,
             :score,
             :rvol, :rvol_dir,
-            :obv_dir, :mfi,
+            :obv_dir, :mfi, :mfi_50d,
             :rperf_1m, :rperf_3m, :rperf_6m, :rperf_1y,
             :sparkline_json
         )
@@ -474,7 +462,6 @@ def update_macro_bandeau(con: sqlite3.Connection):
 def main():
     con     = sqlite3.connect(DB_PATH, timeout=30)
     tickers = load_all_tickers(con)
-    ts_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
     # Charge toutes les devises en une requête (évite N requêtes dans la boucle)
     devise_map: dict[str, str] = {
@@ -482,7 +469,7 @@ def main():
         for r in con.execute("SELECT ticker, devise FROM ticker_info WHERE actif=1").fetchall()
     }
 
-    log.info("Calcul pour %d tickers (date=%s)", len(tickers), ts_date)
+    log.info("Calcul pour %d tickers", len(tickers))
     ok = 0
     skipped = 0
 
@@ -517,7 +504,7 @@ def main():
         momentum                    = calc_momentum(df_usd)   # prix USD-ajustés
         score                       = calc_score(momentum)    # score en USD
         rvol, rvol_dir              = calc_rvol(df)
-        obv, obv_dir                = calc_obv(df)
+        _, obv_dir                  = calc_obv(df)
         mfi                         = calc_mfi(df)
 
         vals = {
@@ -532,9 +519,9 @@ def main():
             "score"          : score,
             "rvol"           : rvol,
             "rvol_dir"       : rvol_dir,
-            "obv"            : obv,
             "obv_dir"        : obv_dir,
             "mfi"            : mfi,
+            "mfi_50d"        : calc_mfi_before(df),
             # R-Perf rempli plus bas pour les ETFs sectoriels
             "rperf_1m"       : None,
             "rperf_3m"       : None,
@@ -542,7 +529,6 @@ def main():
             "rperf_1y"       : None,
         }
 
-        upsert_metrics(con, ticker, ts_date, vals)
         upsert_snapshot(con, ticker, df, vals)
         ok += 1
 
@@ -554,6 +540,9 @@ def main():
 
     if rperf_rows:
         upsert_rperf(con, rperf_rows)
+    # Only the newest line of each pair is read (box_04, box_05): the older ones leave after a delay, never the newest.
+    con.execute("DELETE FROM rperf WHERE date < date('now', ?) AND EXISTS (SELECT 1 FROM rperf n WHERE n.secteur = rperf.secteur"
+                " AND n.region = rperf.region AND n.date > rperf.date)", (f"-{RPERF_RETENTION_DAYS} days",))
 
     con.commit()
 

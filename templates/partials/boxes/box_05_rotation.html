@@ -175,7 +175,6 @@
   #sm-grid{gap:6px;max-width:none}
   .sm-cell{padding:6px 7px;border-radius:var(--r-s)}
   .sm-c-name{font-size:10px;letter-spacing:.3px;-webkit-line-clamp:2}
-  .sm-c-score-small{font-size:9.5px;padding:2px 4px}
   .sm-c-alpha-big{font-size:16px}
   .sm-c-tf-lbl{font-size:8.5px;letter-spacing:.6px}
   .sm-sig{min-width:22px;height:18px;font-size:9.5px;padding:0 4px;gap:0}
@@ -254,8 +253,6 @@
 
   function el(tag, cls, txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
   function fmtPct(v, d){ if(v==null||!isFinite(v)) return "—"; return window.SAINHE_FMT.pc(v*100, d==null?1:d, true); }
-  function fmtScore(v){ if(v==null||!isFinite(v)) return "—"; return (v>=0?"+":"") + v.toFixed(2); }
-  function fmtNum(v, d){ if(v==null||!isFinite(v)) return "—"; return Number(v).toFixed(d==null?2:d); }
   function fmtVol(v){
     if(v==null||!isFinite(v)) return "—";
     const abs=Math.abs(v);
