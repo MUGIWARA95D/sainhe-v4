@@ -1,37 +1,37 @@
 {
   "ticker": "ENR.DE",
   "cik": 0,
-  "as_of": "2026-12-26",
+  "as_of": "2026-12-30",
   "fiscal_year": 2026,
   "bloc_A_verdict": {
-    "prix": 136.84,
+    "prix": 140.34,
     "EPV": {
-      "epv_ev": 42815698722.304214,
-      "epv_equity": 52664698722.304214,
-      "epv_per_share": 60.864695,
+      "epv_ev": 42491362509.447044,
+      "epv_equity": 52340362509.447044,
+      "epv_per_share": 60.489859,
       "inputs": {
         "ebit_adj": 5211000000.0,
         "tax": 0.241968,
-        "wacc": 0.092258,
+        "wacc": 0.092963,
         "net_debt": -9849000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 66.880157,
-      "central": 60.864695,
-      "plus_100bps": 56.025755
+      "minus_100bps": 66.409079,
+      "central": 60.489859,
+      "plus_100bps": 55.72042
     },
     "RE_valuation": {
-      "re_value_equity": 40523348296.82007,
-      "re_value_per_share": 46.832912,
+      "re_value_equity": 40224255035.831345,
+      "re_value_per_share": 46.48725,
       "inputs": {
         "B0": 11206000000.0,
-        "RE": 2736879682.165193,
-        "ke": 0.093354,
+        "RE": 2729101103.370656,
+        "ke": 0.094048,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.033
+        "g_cap": 0.0337
       }
     },
     "consensus": {
@@ -45,13 +45,13 @@
       "dispersion": 0.841817
     },
     "reverse_dcf": {
-      "implied_g": 0.017394,
+      "implied_g": 0.019947,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 108555231000.0,
+        "ev": 111583693500.0,
         "stakes": 0.0,
         "fcf_adj": 7988000000.0,
-        "wacc": 0.092258,
+        "wacc": 0.092963,
         "fcf_basis": "last_year",
         "fcf_years": [
           2026
@@ -82,13 +82,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.30%) against the common USD rate (5.03%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.37%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.033,
+        "rf": 0.0337,
         "rf_currency": "EUR",
-        "rf_common": 0.05028,
+        "rf_common": 0.05064,
         "common_currency": "USD",
-        "gap": -0.017279999999999997,
+        "gap": -0.016939999999999997,
         "threshold": 0.01
       }
     }
@@ -194,46 +194,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0083,
-      0.0165,
-      0.0248,
-      0.033
+      0.0084,
+      0.0169,
+      0.0253,
+      0.0337
     ],
     "matrix": [
       [
-        21.87,
-        22.48,
-        23.21,
-        24.12,
-        25.28
+        21.71,
+        22.31,
+        23.04,
+        23.96,
+        25.12
       ],
       [
-        22.59,
-        23.24,
-        24.04,
-        25.02,
-        26.28
+        22.42,
+        23.07,
+        23.87,
+        24.85,
+        26.11
       ],
       [
-        24.74,
-        25.54,
-        26.52,
-        27.72,
-        29.26
+        24.56,
+        25.36,
+        26.33,
+        27.54,
+        29.09
       ],
       [
-        44.07,
-        46.18,
-        48.75,
-        51.93,
-        55.98
+        43.74,
+        45.86,
+        48.44,
+        51.64,
+        55.75
       ],
       [
-        63.4,
-        66.82,
-        70.97,
-        76.13,
-        82.7
+        62.93,
+        66.36,
+        70.54,
+        75.75,
+        82.41
       ]
     ]
   },
@@ -253,13 +253,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.092258,
-      "ke": 0.093354,
+      "wacc": 0.092963,
+      "ke": 0.094048,
       "kd": 0.064202,
       "tax_rate": 0.241968,
-      "E": 118404231000.0,
+      "E": 121432693500.0,
       "D": 2975000000.0,
-      "rf": 0.033,
+      "rf": 0.0337,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "EUR",
       "rf_proxy": false,
@@ -269,10 +269,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.520242,
-      "beta_raw": 1.77648,
+      "beta": 1.520094,
+      "beta_raw": 1.77626,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
     "adjustments": {
       "fy": 2026,
@@ -903,9 +903,9 @@
     "source": "Yahoo Finance statements (secondary) — Germany: ESEF report not indexed on filings.xbrl.org",
     "listing_currency": "EUR",
     "reporting_currency": "EUR",
-    "price_listing": 136.84,
-    "price_in_reporting_currency": 136.84,
-    "price_date": "2026-12-23",
+    "price_listing": 140.34,
+    "price_in_reporting_currency": 140.34,
+    "price_date": "2026-12-29",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "ENR.DE",

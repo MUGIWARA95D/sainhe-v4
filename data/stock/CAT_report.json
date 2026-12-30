@@ -1,37 +1,37 @@
 {
   "ticker": "CAT",
   "cik": 18230,
-  "as_of": "2026-12-26",
+  "as_of": "2026-12-30",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 588.78,
+    "prix": 584.0,
     "EPV": {
-      "epv_ev": 91883141121.63054,
-      "epv_equity": 65653141121.63054,
-      "epv_per_share": 139.007286,
+      "epv_ev": 91534196854.39415,
+      "epv_equity": 65304196854.39415,
+      "epv_per_share": 138.268467,
       "inputs": {
         "ebit_adj": 11599000000.0,
         "tax": 0.239841,
-        "wacc": 0.09596,
+        "wacc": 0.096326,
         "net_debt": 26230000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 161.639259,
-      "central": 139.007286,
-      "plus_100bps": 120.647116
+      "minus_100bps": 160.718949,
+      "central": 138.268467,
+      "plus_100bps": 120.040952
     },
     "RE_valuation": {
-      "re_value_equity": 144890089763.61835,
-      "re_value_per_share": 306.775545,
+      "re_value_equity": 143866197385.12677,
+      "re_value_per_share": 304.607659,
       "inputs": {
         "B0": 21318000000.0,
-        "RE": 7176880083.758237,
-        "ke": 0.09596,
+        "RE": 7169081629.062285,
+        "ke": 0.096326,
         "g": 0.046521,
         "g_sgr": 0.046521,
-        "g_cap": 0.05028
+        "g_cap": 0.05064
       }
     },
     "consensus": {
@@ -45,13 +45,13 @@
       "dispersion": 0.565336
     },
     "reverse_dcf": {
-      "implied_g": 0.064757,
+      "implied_g": 0.064885,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 304310794000.0,
+        "ev": 302053200000.0,
         "stakes": 0.0,
         "fcf_adj": 8918000000.0,
-        "wacc": 0.09596,
+        "wacc": 0.096326,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -214,8 +214,20 @@
     "note": "Filled in only when the whole list of companies is read together."
   },
   "bloc_G_smart_money": {
-    "n_insider_filings_6m": 26,
+    "n_insider_filings_6m": 25,
     "recent": [
+      {
+        "form": "4",
+        "date": "2026-12-28"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-28"
+      },
+      {
+        "form": "4",
+        "date": "2026-12-28"
+      },
       {
         "form": "4",
         "date": "2026-11-30"
@@ -283,18 +295,6 @@
       {
         "form": "4",
         "date": "2026-08-27"
-      },
-      {
-        "form": "4",
-        "date": "2026-08-27"
-      },
-      {
-        "form": "3",
-        "date": "2026-08-05"
-      },
-      {
-        "form": "4",
-        "date": "2026-07-27"
       }
     ],
     "note": "Number and dates of the filings only: what was bought or sold is not read from the forms."
@@ -309,46 +309,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0126,
-      0.0251,
-      0.0377,
-      0.0503
+      0.0127,
+      0.0253,
+      0.038,
+      0.0506
     ],
     "matrix": [
       [
-        40.86,
-        40.41,
-        39.81,
-        38.94,
-        37.6
+        40.71,
+        40.24,
+        39.61,
+        38.71,
+        37.31
       ],
       [
-        110.74,
-        117.59,
-        126.88,
-        140.18,
-        160.79
+        110.32,
+        117.15,
+        126.41,
+        139.69,
+        160.33
       ],
       [
-        167.73,
-        180.53,
-        197.89,
-        222.73,
-        261.25
+        167.09,
+        179.86,
+        197.19,
+        222.04,
+        260.66
       ],
       [
-        184.45,
-        199.01,
-        218.73,
-        246.97,
-        290.74
+        183.75,
+        198.27,
+        217.97,
+        246.21,
+        290.11
       ],
       [
-        240.19,
-        260.57,
-        288.18,
-        327.71,
-        389.0
+        239.28,
+        259.61,
+        287.2,
+        326.75,
+        388.23
       ]
     ]
   },
@@ -368,13 +368,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.09596,
-      "ke": 0.09596,
+      "wacc": 0.096326,
+      "ke": 0.096326,
       "kd": "N/D",
       "tax_rate": 0.239841,
-      "E": 278080794000.0,
+      "E": 275823200000.0,
       "D": 36210000000.0,
-      "rf": 0.05028,
+      "rf": 0.05064,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
       "rf_proxy": false,
@@ -384,10 +384,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.150625,
-      "beta_raw": 1.224814,
+      "beta": 1.150772,
+      "beta_raw": 1.225032,
       "mode": "all-equity: cost of debt N/D (cautious: the WACC is overstated)",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -1299,9 +1299,9 @@
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 588.78,
-    "price_in_reporting_currency": 588.78,
-    "price_date": "2026-12-24",
+    "price_listing": 584.0,
+    "price_in_reporting_currency": 584.0,
+    "price_date": "2026-12-29",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "CAT",

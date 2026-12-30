@@ -1,33 +1,33 @@
 {
   "ticker": "ROP.SW",
   "cik": 0,
-  "as_of": "2026-12-26",
+  "as_of": "2026-12-30",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 410.4,
+    "prix": 408.4,
     "EPV": {
-      "epv_ev": 482810308286.59485,
-      "epv_equity": 466650308286.59485,
-      "epv_per_share": 581.133634,
+      "epv_ev": 482783038948.0878,
+      "epv_equity": 466623038948.0878,
+      "epv_per_share": 581.099675,
       "inputs": {
         "ebit_adj": 18476000000.0,
         "tax": 0.187003,
-        "wacc": 0.031111,
+        "wacc": 0.031113,
         "net_debt": 16160000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 865.935398,
-      "central": 581.133634,
-      "plus_100bps": 434.882897
+      "minus_100bps": 865.86165,
+      "central": 581.099675,
+      "plus_100bps": 434.863448
     },
     "RE_valuation": {
-      "re_value_equity": 497614268043.8772,
-      "re_value_per_share": 619.693983,
+      "re_value_equity": 497608477719.37964,
+      "re_value_per_share": 619.686772,
       "inputs": {
         "B0": 33802000000.0,
-        "RE": 11839658355.078972,
+        "RE": 11839648504.214546,
         "ke": 0.030778,
         "g": 0.0058,
         "g_sgr": 0.048016,
@@ -45,13 +45,13 @@
       "dispersion": 0.61485
     },
     "reverse_dcf": {
-      "implied_g": -0.00408,
+      "implied_g": -0.004237,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 345711200000.0,
+        "ev": 344105200000.0,
         "stakes": 0.0,
         "fcf_adj": 12216000000.0,
-        "wacc": 0.031111,
+        "wacc": 0.031113,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -72,13 +72,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the CHF risk-free rate (0.58%) against the common USD rate (5.03%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the CHF risk-free rate (0.58%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.0058,
         "rf_currency": "CHF",
-        "rf_common": 0.05028,
+        "rf_common": 0.05064,
         "common_currency": "USD",
-        "gap": -0.04448,
+        "gap": -0.04484,
         "threshold": 0.01
       }
     }
@@ -194,39 +194,39 @@
     ],
     "matrix": [
       [
-        362.08,
+        362.07,
         376.09,
         391.56,
         408.73,
-        427.9
+        427.89
       ],
       [
         429.43,
-        446.4,
+        446.39,
         465.12,
-        485.91,
+        485.9,
         509.1
       ],
       [
         568.64,
         591.7,
-        617.16,
+        617.15,
         645.41,
-        676.95
+        676.94
       ],
       [
         590.46,
-        614.48,
+        614.47,
         640.99,
-        670.42,
-        703.26
+        670.41,
+        703.25
       ],
       [
         625.1,
         650.63,
         678.82,
-        710.11,
-        745.02
+        710.1,
+        745.01
       ]
     ]
   },
@@ -246,11 +246,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.031111,
+      "wacc": 0.031113,
       "ke": 0.030778,
       "kd": 0.042546,
       "tax_rate": 0.187003,
-      "E": 329551200000.0,
+      "E": 327945200000.0,
       "D": 31636000000.0,
       "rf": 0.0058,
       "rf_source": "FRED IRLTLT01CHM156N (OECD long-term yield, 2026-11-01)",
@@ -262,10 +262,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.629157,
-      "beta_raw": 0.446502,
+      "beta": 0.629164,
+      "beta_raw": 0.446513,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -910,9 +910,9 @@
     "source": "Yahoo Finance statements (secondary) — Switzerland: no ESEF, no SEC filing",
     "listing_currency": "CHF",
     "reporting_currency": "CHF",
-    "price_listing": 410.4,
-    "price_in_reporting_currency": 410.4,
-    "price_date": "2026-12-23",
+    "price_listing": 408.4,
+    "price_in_reporting_currency": 408.4,
+    "price_date": "2026-12-29",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "ROP.SW",
