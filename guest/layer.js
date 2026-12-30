@@ -136,7 +136,7 @@
   function names(l, sign) { return l.map(function (t) { return sign + " " + name(t); }); }
   function strip(said) {
     var old = document.getElementById("sg"), first = document.querySelector("#dk, #nav-route"), stock = !!document.getElementById("sa-vmap"); if (!first && !old) return;
-    var s = el("section", "", "sg"), l = [], box = el("div", "", "sg-acts"), n = { p: moves(set.picks, SITE), i: moves(set.indices, IND), c: moves(set.currencies, CUR0) }, many = function (k, w) { if (k) l.push(k + " change" + (k > 1 ? "s" : "") + " to " + w); };
+    var s = el("section"), l = [], box = el("div", "", "sg-acts"), n = { p: moves(set.picks, SITE), i: moves(set.indices, IND), c: moves(set.currencies, CUR0) }, many = function (k, w) { if (k) l.push(k + " change" + (k > 1 ? "s" : "") + " to " + w); };
     s.id = "sg"; s.setAttribute("aria-label", "Your version of SAINHE"); many(n.p, "the stock picks"); many(n.i, "the indices"); many(n.c, "the currencies"); if (set.desk) l.push("your own desk");
     var t = el("div"); t.append(el("h2", l.length ? "Your version" : "SAINHE’s selection"), el("p", l.length ? l.join(" · ") + "." : "Nothing changed yet. You start from the same list as everyone.")); s.append(t);
     var p = button("Reset stock picks"), r = button("Reset the rest"), lose = function (list) { var k = own({ picks: list }).length; return k ? "Erase the " + k + " you added too?" : ""; };
