@@ -1,37 +1,37 @@
 {
   "ticker": "VIE.PA",
   "cik": 0,
-  "as_of": "2026-12-29",
+  "as_of": "2026-12-30",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 36.11,
+    "prix": 35.78,
     "EPV": {
-      "epv_ev": 43210373192.995804,
-      "epv_equity": 34568373192.995804,
-      "epv_per_share": 47.224554,
+      "epv_ev": 43086404890.420784,
+      "epv_equity": 34444404890.420784,
+      "epv_per_share": 47.055198,
       "inputs": {
         "ebit_adj": 3208000000.0,
         "tax": 0.252582,
-        "wacc": 0.055489,
+        "wacc": 0.055649,
         "net_debt": 8642000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 60.201327,
-      "central": 47.224554,
-      "plus_100bps": 38.210795
+      "minus_100bps": 59.949486,
+      "central": 47.055198,
+      "plus_100bps": 38.089157
     },
     "RE_valuation": {
-      "re_value_equity": 17652799925.142883,
-      "re_value_per_share": 24.115847,
+      "re_value_equity": 17552308638.38533,
+      "re_value_per_share": 23.978564,
       "inputs": {
         "B0": 10855000000.0,
-        "RE": 468646477.8381,
-        "ke": 0.068941,
+        "RE": 464361969.746262,
+        "ke": 0.069336,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.0333
+        "g_cap": 0.0337
       }
     },
     "consensus": {
@@ -63,13 +63,13 @@
       "severity": "high",
       "message": "Altman Z = 0.88 < 1.81 : zone de détresse financière",
       "details": {
-        "z": 0.883436,
+        "z": 0.880911,
         "zone": "distress",
         "components": {
           "WC/TA": -0.059077,
           "RE/TA": -0.071387,
           "EBIT/TA": 0.045393,
-          "MVE/TL": 0.460441,
+          "MVE/TL": 0.456233,
           "Sales/TA": 0.628207
         }
       }
@@ -77,13 +77,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.33%) against the common USD rate (5.04%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.37%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.0333,
+        "rf": 0.0337,
         "rf_currency": "EUR",
-        "rf_common": 0.05036,
+        "rf_common": 0.05064,
         "common_currency": "USD",
-        "gap": -0.01706,
+        "gap": -0.016939999999999997,
         "threshold": 0.01
       }
     }
@@ -192,46 +192,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0083,
-      0.0167,
-      0.025,
-      0.0333
+      0.0084,
+      0.0169,
+      0.0253,
+      0.0337
     ],
     "matrix": [
       [
-        29.63,
-        31.18,
-        33.23,
-        36.06,
-        40.22
+        29.46,
+        31.01,
+        33.05,
+        35.88,
+        40.04
       ],
       [
-        32.55,
-        34.41,
-        36.87,
-        40.26,
-        45.23
+        32.36,
+        34.22,
+        36.67,
+        40.06,
+        45.05
       ],
       [
-        39.96,
-        42.6,
-        46.09,
-        50.9,
-        57.95
+        39.73,
+        42.37,
+        45.85,
+        50.66,
+        57.75
       ],
       [
-        44.52,
-        47.64,
-        51.76,
-        57.44,
-        65.77
+        44.27,
+        47.38,
+        51.49,
+        57.18,
+        65.56
       ],
       [
-        50.51,
-        54.26,
-        59.21,
-        66.03,
-        76.04
+        50.22,
+        53.96,
+        58.91,
+        65.74,
+        75.81
       ]
     ]
   },
@@ -251,13 +251,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.055489,
-      "ke": 0.068941,
+      "wacc": 0.055649,
+      "ke": 0.069336,
       "kd": 0.048113,
       "tax_rate": 0.252582,
-      "E": 26432520000.0,
+      "E": 26190960000.0,
       "D": 18207000000.0,
-      "rf": 0.0333,
+      "rf": 0.0337,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "EUR",
       "rf_proxy": false,
@@ -267,10 +267,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.897756,
-      "beta_raw": 0.847397,
+      "beta": 0.897622,
+      "beta_raw": 0.847198,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -917,9 +917,9 @@
     "source": "Yahoo Finance statements (secondary) — ESEF report of fiscal 2025 not indexed on filings.xbrl.org",
     "listing_currency": "EUR",
     "reporting_currency": "EUR",
-    "price_listing": 36.11,
-    "price_in_reporting_currency": 36.11,
-    "price_date": "2026-12-28",
+    "price_listing": 35.78,
+    "price_in_reporting_currency": 35.78,
+    "price_date": "2026-12-29",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "VIE.PA",
