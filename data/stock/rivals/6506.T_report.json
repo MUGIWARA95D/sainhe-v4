@@ -1,34 +1,34 @@
 {
   "ticker": "6506.T",
   "cik": 0,
-  "as_of": "2026-12-29",
+  "as_of": "2026-12-30",
   "fiscal_year": 2026,
   "bloc_A_verdict": {
-    "prix": 4406.0,
+    "prix": 4536.0,
     "EPV": {
-      "epv_ev": 488895354606.6272,
-      "epv_equity": 443251354606.6272,
-      "epv_per_share": 1706.966306,
+      "epv_ev": 488207161591.0712,
+      "epv_equity": 442563161591.0712,
+      "epv_per_share": 1704.316066,
       "inputs": {
         "ebit_adj": 47307000000.0,
         "tax": 0.261909,
-        "wacc": 0.07142,
+        "wacc": 0.071521,
         "net_debt": 45644000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 2013.502347,
-      "central": 1706.966306,
-      "plus_100bps": 1475.727819
+      "minus_100bps": 2009.919685,
+      "central": 1704.316066,
+      "plus_100bps": 1473.688254
     },
     "RE_valuation": {
-      "re_value_equity": 461802010644.17914,
-      "re_value_per_share": 1778.405106,
+      "re_value_equity": 461983998957.84326,
+      "re_value_per_share": 1779.105945,
       "inputs": {
         "B0": 483542000000.0,
-        "RE": -1658973341.909988,
-        "ke": 0.07631,
+        "RE": -1644437812.650146,
+        "ke": 0.07628,
         "g": 0.0,
         "g_sgr": "N/D",
         "g_cap": 0.02765
@@ -36,22 +36,22 @@
     },
     "consensus": {
       "available": true,
-      "target_mean": 5528.8887,
-      "target_median": 5450.0,
+      "target_mean": 5548.2354,
+      "target_median": 5500.0,
       "target_high": 7000.0,
       "target_low": 4400.0,
-      "n_analysts": 18,
+      "n_analysts": 17,
       "warning_few_analysts": false,
-      "dispersion": 0.470257
+      "dispersion": 0.468617
     },
     "reverse_dcf": {
-      "implied_g": 0.066106,
+      "implied_g": 0.066352,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 1189758832000.0,
+        "ev": 1223516192000.0,
         "stakes": 0.0,
         "fcf_adj": 5930000000.0,
-        "wacc": 0.07142,
+        "wacc": 0.071521,
         "fcf_basis": "last_year",
         "fcf_years": [
           2026
@@ -84,21 +84,21 @@
       "severity": "info",
       "message": "Croissance implicite à moins d'un point du coût du capital : elle suit le taux d'actualisation plus que le flux de trésorerie",
       "details": {
-        "implied_g": 0.066106,
-        "wacc": 0.07142,
-        "gap": 0.005314
+        "implied_g": 0.066352,
+        "wacc": 0.071521,
+        "gap": 0.005168
       }
     },
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the JPY risk-free rate (2.77%) against the common USD rate (5.04%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the JPY risk-free rate (2.77%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.02765,
         "rf_currency": "JPY",
-        "rf_common": 0.05036,
+        "rf_common": 0.05064,
         "common_currency": "USD",
-        "gap": -0.02271,
+        "gap": -0.022989999999999997,
         "threshold": 0.01
       }
     }
@@ -214,39 +214,39 @@
     ],
     "matrix": [
       [
-        1704.74,
-        1693.06,
-        1678.8,
-        1660.98,
-        1638.1
+        1705.41,
+        1693.78,
+        1679.56,
+        1661.81,
+        1639.01
       ],
       [
-        1762.1,
-        1754.67,
-        1745.61,
-        1734.28,
-        1719.74
+        1762.79,
+        1755.42,
+        1746.41,
+        1735.15,
+        1720.7
       ],
       [
-        2113.94,
-        2132.64,
-        2155.46,
-        2183.97,
-        2220.57
+        2114.78,
+        2133.54,
+        2156.46,
+        2185.08,
+        2221.83
       ],
       [
-        2422.11,
-        2463.68,
-        2514.44,
-        2577.83,
-        2659.23
+        2423.07,
+        2464.73,
+        2515.61,
+        2579.15,
+        2660.76
       ],
       [
-        2564.18,
-        2616.29,
-        2679.93,
-        2759.4,
-        2861.45
+        2565.19,
+        2617.4,
+        2681.17,
+        2760.82,
+        2863.1
       ]
     ]
   },
@@ -266,11 +266,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.07142,
-      "ke": 0.07631,
+      "wacc": 0.071521,
+      "ke": 0.07628,
       "kd": 0.027874,
       "tax_rate": 0.261909,
-      "E": 1144114832000.0,
+      "E": 1177872192000.0,
       "D": 110029000000.0,
       "rf": 0.02765,
       "rf_source": "sainhe macro.json jgb_10y (https://sainhe.pages.dev/data/macro.json)",
@@ -282,8 +282,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.225687,
-      "beta_raw": 1.336846,
+      "beta": 1.224929,
+      "beta_raw": 1.335716,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -900,9 +900,9 @@
     "source": "Yahoo Finance statements (secondary) — Japan: EDINET requires an API key",
     "listing_currency": "JPY",
     "reporting_currency": "JPY",
-    "price_listing": 4406.0,
-    "price_in_reporting_currency": 4406.0,
-    "price_date": "2026-12-28",
+    "price_listing": 4536.0,
+    "price_in_reporting_currency": 4536.0,
+    "price_date": "2026-12-29",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "6506.T",

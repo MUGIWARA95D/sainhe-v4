@@ -1,34 +1,34 @@
 {
   "ticker": "005930.KS",
   "cik": 0,
-  "as_of": "2026-12-29",
+  "as_of": "2026-12-30",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 178134.0,
+    "prix": 181100.0,
     "EPV": {
-      "epv_ev": 531290023778839.4,
-      "epv_equity": 636739939778839.4,
-      "epv_per_share": 108080.05872,
+      "epv_ev": 531209229774617.0,
+      "epv_equity": 636659145774617.0,
+      "epv_per_share": 108066.344768,
       "inputs": {
         "ebit_adj": 43601051000000.0,
         "tax": 0.086389,
-        "wacc": 0.074977,
+        "wacc": 0.074988,
         "net_debt": -105449916000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 121959.029891,
-      "central": 108080.05872,
-      "plus_100bps": 97467.621994
+      "minus_100bps": 121940.770355,
+      "central": 108066.344768,
+      "plus_100bps": 97456.94563
     },
     "RE_valuation": {
-      "re_value_equity": 708448454483668.4,
-      "re_value_per_share": 120251.841885,
+      "re_value_equity": 708511993996176.2,
+      "re_value_per_share": 120262.627064,
       "inputs": {
         "B0": 424313255000000.0,
-        "RE": 12052774525489.453,
-        "ke": 0.075907,
+        "RE": 12054305328002.793,
+        "ke": 0.075903,
         "g": 0.03902,
         "g_sgr": 0.040594,
         "g_cap": 0.03902
@@ -45,13 +45,13 @@
       "dispersion": 1.129291
     },
     "reverse_dcf": {
-      "implied_g": 0.038495,
+      "implied_g": 0.039147,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 944003921982000.0,
+        "ev": 961477734300000.0,
         "stakes": 0.0,
         "fcf_adj": 33161999000000.0,
-        "wacc": 0.074977,
+        "wacc": 0.074988,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -72,13 +72,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the KRW risk-free rate (3.90%) against the common USD rate (5.04%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the KRW risk-free rate (3.90%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.03902,
         "rf_currency": "KRW",
-        "rf_common": 0.05036,
+        "rf_common": 0.05064,
         "common_currency": "USD",
-        "gap": -0.011340000000000003,
+        "gap": -0.011619999999999998,
         "threshold": 0.01
       }
     }
@@ -191,11 +191,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.074977,
-      "ke": 0.075907,
+      "wacc": 0.074988,
+      "ke": 0.075903,
       "kd": 0.029699,
       "tax_rate": 0.086389,
-      "E": 1049453837982000.0,
+      "E": 1066927650300000.0,
       "D": 20397198000000.0,
       "rf": 0.03902,
       "rf_source": "FRED IRLTLT01KRM156N (OECD long-term yield, 2026-11-01)",
@@ -207,8 +207,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.929134,
-      "beta_raw": 0.89423,
+      "beta": 0.929043,
+      "beta_raw": 0.894094,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -839,9 +839,9 @@
     "source": "Yahoo Finance statements (secondary) — Korea: the DART register requires an API key",
     "listing_currency": "KRW",
     "reporting_currency": "KRW",
-    "price_listing": 178134.0,
-    "price_in_reporting_currency": 178134.0,
-    "price_date": "2026-12-28",
+    "price_listing": 181100.0,
+    "price_in_reporting_currency": 181100.0,
+    "price_date": "2026-12-29",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "005930.KS",

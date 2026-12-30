@@ -1,37 +1,37 @@
 {
   "ticker": "2222.SR",
   "cik": 0,
-  "as_of": "2026-12-29",
+  "as_of": "2026-12-30",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 26.16,
+    "prix": 26.24,
     "EPV": {
-      "epv_ev": 5643361782497.614,
-      "epv_equity": 5636018782497.614,
-      "epv_per_share": 23.300695,
+      "epv_ev": 5619390834517.315,
+      "epv_equity": 5612047834517.315,
+      "epv_per_share": 23.201593,
       "inputs": {
         "ebit_adj": 739247000000.0,
         "tax": 0.501736,
-        "wacc": 0.06527,
+        "wacc": 0.065548,
         "net_debt": 7343000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 27.522008,
-      "central": 23.300695,
-      "plus_100bps": 20.201033
+      "minus_100bps": 27.383907,
+      "central": 23.201593,
+      "plus_100bps": 20.126473
     },
     "RE_valuation": {
-      "re_value_equity": 11862978851818.479,
-      "re_value_per_share": 49.044488,
+      "re_value_equity": 11834484120386.078,
+      "re_value_per_share": 48.926684,
       "inputs": {
         "B0": 1491996000000.0,
-        "RE": 247411926527.0106,
-        "ke": 0.067447,
-        "g": 0.047447,
+        "RE": 246987066391.998,
+        "ke": 0.067731,
+        "g": 0.047731,
         "g_sgr": 0.054099,
-        "g_cap": 0.047447
+        "g_cap": 0.047731
       }
     },
     "consensus": {
@@ -45,13 +45,13 @@
       "dispersion": 0.232376
     },
     "reverse_dcf": {
-      "implied_g": 0.013993,
+      "implied_g": 0.014407,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 6334976120000.0,
+        "ev": 6354326680000.0,
         "stakes": 0.0,
         "fcf_adj": 320354000000.0,
-        "wacc": 0.06527,
+        "wacc": 0.065548,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -75,7 +75,7 @@
       "message": "SAR ancré au dollar : US 10Y utilisé",
       "details": {
         "currency": "SAR",
-        "rf": 0.05036,
+        "rf": 0.05064,
         "reason": "usd_peg",
         "inflation": "N/D"
       }
@@ -187,45 +187,45 @@
     "g_axis": [
       0.0,
       0.0119,
-      0.0237,
-      0.0356,
-      0.0474
+      0.0239,
+      0.0358,
+      0.0477
     ],
     "matrix": [
       [
+        22.38,
+        25.05,
+        29.17,
+        36.37,
+        52.15
+      ],
+      [
         22.48,
-        25.16,
-        29.29,
-        36.5,
-        52.27
+        25.17,
+        29.31,
+        36.56,
+        52.44
       ],
       [
-        22.58,
-        25.28,
-        29.44,
-        36.69,
-        52.56
+        23.56,
+        26.42,
+        30.84,
+        38.56,
+        55.49
       ],
       [
-        23.66,
-        26.53,
-        30.97,
-        38.71,
-        55.62
+        25.7,
+        28.92,
+        33.88,
+        42.56,
+        61.58
       ],
       [
-        25.81,
-        29.04,
-        34.02,
-        42.71,
-        61.71
-      ],
-      [
-        28.37,
-        32.02,
-        37.64,
-        47.46,
-        68.93
+        28.25,
+        31.88,
+        37.49,
+        47.29,
+        68.79
       ]
     ]
   },
@@ -245,13 +245,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.06527,
-      "ke": 0.067447,
+      "wacc": 0.065548,
+      "ke": 0.067731,
       "kd": 0.037506,
       "tax_rate": 0.501736,
-      "E": 6327633120000.0,
+      "E": 6346983680000.0,
       "D": 295714000000.0,
-      "rf": 0.05036,
+      "rf": 0.05064,
       "rf_source": "PROXY : riyal pegged to the dollar at 3.75 → US 10Y (sainhe macro.json us_10y)",
       "rf_currency": "SAR",
       "rf_proxy": true,
@@ -261,10 +261,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.430393,
-      "beta_raw": 0.149841,
+      "beta": 0.430513,
+      "beta_raw": 0.15002,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 250 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 251 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -895,9 +895,9 @@
     "source": "Yahoo Finance statements (secondary) — Saudi Arabia: no public XBRL feed",
     "listing_currency": "SAR",
     "reporting_currency": "SAR",
-    "price_listing": 26.16,
-    "price_in_reporting_currency": 26.16,
-    "price_date": "2026-12-28",
+    "price_listing": 26.24,
+    "price_in_reporting_currency": 26.24,
+    "price_date": "2026-12-29",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "2222.SR",

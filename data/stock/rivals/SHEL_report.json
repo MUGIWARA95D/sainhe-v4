@@ -1,57 +1,57 @@
 {
   "ticker": "SHEL",
   "cik": "21380068P1DRHMJ8KU70",
-  "as_of": "2026-12-29",
+  "as_of": "2026-12-30",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 49.033642,
+    "prix": 49.469987,
     "EPV": {
-      "epv_ev": 317756857871.3882,
-      "epv_equity": 272329857871.38818,
-      "epv_per_share": 45.803082,
+      "epv_ev": 316533436114.03674,
+      "epv_equity": 271106436114.03674,
+      "epv_per_share": 45.597315,
       "inputs": {
         "ebit_adj": 34427000000.0,
         "tax": 0.391081,
-        "wacc": 0.065973,
+        "wacc": 0.066228,
         "net_debt": 45427000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 55.351216,
-      "central": 45.803082,
-      "plus_100bps": 38.768519
+      "minus_100bps": 55.065554,
+      "central": 45.597315,
+      "plus_100bps": 38.613277
     },
     "RE_valuation": {
-      "re_value_equity": 243229650554.57697,
-      "re_value_per_share": 40.908726,
+      "re_value_equity": 242384722066.40552,
+      "re_value_per_share": 40.766618,
       "inputs": {
         "B0": 174392000000.0,
-        "RE": 5048139361.884573,
-        "ke": 0.073334,
+        "RE": 5003558694.455221,
+        "ke": 0.07359,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.05036
+        "g_cap": 0.05064
       }
     },
     "consensus": {
       "available": true,
-      "target_mean": 55.555078,
-      "target_median": 55.000338,
-      "target_high": 64.194003,
-      "target_low": 49.531999,
+      "target_mean": 55.390994,
+      "target_median": 55.000343,
+      "target_high": 64.193998,
+      "target_low": 49.532002,
       "n_analysts": 17,
       "warning_few_analysts": false,
-      "dispersion": 0.263918
+      "dispersion": 0.2647
     },
     "reverse_dcf": {
-      "implied_g": -0.004671,
+      "implied_g": -0.003928,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 336964689345.6078,
+        "ev": 339559051672.86597,
         "stakes": 0.0,
         "fcf_adj": 23916000000.0,
-        "wacc": 0.065973,
+        "wacc": 0.066228,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -175,7 +175,7 @@
     "retained_earnings_test": {
       "ratio": 1.092073,
       "retained_5y": 74794000000.0,
-      "delta_mcap": 81680509868.51114,
+      "delta_mcap": 81680535820.55219,
       "passes": true,
       "window": [
         2020,
@@ -200,46 +200,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0126,
-      0.0252,
-      0.0378,
-      0.0504
+      0.0127,
+      0.0253,
+      0.038,
+      0.0506
     ],
     "matrix": [
       [
-        32.51,
-        33.01,
-        33.77,
-        35.06,
-        37.77
+        32.4,
+        32.88,
+        33.61,
+        34.86,
+        37.5
       ],
       [
-        37.22,
-        38.45,
-        40.33,
-        43.54,
-        50.25
+        37.09,
+        38.31,
+        40.16,
+        43.32,
+        49.98
       ],
       [
-        45.74,
-        48.3,
-        52.2,
-        58.87,
-        72.84
+        45.58,
+        48.12,
+        52.0,
+        58.62,
+        72.57
       ],
       [
-        53.52,
-        57.3,
-        63.05,
-        72.88,
-        93.48
+        53.34,
+        57.09,
+        62.82,
+        72.61,
+        93.21
       ],
       [
-        77.62,
-        85.16,
-        96.65,
-        116.26,
-        157.38
+        77.35,
+        84.86,
+        96.31,
+        115.91,
+        157.12
       ]
     ]
   },
@@ -259,13 +259,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.065973,
-      "ke": 0.073334,
+      "wacc": 0.066228,
+      "ke": 0.07359,
       "kd": 0.061751,
       "tax_rate": 0.391081,
-      "E": 291537689345.6078,
+      "E": 294132051672.86597,
       "D": 75643000000.0,
-      "rf": 0.05036,
+      "rf": 0.05064,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
       "rf_proxy": false,
@@ -275,10 +275,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.57869,
-      "beta_raw": 0.371179,
+      "beta": 0.578076,
+      "beta_raw": 0.370263,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -849,10 +849,10 @@
     "source": "ESEF (filings.xbrl.org)",
     "listing_currency": "GBp",
     "reporting_currency": "USD",
-    "price_listing": 3836.0,
-    "price_in_reporting_currency": 49.03364175796509,
-    "price_date": "2026-12-24",
-    "fx_listing_to_reporting": 1.2782492637634277,
+    "price_listing": 3887.5,
+    "price_in_reporting_currency": 49.46998682618141,
+    "price_date": "2026-12-29",
+    "fx_listing_to_reporting": 1.2725398540496826,
     "adr_ratio": 1.0,
     "quote_ticker": "SHEL.L",
     "fiscal_year_end": "2025-12-31",
