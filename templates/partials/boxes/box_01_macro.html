@@ -241,8 +241,7 @@
   function peSig(v){ return v==null?"":(v>28?"sig-r":v>20?"sig-y":"sig-g"); }
   // M2/M3 YoY — historical avg ~5-6%; contraction = deflation risk
   function m2Sig(v){ return v==null||window.SAINHE_FMT.zero(v,1)?"":(v>=3&&v<=10?"sig-g":v<0?"sig-r":"sig-y"); }
-  // HY OAS — ICE BofA; <350bp tight, 350-500bp normal, >500bp stress
-  function hySig(v){ return v==null?"":(v>500?"sig-r":v>350?"sig-y":"sig-g"); }
+  // HY OAS — ICE BofA: no colour, no agreed level was found from which a spread is abnormal (owner, 27 Dec 2026)
   function wkSig(v){ return v==null||window.SAINHE_FMT.zero(v,2)?"":(v>0?"sig-g":"sig-r"); }
   function trendSig(t){ return t==="EXPANSION"?"sig-g":t==="CONTRACTION"?"sig-r":t==="MIXED"?"sig-y":""; }
   function capeSig(v){ return v==null?"":(v>34?"sig-r":v>24?"sig-y":"sig-g"); }
@@ -275,7 +274,7 @@
       'yc':    'NY Fed 10Y−3M model: recession predictor.',
       'pe':    'Trailing P/E via ETF proxy (VGK/EWJ/VWO/MCHI); a value outside 5–80 is shown as — (source error).',
       'm2':    'Money supply YoY. Negative = monetary contraction.',
-      'hy':    'ICE BofA OAS. <350bp tight · >500bp stress.',
+      'hy':    'ICE BofA OAS: what risky companies pay above government bonds. Learn gives its past range.',
       'fx':    'Regional FX as macro signal. Click for details.',
       'dxy':   'ICE Dollar Index vs 6 major currencies.',
     };
@@ -310,7 +309,7 @@
       { label:"Curve",     val: fmtSpr(yc.valeur),   cls:sprSig(yc.valeur),   src:"10Y−3M · NY Fed",  learn:"yc" },
       { id:"ind-sp500_pe", label:"P/E",       val: fmtPE(erp.sp500_pe), cls:peSig(erp.sp500_pe), src:"S&P 500 trailing"+(erp.pe_read_at?" · read "+asOf(erp.pe_read_at.slice(0,10)):""), learn:"pe" },
       { id:"ind-us_m2_yoy", label:"M2 YoY",    val: fmtM2(L.us_m2_yoy),  cls:m2Sig(L.us_m2_yoy),  src:"FRED M2SL"+(L.us_m2_date?" · "+asOf(L.us_m2_date):""),  learn:"m2" },
-      { label:"HY Spread", val: fmtOAS(L.hy_oas_us), cls:hySig(L.hy_oas_us),  src:"ICE BofA US"+(L.hy_oas_us_date?" · "+asOf(L.hy_oas_us_date):""), learn:"hy" },
+      { label:"HY Spread", val: fmtOAS(L.hy_oas_us), cls:"",  src:"ICE BofA US"+(L.hy_oas_us_date?" · "+asOf(L.hy_oas_us_date):""), learn:"hy" },
       { label:"DXY",       val: fmtDxy(M.dxy&&M.dxy.valeur), cls:dxySig(M.dxy&&M.dxy.valeur), src:"ICE Dollar Index", learn:"dxy" },
     ], "World reserve currency & largest equity market. Yield gap + Yield Curve + VIX + DXY all originate here."));
 
@@ -320,7 +319,7 @@
       { label:"Curve",     val: fmtSpr(L.bund_spread), cls:sprSig(L.bund_spread), src:"10Y−2Y · Bundesbank",                                           learn:"curve" },
       { id:"ind-pe_eu", label:"P/E",       val: fmtPE(L.pe_eu),        cls:peSig(L.pe_eu),        src:"VGK ETF",                                                   learn:"pe" },
       { id:"ind-eu_m3_yoy", label:"M3 YoY",    val: fmtM2(L.eu_m3_yoy),    cls:m2Sig(L.eu_m3_yoy),   src:"ECB SDW"+(L.eu_m3_date?" · "+asOf(L.eu_m3_date):""),         learn:"m2" },
-      { label:"HY Spread", val: fmtOAS(L.hy_oas_eu),   cls:hySig(L.hy_oas_eu),   src:"ICE BofA EU"+(L.hy_oas_eu_date?" · "+asOf(L.hy_oas_eu_date):""), learn:"hy" },
+      { label:"HY Spread", val: fmtOAS(L.hy_oas_eu),   cls:"",   src:"ICE BofA EU"+(L.hy_oas_eu_date?" · "+asOf(L.hy_oas_eu_date):""), learn:"hy" },
       { id:"ind-eur_usd", label:"EUR/USD",   val: fmtEur(L.eur_usd),      cls:eurSig(L.eur_usd),    src:"Frankfurter · ECB",                                         learn:"fx" },
     ], "Bund is the EUR risk-free benchmark. ECB/Fed divergence drives EUR/USD. M3 broader than M2."));
 
@@ -354,7 +353,7 @@
       { label:"Curve",     val: null,                  cls:"",                  src:null,                                                          why:"Emerging markets as a group have no government bond of their own.", learn:"curve" },
       { id:"ind-pe_em", label:"P/E",       val: fmtPE(L.pe_em),        cls:peSig(L.pe_em),      src:"VWO ETF"+(L.pe_em_date?" · "+asOf(L.pe_em_date):""), why:(L.missing||{}).pe_em,                                              learn:"pe" },
       { label:"M2 YoY",    val: null,                  cls:"",                  src:null,                                                          why:"Emerging markets as a group have no money supply of their own.", learn:"m2" },
-      { label:"HY Spread", val: fmtOAS(L.hy_oas_em),  cls:hySig(L.hy_oas_em),  src:"ICE BofA EM"+(L.hy_oas_em_date?" · "+asOf(L.hy_oas_em_date):""), learn:"hy" },
+      { label:"HY Spread", val: fmtOAS(L.hy_oas_em),  cls:"",  src:"ICE BofA EM"+(L.hy_oas_em_date?" · "+asOf(L.hy_oas_em_date):""), learn:"hy" },
       { id:"ind-aud_usd", label:"AUD/USD",   val: fmtAud(L.aud_usd),     cls:audSig(L.aud_usd),   src:"Frankfurter · China proxy",                                learn:"fx" },
     ], "No single benchmark. EM HY OAS + AUD/USD serve as composite risk appetite proxies."));
 
@@ -478,7 +477,7 @@
       'cb':        'Fed/ECB balance sheets — systemic liquidity proxy.',
       'realrates': 'TIPS real yield + breakeven: inflation expectations.',
       'realeco':   'Copper, Cu/Au ratio, JPY: real-economy stress gauges.',
-      'credit':    'HY OAS (US/EU/EM): credit stress & risk appetite.',
+      'credit':    'HY OAS (US/EU/EM): what risky companies pay above government bonds.',
       'val':       'CAPE, Gold/S&P, USD/CNH: cross-asset valuation.',
     };
     function mkCard(label,value,sig,sub,learnRow,id){
@@ -574,19 +573,19 @@
       mkSection("Credit Spreads — FRED / ICE BofA", [
         mkCard("US HY OAS",
           L.hy_oas_us!=null?Math.round(L.hy_oas_us)+"bp":"—",
-          hySig(L.hy_oas_us),
+          "",
           L.hy_oas_us_date?asOf2(L.hy_oas_us_date):null,
           "credit", "ind-hy_oas_us"),
 
         mkCard("EU HY OAS",
           L.hy_oas_eu!=null?Math.round(L.hy_oas_eu)+"bp":"—",
-          hySig(L.hy_oas_eu),
+          "",
           L.hy_oas_eu_date?asOf2(L.hy_oas_eu_date):null,
           "credit", "ind-hy_oas_eu"),
 
         mkCard("EM HY OAS",
           L.hy_oas_em!=null?Math.round(L.hy_oas_em)+"bp":"—",
-          hySig(L.hy_oas_em),
+          "",
           L.hy_oas_em_date?asOf2(L.hy_oas_em_date):null,
           "credit", "ind-hy_oas_em"),
       ]);

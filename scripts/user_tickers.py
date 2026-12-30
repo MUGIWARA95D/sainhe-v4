@@ -24,6 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+import ecb_rates
 import user_valuation
 
 LIMIT_S = 90 * 60                                           # the whole night; those left out come first the next one
@@ -52,16 +53,18 @@ class Local:
 
 
 def yahoo(ticker):
-    """(« unknown » | « silent » | None, [(day, close, adjusted close)], currency)"""
+    """(« unknown » | « silent » | None, [(day, close, adjusted close)], currency, {name, bars: (day, open, high, low, close, adjusted close, volume)})"""
     from curl_cffi import requests as cr
     from fetch_prices import fetch_one
     try:
-        s = cr.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}", params={"range": "5d", "interval": "1d"}, impersonate="chrome", timeout=20).status_code
+        a = cr.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}", params={"range": "5d", "interval": "1d"}, impersonate="chrome", timeout=20)
     except Exception: return "silent", [], None
-    if s == 404: return "unknown", [], None
-    if s != 200: return "silent", [], None
+    if a.status_code == 404: return "unknown", [], None
+    if a.status_code != 200: return "silent", [], None
+    try: meta = a.json()["chart"]["result"][0]["meta"]; name = " ".join(str(meta.get("longName") or meta.get("shortName") or "").split())[:80]
+    except (ValueError, KeyError, IndexError, TypeError): name = ""
     now = int(time.time()); rows, cur, _ = fetch_one(ticker, now - int((YEARS * 365.25 + 10) * 86400), now)
-    return ("silent", [], None) if rows is None else (None, sorted((r[1], r[5], r[6]) for r in rows if r[5]), cur)
+    return ("silent", [], None) if rows is None else (None, sorted((r[1], r[5], r[6]) for r in rows if r[5]), cur, {"name": name, "bars": sorted(tuple(r[1:]) for r in rows if r[5])})
 
 
 def signed(x, n=2): t = f"{abs(x) * 100:.{n}f}%"; return t if float(t[:-1]) == 0 else ("+" if x > 0 else "−") + t
@@ -90,27 +93,44 @@ def measure(rows, cur, rates):
     return out
 
 
+def site_row(bars, cur, name, fx):
+    """The same columns as SAINHE's own lines, by the same functions (calc.py, box_06): a guest compares them in one table. The returns are in US
+    dollars, as there; without a rate of the ECB for this currency they stay empty. fx: {day: units of the currency for one dollar}."""
+    import calc
+    import pandas as pd
+    from boxes._base import day_span
+    from boxes.box_06_portfolio import _compute_signal
+    df = pd.DataFrame([(b[0], b[1], b[2], b[3], b[5] if b[5] is not None else b[4], b[6]) for b in bars], columns=["date", "open", "high", "low", "close", "volume"])
+    df["date"] = pd.to_datetime(df["date"]); df = df.drop_duplicates("date", keep="last").set_index("date")
+    if len(df) < 2: return None
+    rate = pd.Series(fx or {}, dtype=float); rate.index = pd.to_datetime(rate.index); usd = df.copy(); usd["close"] = calc.usd_adjust(df["close"], rate if len(rate) else None, cur or "?")
+    back, (_, _, above), (rvol, _), (_, obv) = calc.calc_momentum(usd), calc.calc_dma(df), calc.calc_rvol(df), calc.calc_obv(df); before, last = bars[-2][0], bars[-1][0]
+    row = {"name": name, "close": calc._f(df["close"].iloc[-1]), "chg_pct": calc._f(df["close"].iloc[-1] / df["close"].iloc[-2] - 1), "ret_1m": back["1M"], "ret_3m": back["3M"], "ret_1y": back["1Y"], "above_dma200": above, "rvol": rvol,
+           "mfi": calc.calc_mfi(df), "obv_dir": obv, "sparkline": calc.calc_sparkline(df), "native_devise": cur, "price_date": last, "previous_price_date": before, "change_days": day_span(before, last)}
+    return {**row, "signal": _compute_signal(row)}
+
+
 def lines(f):
     """What the profile page writes, already worded: label and text."""
     p = f["close"]; L = [{"label": f"Close of {f['as_of']}", "text": f"{f['currency'] or ''} {p:,.2f}".strip() if p >= 1 else f"{f['currency'] or ''} {p:.4g}".strip()}]
-    L += [{"label": n, "text": f"{signed(v['value'])}, from the close of {v['from']}"} for n, v in f["returns"].items()]
+    L += [{"label": n if (f["currency"] or "USD") == "USD" else f"{n}, in {f['currency']}", "text": f"{signed(v['value'])}, from the close of {v['from']}"} for n, v in f["returns"].items()]
     lab = f["lab"]; source = [{"label": "Source", "text": "closes from Yahoo Finance, figures computed by SAINHE"}]
     if not lab: return L + [{"label": "Volatility and Sharpe", "text": f"N/D: {f['lab_reason']}"}] + source
     return L + [{"label": f"Volatility since {lab['from']}", "text": f"{lab['volatility'] * 100:.1f}% a year" + ("" if lab["sessions_a_year"] == TD else f", {lab['sessions_a_year']} sessions a year in its history")}, {"label": f"Worst fall since {lab['from']}", "text": signed(lab["worst_fall"], 1)},
                 {"label": f"Sharpe ratio since {lab['from']}", "text": f"{lab['sharpe']:.2f}".replace("-", "−") + f", against the {lab['sharpe_rate']}" if lab["sharpe"] is not None else f"N/D: {lab['sharpe_reason']}"}] + source
 
 
-def one(ticker, source, rates, today):
+def one(ticker, source, rates, today, ecb=None):
     if not SHAPE.fullmatch(ticker): return "na", "not a ticker", None
-    why, rows, cur = source(ticker)
+    why, rows, cur, *more = source(ticker); more = more[0] if more else {}
     if why == "unknown": return "na", "unknown to Yahoo Finance", None
     if why == "silent": return "pending", "the source did not answer, asked again tomorrow", None
     if len(rows) < 2: return "na", "Yahoo Finance knows it but gives no price history", None
     if (today - date.fromisoformat(rows[-1][0])).days > STALE_DAYS: return "na", f"no price since {rows[-1][0]}", None
-    f = measure(rows, cur, rates); return "ready", None, {**f, "lines": lines(f)}
+    f = measure(rows, cur, rates); return "ready", None, {**f, "lines": lines(f), "row": site_row(more["bars"], cur, more["name"], ecb_rates.one(ecb or {}, cur or "")) if more.get("bars") else None}
 
 
-def run(db, source=yahoo, rates=None, now=None, say=print, value=None, limit=LIMIT_S, clock=time.monotonic):
+def run(db, source=yahoo, rates=None, now=None, say=print, value=None, limit=LIMIT_S, clock=time.monotonic, ecb=None):
     """The prices of everybody first, then the valuations: value(ticker, valuation of last time) → valuation (user_valuation.Engine)."""
     now = now or datetime.now(timezone.utc); stamp = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ"); start = clock(); room = lambda: clock() - start <= limit - user_valuation.TIMEOUT_S
     db.q("DELETE FROM tickers WHERE orphan_since IS NOT NULL AND orphan_since < ? AND ticker NOT IN (SELECT ticker FROM follows)", stamp(now - timedelta(days=ORPHAN_DAYS)))
@@ -120,7 +140,7 @@ def run(db, source=yahoo, rates=None, now=None, say=print, value=None, limit=LIM
     for i, (t, old) in enumerate(todo, 1):
         if not room(): left += 1; continue
         try:
-            state, reason, result = one(t, source, rates or {}, now.date())
+            state, reason, result = one(t, source, rates or {}, now.date(), ecb)
             if value and result:                              # the valuation of last time stays under the new prices until its turn comes
                 was = json.loads(old or "{}"); v = was.get("valuation"); prices = list(result["lines"]); result |= {"valuation": v, "valued_at": was.get("valued_at")}
                 try: result["lines"] = prices + user_valuation.lines(v or user_valuation.nothing(WAIT))
@@ -149,10 +169,16 @@ def site_rates():
     return {k: (float(x["value"]), x.get("observation_date")) for k, _ in RATE.values() if isinstance((x := facts.get(f"macro.{k}") or {}).get("value"), (int, float))}
 
 
+def dollars():
+    """The rates of the ECB, for returns in US dollars. Silent: those returns stay empty until tomorrow, the rest is written."""
+    try: return ecb_rates.read()
+    except Exception: return {}
+
+
 if __name__ == "__main__":
     logging.disable(logging.CRITICAL)                       # the price reader names tickers in its own log
     if "--local" in sys.argv: base = Local(sys.argv[sys.argv.index("--local") + 1])
     elif os.environ.get("ACCOUNTS_D1") and os.environ.get("CLOUDFLARE_D1_TOKEN"): base = Remote(os.environ["ACCOUNTS_D1"], os.environ["CLOUDFLARE_D1_TOKEN"])
     else: sys.exit(print("user tickers: accounts are not open, nothing to do"))
-    with user_valuation.Engine() as value: c = run(base, rates=site_rates(), value=value)
+    with user_valuation.Engine() as value: c = run(base, rates=site_rates(), value=value, ecb=dollars())
     sys.exit(1 if c["error"] and not c["ready"] else 0)

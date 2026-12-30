@@ -6,6 +6,8 @@ import { openChrome } from "./content_contract.mjs";
 const URL0 = (process.argv[2] || "https://night.sainhe.workers.dev").replace(/\/$/, "");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const facts = async (t) => Object.fromEntries((await (await fetch(`${URL0}/data/facts/company/${encodeURIComponent(t)}.json`)).json()).facts.map((f) => [f.id, f]));
+const report = async (t) => (await fetch(`${URL0}/data/stock/${encodeURIComponent(t)}_report.json`)).json();
+// 27 Dec 2026, owner: the full table only for a company and its direct rival; other companies get the two measures that travel from one trade to another
 const ROWS = [["Implied growth", "valuation.implied_growth", 100], ["WACC", "valuation.wacc", 100],
   ["No-growth multiple (1 / WACC)", "valuation.no_growth_multiple", 1], ["No-growth value (EPV) vs price", "valuation.epv_vs_price", 100]];
 let fails = 0;
@@ -31,16 +33,20 @@ async function run(name, w, h, touch) {
     ok(JSON.stringify(await cols()) === '["KO","MSFT"]', "same companies, same order", JSON.stringify(await cols()));
     ok(await js(`const r=q("#sa-fcmp-card").getBoundingClientRect();return r.top>=-5&&r.top<innerHeight*.4`), "the comparison is at the top of the screen, five seconds later", String(await js(`return Math.round(q("#sa-fcmp-card").getBoundingClientRect().top)`)));
     ok((await js(`return (q("#sa-head")?.textContent||"")`)).includes("Coca-Cola"), "the file above is the first company compared");
-    for (const t of ["KO", "MSFT"]) {
-      const F = await facts(t), i = t === "KO" ? 0 : 1;
-      for (const [label, id, k] of ROWS) {
-        const f = F[`company.${t}.${id}`];
+    const rowsOf = () => js(`return a("#sa-fcmp tbody th").map(e=>e.firstChild.textContent.trim())`);
+    ok(JSON.stringify(await rowsOf()) === '["Implied growth","ROIC minus WACC","Accounts"]', "not direct rivals: two measures, and the accounts they come from", JSON.stringify(await rowsOf()));
+    ok(/Not direct rivals: read with care/.test(await js(`return q("#sa-fcmp .sa-across")?.innerText||""`)), "and the warning says so");
+    const equal = async (t, i, rows) => {
+      const F = await facts(t), R = await report(t), y = Object.entries(R.bloc_D_trends.roic_10y).sort().at(-1)[1], w = F[`company.${t}.valuation.wacc`].value;
+      for (const [label, id, k] of rows) {
+        const f = id ? F[`company.${t}.${id}`] : { value: y - w, display: `${((y - w) * 100).toFixed(2)} pts, from its report` };
         const cell = await js(`const r=a("#sa-fcmp tbody tr").find(r=>r.querySelector("th").textContent.trim().startsWith(${JSON.stringify(label)}));return r?r.querySelectorAll("td")[${i}].textContent:null`);
         const m = cell && /[−-]?\d+(?:[.,]\d+)?/.exec(cell.replace("−", "-")), shown = m ? parseFloat(m[0].replace(",", ".")) : NaN;
         const dec = m && m[0].includes(".") ? m[0].split(".")[1].length : 0;
         ok(f && Math.abs(shown - f.value * k) <= 0.5 * 10 ** -dec + 1e-9, `${t} ${label}: ${cell?.trim().slice(0, 20)} = API ${f?.display}`);
       }
-    }
+    };
+    for (const t of ["KO", "MSFT"]) await equal(t, t === "KO" ? 0 : 1, [ROWS[0], ["ROIC minus WACC", null, 100]]);
     ok(await js(`return !!q("#sa-fcmp [data-sharecmp]")`), "a button copies the link of the comparison");
     await js(`q("#sa-fcmp [data-sharecmp]")?.click()`); await sleep(300);
     ok((await hash()) === "#compare=KO,MSFT", "its link is the comparison's", await hash());
@@ -59,8 +65,13 @@ async function run(name, w, h, touch) {
     ok(JSON.stringify(await cols()) === '["KO","XOM"]', "« Compare » then two companies: side by side", JSON.stringify(await cols()));
     ok((await hash()) === "#compare=KO,XOM", "and the address can be shared as it is", await hash());
 
+    await open("#compare=KO,PEP"); await until(`a("#sa-fcmp tbody tr").length>12`);
+    ok((await rowsOf()).length > 12 && await js(`return !q("#sa-fcmp .sa-across")`), "a direct rival: the full table, no warning", JSON.stringify(await rowsOf()));
+    await equal("KO", 0, ROWS);
+
     await open("#compare=ZZZ,KO,,MSFT,MSFT,AAPL,NVDA,ASML");
     ok(JSON.stringify(await cols()) === '["KO","MSFT","AAPL","NVDA"]', "a wrong link keeps what is valid, four at most, no double", JSON.stringify(await cols()));
+    ok((await rowsOf()).length === 3 && (await js(`return a("#sa-fcmp tbody td").filter(e=>!e.textContent.trim()).length`)) === 0, "four companies: the same two measures, no empty cell");
     ok(await js(`return document.documentElement.scrollWidth <= innerWidth + 1`), "no sideways scroll of the page");
     const txt = await js(`return q("#sa-fcmp").innerText.toLowerCase()`);
     ok(!/\b(buy|sell|better|winner|cheaper|should)\b/.test(txt), "no advice in the comparison");

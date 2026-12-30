@@ -24,6 +24,8 @@ const onWin = (type, fn, opt) => window.addEventListener(type, e => { if(GEN ===
     [document.getElementById('sa-drawer-scrim'), fresh].forEach(x => { if(x){ x.setAttribute('data-sa-portal', ''); document.body.appendChild(x); } }); } }
 const {derive, simImplied, simValue, impliedAt, fadeValue, fadeImplied, fxRate, decode, refSeries, portfolio, benchReturns, presence, stats, riskContrib, bootstrap, tailFor, turbulence, quantile, aligned, moments, optimize, evaluate} = window.SACALC;
 const VM = JSON.parse((document.getElementById('sa-vmap')||{}).textContent || '{}') || {};
+{%- if accounts %}
+if(window.SainheGuest) SainheGuest.vmap(VM);   // guest{% endif %}
 const ROWS = (VM.rows || []).slice();
 const BASE = '/data/stock/';
 const $ = (s, el) => (el || document).querySelector(s);

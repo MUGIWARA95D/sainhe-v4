@@ -15,7 +15,13 @@ Unit tokens (stable vocabulary for agents):
   index | pct | pct_points | bps | ratio | fx_per_usd | category
   trillion_usd | trillion_eur | billion_usd
 """
+import json
+from pathlib import Path
+
 from config import NEWS_SOURCES_LABEL
+
+# High-yield spreads: no threshold (no agreed level found; owner, 27 Dec 2026), only where each one stood in the last three years.
+HY = json.loads((Path(__file__).parent / "data" / "high_yield.json").read_text(encoding="utf-8"))     # scripts/high_yield_past.py
 
 # ── MACRO — scalar economic indicators (rich per-field) ──────────────────────
 # Each entry: key, path (tuple) into box_01_macro data dict, unit, thresholds|None
@@ -50,11 +56,11 @@ MACRO_METRICS = [
 
     # Credit spreads
     {"key": "hy_oas_us", "path": ("liq", "hy_oas_us"), "date_path": ("liq", "hy_oas_us_date"), "unit": "bps",
-     "thresholds": {"compression": 350, "average": 525, "stress": 700}},
+     "thresholds": None, "past": HY["series"]["hy_oas_us"]},
     {"key": "hy_oas_eu", "path": ("liq", "hy_oas_eu"), "date_path": ("liq", "hy_oas_eu_date"), "unit": "bps",
-     "thresholds": {"compression": 350, "average": 525, "stress": 700}},
+     "thresholds": None, "past": HY["series"]["hy_oas_eu"]},
     {"key": "hy_oas_em", "path": ("liq", "hy_oas_em"), "date_path": ("liq", "hy_oas_em_date"), "unit": "bps",
-     "thresholds": {"compression": 400, "average": 600, "stress": 800}},
+     "thresholds": None, "past": HY["series"]["hy_oas_em"]},
 
     # Sovereign yields & curves
     {"key": "bund_10y", "path": ("liq", "bund_10y"), "date_path": ("liq", "bund_date"), "unit": "pct", "thresholds": None},

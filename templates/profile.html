@@ -8,7 +8,7 @@
 {% include "partials/_header.html" %}
 <main id="main">
   <style>
-    .pf{max-width:860px;margin:32px auto 64px;padding:0 20px;display:grid;gap:18px}
+    .pf{max-width:860px;margin:32px auto 64px;padding:0 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
     .pf-card{background:var(--card);color:var(--p);border:1px solid var(--border-lt);border-radius:16px;padding:28px 30px;box-shadow:0 2px 14px rgba(60,40,20,.08)}
     .pf h1,.pf h2{color:var(--h);font-family:var(--serif);font-weight:400;line-height:1.2;margin:0 0 10px}
     .pf h1{font-size:clamp(28px,5vw,38px)}.pf h2{font-size:21px}
@@ -24,7 +24,7 @@
     .pf input[type=checkbox]{width:22px;height:22px;flex:none}
     .pf-list{list-style:none;margin:16px 0 0;padding:0}
     .pf-list li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border-lt)}
-    .pf-list b{color:var(--h);overflow-wrap:anywhere}.pf-list small{display:block;font-size:13px}
+    .pf-list b{color:var(--h);overflow-wrap:anywhere}.pf-list small{display:block;font-size:13px;overflow-wrap:anywhere}
     .pf-say{min-height:24px;font-size:14px}
     @media(max-width:520px){.pf{margin-top:20px;padding:0 12px}.pf-card{padding:22px 18px}}
   </style>
@@ -48,9 +48,14 @@
       <ul class="pf-list" id="pf-list"></ul>
       <p id="pf-none">You follow no ticker yet.</p>
     </section>
+    <section class="pf-card" id="pf-lists" aria-labelledby="pf-lt" hidden>
+      <h2 id="pf-lt">Your lists</h2>
+      <p>Your stock picks, your indices and your currencies: start from SAINHE’s own, take out, add, and go back whenever you like.</p>
+      <p><a class="pf-link" href="/#my-lists">Edit my lists</a></p>
+    </section>
     <section class="pf-card" id="pf-data" aria-labelledby="pf-dt" hidden>
       <h2 id="pf-dt">Your data</h2>
-      <p>What is kept: an internal number, the date of your account, the version of the notice you accepted, your tickers with the day you added each one, how many you added the last day, and the identifier the sign-in service gives you. Your e-mail address stays with that service.</p>
+      <p>What is kept: an internal number, the date of your account, the version of the notice you accepted, your tickers with the day you added each one, how many you added the last day, the lists you made (companies, indices, currencies, the cards of your desk) with the lists of SAINHE you last saw and the date of your last change, and the identifier the sign-in service gives you. Your e-mail address stays with that service.</p>
       <p><a class="pf-link" href="/api/me/export" download>Export my data</a></p>
       <p><label for="pf-del">To erase your account, write « delete my account ». It takes effect at once and cannot be undone.</label></p>
       <div class="pf-row"><input type="text" id="pf-del" autocomplete="off" spellcheck="false"><button type="button" id="pf-gone" disabled>Delete my account</button></div>

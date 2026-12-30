@@ -324,6 +324,8 @@ def market_facts(reg: Registry, data: Path, fx_rows: list[tuple] | None, vmap: d
         extra = {}
         if m.get("thresholds"):
             extra["thresholds"] = m["thresholds"]
+        if m.get("past"):
+            extra["past"] = m["past"]
         if m.get("regime"):
             extra["regime"] = m["regime"]
         if m.get("obs_date"):

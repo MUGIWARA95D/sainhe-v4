@@ -31,14 +31,18 @@
 
   /* ── 3. Hero: compact everywhere; on pages other than the Dashboard it is only the
           page switcher (the slogan already greeted the reader on the home page) ─── */
-  .hero-shell .hero{padding:20px 14px 14px;margin:4px 0 14px}
-  .hero-shell .hero-eyebrow{margin-bottom:12px;padding:4px 10px}
-  .hero-shell .hero-title{font-size:30px;margin-bottom:10px}
-  .hero-shell .hero-lede{font-size:13.5px;line-height:1.55;margin-bottom:14px}
+  .hero-shell{padding:2px 12px 0}
+  .hero-shell .hero{padding:12px 12px 10px;margin:0;border-radius:var(--r-l);box-shadow:none}
+  .hero-shell .hero-eyebrow{margin-bottom:10px;padding:4px 10px}
+  .hero-shell .hero-title{font-size:clamp(17px,5.3vw,21px);line-height:1.2;margin-bottom:4px;white-space:nowrap}
+  .hero-shell .hero-sub{font-size:13.5px;line-height:1.4}
+  .hero-shell .hero-about{margin:0}
+  .hero-shell .hero-about summary{font-size:13.5px;margin:-6px 0 -4px}
+  .hero-shell .hero-lede{font-size:13.5px;line-height:1.55;margin-bottom:10px}
   .hero-shell .hero-chips{flex-wrap:nowrap;gap:6px}
   .hero-shell .hero-chip{flex:1 1 0;min-width:0;min-height:44px;border-radius:6px;padding:6px 4px;font-size:12px;line-height:1.2}
-  html:not([data-page-index="0"]) .hero-shell .hero-eyebrow,
-  html:not([data-page-index="0"]) .hero-shell .hero-lede,
+  html:not([data-page-index="0"]) .hero-shell .hero-sub,
+  html:not([data-page-index="0"]) .hero-shell .hero-about,
   html:not([data-page-index="0"]) .hero-shell .hero-grid{display:none}
   /* the main title of the page: not drawn here, still there for a screen reader */
   html:not([data-page-index="0"]) .hero-shell .hero-title{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

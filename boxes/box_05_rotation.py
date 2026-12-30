@@ -8,9 +8,9 @@ Per cell:
 
 Two overlays on top of the matrix:
   - Market Breadth: % of sector ETFs above DMA200 (Healthy/Narrowing/Risk-off)
-  - Macro Regime: classified from VIX + yield curve + HY OAS (Risk-on/Neutral/Risk-off)
+  - Macro Regime: classified from VIX + yield curve (Risk-on/Neutral/Risk-off)
 
-All data is read from existing tables (snapshot, macro_bandeau, macro_liquidity).
+All data is read from existing tables (snapshot, macro_bandeau).
 No new fetcher required.
 """
 
@@ -293,15 +293,17 @@ def _fetch_breadth(con: sqlite3.Connection) -> dict:
 
 
 # ════════════════════════════════════════════════════════════
-# 3. Macro regime — VIX + yield curve + HY OAS classification
+# 3. Macro regime — VIX + yield curve classification
 # ════════════════════════════════════════════════════════════
 
 def _fetch_regime(con: sqlite3.Connection) -> dict:
     """
     Three-bucket classification:
-      RISK-ON  : VIX<20 AND curve>0 AND HY OAS<400 bps
-      RISK-OFF : VIX>30 OR HY OAS>600 bps
+      RISK-ON  : VIX<20 AND curve>0
+      RISK-OFF : VIX>30
       NEUTRAL  : everything else
+      N/D      : one of the two is missing
+    The high-yield spread was a third input until 28 Dec 2026: its marks (400 and 600 bps) had no source (owner's choice).
     """
     bandeau = con.execute("""
         SELECT vix, yield_curve
@@ -309,22 +311,15 @@ def _fetch_regime(con: sqlite3.Connection) -> dict:
         ORDER BY ts DESC
         LIMIT 1
     """).fetchone()
-    liq = con.execute("""
-        SELECT hy_oas_us
-        FROM macro_liquidity
-        ORDER BY date DESC
-        LIMIT 1
-    """).fetchone()
 
     vix   = bandeau[0] if bandeau else None
     curve = bandeau[1] if bandeau else None
-    hy    = liq[0]     if liq     else None
 
-    label = "NEUTRAL"
-    if vix is not None and curve is not None and hy is not None:
-        if vix < 20 and curve > 0 and hy < 400:
+    label = "N/D"
+    if vix is not None and curve is not None:
+        if vix < 20 and curve > 0:
             label = "RISK-ON"
-        elif vix > 30 or hy > 600:
+        elif vix > 30:
             label = "RISK-OFF"
         else:
             label = "NEUTRAL"
@@ -333,7 +328,6 @@ def _fetch_regime(con: sqlite3.Connection) -> dict:
         "label" : label,
         "vix"   : round(vix, 2)   if vix   is not None else None,
         "curve" : round(curve, 2) if curve is not None else None,
-        "hy_oas": round(hy, 0)    if hy    is not None else None,
     }
 
 

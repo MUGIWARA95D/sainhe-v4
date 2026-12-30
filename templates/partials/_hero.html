@@ -3,15 +3,17 @@
 <section class="hero" id="hero">
   <div class="hero-grid" aria-hidden="true"></div>
   <div class="hero-inner">
-    <div class="hero-eyebrow">
-      <span class="hero-dot"></span>
-      <span><span>Financial Intelligence Platform</span> &middot; {{ ts_render }}</span>
-    </div>
     <h1 class="hero-title">
-      <span>Financial intelligence,</span><br>
+      <span>Financial intelligence,</span>
       <em>made legible.</em>
     </h1>
-    <p class="hero-lede">SAINHE is an independent financial intelligence platform. It aggregates macro signals, decodes SEC filings, prices assets, and explains market structure — so you can check the numbers and think for yourself.</p>
+    <p class="hero-sub">Macro signals, company filings and prices, each with its source.</p>
+    <details class="hero-about">
+      <summary>What is SAINHE?</summary>
+      <p class="hero-lede">SAINHE is an independent financial intelligence platform. It aggregates macro signals, decodes SEC filings, prices assets, and explains market structure — so you can check the numbers and think for yourself.</p>
+      <p class="hero-lede"><b>On the Dashboard:</b> <span>Price-volume bias, rotation tape, and the macro health of the engine room.</span></p>
+      <p class="hero-eyebrow"><span>Financial Intelligence Platform</span> &middot; {{ ts_render }}</p>
+    </details>
   </div>
   <div class="hero-chips">
     <a class="hero-chip{% if current_page == 'dashboard' %} hero-chip-active{% endif %}"

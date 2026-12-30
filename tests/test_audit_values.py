@@ -41,6 +41,18 @@ case("no time zone name: Yahoo's offset of the place", AX, 8788.3, 8875.3, "12-2
 case("New York, dated in New York: nothing changes", [("12-17 14:30", 10.0), ("12-18 14:30", 11.0)], 10.0, 11.0, "12-18 21:00", "12-18 14:30", "12-18 21:00", "12-19 09:00", [("12-17", 10.0), ("12-18", 11.0)], tz={"exchangeTimezoneName": "America/New_York", "gmtoffset": -18000})
 case("ordinary closed day: nothing changes", [("12-17 14:30", 10.0), ("12-18 14:30", 11.0)], 10.0, 11.0, "12-18 21:00", "12-18 14:30", "12-18 21:00", "12-19 09:00", [("12-17", 10.0), ("12-18", 11.0)])
 case("159928.SZ: 0.2 % apart, nobody can tell: the bar stays", [("12-17 01:30", 0.725), ("12-18 01:30", 0.7277), ("12-21 01:30", None)], 0.729, 0.724, "12-21 07:00", "12-22 01:30", "12-22 07:00", "12-21 18:32", [("12-18", 0.728), ("12-21", 0.724)], 0.728)
+# 25 Dec 2026: Yahoo's quote of the dollar index carried a time (04:59) earlier than the session it closes (bar of 14:30): the close of the 24th was written on the 23rd too, change 0
+case("DXY: a quote dated before its own session closes that session, not the one before", [("12-22 05:00", 106.11), ("12-23 05:00", 106.37), ("12-24 14:30", 106.064)], 106.37, 106.06, "12-24 04:59", "12-24 05:00", "12-25 04:59", "12-25 05:15",
+     [("12-22", 106.11), ("12-23", 106.37), ("12-24", 106.06)], tz={"exchangeTimezoneName": "America/New_York"})
+case("the same with a quote rounded to two decimals on a low price", [("12-23 05:00", 10.37), ("12-24 14:30", 10.064)], 10.37, 10.06, "12-24 04:59", "12-24 05:00", "12-25 04:59", "12-25 05:15", [("12-23", 10.37), ("12-24", 10.06)], tz={"exchangeTimezoneName": "America/New_York"})
+NY = {"exchangeTimezoneName": "America/New_York"}
+DAY = ("12-24 04:59", "12-24 05:00", "12-25 04:59", "12-25 05:15")
+case("the same on a quiet day, a move under 0.1 %", [("12-22 05:00", 106.02), ("12-23 05:00", 106.10), ("12-24 14:30", 106.15)], 106.10, 106.15, *DAY, [("12-22", 106.02), ("12-23", 106.10), ("12-24", 106.15)], tz=NY)
+case("the same when the bar of the day before is empty", [("12-22 05:00", 106.11), ("12-23 05:00", None), ("12-24 14:30", 106.064)], 106.37, 106.06, *DAY, [("12-22", 106.11), ("12-23", 106.37), ("12-24", 106.06)], tz=NY)
+case("the same on a price near 1, where two decimals hide more than 0.1 %", [("12-23 05:00", 1.2312), ("12-24 14:30", 1.2584)], 1.23, 1.26, *DAY, [("12-23", 1.231), ("12-24", 1.26)], tz=NY)
+AVG = [("12-17 14:30", 50.0), ("12-18 14:30", 50.6), ("12-21 14:30", 51.2)]
+case("before the opening, a bar that only repeats the last price: the official close still replaces the average", AVG, 50.0, 51.2, "12-18 21:00", "12-21 14:30", "12-21 21:00", "12-21 12:00", [("12-17", 50.0), ("12-18", 51.2), ("12-21", 51.2)])
+case("the same with an empty bar for the last session", [AVG[0], ("12-18 14:30", None), AVG[2]], 50.0, 51.2, "12-18 21:00", "12-21 14:30", "12-21 21:00", "12-21 12:00", [("12-17", 50.0), ("12-18", 51.2), ("12-21", 51.2)])
 # 23 Dec 2026: XLV was already wrong on the site (+0.01 % for a real +0.41 %, dividend not taken off): +0.5 point landed on the truth.
 TRUE = {"xlv": 0.00414, "ixj": 0.003884, "late": 0.02}
 judge = lambda x: "NOSRC" if x["id"] == "none" else "DIFF" if abs(x["value"] - TRUE[x["id"]]) > 0.0015 else "STALE" if x["id"] == "late" else "OK"
@@ -97,6 +109,7 @@ def audit(funds):
 
 EXV1, two = [36.195, None, 37.025, 37.275], 37.025 / 36.195 - 1
 sunday = max(d for d in (date.today() - timedelta(days=k) for k in range(1, 15)) if d.weekday() == 6 and d > DAYS[0] and any(x > d for x in DAYS)); monday = min(x for x in DAYS if x > sunday); k = DAYS.index(monday) - len(DAYS)
+MONDAY = "STALE" if (date.today() - monday).days > 4 else "OK"          # at the weekend that Monday is past MAX_LATE_DAYS: checked, then called late
 flat = lambda n: [30.0 + i / 10 for i in range(n)]
 R = audit({"TWO.DE": (EXV1, 37.025, 37.025, -2, {"chg_pct": two}, {}), "NODATE.DE": (EXV1, 37.025, 37.025, 0, {"chg_pct": two}, {}), "STORED.DE": (EXV1, 37.025, 37.025, -2, {"chg_pct": 37.025 / 36.65 - 1}, {}),
            "KNOWN.DE": (EXV1[:3], 36.65, 37.025, -1, {"chg_pct": 37.025 / 36.65 - 1}, {}), "WRONG.DE": (EXV1[:3], 36.65, 37.025, -1, {"chg_pct": two}, {}),
@@ -107,7 +120,7 @@ for name, key, want in [
     ("empty_session: the right change is not called wrong either: nobody can check it", "STORED.DE.EU.chg_pct", "NOSRC"),
     ("empty_session: with the official previous close, the right change is OK", "KNOWN.DE.EU.chg_pct", "OK"), ("empty_session: and the change over two sessions is a gap", "WRONG.DE.EU.chg_pct", "DIFF"),
     ("empty_session: a close of the empty session itself cannot be checked, its previous close being an older one", "EMPTY.DE.EU.close", "NOSRC"), ("empty_session: nor its change", "EMPTY.DE.EU.chg_pct", "NOSRC"),
-    ("full bars: judged as before", "FULL.DE.EU.chg_pct", "OK"), ("an empty Sunday bar (dollar index) is not a session", "SUNDAY.EU.chg_pct", "OK")]:
+    ("full bars: judged as before", "FULL.DE.EU.chg_pct", "OK"), ("an empty Sunday bar (dollar index) is not a session", "SUNDAY.EU.chg_pct", MONDAY)]:
     ok = R[key][0] == want; fails += not ok; print("✓" if ok else "✗", name, "" if ok else f"got {R[key]}, want {want}")
 ok = DAYS[-3].isoformat() in R["TWO.DE.EU.chg_pct"][1]; fails += not ok; print("✓" if ok else "✗", "empty_session: the note names the empty day", "" if ok else R["TWO.DE.EU.chg_pct"][1])
 print(f"audit_values: {'all good' if not fails else str(fails) + ' to fix'}")

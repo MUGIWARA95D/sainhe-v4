@@ -235,6 +235,31 @@
    "who": "FANUC",
    "title": "Securities report, 31 Mar 2026",
    "url": "https://www.fanuc.co.jp/ja/ir/securitiesreport/pdf/securitiesreport57_202603.pdf"
+  },
+  "amzn10q": {
+   "who": "Amazon",
+   "title": "10-Q, 30 Sep 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm"
+  },
+  "amzn13f": {
+   "who": "Amazon",
+   "title": "13F, 30 Sep 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1018724/000110465926122014/"
+  },
+  "amznxe": {
+   "who": "Amazon",
+   "title": "Schedule 13G on X-energy, 30 Jun 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1018724/000110465926092071/"
+  },
+  "amznbeta": {
+   "who": "Amazon",
+   "title": "Schedule 13G on BETA Technologies, 31 Dec 2025",
+   "url": "https://www.sec.gov/Archives/edgar/data/1018724/000110465926012665/"
+  },
+  "rivn10q": {
+   "who": "Rivian",
+   "title": "10-Q, share count at 20 Oct 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417826000066/rivn-20260930.htm"
   }
  },
  "companies": [
@@ -339,6 +364,89 @@
     }
    ],
    "others": "25 other US-listed lines and the private companies, Anthropic among them.",
+   "consolidated": null,
+   "no_stake": null
+  },
+  {
+   "ticker": "AMZN",
+   "name": "Amazon",
+   "read_on": "2026-12-30",
+   "sector": "Tech & AI",
+   "currency": "USD",
+   "total_m": 298800,
+   "total_parts": [
+    [
+     "Equity, equity warrant and convertible debt investments",
+     298800
+    ]
+   ],
+   "total_date": "30 Sep 2026",
+   "total_sources": [
+    "amzn10q"
+   ],
+   "stakes": [
+    {
+     "company": "Anthropic",
+     "amount_m": 238700,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "stake": "14.6%",
+     "note": "Value on 30 Sep 2026, before the listing: $92.5bn of preferred shares and $146.2bn of convertible notes. 14.6% of the capital right after the listing of 19 Nov 2026; 23.6% if every note were converted.",
+     "sources": [
+      "amzn10q",
+      "ant424"
+     ]
+    },
+    {
+     "company": "OpenAI",
+     "amount_m": 50000,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "stake": null,
+     "note": "Amount invested in 2026 and still the value in the accounts. Amazon does not publish the percentage.",
+     "sources": [
+      "amzn10q"
+     ]
+    },
+    {
+     "company": "Rivian",
+     "amount_m": 2365.95568,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "shares_held": 158363834,
+     "shares_outstanding": 1455696138,
+     "note": "Percentage of the Class A shares.",
+     "sources": [
+      "amzn13f",
+      "rivn10q"
+     ]
+    },
+    {
+     "company": "X-energy",
+     "amount_m": 933.567923,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "stake": "22.9%",
+     "note": "22.9% of the Class A shares, on 30 Jun 2026.",
+     "sources": [
+      "amzn13f",
+      "amznxe"
+     ]
+    },
+    {
+     "company": "BETA Technologies",
+     "amount_m": 259.761102,
+     "date": "30 Sep 2026",
+     "weight_from": "amount",
+     "stake": "5.3%",
+     "note": "5.3% of the Class A shares, on 31 Dec 2025.",
+     "sources": [
+      "amzn13f",
+      "amznbeta"
+     ]
+    }
+   ],
+   "others": "Marvell, Astera Labs, Allegiant, equity warrants, and private companies that Amazon does not name.",
    "consolidated": null,
    "no_stake": null
   },

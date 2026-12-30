@@ -12,7 +12,8 @@ function inside(phone) {
   const own = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()), shown = all.filter(vis), out = {};
   out.tiny_text = phone ? shown.filter((e) => own(e) && parseFloat(cs(e).fontSize) < 11).map(name) : [];
   // WCAG 2.2, 2.5.8: 24 px, links inside a sentence excepted
-  out.small_targets = phone ? shown.filter((e) => e.matches("a[href],button,select,input:not([type=hidden]),[role=button]") && !(e.matches("a") && cs(e).display === "inline") && !(e.matches("input") && e.closest("label"))).filter((e) => { const b = e.getBoundingClientRect(); if (Math.min(b.width, b.height) >= 23.5) return false;
+  // the dots of #ow-svg are not targets: on a phone the svg answers a tap with the nearest dot (tests_front/test_ownership.mjs, "a tap beside a dot")
+  out.small_targets = phone ? shown.filter((e) => !e.matches("#ow-svg circle")).filter((e) => e.matches("a[href],button,select,input:not([type=hidden]),[role=button]") && !(e.matches("a") && cs(e).display === "inline") && !(e.matches("input") && e.closest("label"))).filter((e) => { const b = e.getBoundingClientRect(); if (Math.min(b.width, b.height) >= 23.5) return false;
     // a small drawing may sit in a larger invisible area: touch 12 px away from its centre on each side, that is what a finger gets
     e.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }); const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
     return ![[-11.7, 0], [11.7, 0], [0, -11.7], [0, 11.7]].every(([a, c]) => { const t = document.elementFromPoint(x + a, y + c); return t && (t === e || e.contains(t)); }); }).map(name) : [];

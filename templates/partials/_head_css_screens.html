@@ -4,7 +4,7 @@
 
   /* Header */
   #hdr{padding:0 12px;gap:8px}
-  .logo{font-size:15px;letter-spacing:2px}
+  .logo{font-size:15px;letter-spacing:2px;display:flex;align-items:center;min-height:24px}
   /* book intro: shift right so cover has room to swing left */
   #bk-wrap{transform:translateX(77px)}
 
@@ -13,9 +13,6 @@
   #main{padding:12px 12px 84px}
 
   /* Hero */
-  .hero{padding:28px 18px 24px;margin:10px 0 18px;border-radius:var(--r)}
-  .hero-eyebrow{font-size:9px;padding:4px 10px;margin-bottom:16px}
-  .hero-lede{font-size:13px;margin-bottom:20px}
   .hero-chips{gap:6px;flex-wrap:wrap}
   .hero-chip{flex:0 0 calc(50% - 3px);padding:10px 6px;font-size:11px}
 
@@ -153,7 +150,8 @@ tr.lrn-flash{animation:none}
 /* no room for the side menu: « All topics » stays on top of the topic being read */
 @media(max-width:900px){.lrn-toc,.lrn-wide{display:none}.tp-bar{display:block}}
 @media(max-width:680px){
-  .ci-curve text[font-size]{font-size:21px}.ci-curve .ci-note{display:none}.ci-curve rect[rx="3"]{fill:none;stroke:none}.gr-grid{grid-template-columns:minmax(0,1fr)}
+  .ci-curve text[font-size]{font-size:21px}.ci-curve text[x="62"]:not([y="253"]) [data-cur-name]{display:none}   /* « USD 75k » was cut into « D 75k »: the currency stays on the zero line, on the curve and under the chart */
+  .ci-curve .ci-note{display:none}.ci-curve rect[rx="3"]{fill:none;stroke:none}.gr-grid{grid-template-columns:minmax(0,1fr)}
   .tp-deck{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(270px,78%);overflow-x:auto;scroll-snap-type:x proximity;padding:6px 8px 20px;margin:0 -8px;scroll-padding:0 8px}.tp-card{scroll-snap-align:start;scroll-margin:8px}.tp-card button:focus-visible::after{outline-offset:1px}   /* the scrolling row would cut a wider ring */
   .lrn-panel-row{grid-template-columns:minmax(0,1fr)}.tp-nav .tp-btn{flex:1 1 40%;padding:6px 12px}.tp-nav [data-tp=all]{order:3;flex-basis:100%}
 }
@@ -207,12 +205,12 @@ tr.lrn-flash{animation:none}
 .al-red{border-left:3px solid var(--red);background:rgba(106,50,18,.05)}
 .al-gold{border-left:3px solid var(--orange);background:rgba(160,106,60,.08)}
 /* ── Returns toggle */
-.pt-ret-toggle{display:inline-block;cursor:pointer;font-size:13px;font-weight:700;
+.pt-ret-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;margin:-5.5px 0;cursor:pointer;font-size:13px;font-weight:700;
   color:var(--gold);padding:0 4px;border-radius:var(--r-s);user-select:none;line-height:1;vertical-align:middle}
 .pt-ret-toggle:hover{background:var(--gold-bg)}
 #pt-table.pt-ret-collapsed .pt-ret{display:none}
 /* ── Momentum/detail toggle */
-.pt-sig-toggle{display:inline-block;cursor:pointer;font-size:13px;font-weight:700;
+.pt-sig-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;margin:-5.5px 0;cursor:pointer;font-size:13px;font-weight:700;
   color:var(--gold);padding:0 4px;border-radius:var(--r-s);user-select:none;line-height:1;vertical-align:middle}
 .pt-sig-toggle:hover{background:var(--gold-bg)}
 #pt-table.pt-sig-collapsed .pt-sig{display:none}

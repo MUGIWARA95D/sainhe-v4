@@ -49,7 +49,7 @@
 </style>
 <div class="card" id="ow-card" role="group" aria-label="What these companies own">
   <div class="card-h"><span class="card-t">What these companies own</span><span class="badge badge-gold">as published</span></div>
-  <p id="ow-lead">Each company is linked to its five largest published investments, plus any it shares with another company of the map, and to one dot for the others. <b>Weight</b><span class="ci" data-tip="Amount of the investment divided by the total of the owner's stakes, at the same date. 20% means that a fifth of its stakes is there." data-tab="ownership" data-row="own-weight" tabindex="0" role="button" aria-label="Explanation" aria-expanded="false" translate="no">i</span> is what the investment represents in the company's total stakes. <b>Stake</b><span class="ci" data-tip="Part of the other company that it owns. 4% means 4 shares out of every 100." data-tab="ownership" data-row="own-stake" tabindex="0" role="button" aria-label="Explanation" aria-expanded="false" translate="no">i</span> is the share of the other company it owns. Choose a company to read every figure. <span class="ow-mouse">Drag the map to move it. To zoom: Ctrl and the wheel, or + and −.</span><span class="ow-touch">Two fingers move and zoom the map.</span></p>
+  <p id="ow-lead">Each company is linked to its five largest published investments, plus any it shares with another company of the map, and to one dot for the others. <b>Weight</b><span class="ci" data-tip="Amount of the investment divided by the total of the owner's stakes, at the same date. 20% means that a fifth of its stakes is there." data-tab="ownership" data-row="own-weight" tabindex="0" role="button" aria-label="Explanation" aria-expanded="false" translate="no">i</span> is what the investment represents in the company's total stakes. <b>Stake</b><span class="ci" data-tip="Part of the other company that it owns. 4% means 4 shares out of every 100." data-tab="ownership" data-row="own-stake" tabindex="0" role="button" aria-label="Explanation" aria-expanded="false" translate="no">i</span> is the share of the other company it owns. <span class="ow-mouse">To zoom: Ctrl and the wheel, or + and −.</span><span class="ow-touch">Two fingers move and zoom the map.</span></p>
   <div id="ow-wrap" data-no-swipe>
     <div id="ow-bar">
       <div id="ow-sectors" role="group" aria-label="Sector of the map"></div>
@@ -87,6 +87,8 @@ if('IntersectionObserver' in window){
 } else bring();
 
 function draw(DATA){
+  {%- if accounts %}
+  if(window.SainheGuest) SainheGuest.owner(DATA);   // guest{% endif %}
 const mk = (tag, text, cls) => { const e = document.createElement(tag); if(text != null) e.textContent = text; if(cls) e.className = cls; return e; };
 const phone = matchMedia('(max-width:700px)').matches || matchMedia('(pointer:coarse)').matches;
 const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -134,7 +136,7 @@ const svg = d3.select(svgEl), g = svg.append('g'), names = svg.append('g');
 let T = d3.zoomIdentity, focus = null, sect = null, lit = new Set(), written = [];
 /* The mouse moves the map at any size. The wheel scrolls the page over it, until one clicks or drags the map: then it zooms, until the pointer leaves.
    On a phone one finger scrolls the page and two move or zoom; once closer, one finger moves the map */
-let awake = false; const closer = () => T.k > 1.01, least = () => W < 820 ? .56 : .45;   /* smaller, two names would touch */
+let awake = false; const closer = () => T.k > 1.01, least = () => W < 820 ? .53 : .45;   /* smaller, two names would touch */
 const hold = (at, size, k) => { const m = Math.min(size*k/2, size*.35); return Math.max(m - size*k, Math.min(size - m, at)); };   /* a good part of the map stays in its window */
 const zoom = d3.zoom().scaleExtent([least(), 8]).constrain(t => d3.zoomIdentity.translate(hold(t.x, W, t.k), hold(t.y, H, t.k)).scale(t.k))
   .filter(e => !e.button && (e.type !== 'wheel' || e.ctrlKey || awake || closer()) && (!e.touches || e.touches.length > 1 || closer()))
@@ -281,7 +283,7 @@ function arrange(group){   /* → where each dot goes, what is written, how high
   if(full) links.filter(l => l.intra).concat(links.filter(l => !l.intra)).forEach(l => {
     if(!of.has(l.source) || !of.has(l.target)) return;
     const [ax, ay] = to.get(l.source), [bx, by] = to.get(l.target), [mx, my] = middle(l), w = wide(short(l), 'ow-t-num') + 10;
-    find: for(const [taken, m] of [[full_, 14], [full_, 0], [fine, 0]]) for(const t of l.intra ? [.5,.45,.55,.4,.6,.35,.65,.3,.7,.25,.75,.2,.8,.15,.85] : [.2,.15,.25,.3,.35,.4,.45,.5,.55,.6,.65,.7]){   /* a company held by two: near the holder they speak of */
+    find: for(const [taken, m] of [[full_, 14], [full_, 0], [fine, 0]]) for(const t of l.intra ? [.5,.45,.55,.4,.6,.35,.65,.3,.7,.25,.75,.2,.8,.15,.85,.1,.9,.475,.525,.425,.575,.375,.625,.325,.675,.275,.725] : [.2,.15,.25,.3,.35,.4,.45,.5,.55,.6,.65,.7]){   /* a company held by two: near the holder they speak of */
       const u = 1-t, x = u*u*ax + 2*u*t*mx + t*t*bx, y = u*u*ay + 2*u*t*my + t*t*by, level = Math.abs(by-ay) < Math.abs(bx-ax)*.7;
       const b = (level ? [[x-w/2, y-20, x+w/2, y-3], [x-w/2, y+3, x+w/2, y+20]] : [[x+5, y-9, x+5+w, y+9], [x-5-w, y-9, x-5, y+9]])
         .find(b => b[0] > 2 && b[2] < W-2 && b[1] > 2 && !taken.some(q => b[0] < q[2]+m && q[0]-m < b[2] && b[1] < q[3]+m && q[1]-m < b[3]));
