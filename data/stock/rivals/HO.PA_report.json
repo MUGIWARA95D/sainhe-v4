@@ -1,37 +1,37 @@
 {
   "ticker": "HO.PA",
   "cik": "529900FNDVTQJOVVPZ19",
-  "as_of": "2026-12-26",
+  "as_of": "2026-12-30",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 283.1,
+    "prix": 286.9,
     "EPV": {
-      "epv_ev": 30594307883.86774,
-      "epv_equity": 28911307883.86774,
-      "epv_per_share": 140.369623,
+      "epv_ev": 30228794587.832153,
+      "epv_equity": 28545794587.832153,
+      "epv_per_share": 138.59499,
       "inputs": {
         "ebit_adj": 2064100000.0,
         "tax": 0.194668,
-        "wacc": 0.054333,
+        "wacc": 0.05499,
         "net_debt": 1683000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 173.875215,
-      "central": 140.369623,
-      "plus_100bps": 117.280304
+      "minus_100bps": 171.216864,
+      "central": 138.59499,
+      "plus_100bps": 116.012139
     },
     "RE_valuation": {
-      "re_value_equity": 29464655228.4645,
-      "re_value_per_share": 143.056224,
+      "re_value_equity": 29110175580.264183,
+      "re_value_per_share": 141.335161,
       "inputs": {
         "B0": 7968400000.0,
-        "RE": 1221649433.905141,
-        "ke": 0.056831,
+        "RE": 1216134994.154889,
+        "ke": 0.057523,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.033
+        "g_cap": 0.0337
       }
     },
     "consensus": {
@@ -45,13 +45,13 @@
       "dispersion": 0.279412
     },
     "reverse_dcf": {
-      "implied_g": 0.011101,
+      "implied_g": 0.012266,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 59991849938.49938,
+        "ev": 60774519065.190636,
         "stakes": 0.0,
         "fcf_adj": 2565100000.0,
-        "wacc": 0.054333,
+        "wacc": 0.05499,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -82,13 +82,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.30%) against the common USD rate (5.03%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.37%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.033,
+        "rf": 0.0337,
         "rf_currency": "EUR",
-        "rf_common": 0.05028,
+        "rf_common": 0.05064,
         "common_currency": "USD",
-        "gap": -0.017279999999999997,
+        "gap": -0.016939999999999997,
         "threshold": 0.01
       }
     }
@@ -194,7 +194,7 @@
     "retained_earnings_test": {
       "ratio": 10.050944,
       "retained_5y": 3223600000.0,
-      "delta_mcap": 32400223334.0051,
+      "delta_mcap": 32400221709.31377,
       "passes": true,
       "window": [
         2020,
@@ -219,46 +219,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0083,
-      0.0165,
-      0.0248,
-      0.033
+      0.0084,
+      0.0169,
+      0.0253,
+      0.0337
     ],
     "matrix": [
       [
-        62.46,
-        65.7,
-        70.26,
-        77.17,
-        88.86
+        61.71,
+        64.87,
+        69.34,
+        76.14,
+        87.75
       ],
       [
-        78.2,
-        83.58,
-        91.16,
-        102.63,
-        122.06
+        77.26,
+        82.55,
+        90.03,
+        101.43,
+        120.88
       ],
       [
-        106.58,
-        115.83,
-        128.85,
-        148.57,
-        181.95
+        105.3,
+        114.44,
+        127.37,
+        147.05,
+        180.64
       ],
       [
-        121.26,
-        132.51,
-        148.35,
-        172.33,
-        212.93
+        119.8,
+        130.93,
+        146.67,
+        170.64,
+        211.55
       ],
       [
-        148.14,
-        163.04,
-        184.04,
-        215.83,
-        269.64
+        146.36,
+        161.13,
+        182.02,
+        213.83,
+        268.14
       ]
     ]
   },
@@ -278,13 +278,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.054333,
-      "ke": 0.056831,
+      "wacc": 0.05499,
+      "ke": 0.057523,
       "kd": 0.037964,
       "tax_rate": 0.194668,
-      "E": 58308849938.49938,
+      "E": 59091519065.190636,
       "D": 6129500000.0,
-      "rf": 0.033,
+      "rf": 0.0337,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "EUR",
       "rf_proxy": false,
@@ -294,10 +294,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.600272,
-      "beta_raw": 0.403391,
+      "beta": 0.600072,
+      "beta_raw": 0.403092,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -891,9 +891,9 @@
     "source": "ESEF (filings.xbrl.org)",
     "listing_currency": "EUR",
     "reporting_currency": "EUR",
-    "price_listing": 283.1,
-    "price_in_reporting_currency": 283.1,
-    "price_date": "2026-12-24",
+    "price_listing": 286.9,
+    "price_in_reporting_currency": 286.9,
+    "price_date": "2026-12-29",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "HO.PA",

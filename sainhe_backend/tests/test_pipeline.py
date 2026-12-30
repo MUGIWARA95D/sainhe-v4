@@ -487,5 +487,24 @@ _t = _tsm("TSM", _BONDS[:2] + (None,))
 check_true("ligne des obligations absente du dernier exercice : N/D, jamais les emprunts seuls", _t.value("lt_debt", 2025) is None and metrics.net_debt_detail(_t, 2025)["net_debt"] is None)
 check("une autre société ne change pas", _tsm("ASML", _BONDS).value("lt_debt", 2025), 39834.5e6, 1)
 
+print("\nAmazon : le passif total n'est pas balisé, il se déduit de deux chiffres publiés (30 déc. 2026)")
+def _amz(tick, **more):      # balance sheet of the 10-K 2025, millions of USD
+    node = lambda v: {"units": {"USD": [{"end": "2025-12-31", "val": v * 1e6, "accn": "a2025", "form": "10-K"}]}}
+    f = {k: node(v) for k, v in {"Assets": 818042, "StockholdersEquity": 411065, "CashAndCashEquivalentsAtCarryingValue": 86810, **more}.items()}
+    f["Revenues"] = {"units": {"USD": [{"start": "2025-01-01", "end": "2025-12-31", "val": 716924e6, "accn": "a2025", "form": "10-K"}]}}
+    return _xp.parse_companyfacts(tick, 1018724, {"facts": {"us-gaap": f}}, forms=("10-K",))
+check("passif total = 818 042 − 411 065 = 218 005 + 87 339 + 65 648 + 35 985", _amz("AMZN").value("total_liabilities", 2025), (218005 + 87339 + 65648 + 35985) * 1e6, 1)
+check_true("la source dit que c'est un calcul", _amz("AMZN").series["total_liabilities"][2025].tag.startswith("derived:"))
+check("un passif publié prime", _amz("AMZN", Liabilities=406000).value("total_liabilities", 2025), 406000e6, 1)
+check_true("des intérêts minoritaires publiés : pas de déduction", _amz("AMZN", MinorityInterest=10).value("total_liabilities", 2025) is None)
+check_true("une autre société ne change pas", _amz("KO").value("total_liabilities", 2025) is None)
+_DA = {"DepreciationDepletionAndAmortization": 65756, "Depreciation": 41860, "AmortizationOfIntangibleAssets": 817}
+def _da(tick):
+    c = _xp.parse_companyfacts(tick, 1018724, {"facts": {"us-gaap": {k: {"units": {"USD": [{"start": "2025-01-01", "end": "2025-12-31", "val": v * 1e6, "accn": "a2025", "form": "10-K"}]}}
+                                                                     for k, v in {**_DA, "Revenues": 716924}.items()}}}, forms=("10-K",))
+    return c.value("dep_amort", 2025)
+check("amortissements : 41 860 + 817, sans les locations simples ni les films", _da("AMZN"), 42677e6, 1)
+check("une autre société garde le total publié", _da("KO"), 65756e6, 1)
+
 print(f"\n{'='*60}\nRÉSULTAT : {PASS} ✓ / {FAIL} ✗")
 sys.exit(1 if FAIL else 0)

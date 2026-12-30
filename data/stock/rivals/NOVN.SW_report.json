@@ -1,57 +1,57 @@
 {
   "ticker": "NOVN.SW",
   "cik": 1114448,
-  "as_of": "2026-12-26",
+  "as_of": "2026-12-30",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 151.094263,
+    "prix": 150.722357,
     "EPV": {
-      "epv_ev": 218014699699.046,
-      "epv_equity": 195912699699.046,
-      "epv_per_share": 100.169894,
+      "epv_ev": 217030930851.91156,
+      "epv_equity": 194928930851.91156,
+      "epv_per_share": 99.666895,
       "inputs": {
         "ebit_adj": 17644000000.0,
         "tax": 0.145854,
-        "wacc": 0.069126,
+        "wacc": 0.06944,
         "net_debt": 22102000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 119.02285,
-      "central": 100.169894,
-      "plus_100bps": 86.082218
+      "minus_100bps": 118.335843,
+      "central": 99.666895,
+      "plus_100bps": 85.698104
     },
     "RE_valuation": {
-      "re_value_equity": 322916319835.50085,
-      "re_value_per_share": 165.106671,
+      "re_value_equity": 319535227379.4517,
+      "re_value_per_share": 163.377923,
       "inputs": {
         "B0": 46130000000.0,
-        "RE": 10585845757.09915,
-        "ke": 0.073665,
+        "RE": 10569230381.507296,
+        "ke": 0.074025,
         "g": 0.040641,
         "g_sgr": 0.040641,
-        "g_cap": 0.05028
+        "g_cap": 0.05064
       }
     },
     "consensus": {
       "available": true,
-      "target_mean": 151.644308,
-      "target_median": 152.141731,
-      "target_high": 179.412916,
-      "target_low": 121.449698,
+      "target_mean": 152.405081,
+      "target_median": 152.904995,
+      "target_high": 180.313,
+      "target_low": 122.058993,
       "n_analysts": 22,
       "warning_few_analysts": false,
       "dispersion": 0.382231
     },
     "reverse_dcf": {
-      "implied_g": 0.016328,
+      "implied_g": 0.016511,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 317612792885.47754,
+        "ev": 316885417898.23944,
         "stakes": 0.0,
         "fcf_adj": 16500000000.0,
-        "wacc": 0.069126,
+        "wacc": 0.06944,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -219,46 +219,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0126,
-      0.0251,
-      0.0377,
-      0.0503
+      0.0127,
+      0.0253,
+      0.038,
+      0.0506
     ],
     "matrix": [
       [
-        56.6,
-        61.72,
-        69.48,
-        82.66,
-        110.03
+        56.33,
+        61.41,
+        69.12,
+        82.26,
+        109.62
       ],
       [
-        59.08,
-        64.58,
-        72.92,
-        87.1,
-        116.52
+        58.8,
+        64.25,
+        72.55,
+        86.68,
+        116.1
       ],
       [
-        65.25,
-        71.71,
-        81.5,
-        98.14,
-        132.67
+        64.94,
+        71.35,
+        81.09,
+        97.68,
+        132.23
       ],
       [
-        82.01,
-        91.06,
-        104.79,
-        128.13,
-        176.55
+        81.61,
+        90.61,
+        104.28,
+        127.56,
+        176.05
       ],
       [
-        103.82,
-        116.25,
-        135.11,
-        167.15,
-        233.65
+        103.32,
+        115.68,
+        134.47,
+        166.46,
+        233.08
       ]
     ]
   },
@@ -278,13 +278,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.069126,
-      "ke": 0.073665,
+      "wacc": 0.06944,
+      "ke": 0.074025,
       "kd": 0.034112,
       "tax_rate": 0.145854,
-      "E": 295510792885.47754,
+      "E": 294783417898.23944,
       "D": 33537000000.0,
-      "rf": 0.05028,
+      "rf": 0.05064,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
       "rf_proxy": false,
@@ -294,10 +294,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.589036,
-      "beta_raw": 0.386621,
+      "beta": 0.589041,
+      "beta_raw": 0.386628,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -1037,10 +1037,10 @@
     "source": "SEC EDGAR 20-F",
     "listing_currency": "CHF",
     "reporting_currency": "USD",
-    "price_listing": 130.76,
-    "price_in_reporting_currency": 151.09426266670226,
-    "price_date": "2026-12-23",
-    "fx_listing_to_reporting": 1.155508279800415,
+    "price_listing": 130.72,
+    "price_in_reporting_currency": 150.7223568344116,
+    "price_date": "2026-12-29",
+    "fx_listing_to_reporting": 1.1530168056488037,
     "adr_ratio": 1.0,
     "quote_ticker": "NOVN.SW",
     "fiscal_year_end": "2025-12-31",

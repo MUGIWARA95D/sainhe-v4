@@ -72,6 +72,7 @@ RULES = {
     "bloc_A_verdict.SGR.nm_reason": lambda r: "Not applicable: sustainable growth is meaningful for this fiscal year.",
     "bloc_A_verdict.RE_valuation.inputs.g_sgr": _sgr,
     "bloc_A_verdict.flag_growth_unfinanceable": _sgr,
+    "bloc_A_verdict.reverse_dcf.implied_g": lambda r: r["bloc_A_verdict"]["reverse_dcf"].get("note"),
     "bloc_B_flags[].details.inflation": _inflation,
     "bloc_E_health.ccc.dso": lambda r: _lack(r, "Days of sales outstanding", "ar", "revenue"),
     "bloc_E_health.ccc.dio": lambda r: _lack(r, "Days of inventory", "inventory", "cogs"),
@@ -155,6 +156,7 @@ ROW_RULES = {
     "sgr_nm_reason": lambda r: _sgr(r) or RULES["bloc_A_verdict.SGR.nm_reason"](r),
     "implied_minus_sustainable_pts": _GAP, "common_rate.implied_minus_sustainable_pts": _GAP,
     "roic_years_above_wacc": _roic_years,
+    "consensus_median": _block("consensus"),
 }
 
 

@@ -1,37 +1,37 @@
 {
   "ticker": "P911.DE",
   "cik": 0,
-  "as_of": "2026-12-26",
+  "as_of": "2026-12-30",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 47.99,
+    "prix": 47.52,
     "EPV": {
-      "epv_ev": 4480754846.301491,
-      "epv_equity": 2600754846.301491,
-      "epv_per_share": 2.854835,
+      "epv_ev": 4448743871.852195,
+      "epv_equity": 2568743871.852195,
+      "epv_per_share": 2.819697,
       "inputs": {
         "ebit_adj": 413000000.0,
         "tax": 0.303371,
-        "wacc": 0.06421,
+        "wacc": 0.064672,
         "net_debt": 1880000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 3.762146,
-      "central": 2.854835,
-      "plus_100bps": 2.192051
+      "minus_100bps": 3.712913,
+      "central": 2.819697,
+      "plus_100bps": 2.165719
     },
     "RE_valuation": {
-      "re_value_equity": 5633956547.122986,
-      "re_value_per_share": 6.184365,
+      "re_value_equity": 5583416696.973648,
+      "re_value_per_share": 6.128888,
       "inputs": {
         "B0": 22991000000.0,
-        "RE": -1327820984.350715,
-        "ke": 0.0765,
+        "RE": -1343741441.986764,
+        "ke": 0.077193,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.033
+        "g_cap": 0.0337
       }
     },
     "consensus": {
@@ -61,13 +61,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.30%) against the common USD rate (5.03%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.37%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.033,
+        "rf": 0.0337,
         "rf_currency": "EUR",
-        "rf_common": 0.05028,
+        "rf_common": 0.05064,
         "common_currency": "USD",
-        "gap": -0.017279999999999997,
+        "gap": -0.016939999999999997,
         "threshold": 0.01
       }
     }
@@ -176,46 +176,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0083,
-      0.0165,
-      0.0248,
-      0.033
+      0.0084,
+      0.0169,
+      0.0253,
+      0.0337
     ],
     "matrix": [
       [
-        -18.98,
-        -22.96,
-        -28.03,
-        -34.72,
-        -43.95
+        -18.81,
+        -22.82,
+        -27.94,
+        -34.73,
+        -44.16
       ],
       [
-        4.13,
-        2.23,
-        -0.19,
-        -3.39,
-        -7.8
+        4.09,
+        2.17,
+        -0.29,
+        -3.55,
+        -8.08
       ],
       [
-        57.87,
-        60.81,
-        64.56,
-        69.5,
-        76.31
+        57.35,
+        60.28,
+        64.02,
+        68.97,
+        75.84
       ],
       [
-        65.55,
-        69.18,
-        73.8,
-        79.9,
-        88.32
+        64.96,
+        68.57,
+        73.2,
+        79.32,
+        87.82
       ],
       [
-        65.83,
-        69.48,
-        74.14,
-        80.29,
-        88.76
+        65.24,
+        68.88,
+        73.54,
+        79.7,
+        88.26
       ]
     ]
   },
@@ -235,13 +235,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.06421,
-      "ke": 0.0765,
+      "wacc": 0.064672,
+      "ke": 0.077193,
       "kd": 0.016565,
       "tax_rate": 0.303371,
-      "E": 43718890000.0,
+      "E": 43290720000.0,
       "D": 10202000000.0,
-      "rf": 0.033,
+      "rf": 0.0337,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "EUR",
       "rf_proxy": false,
@@ -251,10 +251,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.095728,
-      "beta_raw": 1.142878,
+      "beta": 1.095538,
+      "beta_raw": 1.142595,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 221 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 222 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -853,9 +853,9 @@
     "source": "Yahoo Finance statements (secondary) — Germany: ESEF report not indexed on filings.xbrl.org",
     "listing_currency": "EUR",
     "reporting_currency": "EUR",
-    "price_listing": 47.99,
-    "price_in_reporting_currency": 47.99,
-    "price_date": "2026-12-23",
+    "price_listing": 47.52,
+    "price_in_reporting_currency": 47.52,
+    "price_date": "2026-12-29",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "P911.DE",
