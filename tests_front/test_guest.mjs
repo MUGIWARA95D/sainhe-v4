@@ -30,12 +30,13 @@ async function run(size) {
     const shot = async (n) => { if (process.env.SHOT) writeFileSync(`${process.env.SHOT}/guest_${size}_${n}.png`, Buffer.from((await s("Page.captureScreenshot", { format: "png" })).data, "base64")); };
 
     // a visitor
-    S.who = ""; await open(); const seen = await js(`return {sg:!!$("#sg,.sg-ed,#sg-cur"),n:${table}}`);
+    S.who = ""; await open(); const chips = `$$(".sm-sig,.sm-sig .sg").map(e=>{const s=getComputedStyle(e);return [e.offsetWidth,e.offsetHeight,s.display,s.padding,s.backgroundColor].join()}).join("|")`, seen = await js(`return {sg:!!$("#sg,.sg-ed,#sg-cur"),n:${table},chips:${chips}}`);
     say(!seen.sg && !S.asked.some((a) => /\/guest\/|\/api\//.test(a)), "without an account: nothing of it on the page, none of its files asked", S.asked.filter((a) => /guest|api/.test(a)));
 
     // a new guest
     S.who = "alice"; await post("/api/me", { accept: NOTICE }); await open("/profile", "#pf-state"); await open();
     say(/SAINHE’s selection\s+Nothing changed yet/.test(await js(`return T("#sg")`)) && (await js(`return ${table}`)) === seen.n, "a new guest starts from SAINHE's own page", await js(`return T("#sg")`));
+    say(seen.chips && (await js(`return ${chips}`)) === seen.chips, "Rotation: the D, M and O of each sector are drawn as for a visitor (30 Dec 2026: the class « sg » of the strip also dressed their arrows)", await js(`return ${chips}.slice(0,200)`));
     say(kept()?.seen?.picks.length === LINES.length && kept().picks === null, "what SAINHE's lists were on that day is remembered, no list of their own");
     say(await js(`return B("#sg button","Reset stock picks").disabled&&B("#sg button","Reset the rest").disabled`), "nothing to reset: both buttons rest");
 
@@ -58,7 +59,7 @@ async function run(size) {
 
     // the night has passed
     db.prepare("UPDATE tickers SET state='ready', updated_at='2026-12-24', result=? WHERE ticker='NOVO-B.CO'").run(JSON.stringify({ lines: [], row })); await open();
-    const n1 = await js(`return {first:T("#ptb tr"),bad:!!window.bad,img:!!$("#ptb img[src='x'],.sg img")}`); say(/Novo Nordisk/.test(n1.first) && /DOWNTREND/i.test(n1.first + (await js(`return $("#ptb tr").innerHTML`))) && !/waiting/i.test(n1.first), "the next day its figures and its trend are there", n1.first); say(!n1.bad && !n1.img, "a name from Yahoo is written as text");
+    const n1 = await js(`return {first:T("#ptb tr"),bad:!!window.bad,img:!!$("#ptb img[src='x'],#sg img")}`); say(/Novo Nordisk/.test(n1.first) && /DOWNTREND/i.test(n1.first + (await js(`return $("#ptb tr").innerHTML`))) && !/waiting/i.test(n1.first), "the next day its figures and its trend are there", n1.first); say(!n1.bad && !n1.img, "a name from Yahoo is written as text");
     if (size === "desktop") { const same = await js(`SAINHE_CUR="USD";return [...$("#ptb tr").querySelectorAll("[data-amt]")].map(e=>e.dataset.nat+" "+e.textContent)`); say(same.includes("DKK USD " + (row.close / D.fx.DKK.rate).toFixed(2)), "a price in Danish krone is converted at the ECB's rate", same); }
 
     // the menu, its currencies

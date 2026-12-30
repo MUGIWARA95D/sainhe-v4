@@ -1,4 +1,5 @@
 """guest/build.py: the exchange rates put on the days of the Lab, the data of the guests' page, and the folder that never leaves with sainhe.com. No network."""
+import re
 import csv, io, json, os, sqlite3, sys, tempfile, zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
@@ -31,4 +32,7 @@ with tempfile.TemporaryDirectory() as tmp:
     os.environ["SAINHE_ECB_FILE"] = str(tmp / "none"); G.build(tmp / "out", con, boxes, lab); ok('"fx":{}' in (tmp / "out/guest/data.js").read_text(encoding="utf-8") and not (tmp / "out/guest/fx").exists(), "the ECB silent: the page is still built, no old rate is kept as today's")
     G.remove(tmp / "out"); ok(not (tmp / "out/guest").exists(), "removed before the live site is built in the same folder")
 src = (ROOT / "render_html.py").read_text(encoding="utf-8"); ok("if ACCOUNTS else guest_lists.remove(OUTPUT_DIR)" in src, "without accounts, the folder is removed")
+css = re.sub(r"\{[^{}]*\}", "{}", re.sub(r"@media[^{]*\{((?:[^{}]*\{[^{}]*\})*)\}", r"\1", (ROOT / "guest/layer.css").read_text(encoding="utf-8")))
+out_of = [x.strip() for rule in css.split("{}") for x in rule.split(",") if x.strip() and not re.match(r"(\.sg-|#sg\b|#dd-cur\b)", x.strip())]
+ok(not out_of, "the guests' style sheet dresses only its own parts, never a class of the site (30 Dec 2026: « .sg » blew up the arrows of Rotation)", out_of)
 print("guest build:", "all good" if not bad else f"{bad} to fix"); sys.exit(1 if bad else 0)
