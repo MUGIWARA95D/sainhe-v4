@@ -379,6 +379,9 @@ def _derive_shares_and_liabilities(cd: "CompanyData") -> None:
     if not sh:
         s.pop("shares_diluted")
     ta, eq_tot = s.get("total_assets", {}), s.pop("_equity_total", {})
+    import config
+    if cd.ticker in config.LIABILITIES_FROM_EQUITY and not eq_tot and not s.get("minority_interest"):
+        eq_tot = s.get("equity", {})
     tl = s.setdefault("total_liabilities", {})
     for y, a in ta.items():
         if y not in tl and y in eq_tot:

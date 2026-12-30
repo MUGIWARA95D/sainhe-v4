@@ -97,7 +97,7 @@ CONSENSUS_PRICE_RATIO = (0.2, 5.0)
 HOME_LISTING = {"ASML": "ASML.AS", "RACE": "RACE.MI", "TSM": "2330.TW", "SHEL": "SHEL.L"}
 
 # ════════════════════════════════════════════════════════════════
-#  PORTFOLIO SAINHE — 34 tickers exacts du dashboard (box_06_portfolio)
+#  PORTFOLIO SAINHE — 35 tickers exacts du dashboard (box_06_portfolio)
 # ════════════════════════════════════════════════════════════════
 # EDGAR (SEC) ne couvre QUE les déposants US (10-K). Les ADR étrangers
 # déposent en 20-F (parsing différent), les valeurs purement étrangères /
@@ -110,7 +110,7 @@ HOME_LISTING = {"ASML": "ASML.AS", "RACE": "RACE.MI", "TSM": "2330.TW", "SHEL": 
 
 PORTFOLIO_TICKERS = [
     # ✓ US filers (10-K) — Stock Analysis complet
-    "NVDA", "AAPL", "MSFT", "GOOGL", "ISRG", "ZTS", "XOM", "LMT", "TSLA",
+    "NVDA", "AAPL", "MSFT", "GOOGL", "AMZN", "ISRG", "ZTS", "XOM", "LMT", "TSLA",
     "GEV", "DE", "CTVA", "ECL", "KO", "CAT",
     # US filer récent : IPO 2026-11-19, seulement un S-1 (pas encore de 10-K) →
     # hors EDGAR_TICKERS tant que le premier 10-K n'est pas déposé
@@ -128,7 +128,7 @@ PORTFOLIO_TICKERS = [
 
 # Sous-ensemble exploitable par EDGAR (US 10-K) — sert de défaut sûr au pipeline
 EDGAR_TICKERS = [
-    "NVDA", "AAPL", "MSFT", "GOOGL", "ISRG", "ZTS", "XOM", "LMT", "TSLA",
+    "NVDA", "AAPL", "MSFT", "GOOGL", "AMZN", "ISRG", "ZTS", "XOM", "LMT", "TSLA",
     "GEV", "DE", "CTVA", "ECL", "KO", "CAT",
 ]
 
@@ -174,6 +174,9 @@ CUSTOM_XBRL_TAGS = {"DE": {"lt_debt": ["LongTermDebtAndFinanceLeasesNoncurrent"]
 # TSMC, 20-F 2025 (0001628280-26-025362, bilan R3) : « Bonds payable » 856 227,5 M TWD à côté de « Long-term bank loans » 39 834,5 M ;
 # la part à moins d'un an des deux (136 925,7 M) est déjà dans st_debt. Avant le 29 déc. 2026, seuls les emprunts bancaires étaient lus.
 LT_DEBT_LINES = {"TSM": ("NoncurrentPortionOfNoncurrentBondsIssued", "LongtermBorrowings")}
+# Total liabilities not tagged, and no minority interest anywhere in the accounts: total assets − shareholders' equity, two filed figures.
+# Amazon, 10-K 2025 (0001018724-26-000004): 818,042 − 411,065 = 406,977 M$, the sum of its four lines (218,005 + 87,339 + 65,648 + 35,985).
+LIABILITIES_FROM_EQUITY = ("AMZN",)
 # Audit hebdomadaire des tags de dette nette (coherence.net_debt_tag_audit) : une composante publiée
 # il y a au plus NET_DEBT_TAG_GAP_YEARS exercices mais pas le dernier = migration de tag probable
 # (alerte) ; plus ancienne = la société a cessé d'en publier (pas d'alerte).
@@ -427,6 +430,8 @@ NAMED_STAKES = [
     {"holder": "AMD", "ticker": "AMD", "says": "agreed to buy 30,120,481 shares, about USD 2.5 billion", **_ANT},
     {"holder": "Microsoft", "ticker": "MSFT", "says": "agreed to buy 12,048,192 shares, about USD 1.0 billion", **_ANT},
     {"holder": "TSMC (TSMC Partners, Ltd.)", "ticker": "TSM", "says": "agreed to buy 6,024,096 shares, about USD 500 million", **_ANT},
+    {"holder": "Amazon", "ticker": "AMZN", "in_company": "OpenAI", "says": "USD 50.0 billion of Series C preferred stock, percentage not published", "by": "Amazon, quarterly report 10-Q", "as_of": "2026-09-30",
+     "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm"},
     {"holder": "Microsoft", "ticker": "MSFT", "in_company": "OpenAI", "says": "approximately 24% on an as-converted basis", "by": "Microsoft, quarterly report 10-Q", "as_of": "2026-09-30",
      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm"},
 ]
@@ -448,7 +453,7 @@ PEER_MARKET_CAP_BUCKETS = [(0, 2e9), (2e9, 10e9), (10e9, 200e9), (200e9, float("
 
 # ── Next results of the companies (data/stock/results.json) ──────────────────
 # Company sites whose events list is read every day. The date appears here the day the company publishes it.
-RESULTS_FEEDS = {"AAPL": "investor.apple.com", "GOOGL": "abc.xyz", "NVDA": "investor.nvidia.com", "CAT": "investors.caterpillar.com", "ZTS": "investor.zoetis.com",
+RESULTS_FEEDS = {"AAPL": "investor.apple.com", "GOOGL": "abc.xyz", "AMZN": "ir.aboutamazon.com", "NVDA": "investor.nvidia.com", "CAT": "investors.caterpillar.com", "ZTS": "investor.zoetis.com",
                  "DE": "investor.deere.com", "ECL": "investor.ecolab.com"}
 # Dates copied by hand from the company's own page or filing, with the day they were read. A company that moves a date must be read again.
 def _dates(ticker, by, url, *rows, read_on="2026-12-24"):
