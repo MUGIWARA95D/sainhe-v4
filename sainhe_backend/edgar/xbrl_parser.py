@@ -5,7 +5,10 @@ ANNUELLES, chaque point portant : valeur, fiscal year, end date, accession (fili
 Tag absent → absent du dict (propagé "N/D" en aval, jamais d'imputation).
 """
 from __future__ import annotations
+import logging
 from dataclasses import dataclass, field
+
+log = logging.getLogger("sainhe.edgar.xbrl_parser")
 
 # Mapping nom interne -> liste de tags US-GAAP candidats (ordre de préférence).
 # Les entreprises varient dans leurs tags ; on prend le premier disponible.
@@ -320,11 +323,31 @@ def parse_companyfacts(
         if merged:
             cd.series[internal_name] = merged
     _compose_debt(cd)
+    _add_debt_lines(cd, ifrs, allowed, currency)
     _compose_da(cd)
     _add_own_lines(cd, gaap or ifrs, allowed, currency)
     _derive_ebit(cd)
     _derive_shares_and_liabilities(cd)
     return cd
+
+
+def _add_debt_lines(cd: "CompanyData", ifrs: dict, allowed: frozenset[str], currency: str) -> None:
+    """Long-term debt filed on several lines of the balance sheet (config.LT_DEBT_LINES): their sum, each year. The first line is the main one:
+    a year that files the others without it has no long-term debt (N/D), because the others alone would pass for the whole."""
+    import config
+    lines = config.LT_DEBT_LINES.get(cd.ticker)
+    if not lines:
+        return
+    parts = [_extract_series(ifrs.get(t) or {}, allowed, t, currency) for t in lines]
+    out: dict[int, DataPoint] = {}
+    for y, ref in parts[0].items():
+        there = [(t, p[y]) for t, p in zip(lines, parts) if y in p]
+        out[y] = DataPoint(value=sum(dp.value for _, dp in there), fy=y, end=ref.end, accn=ref.accn, form=ref.form,
+                           tag="+".join(t for t, _ in there), unit=ref.unit)
+    without = sorted(set(cd.series.get("lt_debt", {})) - set(out))
+    if without:
+        log.warning("%s : ligne %s absente des exercices %s → dette LT N/D ces années-là", cd.ticker, lines[0], without)
+    cd.series["lt_debt"] = out
 
 
 def _add_own_lines(cd: "CompanyData", gaap: dict, allowed: frozenset[str], currency: str) -> None:

@@ -6,31 +6,31 @@
   "bloc_A_verdict": {
     "prix": 2140.0,
     "EPV": {
-      "epv_ev": 19787094558960.29,
-      "epv_equity": 22378190758960.29,
-      "epv_per_share": 863.039996,
+      "epv_ev": 20091453763966.906,
+      "epv_equity": 21826322463966.906,
+      "epv_per_share": 841.756577,
       "inputs": {
         "ebit_adj": 1936091700000.0,
         "tax": 0.16973,
-        "wacc": 0.081239,
-        "net_debt": -2591096200000.0,
+        "wacc": 0.080008,
+        "net_debt": -1734868700000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 970.160253,
-      "central": 863.039996,
-      "plus_100bps": 779.401042
+      "minus_100bps": 952.43654,
+      "central": 841.756577,
+      "plus_100bps": 755.669947
     },
     "RE_valuation": {
-      "re_value_equity": 31399446186979.617,
-      "re_value_per_share": 1210.954817,
+      "re_value_equity": 31399454986828.434,
+      "re_value_per_share": 1210.955157,
       "inputs": {
         "B0": 5355038700000.0,
-        "RE": 1262172663494.5295,
+        "RE": 1262172729031.39,
         "ke": 0.081312,
         "g": 0.039109,
-        "g_sgr": 0.211493,
+        "g_sgr": 0.161472,
         "g_cap": 0.039109
       }
     },
@@ -45,13 +45,13 @@
       "dispersion": 0.671981
     },
     "reverse_dcf": {
-      "implied_g": 0.061152,
+      "implied_g": 0.060258,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 52898021869344.74,
+        "ev": 53754249369344.74,
         "stakes": 0.0,
         "fcf_adj": 1001319000000.0,
-        "wacc": 0.081239,
+        "wacc": 0.080008,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -59,12 +59,12 @@
       }
     },
     "SGR": {
-      "sgr": 0.211493,
+      "sgr": 0.161472,
       "rr": 0.363647,
-      "roic": 0.581589,
+      "roic": 0.444034,
       "status": "ok",
       "nm_reason": "N/D",
-      "invested_capital_share_of_assets": 0.348418
+      "invested_capital_share_of_assets": 0.456352
     },
     "flag_growth_unfinanceable": false
   },
@@ -105,44 +105,52 @@
   "bloc_C_dupont": {
     "available": true,
     "fy": 2025,
-    "RNOA": 0.573051,
-    "FLEV": -0.483861,
-    "NBC": -0.003964,
-    "SPREAD": 0.577015,
-    "leverage_gain": -0.279195,
-    "ROE_dupont": 0.293856,
+    "RNOA": 0.43904,
+    "FLEV": -0.323969,
+    "NBC": -0.00592,
+    "SPREAD": 0.44496,
+    "leverage_gain": -0.144153,
+    "ROE_dupont": 0.294886,
     "ROE_direct": 0.317011,
-    "coherence_gap": -0.0232,
+    "coherence_gap": -0.0221,
     "net_cash_position": true
   },
   "bloc_D_trends": {
     "roic_10y": {
-      "2020": 0.3907,
-      "2021": 0.4815,
-      "2022": 0.6145,
-      "2023": 0.4049,
-      "2024": 0.4929,
-      "2025": 0.5816
+      "2016": 0.3046,
+      "2017": 0.2909,
+      "2018": 0.2774,
+      "2019": 0.2538,
+      "2020": 0.3255,
+      "2021": 0.3198,
+      "2022": 0.4025,
+      "2023": 0.2769,
+      "2024": 0.3472,
+      "2025": 0.444
     },
     "invested_capital_share_10y": {
-      "2020": 0.459236,
-      "2021": 0.324018,
-      "2022": 0.319124,
-      "2023": 0.357502,
-      "2024": 0.330006,
-      "2025": 0.348418
+      "2016": 0.565637,
+      "2017": 0.579557,
+      "2018": 0.604378,
+      "2019": 0.588914,
+      "2020": 0.551283,
+      "2021": 0.487783,
+      "2022": 0.487186,
+      "2023": 0.522698,
+      "2024": 0.468475,
+      "2025": 0.456352
     },
     "rnoa_10y": {
-      "2016": 0.3553,
-      "2017": 0.3158,
-      "2018": 0.2903,
-      "2019": 0.2585,
-      "2020": 0.3904,
-      "2021": 0.4805,
-      "2022": 0.6088,
-      "2023": 0.4,
-      "2024": 0.4852,
-      "2025": 0.5731
+      "2016": 0.3043,
+      "2017": 0.2907,
+      "2018": 0.2772,
+      "2019": 0.2536,
+      "2020": 0.3253,
+      "2021": 0.3194,
+      "2022": 0.4001,
+      "2023": 0.2746,
+      "2024": 0.3434,
+      "2025": 0.439
     },
     "gross_margin_10y": {
       "2016": 0.5009,
@@ -206,16 +214,16 @@
     }
   },
   "bloc_E_health": {
-    "net_debt_ebitda": -0.98739,
+    "net_debt_ebitda": -0.661107,
     "interest_coverage": 156.510032,
     "lt_debt_payback": {
-      "years": 0.023465,
+      "years": 0.527839,
       "passes": true,
       "label": "source secondaire"
     },
     "current_ratio": 2.507288,
     "quick_ratio": 2.318043,
-    "de_ratio": 0.033008,
+    "de_ratio": 0.1929,
     "ccc": {
       "dso": "N/D",
       "dio": 68.832766,
@@ -393,12 +401,12 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.081239,
+      "wacc": 0.080008,
       "ke": 0.081312,
-      "kd": 0.069984,
+      "kd": 0.011975,
       "tax_rate": 0.16973,
       "E": 55489118069344.74,
-      "D": 176760200000.0,
+      "D": 1032987700000.0,
       "rf": 0.039109,
       "rf_source": "PROXY : no free TWD 10-year yield → US 10Y 5.06% adjusted for the inflation gap (Fisher): TWD inflation 2.13% vs US 3.27%, mean 2023–2025, IMF WEO (https://www.imf.org/external/datamapper/api/v1/PCPIPCH)",
       "rf_currency": "TWD",
@@ -418,7 +426,7 @@
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 1.063049,
-      "beta_raw": 1.094103,
+      "beta_raw": 1.094102,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 253 weeks"
     },
@@ -435,21 +443,21 @@
     "reformulation": {
       "OA": 5164986100000.0,
       "FA": 2767856400000.0,
-      "OO": 2359863100000.0,
-      "FO": 176760200000.0,
-      "NOA": 2805123000000.0,
-      "NFO": -2591096200000.0,
+      "OO": 1503635600000.0,
+      "FO": 1032987700000.0,
+      "NOA": 3661350500000.0,
+      "NFO": -1734868700000.0,
       "equity_check": 41180500000.0
     },
     "net_debt_detail": {
       "fy": 2025,
-      "lt_debt": 39834500000.0,
+      "lt_debt": 896062000000.0,
       "st_debt": 136925700000.0,
       "finance_leases": 0.0,
       "cash": 2767856400000.0,
       "st_investments": "N/D",
       "st_investments_deducted": false,
-      "net_debt": -2591096200000.0
+      "net_debt": -1734868700000.0
     },
     "stakes_detail": {
       "fy": 2025,
@@ -670,12 +678,16 @@
         "2025": 1522414000000.0
       },
       "lt_debt": {
-        "2020": 1967600000.0,
-        "2021": 3309100000.0,
-        "2022": 4760000000.0,
-        "2023": 4383000000.0,
-        "2024": 31824400000.0,
-        "2025": 39834500000.0
+        "2016": 153093600000.0,
+        "2017": 91800000000.0,
+        "2018": 56900000000.0,
+        "2019": 25100000000.0,
+        "2020": 256072700000.0,
+        "2021": 613379700000.0,
+        "2022": 839096400000.0,
+        "2023": 918282800000.0,
+        "2024": 958428900000.0,
+        "2025": 896062000000.0
       },
       "total_liabilities": {
         "2016": 526450900000.0,
@@ -990,12 +1002,12 @@
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/"
       },
       "lt_debt": {
-        "value": 39834500000.0,
+        "value": 896062000000.0,
         "fiscal_year": 2025,
         "end_date": "2025-12-31",
         "accession": "0001628280-26-025362",
         "filing_form": "20-F",
-        "xbrl_tag": "LongtermBorrowings",
+        "xbrl_tag": "NoncurrentPortionOfNoncurrentBondsIssued+LongtermBorrowings",
         "unit": "TWD",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/"
       },
