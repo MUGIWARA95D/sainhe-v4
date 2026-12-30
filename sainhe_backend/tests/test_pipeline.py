@@ -498,6 +498,13 @@ check_true("la source dit que c'est un calcul", _amz("AMZN").series["total_liabi
 check("un passif publié prime", _amz("AMZN", Liabilities=406000).value("total_liabilities", 2025), 406000e6, 1)
 check_true("des intérêts minoritaires publiés : pas de déduction", _amz("AMZN", MinorityInterest=10).value("total_liabilities", 2025) is None)
 check_true("une autre société ne change pas", _amz("KO").value("total_liabilities", 2025) is None)
+_DA = {"DepreciationDepletionAndAmortization": 65756, "Depreciation": 41860, "AmortizationOfIntangibleAssets": 817}
+def _da(tick):
+    c = _xp.parse_companyfacts(tick, 1018724, {"facts": {"us-gaap": {k: {"units": {"USD": [{"start": "2025-01-01", "end": "2025-12-31", "val": v * 1e6, "accn": "a2025", "form": "10-K"}]}}
+                                                                     for k, v in {**_DA, "Revenues": 716924}.items()}}}, forms=("10-K",))
+    return c.value("dep_amort", 2025)
+check("amortissements : 41 860 + 817, sans les locations simples ni les films", _da("AMZN"), 42677e6, 1)
+check("une autre société garde le total publié", _da("KO"), 65756e6, 1)
 
 print(f"\n{'='*60}\nRÉSULTAT : {PASS} ✓ / {FAIL} ✗")
 sys.exit(1 if FAIL else 0)

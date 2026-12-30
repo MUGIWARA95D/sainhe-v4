@@ -6,9 +6,9 @@
   "bloc_A_verdict": {
     "prix": 273.98999,
     "EPV": {
-      "epv_ev": 648304617162.586,
-      "epv_equity": 707055617162.586,
-      "epv_per_share": 65.304851,
+      "epv_ev": 648304546566.9204,
+      "epv_equity": 707055546566.9204,
+      "epv_per_share": 65.304844,
       "inputs": {
         "ebit_adj": 79975000000.0,
         "tax": 0.196144,
@@ -18,32 +18,25 @@
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 72.020412,
-      "central": 65.304851,
-      "plus_100bps": 59.819653
+      "minus_100bps": 72.020404,
+      "central": 65.304844,
+      "plus_100bps": 59.819648
     },
     "RE_valuation": {
-      "re_value_equity": 1011181824179.8738,
-      "re_value_per_share": 93.394461,
+      "re_value_equity": 767870196249.4437,
+      "re_value_per_share": 70.921788,
       "inputs": {
         "B0": 411065000000.0,
-        "RE": 36090817471.07552,
+        "RE": 36090812910.89942,
         "ke": 0.10115,
-        "g": 0.05064,
-        "g_sgr": 0.148727,
+        "g": 0.0,
+        "g_sgr": "N/D",
         "g_cap": 0.05064
       }
     },
     "consensus": {
       "available": false,
-      "target_mean": "N/D",
-      "target_median": "N/D",
-      "target_high": "N/D",
-      "target_low": "N/D",
-      "n_analysts": "N/D",
-      "warning_few_analysts": false,
-      "note": "analyst targets not read yet: they come with the next daily run",
-      "dispersion": "N/D"
+      "note": "Yahoo Finance gave no answer for this company."
     },
     "reverse_dcf": {
       "implied_g": "N/D",
@@ -51,14 +44,14 @@
       "note": "The reverse DCF needs a positive free cash flow (this year or in the median of the last years), a share count and a known net debt."
     },
     "SGR": {
-      "sgr": 0.148727,
-      "rr": 0.854058,
+      "sgr": 0.211242,
+      "rr": 1.21305,
       "roic": 0.174142,
-      "status": "ok",
-      "nm_reason": "N/D",
+      "status": "n/m",
+      "nm_reason": "reinvestment_exceeds_nopat",
       "invested_capital_share_of_assets": 0.451289
     },
-    "flag_growth_unfinanceable": false
+    "flag_growth_unfinanceable": "N/D"
   },
   "bloc_B_flags": [
     {
@@ -75,6 +68,16 @@
       "message": "Operating leases = 22% du passif : secteur lease-heavy, ratios de dette à lire avec la décomposition ASC 842",
       "details": {
         "operating_lease_pct_liabilities": 0.219305
+      }
+    },
+    {
+      "id": "sgr_not_meaningful",
+      "severity": "info",
+      "message": "SGR non significatif (reinvestment_exceeds_nopat) : taux de réinvestissement 121%",
+      "details": {
+        "reason": "reinvestment_exceeds_nopat",
+        "rr": 1.21305,
+        "sgr": 0.211242
       }
     }
   ],
@@ -165,16 +168,16 @@
       "2025": 0.1889
     },
     "owner_earnings_10y": {
-      "2016": 6112000000.0,
-      "2017": 2672000000.0,
-      "2018": 9964000000.0,
-      "2019": 9861000000.0,
-      "2020": 31676000000.0,
-      "2021": -863000000.0,
-      "2022": -14790000000.0,
-      "2023": 12260000000.0,
-      "2024": 41071000000.0,
-      "2025": 54291000000.0
+      "2016": 7579000000.0,
+      "2017": 4953000000.0,
+      "2018": 12692000000.0,
+      "2019": 15935000000.0,
+      "2020": 40108000000.0,
+      "2021": 10149000000.0,
+      "2022": 1603000000.0,
+      "2023": 29992000000.0,
+      "2024": 60961000000.0,
+      "2025": 77370000000.0
     },
     "revenue_10y": {
       "2016": 135987000000.0,
@@ -190,7 +193,7 @@
     }
   },
   "bloc_E_health": {
-    "net_debt_ebitda": -0.287461,
+    "net_debt_ebitda": -0.341552,
     "interest_coverage": 35.169305,
     "lt_debt_payback": {
       "years": 0.845217,
@@ -394,7 +397,7 @@
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 1.27229,
-      "beta_raw": 1.406402,
+      "beta_raw": 1.406403,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -491,16 +494,16 @@
         "2025": 79975000000.0
       },
       "dep_amort": {
-        "2016": 8116000000.0,
-        "2017": 11478000000.0,
-        "2018": 15341000000.0,
-        "2019": 21789000000.0,
-        "2020": 25180000000.0,
-        "2021": 34433000000.0,
-        "2022": 41921000000.0,
-        "2023": 48663000000.0,
-        "2024": 52795000000.0,
-        "2025": 65756000000.0
+        "2016": 6649000000.0,
+        "2017": 9197000000.0,
+        "2018": 12613000000.0,
+        "2019": 15715000000.0,
+        "2020": 16748000000.0,
+        "2021": 23421000000.0,
+        "2022": 25528000000.0,
+        "2023": 30931000000.0,
+        "2024": 32905000000.0,
+        "2025": 42677000000.0
       },
       "interest_expense": {
         "2016": 484000000.0,
@@ -969,13 +972,13 @@
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/"
       },
       "dep_amort": {
-        "value": 65756000000.0,
+        "value": 42677000000.0,
         "fiscal_year": 2025,
         "end_date": "2025-12-31",
         "accession": "0001018724-26-000004",
         "filing_form": "10-K",
-        "xbrl_tag": "DepreciationDepletionAndAmortization",
-        "unit": "USD",
+        "xbrl_tag": "Depreciation+AmortizationOfIntangibleAssets",
+        "unit": "",
         "edgar_filing_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/"
       },
       "interest_expense": {
@@ -1384,7 +1387,9 @@
     "revenue_growth_vs_fy": 0.11232850343969525
   },
   "missing_reasons": {
-    "bloc_A_verdict.SGR.nm_reason": "Not applicable: sustainable growth is meaningful for this fiscal year.",
+    "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth is not meaningful for fiscal year 2025: the company reinvests more than its after-tax operating profit.",
+    "bloc_A_verdict.reverse_dcf.implied_g": "The reverse DCF needs a positive free cash flow (this year or in the median of the last years), a share count and a known net debt.",
+    "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth is not meaningful for fiscal year 2025: the company reinvests more than its after-tax operating profit.",
     "bloc_I_macro.leading_indicator.value": "The indicator is named for context only: its reading is not attached to the company report.",
     "bloc_I_macro.geographic_exposure.us_pct": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",
     "bloc_I_macro.geographic_exposure.non_us_pct": "Head office: United States. Revenue by country sits in detailed tables of the annual report that SAINHE does not read.",

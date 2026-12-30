@@ -177,6 +177,10 @@ LT_DEBT_LINES = {"TSM": ("NoncurrentPortionOfNoncurrentBondsIssued", "LongtermBo
 # Total liabilities not tagged, and no minority interest anywhere in the accounts: total assets − shareholders' equity, two filed figures.
 # Amazon, 10-K 2025 (0001018724-26-000004): 818,042 − 411,065 = 406,977 M$, the sum of its four lines (218,005 + 87,339 + 65,648 + 35,985).
 LIABILITIES_FROM_EQUITY = ("AMZN",)
+# The « depreciation and amortization » line of the cash flow also counts the amortisation of operating leases and of films and series, whose cost is a
+# running expense and not capital expenditure: net reinvestment came out too low. Amazon 2025: 65,756 M$ on that line, of which 41,860 on property and
+# equipment (note 1) and 817 on intangibles; with 42,677 the company reinvests more than its after-tax operating profit. Those two lines are added up instead.
+DA_FROM_PARTS = ("AMZN",)
 # Audit hebdomadaire des tags de dette nette (coherence.net_debt_tag_audit) : une composante publiée
 # il y a au plus NET_DEBT_TAG_GAP_YEARS exercices mais pas le dernier = migration de tag probable
 # (alerte) ; plus ancienne = la société a cessé d'en publier (pas d'alerte).

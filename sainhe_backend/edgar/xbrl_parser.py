@@ -396,6 +396,9 @@ def _compose_da(cd: "CompanyData") -> None:
     (deux tags publiés, additionnés ; tag tracé). Le total publié prime toujours."""
     dep = cd.series.pop("_depreciation", {})
     amo = cd.series.pop("_amort_intangibles", {})
+    import config
+    if cd.ticker in config.DA_FROM_PARTS:
+        cd.series["dep_amort"] = {}
     da = cd.series.setdefault("dep_amort", {})
     for y, d in dep.items():
         if y in da:
