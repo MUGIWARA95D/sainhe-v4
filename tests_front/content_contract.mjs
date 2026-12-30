@@ -162,7 +162,7 @@ async function snapshot(base) {
 const decode = (s) => s.replace(/&amp;/g, "&").replace(/&nbsp;/g, " ");
 export const norm = (s) => decode(s).toLowerCase().replace(/https:\/\/(preview\.)?sainhe\.(pages\.dev|com)/g, "").replace(/[−–—]/g, "-").replace(/[’‘]/g, "'")
   .replace(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/g, "mon").replace(/[▲▼↑↓]/g, "^")
-  .replace(/\d+([.,]\d+)*/g, "#").replace(/[+±-]#/g, "#").replace(/\s+/g, "");
+  .replace(/\d+([.,]\d+)*/g, "#").replace(/[+±-]#/g, "#").replace(/\s+/g, "").replace(/,{2,}/g, ",");         // «, , »: a list of tickers whose names are left out, as long as the day's data make it
 /* where an item may legitimately reappear: a button must still be a button, a tooltip may become visible text */
 const WHERE = { text: ["text", "control", "tip"], tip: ["tip", "text"], meta: ["meta"], string: ["string", "text", "tip"] };
 function index(page) {
