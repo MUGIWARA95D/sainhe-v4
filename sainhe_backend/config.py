@@ -170,6 +170,10 @@ CUSTOM_XBRL_TAGS = {"DE": {"lt_debt": ["LongTermDebtAndFinanceLeasesNoncurrent"]
                              # PaymentsToAcquireProductiveAssets seulement depuis l'exercice 2022
                              "capex": ["PurchasesOfPropertyAndEquipmentAndIntangibleAssets",
                                        "PurchasesRelatedToPropertyAndEquipmentAndIntangibleAssets"]}}
+# Dette LT publiée sur plusieurs lignes du bilan (IFRS), additionnées ; la première est la principale : sans elle, l'année est N/D.
+# TSMC, 20-F 2025 (0001628280-26-025362, bilan R3) : « Bonds payable » 856 227,5 M TWD à côté de « Long-term bank loans » 39 834,5 M ;
+# la part à moins d'un an des deux (136 925,7 M) est déjà dans st_debt. Avant le 29 déc. 2026, seuls les emprunts bancaires étaient lus.
+LT_DEBT_LINES = {"TSM": ("NoncurrentPortionOfNoncurrentBondsIssued", "LongtermBorrowings")}
 # Audit hebdomadaire des tags de dette nette (coherence.net_debt_tag_audit) : une composante publiée
 # il y a au plus NET_DEBT_TAG_GAP_YEARS exercices mais pas le dernier = migration de tag probable
 # (alerte) ; plus ancienne = la société a cessé d'en publier (pas d'alerte).

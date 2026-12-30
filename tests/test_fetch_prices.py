@@ -168,4 +168,36 @@ with tempfile.TemporaryDirectory() as d:                    # a split seen the s
     try: fp.main()
     finally: fp.db.connect, fp._all_tickers, fp.fetch_one = keep
     c = sqlite3.connect(path); check("after a split, no row stays on the old scale", {x for (x,) in c.execute("SELECT close FROM prices")}, {50.0}); c.close()
-print(f"fetch_prices: {39 - fails}/39"); sys.exit(1 if fails else 0)
+# 29 Dec 2026: Hong Kong closes at noon on the eves of holidays, and Yahoo's daily bar can then keep the last trade before the closing auction.
+# 24 Dec 2026: 2807.HK 47.66 in the daily bar, 47.40 at the auction (Tencent, Sina and Yahoo's last price agree); 3191.HK had no trade in the auction.
+DAY = {"exchangeTimezoneName": "Asia/Hong_Kong", "gmtoffset": 28800}
+def periods(*ends): return [[{"start": T(e[:5] + " 01:30"), "end": T(e), "gmtoffset": 28800}] for e in ends]
+WEEK_HK = periods("12-22 08:10", "12-23 08:10", "12-24 04:06", "12-28 08:10")
+def auction(ticker, last5, tp=WEEK_HK, status=200):
+    asked = []
+    def get(url, params=None, **_):
+        asked.append(params["interval"]); r = Answer({"meta": {**DAY, "tradingPeriods": tp}, "timestamp": [T(x[0]) for x in last5], "indicators": {"quote": [{"close": [x[1] for x in last5]}]}}); r.status_code = status
+        return r
+    old = fp.cffi.get; fp.cffi.get = get
+    try: return fp._auction_closes(ticker), asked
+    finally: fp.cffi.get = old
+A2807 = [("12-23 08:10", 46.08), ("12-24 03:35", 47.66), ("12-24 04:05", None), ("12-24 04:06", 47.4), ("12-28 08:05", 46.2), ("12-28 08:10", 46.0)]
+check("bar_before_auction: the half day's close is the price of its auction, full days are left alone", auction("2807.HK", A2807)[0], {"2026-12-24": 47.4})
+check("bar_before_auction: 3191.HK, no trade in the auction: nothing to correct", auction("3191.HK", [("12-24 03:55", 61.52), ("12-24 04:06", None)])[0], {})
+check("bar_before_auction: a week of full days", auction("2807.HK", A2807, periods("12-22 08:10", "12-23 08:10", "12-28 08:10"))[0], {})
+check("bar_before_auction: other places are not asked", auction("AAPL", A2807), ({}, []))
+check("bar_before_auction: Yahoo refuses: nothing invented", auction("2807.HK", A2807, status=429)[0], {})
+def official(con, ticker, rows, found):
+    old = fp._auction_closes; fp._auction_closes = lambda t: found
+    try: return fp._half_day_closes(con, ticker, rows)
+    finally: fp._auction_closes = old
+R = [("2807.HK", "2026-12-23", 47.24, 47.24, 45.9, 46.08, 46.08, 35800), ("2807.HK", "2026-12-24", 45.16, 48.26, 45.16, 47.66, 47.66, 20900)]
+c = sqlite3.connect(":memory:"); c.executescript(db_init.DDL)
+got = official(c, "2807.HK", R, {"2026-12-24": 47.4}); check("bar_before_auction: 47.40 is stored for 24 Dec, the rest is as read", got, [R[0], R[1][:5] + (47.4, 47.4, 20900)])
+check("bar_before_auction: two months later Yahoo no longer gives the auction: the close stays", official(c, "2807.HK", R, {}), got)
+half = [r[:2] + tuple(x / 2 for x in r[2:7]) + r[7:] for r in R]
+check("bar_before_auction: after a split the old price is not written on the new scale", official(c, "2807.HK", half, {}), half)
+check("bar_before_auction: a price far from the bar is refused", official(sqlite3.connect(":memory:"), "2807.HK", R, {"2026-12-24": 60.0}), R)
+div = [R[1][:6] + (23.83, 20900)]; check("bar_before_auction: the dividend-adjusted price moves with the close", round(official(c, "2807.HK", div, {})[0][6], 4), 23.7)
+check("bar_before_auction: another ticker's row is not touched", official(c, "3191.HK", [("3191.HK",) + R[1][1:]], {}), [("3191.HK",) + R[1][1:]])
+print(f"fetch_prices: {50 - fails}/50"); sys.exit(1 if fails else 0)

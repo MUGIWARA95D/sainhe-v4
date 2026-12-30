@@ -467,5 +467,25 @@ _c, _ = _pl._parse_with_fallback(_Two(), "XOM", 2, ("10-K",))
 check_true(f"premier rapport annuel du nouveau numéro : l'historique reste ({_c.years('revenue')})", _c.years("revenue") == [2024, 2025, 2026])
 _pl.config.CIK_FALLBACK.clear(); _pl.config.CIK_FALLBACK.update(_old)
 
+print("\nTSMC : les obligations sont sur une ligne à part (29 déc. 2026)")
+_YE = ("2023-12-31", "2024-12-31", "2025-12-31")
+def _tsm(tick, bonds, loans=(4383.0, 31824.4, 39834.5), current=(9293.3, 59857.9, 136925.7), cash=2767856.4):   # millions of TWD, balance sheets of the 20-F for 2023, 2024 and 2025
+    node = lambda vals, unit="TWD": {"units": {unit: [{"end": e, "val": v * 1e6, "accn": f"a{e[:4]}", "form": "20-F"} for e, v in zip(_YE, vals) if v is not None]}}
+    rev = {"units": {"TWD": [{"start": e[:4] + "-01-01", "end": e, "val": 1e12, "accn": f"a{e[:4]}", "form": "20-F"} for e in _YE]}}
+    f = {"Revenue": rev, "LongtermBorrowings": node(loans), "CurrentPortionOfLongtermBorrowings": node(current), "CashAndCashEquivalents": node((cash,) * 3)}
+    if bonds: f["NoncurrentPortionOfNoncurrentBondsIssued"] = node(bonds)
+    return _xp.parse_companyfacts(tick, 1046179, {"facts": {"ifrs-full": f}}, forms=("20-F",))
+_BONDS = (913899.8, 926604.5, 856227.5)
+_t = _tsm("TSM", _BONDS)
+check("dette LT 2025 = obligations 856 227,5 + emprunts 39 834,5", _t.value("lt_debt", 2025), 896062.0e6, 1)
+check("dette LT 2024, même règle", _t.value("lt_debt", 2024), 958428.9e6, 1)
+check("part à moins d'un an inchangée (elle contient déjà ses obligations)", _t.value("st_debt", 2025), 136925.7e6, 1)
+check("dette nette 2025 = 896 062,0 + 136 925,7 − 2 767 856,4", metrics.net_debt_detail(_t, 2025)["net_debt"], -1734868.7e6, 1)
+check_true("la source nomme les deux lignes du dépôt", _t.series["lt_debt"][2025].tag == "NoncurrentPortionOfNoncurrentBondsIssued+LongtermBorrowings" and _t.series["lt_debt"][2025].unit == "TWD")
+check("obligations seules : elles sont la dette LT", _tsm("TSM", _BONDS, loans=(None, None, None)).value("lt_debt", 2025), 856227.5e6, 1)
+_t = _tsm("TSM", _BONDS[:2] + (None,))
+check_true("ligne des obligations absente du dernier exercice : N/D, jamais les emprunts seuls", _t.value("lt_debt", 2025) is None and metrics.net_debt_detail(_t, 2025)["net_debt"] is None)
+check("une autre société ne change pas", _tsm("ASML", _BONDS).value("lt_debt", 2025), 39834.5e6, 1)
+
 print(f"\n{'='*60}\nRÉSULTAT : {PASS} ✓ / {FAIL} ✗")
 sys.exit(1 if FAIL else 0)

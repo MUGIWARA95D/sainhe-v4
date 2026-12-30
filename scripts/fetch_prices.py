@@ -39,7 +39,6 @@ import argparse
 import os
 from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
-from pathlib import Path
 
 from curl_cffi import requests as cffi
 
@@ -264,6 +263,61 @@ def _fill_previous(ticker: str, ts: list, q: dict, adj: list, meta: dict, ask) -
     q["close"][i] = float(prev)
     for k in ("open", "high", "low"):
         q[k][i] = q[k][i] or float(prev)
+
+
+AUCTION_MAX_GAP = 0.02    # an auction price further from the daily bar than this is not taken (2807.HK, 24 Dec 2026: 0.55 %)
+
+
+def _auction_closes(ticker: str) -> dict[str, float]:
+    """
+    Hong Kong closes at noon on three eves a year, and Yahoo's daily bar can then keep the last trade before the closing auction (29 Dec 2026:
+    2807.HK, 24 Dec, 47.66 for 47.40 at Tencent, at Sina and in Yahoo's own last price; one year of five funds compared with Tencent: the full
+    days agree). Yahoo's five-minute prices give the trading hours of each day of the last month and a price stamped at the end: the auction's.
+    → {day: close} for the shortened sessions whose auction had a trade. No trade in it (3191.HK the same day): the daily bar is right, nothing here.
+    """
+    if not ticker.endswith(".HK"):
+        return {}
+    r = cffi.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}", params={"range": "1mo", "interval": "5m"}, impersonate="chrome110", timeout=15)
+    if r.status_code != 200:
+        log.warning("%s — closing auctions not read: HTTP %s", ticker, r.status_code)
+        return {}
+    res = r.json()["chart"]["result"][0]; meta = res.get("meta") or {}
+    hours = [p[0] for p in meta.get("tradingPeriods") or [] if p]
+    usual = max((p["end"] - p["start"] for p in hours), default=0)
+    ends = {_session_day(p["start"], meta): p["end"] for p in hours if p["end"] - p["start"] < usual}
+    out = {}
+    for t, c in zip(res.get("timestamp") or [], res["indicators"]["quote"][0].get("close") or []):
+        d = _session_day(t, meta)
+        if c is not None and d in ends and t >= ends[d]:
+            out[d] = float(c)
+    return out
+
+
+def _half_day_closes(con: sqlite3.Connection, ticker: str, rows: list[tuple]) -> list[tuple]:
+    """The rows with the closes of _auction_closes. Each one is kept in app_state (« close:TICKER:DAY »): Yahoo gives the auction for a month only,
+    while its daily bar is read again every evening for a year. A kept close far from the bar is not used (a split changed the scale)."""
+    if not rows or not ticker.endswith(".HK"):
+        return rows
+    try:
+        found = _auction_closes(ticker)
+    except Exception as exc:                                             # a missing extra must not lose the ticker's prices
+        log.warning("%s — closing auctions not read: %s", ticker, exc); found = {}
+    con.execute("CREATE TABLE IF NOT EXISTS app_state (key TEXT PRIMARY KEY, value TEXT, ts TEXT)")
+    head = f"close:{ticker}:"
+    kept = {k[len(head):]: float(v) for k, v in con.execute("SELECT key, value FROM app_state WHERE substr(key, 1, ?) = ?", (len(head), head))}
+    out = []
+    for r in rows:
+        want = found.get(r[1], kept.get(r[1]))
+        if want is None or not r[5] or abs(want / r[5] - 1) < 1e-6:
+            out.append(r); continue
+        if abs(want / r[5] - 1) > AUCTION_MAX_GAP:
+            log.warning("%s — %s: auction price %.4f too far from the daily bar %.4f, not used", ticker, r[1], want, r[5])
+            out.append(r); continue
+        if r[1] in found:
+            log.info("%s — close of %s from the closing auction %.4f (daily bar %.4f)", ticker, r[1], want, r[5])
+            con.execute("INSERT OR REPLACE INTO app_state (key, value, ts) VALUES (?, ?, ?)", (head + r[1], repr(want), datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
+        out.append(r[:5] + (want, r[6] * want / r[5] if r[6] else r[6], r[7]))
+    return out
 
 
 def _delete_orphans(con: sqlite3.Connection, ticker: str, rows: list[tuple], listed: set[str] = frozenset()) -> int:
@@ -634,6 +688,7 @@ def catch_up(con: sqlite3.Connection, tickers: list[str], now: datetime) -> int:
             time.sleep(random.uniform(SLEEP_FLOOR, 2 * SLEEP_FLOOR))
         rows, _, listed = fetch_one(t, *_periods_for_mode("update"))
         refused = 0 if rows else refused + 1
+        rows = _half_day_closes(con, t, rows)
         rows = [r for r in rows or [] if r[1] < today]                   # today's session may still move
         if not rows:
             continue
@@ -749,6 +804,7 @@ def main(mode: str = "update", half: int = -1, tickers_filter: list[str] | None 
         if repair:                                      # only these tickers, only once: no weekend date is left afterwards
             period1, period2 = _periods_for_mode("full")
         rows, detected_currency, listed = fetch_one(ticker, period1, period2)
+        rows = _half_day_closes(con, ticker, rows)
 
         if rows is None:
             total_skip += 1

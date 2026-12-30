@@ -1,0 +1,12 @@
+# Exact versions, raised on purpose, never by surprise. After a change here, rebuild requirements.txt: the command is on its second line.
+# Dépendances du backend Stock Analysis / Portfolio Sim (job CI .github/workflows/stock-analysis.yml).
+# Séparées de ../requirements.txt pour ne pas alourdir les jobs du dashboard.
+# scipy était importé (portfolio/risk.py, montecarlo.py, hrp.py) mais absent de toute liste.
+pandas==3.1.2
+openpyxl==3.1.5          # ERP Damodaran (xlsx)
+numpy==2.4.6
+scipy==1.17.1
+requests==2.34.2
+yfinance==1.9.0          # 0.2.x cassé par Yahoo le 21 nov. 2026 (AttributeError: name)
+curl_cffi==0.17.1
+defusedxml==0.7.1          # instances XBRL EDGAR (edgar/instance.py)

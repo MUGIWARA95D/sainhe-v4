@@ -89,9 +89,8 @@ def _fetch_rperf_latest(con: sqlite3.Connection) -> dict:
 
 def _fetch_indicator_history(con: sqlite3.Connection, tickers: list) -> dict:
     """
-    Returns {ticker: {mfi_50d, vol_cur, vol_90d}}.
+    Returns {ticker: {vol_cur, vol_90d}}.
 
-    mfi_50d  — MFI value closest to 50 calendar days ago (metrics table).
     vol_cur  — average daily volume over the last ~10 trading days (prices table).
     vol_90d  — average daily volume in a 10-day window centred on 90 days ago.
 
@@ -103,15 +102,6 @@ def _fetch_indicator_history(con: sqlite3.Connection, tickers: list) -> dict:
     if not tickers:
         return {}
     ph = ",".join("?" * len(tickers))
-
-    mfi_rows = con.execute(f"""
-        SELECT ticker, mfi FROM (
-            SELECT ticker, mfi,
-                   ROW_NUMBER() OVER (PARTITION BY ticker ORDER BY date DESC) AS rn
-            FROM metrics
-            WHERE ticker IN ({ph}) AND date <= date('now', '-50 days')
-        ) WHERE rn = 1
-    """, tickers).fetchall()
 
     # Last ~10 trading days ≈ 14 calendar days
     vol_cur_rows = con.execute(f"""
@@ -134,10 +124,7 @@ def _fetch_indicator_history(con: sqlite3.Connection, tickers: list) -> dict:
         GROUP BY ticker
     """, tickers).fetchall()
 
-    result = {t: {"mfi_50d": None, "vol_cur": None, "vol_90d": None} for t in tickers}
-    for ticker, mfi in mfi_rows:
-        if ticker in result:
-            result[ticker]["mfi_50d"] = mfi
+    result = {t: {"vol_cur": None, "vol_90d": None} for t in tickers}
     for ticker, vol in vol_cur_rows:
         if ticker in result:
             result[ticker]["vol_cur"] = vol
@@ -158,7 +145,7 @@ def _fetch_grid(con: sqlite3.Connection) -> dict:
     # signals (DMA200 / MFI / OBV). No composite score, no labels.
     rows = con.execute("""
         SELECT ti.ticker, ti.secteur, ti.region, ti.nom,
-               s.mfi, s.obv_dir, s.above_dma200,
+               s.mfi, s.mfi_50d, s.obv_dir, s.above_dma200,
                s.dma_50, s.dma_200, s.close, s.chg_pct,
                s.ret_1m, s.ret_3m, s.ret_6m, s.ret_1y,
                s.rvol, s.rvol_dir,
@@ -169,7 +156,7 @@ def _fetch_grid(con: sqlite3.Connection) -> dict:
     """).fetchall()
 
     cols = ["ticker", "secteur", "region", "nom",
-            "mfi", "obv_dir", "above_dma200",
+            "mfi", "mfi_50d", "obv_dir", "above_dma200",
             "dma_50", "dma_200", "close", "chg_pct",
             "ret_1m", "ret_3m", "ret_6m", "ret_1y",
             "rvol", "rvol_dir",
@@ -257,7 +244,7 @@ def _fetch_grid(con: sqlite3.Connection) -> dict:
                 "rvol"     : snap.get("rvol"),
                 "rvol_dir" : snap.get("rvol_dir"),
                 # Raw historical values for the verso comparison rows
-                "mfi_50d"  : hist.get(ticker, {}).get("mfi_50d"),
+                "mfi_50d"  : snap.get("mfi_50d"),
                 "vol_cur"  : hist.get(ticker, {}).get("vol_cur"),
                 "vol_90d"  : hist.get(ticker, {}).get("vol_90d"),
                 "ts_update": snap.get("ts_update"),

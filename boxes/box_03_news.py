@@ -30,7 +30,7 @@ REGIONS_ORDRE       = ["GLOBAL", "USA", "EU", "ASIE"]
 def _fetch_news(con: sqlite3.Connection, now: datetime | None = None) -> list[dict]:
     """Every headline of the day, newest first, with the regions it is about (news_region.py)."""
     from config import RSS_SOURCES
-    from news_filter import is_programme_blurb, today_from          # rows stored before the filter existed are dropped here too
+    from news_filter import is_programme_blurb, safe_link, today_from          # rows stored before the filter existed are dropped here too
     from news_region import read
     out = []
     for source_id, titre, lien, resume, ts_pub in con.execute(
@@ -38,7 +38,7 @@ def _fetch_news(con: sqlite3.Connection, now: datetime | None = None) -> list[di
         if is_programme_blurb(titre, resume):
             continue
         source = RSS_SOURCES.get(source_id, {}).get("name", "")
-        out.append({"source_id": source_id, "source": source, "titre": titre, "lien": lien, "resume": resume,
+        out.append({"source_id": source_id, "source": source, "titre": titre, "lien": safe_link(lien), "resume": resume,
                     "ts_pub": ts_pub, **read(titre, resume, source)})
     return out
 
