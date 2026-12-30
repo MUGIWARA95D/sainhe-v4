@@ -379,6 +379,9 @@ def _derive_shares_and_liabilities(cd: "CompanyData") -> None:
     if not sh:
         s.pop("shares_diluted")
     ta, eq_tot = s.get("total_assets", {}), s.pop("_equity_total", {})
+    import config
+    if cd.ticker in config.LIABILITIES_FROM_EQUITY and not eq_tot and not s.get("minority_interest"):
+        eq_tot = s.get("equity", {})
     tl = s.setdefault("total_liabilities", {})
     for y, a in ta.items():
         if y not in tl and y in eq_tot:
@@ -393,6 +396,9 @@ def _compose_da(cd: "CompanyData") -> None:
     (deux tags publiés, additionnés ; tag tracé). Le total publié prime toujours."""
     dep = cd.series.pop("_depreciation", {})
     amo = cd.series.pop("_amort_intangibles", {})
+    import config
+    if cd.ticker in config.DA_FROM_PARTS:
+        cd.series["dep_amort"] = {}
     da = cd.series.setdefault("dep_amort", {})
     for y, d in dep.items():
         if y in da:

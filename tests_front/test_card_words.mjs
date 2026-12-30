@@ -65,16 +65,19 @@ for (const [name, w, h] of [["desktop", 1440, 900], ["phone", 390, 844], ["small
     ok(seen.length === map.rows.length && !bad(1) && !bad(3), `no company card is cut (${seen.length})` + font, bad(1) + " | " + bad(3));
     ok(!bad(2), "the back of every card shows its last line without scrolling" + font, bad(2));
   }
-  const rows = await js(`await until(()=>q("#sa-tbl .sa-cmp"));for(const c of [...document.querySelectorAll("#sa-tbl .sa-cmp")].slice(0,2)){c.click();await z(200)}const t=await until(()=>q(".sa-cmp-tbl"));return t&&[...t.querySelectorAll("tbody th")].map(x=>x.innerText)`);
+  await js(`await until(()=>q("#sa-tbl .sa-cmp"));for(const c of [...document.querySelectorAll("#sa-tbl .sa-cmp")].slice(0,2)){c.click();await z(200)}return !!await until(()=>q(".sa-cmp-tbl"))`);
   const seen = await js(`const t=q(".sa-cmp-tbl"),r=t.closest(".sa-tbl-wrap").getBoundingClientRect(),c=t.querySelector("tbody tr").lastElementChild.getBoundingClientRect();return Math.round(Math.min(r.right,innerWidth)-c.left)`);
   ok(seen >= 80, `the second company is on screen beside the first (${seen} px of it)`);
+  const mute = () => js(`return [...document.querySelectorAll(".sa-cmp-tbl tbody th")].filter(x=>(x.querySelector(".sa-why")?.textContent||"").length<20).map(x=>x.innerText)`), two = await mute();
+  ok(!two.length, "every line is explained between two companies that are not rivals", two.join(" | "));
+  await go("/stock-analysis#compare=KO,PEP");                                                    // the full table is for a company and its direct rival (27 Dec 2026)
+  const rows = await js(`await until(()=>document.querySelectorAll(".sa-cmp-tbl tbody th").length>12);return [...document.querySelectorAll(".sa-cmp-tbl tbody th")].map(x=>x.innerText)`);
   ok(rows && rows.length >= 12, "« Side by side » opens with its lines");
   for (const [k, re] of [["WACC", /cost of capital/i], ["ROIC", /return on (the )?(invested )?capital|earned on the capital/i], ["EPV", /if (its )?profits? never gr[eo]w/i], ["Sustainable growth", /accounts can finance|reinvest/i]]) {
     const l = (rows || []).filter((x) => x.includes(k)); ok(l.length && l.some((x) => re.test(x)), `« ${k} » is explained in words on its line`, l.join(" | ").slice(0, 160));
   }
-  const mute = await js(`return [...document.querySelectorAll(".sa-cmp-tbl tbody th")].filter(x=>(x.querySelector(".sa-why")?.textContent||"").length<20).map(x=>x.innerText)`);
-  ok(!mute.length, "every line of « Side by side » is explained", mute.join(" | "));
-  await go("/stock-analysis#compare=" + nm.slice(0, 2).map((r) => r.ticker).join());
+  const left = await mute(); ok(!left.length, "every line of « Side by side » is explained", left.join(" | "));
+  await go("/stock-analysis#compare=" + nm[0].ticker);
   const nmc = await js(`await until(()=>q(".sa-cmp-tbl .sa-nm"));return [...document.querySelectorAll(".sa-cmp-tbl .sa-nm")].filter(x=>x.checkVisibility()).map(x=>x.parentElement.innerText)`);
   ok(nmc.length >= 2 && nmc.every((x) => x.length > 25), "« n/m » says why beside it, without a tap", nmc.join(" | "));
   await Ch.send("Target.closeTarget", { targetId });

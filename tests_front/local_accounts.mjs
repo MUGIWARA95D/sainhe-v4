@@ -1,6 +1,7 @@
-/* A local database and a local sign-in door for the tests of the accounts (test_accounts.mjs, test_profile.mjs). No network. */
+/* A local database and a local sign-in door for the tests of the accounts (test_accounts.mjs, test_profile.mjs, test_guest.mjs). No network. */
 import { DatabaseSync } from "node:sqlite";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs"; import http from "node:http"; import { join, extname } from "node:path";
+import { handleMe } from "../edge/accounts.js";
 
 // Cloudflare D1's interface over node:sqlite
 export function d1() {
@@ -20,4 +21,16 @@ export const u64 = (b) => Buffer.from(b).toString("base64url");
 export async function token(sub, { k = good, head = {}, ...more } = {}) {
   const h = u64(JSON.stringify({ alg: "RS256", kid: "k1", ...head })), p = u64(JSON.stringify({ iss: `https://${TEAM}`, aud: [AUD], exp: NOW / 1000 + 600, nbf: NOW / 1000, type: "app", sub, email: `${sub}@example.test`, ...more }));
   return `${h}.${p}.${u64(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", k.privateKey, new TextEncoder().encode(`${h}.${p}`)))}`;
+}
+/* Cloudflare in small: the files of a build with the site's own script policy, and /api/me behind the door. S.who: who is signed in, "" for nobody */
+const TYPE = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml" };
+export async function site(out) {
+  const S = { env: { ACCOUNTS_DB: d1(), ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, REGISTRATION_MODE: "invite" }, who: "alice", asked: [], files: {} };
+  const csp = (/Content-Security-Policy: (.*)/.exec(readFileSync(join(out, "_headers"), "utf8")) || [])[1];
+  const srv = http.createServer(async (q, a) => { const url = `http://${q.headers.host}${q.url}`, p = decodeURIComponent(new URL(url).pathname); S.asked.push(q.method + " " + p);
+    if (p.startsWith("/api/me")) { const b = []; for await (const c of q) b.push(c); const h = new Headers(q.headers); if (S.who) h.set("cf-access-jwt-assertion", await token(S.who, { exp: 9e9 }));
+      const r = await handleMe(new Request(url, { method: q.method, headers: h, ...(b.length ? { body: Buffer.concat(b) } : {}) }), S.env, { fetcher: door.fetcher, now: S.now }); a.writeHead(r.status, Object.fromEntries(r.headers)); return a.end(await r.text()); }
+    let f = join(out, p === "/" ? "index.html" : p); if (!existsSync(f)) f += ".html"; if (!existsSync(f)) { a.writeHead(404); return a.end(); }
+    const change = S.files[p]; a.writeHead(200, { "content-type": TYPE[extname(f)] || "application/octet-stream", "content-security-policy": csp }); a.end(change ? change(readFileSync(f, "utf8")) : readFileSync(f)); });
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r)); S.url = `http://127.0.0.1:${srv.address().port}`; S.close = () => srv.close(); return S;
 }

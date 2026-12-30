@@ -25,6 +25,7 @@ from jinja2 import Environment, FileSystemLoader
 
 import calendar_feed
 import db
+import first_screen
 import last_quarters
 from config import (
     SITE_URL,
@@ -205,6 +206,8 @@ def _build_macro_dataset(macro_data: dict, ts_render: str) -> dict:
             obj["read_at"] = (json.loads(kept) if kept else {}).get(m["path"][1]) or _dig(macro_data, read_path)   # hour it was read at its source, which can be days before the build
         if m.get("thresholds"):
             obj["thresholds"] = m["thresholds"]
+        if m.get("past"):
+            obj["past"] = m["past"]                               # where it stood over the last years, no judgement
         regime_path = schema.MACRO_REGIME_PATHS.get(m["key"])
         if regime_path:
             reg = _dig(macro_data, regime_path)
@@ -512,6 +515,9 @@ def render(currency: str = DEFAULT_CURRENCY):
             fx_rates[cur] = round(1 / x["usd_per_unit"], 6)
             fx_info[cur] = {"date": x.get("date"), "source": x.get("source")}
 
+    import guest.build as guest_lists          # guest: output/guest, where accounts exist only
+    guest_mark = guest_lists.build(OUTPUT_DIR, con, {k: v.get("data", {}) for k, v in boxes_by_id.items()}, STOCK_DATA_SRC / "lab_data.json") if ACCOUNTS else guest_lists.remove(OUTPUT_DIR)
+
     # Shared base context (EN-only build)
     base_ctx = {
         "site_name"          : SITE_NAME,
@@ -527,6 +533,8 @@ def render(currency: str = DEFAULT_CURRENCY):
         "stock_vmap"         : stock_vmap,
         "site_url"           : SITE_URL,
         "accounts"           : ACCOUNTS,
+        "hy"                 : schema.HY,      # high-yield spreads: their own past (Learn)
+        "guest_mark"         : guest_mark,     # guest: the lists of the invited guests (guest/)
         "site_pages"         : PAGES,          # menu panel: every page with its sections
         "build_date"         : ts_render[:10],
         "news_papers"        : {name: [f"{s['name']} ({s['city']})" for s in RSS_SOURCES.values() if s["region"] == r]
@@ -549,6 +557,7 @@ def render(currency: str = DEFAULT_CURRENCY):
         "page_title"      : _page_title(dash),
         "page_description": _page_description(dash),
         "page_nav"        : dash["nav"],
+        "today"           : first_screen.rows(_data, json.loads((STOCK_DATA_SRC.parent / "ownership_map.json").read_text(encoding="utf-8")), dash["nav"]),   # first screen: one figure per section
         "box_macro"       : _data("box_01_macro"),
         "agenda"          : calendar_feed.agenda(next_dates, next_results, names),
         "box_indices"     : _data("box_02_indices"),

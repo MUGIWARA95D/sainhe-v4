@@ -25,7 +25,7 @@ SAINHE is a one-person project: a static website rebuilt several times a day by 
 | Page | What you get |
 |---|---|
 | **Dashboard** | Macro and liquidity signals (VIX, curves, credit spreads, central-bank balance sheets, real rates), 15 global indices, 16 sectors × 4 regions, rotation breadth, and a 32-name watchlist. |
-| **Stock Analysis** | For 29 companies: the growth the share price already assumes (reverse DCF) against the returns the accounts show (ROIC vs WACC, sustainable growth), earnings power value, residual earnings. An allocation lab, a 5,000-path Monte Carlo and a replay of four crises. |
+| **Stock Analysis** | For 30 companies: the growth the share price already assumes (reverse DCF) against the returns the accounts show (ROIC vs WACC, sustainable growth), earnings power value, residual earnings. An allocation lab, a 5,000-path Monte Carlo and a replay of four crises. |
 | **Learn** | Plain-language explanations of every box, reachable from each `(i)` on the other pages. |
 
 **What makes it different is that the numbers can be checked.** Click any figure in Stock Analysis and the drawer shows the formula with the numbers plugged in, every input, its XBRL tag, the fiscal year and a link to the SEC or ESEF filing. When a figure is not in the filings, the page says `N/D`; nothing is interpolated or imputed.
@@ -192,6 +192,7 @@ scripts/
   db_init.py              schema (idempotent)
   fetch_prices.py fetch_fx.py fetch_macro_liquidity.py fetch_news.py fetch_fundamentals.py
   calc.py                 indicators: moving averages, MFI, OBV, momentum
+  user_tickers.py         the tickers guests add: prices, site columns, valuation; ecb_rates.py: the ECB's own rate file
   gdrive_sync.py          DB download / upload (refuses a corrupt DB) / weekly dated snapshot
   verify_live.py          the live site against its sources (weekly)
   verify_data.py          manual: audit the prices table for partial intraday rows
@@ -206,6 +207,7 @@ sainhe_backend/           Stock Analysis and portfolio engine
   coherence.py            accounting identities per company
   tests/                  engine tests, no network (fixtures/testco.py)
 functions/ edge/          read-only REST API (/api) and MCP server (/mcp), Cloudflare Pages Functions
+guest/                    the lists of an invited guest laid over the pages; built where accounts exist only, one folder to remove
 templates/                pages (dashboard, stock-analysis, learn, contact) and partials/
   partials/boxes/         one template per dashboard box
   partials/stock/         Stock Analysis: _sa_calc (pure arithmetic, tested), _sa_js, _sa_sections, _sa_style
@@ -241,7 +243,7 @@ No secret is committed: keys are read from the environment or a git-ignored `.en
 
 ## Limits, stated plainly
 
-- 29 companies, not thousands. Depth over breadth.
+- 30 companies, not thousands. Depth over breadth.
 - Ten companies have no usable free machine-readable filing: three Swiss issuers, plus one each from Japan, Saudi Arabia, China and Kazakhstan, and three European issuers absent from or incomplete in the ESEF index. Their accounts come from Yahoo Finance, shown in grey and never cross-checked as primary data.
 - Prices and FX rely on Yahoo Finance.
 - Informational only, not investment advice. The watchlist is the author's; he may or may not hold positions in it.

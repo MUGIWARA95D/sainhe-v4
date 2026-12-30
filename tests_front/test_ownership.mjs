@@ -70,6 +70,13 @@ async function look(name, w, h, theme) {
   }
   await press("fit"); if ((await map())[2] !== 1) await press("fit");
   // the finger, or the mouse
+  /* a finger does not need to hit a dot: about 20 px beside it, off every dot, the nearest one answers */
+  const beside = (label, only) => js(`const c=a("#ow-svg circle").find(c=>c.__data__.label===${JSON.stringify(label)});c.scrollIntoView({block:"center",behavior:"instant"});await new Promise(r=>setTimeout(r,120));const mid=e=>{const b=e.getBoundingClientRect();return[b.x+b.width/2,b.y+b.height/2]},[x,y]=mid(c),others=a("#ow-svg circle").filter(d=>d!==c&&d.checkVisibility({opacityProperty:true,visibilityProperty:true})&&(!${only}||d.__data__.type==="own"));
+    for(let g=0;g<360;g+=15){const p=[x+20*Math.cos(g*Math.PI/180),y+20*Math.sin(g*Math.PI/180)],t=document.elementFromPoint(...p);if(t&&t.tagName!=="circle"&&t.closest("#ow-svg")&&others.every(d=>Math.hypot(mid(d)[0]-p[0],mid(d)[1]-p[1])>22))return p}return null`);
+  if (touch) {
+    await pick(""); await sleep(100); let p = await beside("Rheinmetall", true); if (p) await tap(p); ok(`${name}: a tap beside a dot (20 px) opens that company`, !!p && (await js(`return q("#ow-pick").value`)) === "Rheinmetall", p);
+    p = await beside("4iG", false); if (p) await tap(p); const t = await js(`return q("#ow-tip").checkVisibility()?q("#ow-tip").innerText:""`); ok(`${name}: a tap beside a dot (20 px) opens that investment`, !!p && t.includes("4iG") && /Amount/.test(t), [p, t]);
+  }
   await pick(""); await sleep(100); await tap(await middle("Rheinmetall")); ok(`${name}: a tap on a company opens it`, (await js(`return q("#ow-pick").value`)) === "Rheinmetall");
   await tap(await middle("4iG")); const card = await js(`const t=q("#ow-tip"),b=t.getBoundingClientRect();return[t.checkVisibility()&&b.left>=-1&&b.right<=innerWidth+1,t.innerText,a("#ow-tip a").every(x=>x.href.startsWith("https://")),a("#ow-tip a").length]`);
   ok(`${name}: a tap on an investment gives its amount, its date and its source`, card[0] && /Amount/.test(card[1]) && /Date/.test(card[1]) && card[2] && card[3] > 0, card);

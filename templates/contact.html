@@ -411,11 +411,11 @@ a.ct-road-step:hover{border-color:#3F9BCB;background:rgba(143,203,235,.14)}a.ct-
             {% if accounts %}{# Draft for the day accounts open (23 Dec 2026): a lawyer reads it first. « In short » above changes that day. #}
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">If you open an account{% if accounts == "draft" %} (draft, accounts are not open){% endif %}</div>
-              <div class="lrn-panel-row-val">An account serves one purpose: to show you the tickers you chose. It is optional, and the whole site can be read without one. It rests on your consent, given when you create it.</div>
+              <div class="lrn-panel-row-val">An account serves one purpose: to show you SAINHE with the companies, indices and currencies you chose. It is optional, and the whole site can be read without one. It rests on your consent, given when you create it.</div>
             </div>
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">What an account keeps</div>
-              <div class="lrn-panel-row-val">A random internal number, the date it was created, the version of this notice you accepted, the tickers you follow, when you added each one, the last day you added one and how many you added the last day. The database also keeps the name of the sign-in service and the identifier the sign-in service gives you, so that you find your list again. Your e-mail address is used by that service to send you a code; it is not written in the database of SAINHE. The sign-in service sets a cookie in your browser to keep you signed in. No name, no password, no position, no amount.</div>
+              <div class="lrn-panel-row-val">A random internal number, the date it was created, the version of this notice you accepted, the tickers you follow, when you added each one, the last day you added one and how many you added the last day. If you change your pages: the lists you made (companies, indices, currencies, the cards of your desk), the lists of SAINHE you last saw and the date of your last change. The database also keeps the name of the sign-in service and the identifier the sign-in service gives you, so that you find your list again. Your e-mail address is used by that service to send you a code; it is not written in the database of SAINHE. The sign-in service sets a cookie in your browser to keep you signed in. No name, no password, no position, no amount.</div>
             </div>
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Who handles it</div>
@@ -457,16 +457,32 @@ a.ct-road-step:hover{border-color:#3F9BCB;background:rgba(143,203,235,.14)}a.ct-
               <div class="lrn-panel-row-val">Government bond yields and macro series from FRED (Federal Reserve Bank of St. Louis), the ECB Data Portal, the Deutsche Bundesbank (German Bund yields), the Japanese Ministry of Finance and ChinaBond. Exchange rates: the dashboard uses the ECB reference rates, with Yahoo Finance as a fallback; Stock Analysis and the Lab use Yahoo Finance daily closes (FRED H.10 rates before 2004 and for missing days).</div>
             </div>
             <div class="lrn-panel-row">
+              <div class="lrn-panel-row-lbl">FRED®</div>
+              <div class="lrn-panel-row-val">This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis. By using the figures of this site that come from FRED, you agree to the <a href="https://fred.stlouisfed.org/docs/api/terms_of_use.html" target="_blank" rel="noopener">FRED® API Terms of Use</a>.</div>
+            </div>
+            <div class="lrn-panel-row">
+              <div class="lrn-panel-row-lbl">Credit spreads</div>
+              <div class="lrn-panel-row-val">ICE BofA high-yield bond indices for the United States, the euro area and emerging markets, read through <a href="https://fred.stlouisfed.org/series/BAMLH0A0HYM2" target="_blank" rel="noopener">FRED</a>. These figures belong to ICE Data Indices, LLC.</div>
+            </div>
+            <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Equity risk premium</div>
               <div class="lrn-panel-row-val">Implied equity risk premium published monthly by Aswath Damodaran, NYU Stern (<a href="https://pages.stern.nyu.edu/~adamodar/" target="_blank" rel="noopener">pages.stern.nyu.edu/~adamodar</a>). The month used is shown in each audit panel.</div>
             </div>
             <div class="lrn-panel-row">
+              <div class="lrn-panel-row-lbl">Indices</div>
+              <div class="lrn-panel-row-val">The Dashboard shows the level and the change of stock indices such as the S&amp;P 500, the CAC 40, the DAX and the Nikkei 225, of the VIX and of the US dollar index, as published by Yahoo Finance. Index names and values belong to their owners.</div>
+            </div>
+            <div class="lrn-panel-row">
+              <div class="lrn-panel-row-lbl">Moscow Exchange</div>
+              <div class="lrn-panel-row-val">The price of Gazprom comes from the public data service of the <a href="https://www.moex.com" target="_blank" rel="noopener">Moscow Exchange</a>. The Dashboard says when its last price is an old one.</div>
+            </div>
+            <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Market proxies</div>
-              <div class="lrn-panel-row-val">Betas and comparisons use the price of exchange-traded funds as a market proxy: iShares MSCI World ETF (URTH), iShares MSCI ACWI ETF (ACWI) and SPDR S&amp;P 500 ETF (SPY). Index names are trademarks of their owners; this site uses ETF prices only and does not use or redistribute index data.</div>
+              <div class="lrn-panel-row-val">Betas and comparisons use the price of exchange-traded funds as a market proxy: iShares MSCI World ETF (URTH), iShares MSCI ACWI ETF (ACWI) and SPDR S&amp;P 500 ETF (SPY). Index names are trademarks of their owners.</div>
             </div>
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">News</div>
-              <div class="lrn-panel-row-val">Headlines and links from the public RSS feeds of financial publishers. Articles belong to their publishers and open on their sites.</div>
+              <div class="lrn-panel-row-val">Headlines, short extracts and links from the public RSS feeds of the publishers, each named next to its headline. An extract is the summary the publisher puts in its own feed, cut short here; the data files, the API and the MCP server carry it too. Headlines, extracts and articles belong to their publishers, and the full text opens on their sites. A publisher who wants an extract removed can ask (see <em>Errors &amp; requests</em>).</div>
             </div>
           </div>
         </div>
