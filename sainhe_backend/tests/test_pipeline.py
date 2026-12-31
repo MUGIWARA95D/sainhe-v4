@@ -381,7 +381,7 @@ def _esef(down, values, prev=None, listing=True):
                           for k, v in values[y].items()}}
     c._fetch = fetch
     cd = _CD("RMS.PA", "lei"); cd.series["revenue"] = {2025: _DP(16e9, 2025, "2025-12-31", _ACC(2025), "ESEF", "Revenue", "EUR")}
-    if prev: _pp.Path(tmp, "RMS.PA_report.json").write_text(_js.dumps({"drill_down": {"source_map_per_tag": {"dep_amort": prev}}}))
+    if prev: _pp.Path(tmp, "RMS.PA_report.json").write_text(_js.dumps({"drill_down": {"source_map_per_tag": {"dep_amort": prev}, "three_statement_10y": {"dep_amort": {str(y): v for y, v in _ALL4.items()}}}}))
     old = _pl.OUT_DIR; _pl.OUT_DIR = tmp
     try: _pl._add_esef_custom(c, "RMS.PA", "lei", cd)
     finally: _pl.OUT_DIR = old
@@ -396,6 +396,9 @@ check_true("esef_unreachable : rapport 2024 muet (26 déc.) → les quatre exerc
 _c, _ = _esef((2025,), _RV, _PREV)
 check_true("esef_unreachable : dernier rapport muet → chiffre déjà lu dans ce même dépôt, avec sa date et sa source",
            _c.value("dep_amort", 2025) == 926e6 and _c.series["dep_amort"][2025].accn == _ACC(2025) and _c.series["dep_amort"][2025].tag == _C and not getattr(_c, "esef_unreachable", None))
+check_true("esef_unreachable : l'exercice 2024 garde le chiffre retraité du dépôt muet (844), pas l'ancien (840)", _val(_c) == _ALL4)
+_c, _ = _esef((2024, 2025), _RV, _PREV)
+check_true("esef_unreachable : deux dépôts muets → toute la ligne déjà publiée reste", _val(_c) == _ALL4)
 for _n, _bad in (("d'un autre dépôt", dict(_PREV, accession=_ACC(2019))), ("d'un autre élément", dict(_PREV, xbrl_tag="hermes:Other")), ("venu de Yahoo", dict(_PREV, filing_form="YAHOO"))):
     check_true(f"esef_unreachable : un chiffre {_n} n'est pas repris", _esef((2025,), _RV, _bad)[0].value("dep_amort", 2025) is None)
 _c, _ = _esef((2025,), _RV)
@@ -409,6 +412,9 @@ from output import missing as _ms
 _r = {"fiscal_year": 2025, "meta": {"source": "ESEF (filings.xbrl.org)", "esef_unreachable": {"on": "2026-12-31", "lines": ["dep_amort"]}}, "drill_down": {"three_statement_10y": {"ebit": {"2025": 1.0}}}}
 _w = _ms._lack(_r, "Net debt / EBITDA", "ebit", "dep_amort")
 check_true("esef_unreachable : la raison dit la panne, plus « the filed accounts do not carry it »", "2026-12-31" in _w and "did not answer" in _w and "do not carry" not in _w)
+import rivals as _rv
+_w = _rv._why(_r, ("dep_amort", "capex"), 2025, {})
+check_true("esef_unreachable : chez les concurrents aussi, la panne et l'absence sont dites chacune", "did not answer" in _w and "capital expenditure not found in the tagged part" in _w and "depreciation" not in _w.split("not found")[0].split(";")[-1])
 check_true("esef_unreachable : une ligne vraiment absente garde sa raison", "do not carry it" in _ms._lack(_r, "Interest coverage", "ebit", "interest_expense"))
 
 print("\nRapport complet end-to-end")

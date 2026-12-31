@@ -74,7 +74,11 @@ def _why(report: dict, names, year, notes: dict) -> str | None:
     if not miss:
         return None
     known = [notes[n] for n in miss if n in notes]
-    plain = [LABEL.get(n, n) for n in miss if n not in notes]
+    down = report["meta"].get("esef_unreachable") or {}
+    silent = [LABEL.get(n, n) for n in miss if n not in notes and n in down.get("lines", ())]
+    if silent:
+        known.append(f"{' and '.join(silent)} could not be read: on {down['on']} the filings repository (filings.xbrl.org) did not answer for the last annual report")
+    plain = [LABEL.get(n, n) for n in miss if n not in notes and n not in down.get("lines", ())]
     src = "in the statements published by Yahoo Finance" if "Yahoo" in str(report["meta"].get("source")) else "in the tagged part of the report"
     return "; ".join(dict.fromkeys(known + ([f"{' and '.join(plain)} not found {src} for fiscal {year}"] if plain else [])))
 

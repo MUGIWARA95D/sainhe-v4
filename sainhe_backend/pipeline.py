@@ -195,18 +195,22 @@ def _add_custom_tags(client: EdgarClient, ticker: str, cik: int, cd, subs: dict,
 
 
 def _read_before(ticker: str, internal: str, tags: list, filings: list[str]):
-    """The figure published in our last report for this line, when it was read in one of these very filings under the same tag. Its value,
-    date and source are those of the filing, which never changes: only the reading failed today."""
+    """{fiscal year: figure} of our last report for this line, when its last figure was read in one of these very filings under the same tag:
+    a filing never changes, only the reading failed today. The earlier years come with it: the filing that is silent also restates them."""
     path = os.path.join(config.RIVAL_DIR if ticker in config.RIVAL_TICKERS else OUT_DIR, f"{ticker}_report.json")
     try:
         with open(path, encoding="utf-8") as f:
-            p = json.load(f)["drill_down"]["source_map_per_tag"][internal]
+            d = json.load(f)["drill_down"]
+        p = d["source_map_per_tag"][internal]
         names = {"+".join(t) if isinstance(t, tuple) else t for t in tags}
         if p["filing_form"] == "ESEF" and p["accession"] in filings and p["xbrl_tag"] in names:
-            return DataPoint(value=p["value"], fy=p["fiscal_year"], end=p["end_date"], accn=p["accession"], form="ESEF", tag=p["xbrl_tag"], unit=p["unit"])
+            last = DataPoint(value=p["value"], fy=p["fiscal_year"], end=p["end_date"], accn=p["accession"], form="ESEF", tag=p["xbrl_tag"], unit=p["unit"])
+            before = {int(y): v for y, v in d["three_statement_10y"][internal].items() if int(y) < last.fy and isinstance(v, (int, float))}
+            # the report published names the filing of the last year only: none is written for the others
+            return {**{y: dataclasses.replace(last, value=v, fy=y, end=f"{y}{last.end[4:]}", accn="") for y, v in before.items()}, last.fy: last}
     except (OSError, ValueError, KeyError, TypeError):
         pass
-    return None
+    return {}
 
 
 def _add_esef_custom(esef, ticker: str, lei: str, cd) -> None:
@@ -235,9 +239,10 @@ def _add_esef_custom(esef, ticker: str, lei: str, cd) -> None:
                                           unit=unit or "EUR")
         if silent and last not in series:
             old = _read_before(ticker, internal, tags, silent)
-            if old and old.fy == last:
-                series[last] = old
-                log.info("%s : %s %s kept from the last report published, same filing", ticker, internal, last)
+            if last in old:
+                mine = {"+".join(t) if isinstance(t, tuple) else t for t in tags}
+                series.update({y: p for y, p in old.items() if y not in series or (series[y].tag in mine and series[y].value != p.value)})
+                log.info("%s : %s kept from the last report published, same filing", ticker, internal)
             else:
                 lost.append(internal)
     if lost:                                    # said as it is by output/missing.py: the report was not read, the line may well be in it
