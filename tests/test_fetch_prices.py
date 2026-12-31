@@ -200,4 +200,19 @@ check("bar_before_auction: after a split the old price is not written on the new
 check("bar_before_auction: a price far from the bar is refused", official(sqlite3.connect(":memory:"), "2807.HK", R, {"2026-12-24": 60.0}), R)
 div = [R[1][:6] + (23.83, 20900)]; check("bar_before_auction: the dividend-adjusted price moves with the close", round(official(c, "2807.HK", div, {})[0][6], 4), 23.7)
 check("bar_before_auction: another ticker's row is not touched", official(c, "3191.HK", [("3191.HK",) + R[1][1:]], {}), [("3191.HK",) + R[1][1:]])
-print(f"fetch_prices: {50 - fails}/50"); sys.exit(1 if fails else 0)
+# 25 Dec 2026: the shares were closed, Bitcoin was not. Its close was missing, and the catch-up dropped the day as a holiday:
+# the change of 26 Dec was computed against 24 Dec (+0.22 % published, −1.12 % against the 25th).
+from datetime import date, datetime, timedelta
+def closes(who, last="2026-12-26"):
+    c = sqlite3.connect(":memory:"); c.executescript(db_init.DDL); d = date(2026, 9, 1)
+    while d <= date.fromisoformat(last):
+        for t, (days, gone) in who.items():
+            if d.weekday() in days and d.isoformat() not in gone: c.execute("INSERT INTO prices(ticker,date,close) VALUES (?,?,1)", (t, d.isoformat()))
+        d += timedelta(days=1)
+    return c
+SHARES = {f"S{i}": (range(5), ("2026-12-25",)) for i in range(30)}; NOW = datetime.fromisoformat("2026-12-27T08:23:00+00:00")
+late = lambda who: fp.missing_closes(closes(who), list(who), NOW)
+check("holiday_bitcoin: closed for the shares, 25 Dec is still asked for Bitcoin", late({**SHARES, "BTC-USD": (range(7), ("2026-12-25",))}), {"BTC-USD": ["2026-12-25"]})
+check("holiday_bitcoin: nothing missing, nothing asked", late({**SHARES, "BTC-USD": (range(7), ())}), {})
+check("holiday_bitcoin: a share that trades on weekdays keeps its holiday", late({**SHARES, "HOLE": (range(5), ("2026-12-23", "2026-12-25"))}), {"HOLE": ["2026-12-23"]})
+print(f"fetch_prices: {53 - fails}/53"); sys.exit(1 if fails else 0)
