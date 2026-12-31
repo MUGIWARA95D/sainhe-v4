@@ -221,12 +221,11 @@ def _add_esef_custom(esef, ticker: str, lei: str, cd) -> None:
         return
     try:
         found = esef.custom_facts(lei, [t for tags in spec.values() for x in tags for t in (x if isinstance(x, tuple) else (x,))])
-        # only the newest report can hold the last fiscal year: when it was read, a line it does not carry is truly absent
-        newest = [f"ESEF|{a.get('date_added', '')}|{a.get('viewer_url', '')}" for a in esef.filings(lei)[-1:]]
-        silent = [a for a in newest if a in esef.unreachable]
+        reports = [f"ESEF|{a.get('date_added', '')}|{a.get('viewer_url', '')}" for a in esef.filings(lei)]
+        silent = [a for a in reports if a in esef.unreachable]
     except Exception as e:
         log.warning("%s : éléments ESEF propres illisibles (%s)", ticker, e)
-        found, silent = {}, ["the list of the reports"]
+        found, reports, silent = {}, [], ["the list of the reports"]
     last, lost = max(cd.series.get("revenue") or {0: None}), []
     for internal, tags in spec.items():
         series = cd.series.setdefault(internal, {})
@@ -237,14 +236,20 @@ def _add_esef_custom(esef, ticker: str, lei: str, cd) -> None:
                 if y not in series and all(vals):
                     series[y] = DataPoint(value=sum(v[0] for v in vals), fy=y, end=end, accn=accn, form="ESEF", tag="+".join(parts),
                                           unit=unit or "EUR")
-        if silent and last not in series:
-            old = _read_before(ticker, internal, tags, silent)
-            if last in old:
-                mine = {"+".join(t) if isinstance(t, tuple) else t for t in tags}
-                series.update({y: p for y, p in old.items() if y not in series or (series[y].tag in mine and series[y].value != p.value)})
-                log.info("%s : %s kept from the last report published, same filing", ticker, internal)
-            else:
-                lost.append(internal)
+        if not silent:
+            continue
+        # a silent report also restated the years before its own: those keep the figure published, unless a report filed since, or the newest, gives another
+        newest, mine = reports[-1:], {"+".join(t) if isinstance(t, tuple) else t for t in tags}
+        read = newest and newest[0] not in silent       # only the newest can hold the last fiscal year: read without the line, the line is truly absent
+        old = _read_before(ticker, internal, tags, reports)
+        since = newest + (reports[reports.index(old[max(old)].accn) + 1:] if old else [])
+        kept = {y: p for y, p in old.items() if not (read and y == last)
+                and (y not in series or (series[y].tag in mine and series[y].accn not in since and series[y].value != p.value))}
+        series.update(kept)
+        if kept:
+            log.info("%s : %s kept from the last report published for %s", ticker, internal, sorted(kept))
+        if not read and last not in series:
+            lost.append(internal)
     if lost:                                    # said as it is by output/missing.py: the report was not read, the line may well be in it
         cd.esef_unreachable = {"on": datetime.date.today().isoformat(), "lines": lost}
     if "eps_diluted" in spec:

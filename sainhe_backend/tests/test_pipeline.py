@@ -399,6 +399,13 @@ check_true("esef_unreachable : dernier rapport muet → chiffre déjà lu dans c
 check_true("esef_unreachable : l'exercice 2024 garde le chiffre retraité du dépôt muet (844), pas l'ancien (840)", _val(_c) == _ALL4)
 _c, _ = _esef((2024, 2025), _RV, _PREV)
 check_true("esef_unreachable : deux dépôts muets → toute la ligne déjà publiée reste", _val(_c) == _ALL4)
+_RV2 = {**_RV, 2023: {2022: 730e6, 2023: 770e6}}     # 2023 restated from 770 to 772 by the 2024 report, which the 2025 one no longer carries
+check_true("esef_unreachable : un rapport du milieu muet → l'exercice qu'il retraitait garde le chiffre publié (772), pas l'ancien (770)", _val(_esef((2024,), _RV2, _PREV)[0]) == _ALL4)
+check_true("esef_unreachable : deux rapports du milieu muets → aucun exercice ne disparaît", _val(_esef((2023, 2024), _RV2, _PREV)[0]) == _ALL4)
+check_true("esef_unreachable : le dernier rapport, lu, prime sur ce qui était publié", _val(_esef((2023,), {**_RV2, 2025: {2024: 845e6, 2025: 927e6}}, _PREV)[0]) == {**_ALL4, 2024: 845e6, 2025: 927e6})
+_c, _ = _esef((2024, 2025), _RV2, dict(_PREV, value=840e6, fiscal_year=2024, end_date="2024-12-31", accession=_ACC(2024)))
+check_true("esef_unreachable : nouveau rapport muet, jamais lu → le dernier exercice est N/D et dit injoignable, les autres restent",
+           _val(_c) == {2022: 730e6, 2023: 772e6, 2024: 840e6} and _c.esef_unreachable["lines"] == ["dep_amort"])
 for _n, _bad in (("d'un autre dépôt", dict(_PREV, accession=_ACC(2019))), ("d'un autre élément", dict(_PREV, xbrl_tag="hermes:Other")), ("venu de Yahoo", dict(_PREV, filing_form="YAHOO"))):
     check_true(f"esef_unreachable : un chiffre {_n} n'est pas repris", _esef((2025,), _RV, _bad)[0].value("dep_amort", 2025) is None)
 _c, _ = _esef((2025,), _RV)
