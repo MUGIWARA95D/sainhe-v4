@@ -1,10 +1,10 @@
 {
   "ticker": "CNH",
   "cik": 1567094,
-  "as_of": "2026-12-30",
+  "as_of": "2026-12-31",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 12.04,
+    "prix": 11.73,
     "EPV": {
       "epv_ev": "N/D",
       "epv_equity": "N/D",
@@ -17,15 +17,15 @@
       "plus_100bps": "N/D"
     },
     "RE_valuation": {
-      "re_value_equity": 5668393719.975255,
-      "re_value_per_share": 4.53109,
+      "re_value_equity": 5670144286.799448,
+      "re_value_per_share": 4.532489,
       "inputs": {
         "B0": 7772000000.0,
-        "RE": -195008336.103626,
-        "ke": 0.092702,
+        "RE": -194785899.58296,
+        "ke": 0.092673,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.05064
+        "g_cap": 0.05056
       }
     },
     "consensus": {
@@ -126,7 +126,7 @@
     "retained_earnings_test": {
       "ratio": -0.335225,
       "retained_5y": 5694000000.0,
-      "delta_mcap": -1908770056.724548,
+      "delta_mcap": -1908771345.13855,
       "passes": false,
       "window": [
         2020,
@@ -161,9 +161,9 @@
     ],
     "g_axis": [
       0.0,
-      0.0127,
+      0.0126,
       0.0253,
-      0.038,
+      0.0379,
       0.0506
     ],
     "matrix": [
@@ -172,35 +172,35 @@
         16.63,
         18.06,
         20.15,
-        23.51
+        23.5
       ],
       [
-        16.08,
+        16.09,
         17.18,
-        18.68,
-        20.89,
-        24.42
+        18.69,
+        20.88,
+        24.4
       ],
       [
-        17.56,
+        17.57,
         18.82,
         20.55,
-        23.09,
-        27.14
+        23.08,
+        27.13
       ],
       [
-        19.48,
-        20.95,
+        19.49,
+        20.96,
         22.98,
         25.94,
-        30.69
+        30.67
       ],
       [
-        21.4,
+        21.41,
         23.09,
         25.41,
-        28.8,
-        34.23
+        28.79,
+        34.21
       ]
     ]
   },
@@ -220,13 +220,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.092702,
-      "ke": 0.092702,
+      "wacc": 0.092673,
+      "ke": 0.092673,
       "kd": "N/D",
       "tax_rate": 0.296774,
-      "E": 15062039999.999998,
+      "E": 14674230000.0,
       "D": 0,
-      "rf": 0.05064,
+      "rf": 0.05056,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
       "rf_proxy": false,
@@ -236,8 +236,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.059494,
-      "beta_raw": 1.088797,
+      "beta": 1.060788,
+      "beta_raw": 1.090729,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -919,9 +919,9 @@
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 12.04,
-    "price_in_reporting_currency": 12.04,
-    "price_date": "2026-12-29",
+    "price_listing": 11.73,
+    "price_in_reporting_currency": 11.73,
+    "price_date": "2026-12-30",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "CNH",
@@ -949,6 +949,7 @@
   },
   "missing_reasons": {
     "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth needs capital expenditure: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
+    "bloc_A_verdict.reverse_dcf.implied_g": "The reverse DCF needs a positive free cash flow (this year or in the median of the last years), a share count and a known net debt.",
     "bloc_A_verdict.SGR.sgr": "Sustainable growth needs capital expenditure: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
     "bloc_A_verdict.SGR.rr": "Sustainable growth needs capital expenditure: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",
     "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth needs capital expenditure: the filed accounts do not carry it under the tags SAINHE reads for fiscal year 2025.",

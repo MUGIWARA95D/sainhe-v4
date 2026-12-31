@@ -1,37 +1,37 @@
 {
   "ticker": "RHM.DE",
   "cik": 0,
-  "as_of": "2026-12-30",
+  "as_of": "2026-12-31",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 861.9,
+    "prix": 863.0,
     "EPV": {
-      "epv_ev": 19249966220.469048,
-      "epv_equity": 19964966220.469048,
-      "epv_per_share": 427.881831,
+      "epv_ev": 19255820417.814075,
+      "epv_equity": 19970820417.814075,
+      "epv_per_share": 428.007296,
       "inputs": {
         "ebit_adj": 1702000000.0,
         "tax": 0.251908,
-        "wacc": 0.066143,
+        "wacc": 0.066123,
         "net_debt": -715000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 501.3652,
-      "central": 427.881831,
-      "plus_100bps": 373.699855
+      "minus_100bps": 501.53935,
+      "central": 428.007296,
+      "plus_100bps": 373.794525
     },
     "RE_valuation": {
-      "re_value_equity": 15201355156.665874,
-      "re_value_per_share": 325.789866,
+      "re_value_equity": 15154655894.210424,
+      "re_value_per_share": 324.789025,
       "inputs": {
         "B0": 5011000000.0,
-        "RE": 367326078.947445,
-        "ke": 0.06559,
-        "g": 0.0337,
+        "RE": 367425757.867838,
+        "ke": 0.065571,
+        "g": 0.0335,
         "g_sgr": 0.207868,
-        "g_cap": 0.0337
+        "g_cap": 0.0335
       }
     },
     "consensus": {
@@ -45,13 +45,13 @@
       "dispersion": 0.745482
     },
     "reverse_dcf": {
-      "implied_g": 0.029273,
+      "implied_g": 0.0293,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 39501254000.0,
+        "ev": 39552580000.0,
         "stakes": 0.0,
         "fcf_adj": 1415000000.0,
-        "wacc": 0.066143,
+        "wacc": 0.066123,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -72,13 +72,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.37%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.35%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.0337,
+        "rf": 0.0335,
         "rf_currency": "EUR",
-        "rf_common": 0.05064,
+        "rf_common": 0.05056,
         "common_currency": "USD",
-        "gap": -0.016939999999999997,
+        "gap": -0.01706,
         "threshold": 0.01
       }
     }
@@ -188,45 +188,45 @@
     "g_axis": [
       0.0,
       0.0084,
-      0.0169,
-      0.0253,
-      0.0337
+      0.0168,
+      0.0251,
+      0.0335
     ],
     "matrix": [
       [
-        277.47,
-        296.92,
-        323.08,
-        360.18,
-        416.87
+        277.56,
+        296.89,
+        322.84,
+        359.55,
+        415.43
       ],
       [
-        284.53,
-        304.78,
-        332.02,
-        370.66,
-        429.71
+        284.61,
+        304.74,
+        331.78,
+        370.01,
+        428.2
       ],
       [
-        350.4,
-        378.18,
-        415.56,
-        468.56,
-        549.57
+        350.51,
+        378.12,
+        415.21,
+        467.65,
+        547.49
       ],
       [
-        409.1,
-        443.59,
-        490.0,
-        555.81,
-        656.38
+        409.23,
+        443.51,
+        489.55,
+        554.66,
+        653.78
       ],
       [
-        422.97,
-        459.04,
-        507.58,
-        576.41,
-        681.61
+        423.1,
+        458.95,
+        507.11,
+        575.21,
+        678.89
       ]
     ]
   },
@@ -246,13 +246,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.066143,
-      "ke": 0.06559,
+      "wacc": 0.066123,
+      "ke": 0.065571,
       "kd": 0.118852,
       "tax_rate": 0.251908,
-      "E": 40216254000.0,
+      "E": 40267580000.0,
       "D": 976000000.0,
-      "rf": 0.0337,
+      "rf": 0.0335,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "EUR",
       "rf_proxy": false,
@@ -262,10 +262,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.803287,
-      "beta_raw": 0.706398,
+      "beta": 0.807824,
+      "beta_raw": 0.713169,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -864,9 +864,9 @@
     "source": "Yahoo Finance statements (secondary) — ESEF report not indexed on filings.xbrl.org",
     "listing_currency": "EUR",
     "reporting_currency": "EUR",
-    "price_listing": 861.9,
-    "price_in_reporting_currency": 861.9,
-    "price_date": "2026-12-29",
+    "price_listing": 863.0,
+    "price_in_reporting_currency": 863.0,
+    "price_date": "2026-12-30",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "RHM.DE",

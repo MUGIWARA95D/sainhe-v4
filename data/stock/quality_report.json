@@ -750,6 +750,181 @@
       ],
       "issues": []
     },
+    "AMZN": {
+      "source": "SEC EDGAR 10-K",
+      "filled_fields": [
+        "EPV/action",
+        "RE/action",
+        "SGR",
+        "WACC",
+        "dette nette/EBITDA"
+      ],
+      "missing_fields": [
+        "croissance implicite"
+      ],
+      "cross_checked": [
+        "revenue",
+        "net_income",
+        "total_assets",
+        "cash"
+      ],
+      "checks": [
+        {
+          "field": "revenue",
+          "fiscal_end": "2025-12-31",
+          "xbrl": 716924000000.0,
+          "xbrl_tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/",
+          "second_source": "yfinance income_stmt",
+          "second_source_row": "Total Revenue",
+          "second_source_period": "2025-12-31",
+          "second_value": 716924000000.0,
+          "gap_pct": 0.0,
+          "tolerance_pct": 3.0,
+          "status": "ok"
+        },
+        {
+          "field": "net_income",
+          "fiscal_end": "2025-12-31",
+          "xbrl": 77670000000.0,
+          "xbrl_tag": "NetIncomeLoss",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/",
+          "second_source": "yfinance income_stmt",
+          "second_source_row": "Net Income Common Stockholders",
+          "second_source_period": "2025-12-31",
+          "second_value": 77670000000.0,
+          "gap_pct": 0.0,
+          "tolerance_pct": 3.0,
+          "status": "ok"
+        },
+        {
+          "field": "total_assets",
+          "fiscal_end": "2025-12-31",
+          "xbrl": 818042000000.0,
+          "xbrl_tag": "Assets",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/",
+          "second_source": "yfinance balance_sheet",
+          "second_source_row": "Total Assets",
+          "second_source_period": "2025-12-31",
+          "second_value": 818042000000.0,
+          "gap_pct": 0.0,
+          "tolerance_pct": 3.0,
+          "status": "ok"
+        },
+        {
+          "field": "cash",
+          "fiscal_end": "2025-12-31",
+          "xbrl": 86810000000.0,
+          "xbrl_tag": "CashAndCashEquivalentsAtCarryingValue",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/",
+          "second_source": "yfinance balance_sheet",
+          "second_source_row": "Cash And Cash Equivalents",
+          "second_source_period": "2025-12-31",
+          "second_value": 86810000000.0,
+          "gap_pct": 0.0,
+          "tolerance_pct": 3.0,
+          "status": "ok"
+        }
+      ],
+      "secondary_source": false,
+      "coherence": [
+        {
+          "check": "net income ≈ diluted EPS × diluted shares",
+          "year": "2023",
+          "lhs": 30426800000.0,
+          "rhs": 30425000000.0,
+          "gap_pct": 0.01,
+          "tolerance_pct": 5.0,
+          "status": "ok",
+          "note": ""
+        },
+        {
+          "check": "cash ≤ current assets ≤ total assets",
+          "year": "2023",
+          "lhs": 73387000000.0,
+          "rhs": 527854000000.0,
+          "gap_pct": 0.0,
+          "tolerance_pct": 0.0,
+          "status": "ok",
+          "note": ""
+        },
+        {
+          "check": "net income ≈ diluted EPS × diluted shares",
+          "year": "2024",
+          "lhs": 59287130000.0,
+          "rhs": 59248000000.0,
+          "gap_pct": 0.07,
+          "tolerance_pct": 5.0,
+          "status": "ok",
+          "note": ""
+        },
+        {
+          "check": "cash ≤ current assets ≤ total assets",
+          "year": "2024",
+          "lhs": 78779000000.0,
+          "rhs": 624894000000.0,
+          "gap_pct": 0.0,
+          "tolerance_pct": 0.0,
+          "status": "ok",
+          "note": ""
+        },
+        {
+          "check": "net income ≈ diluted EPS × diluted shares",
+          "year": "2025",
+          "lhs": 77629590000.0,
+          "rhs": 77670000000.0,
+          "gap_pct": 0.05,
+          "tolerance_pct": 5.0,
+          "status": "ok",
+          "note": ""
+        },
+        {
+          "check": "cash ≤ current assets ≤ total assets",
+          "year": "2025",
+          "lhs": 86810000000.0,
+          "rhs": 818042000000.0,
+          "gap_pct": 0.0,
+          "tolerance_pct": 0.0,
+          "status": "ok",
+          "note": ""
+        }
+      ],
+      "net_debt_audit": [
+        {
+          "component": "lt_debt",
+          "fiscal_year": "2025",
+          "value": 65648000000.0,
+          "tag": "LongTermDebtNoncurrent",
+          "last_filed_year": "2025",
+          "status": "ok"
+        },
+        {
+          "component": "st_debt",
+          "fiscal_year": "2025",
+          "value": 3203000000.0,
+          "tag": "ShortTermBorrowings+LongTermDebtCurrent",
+          "last_filed_year": "2025",
+          "status": "ok"
+        },
+        {
+          "component": "cash",
+          "fiscal_year": "2025",
+          "value": 86810000000.0,
+          "tag": "CashAndCashEquivalentsAtCarryingValue",
+          "last_filed_year": "2025",
+          "status": "ok"
+        },
+        {
+          "component": "st_investments",
+          "fiscal_year": "2025",
+          "value": 36219000000.0,
+          "tag": "MarketableSecuritiesCurrent",
+          "last_filed_year": "2025",
+          "status": "ok"
+        }
+      ],
+      "issues": []
+    },
     "ASML": {
       "source": "SEC EDGAR 20-F",
       "filled_fields": [
@@ -4434,12 +4609,13 @@
       "filled_fields": [
         "EPV/action",
         "RE/action",
-        "SGR",
         "WACC",
-        "croissance implicite",
+        "croissance implicite"
+      ],
+      "missing_fields": [
+        "SGR",
         "dette nette/EBITDA"
       ],
-      "missing_fields": [],
       "cross_checked": [
         "revenue",
         "net_income",
@@ -4601,7 +4777,16 @@
           "status": "never_filed"
         }
       ],
-      "issues": []
+      "issues": [
+        {
+          "type": "nd_regression",
+          "fields": [
+            "SGR",
+            "dette nette/EBITDA"
+          ],
+          "detail": "renseignés au contrôle précédent, N/D maintenant (migration de tag ?)"
+        }
+      ]
     },
     "ROP.SW": {
       "source": "Yahoo Finance statements (secondary) — Switzerland: no ESEF, no SEC filing",
@@ -5766,15 +5951,15 @@
   },
   "pipeline_failures": {},
   "summary": {
-    "n_tickers": 29,
-    "n_cross_checks": 77,
-    "n_issues": 0,
+    "n_tickers": 30,
+    "n_cross_checks": 81,
+    "n_issues": 1,
     "n_cross_source_gaps": 0,
-    "n_nd_regressions": 0,
+    "n_nd_regressions": 1,
     "n_stale": 0,
     "n_pipeline_failures": 0,
     "n_secondary_source": 10,
-    "n_coherence_checks": 297,
+    "n_coherence_checks": 303,
     "n_coherence_gaps": 0,
     "n_net_debt_tag_gaps": 0,
     "note": "n_issues compte les anomalies à corriger (écarts de sources, régressions N/D, échecs) ; la fraîcheur est informative (dépend de la date de publication)."

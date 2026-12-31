@@ -1,37 +1,37 @@
 {
   "ticker": "VIE.PA",
   "cik": 0,
-  "as_of": "2026-12-30",
+  "as_of": "2026-12-31",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 35.78,
+    "prix": 35.71,
     "EPV": {
-      "epv_ev": 43086404890.420784,
-      "epv_equity": 34444404890.420784,
-      "epv_per_share": 47.055198,
+      "epv_ev": 43185899327.83691,
+      "epv_equity": 34543899327.83691,
+      "epv_per_share": 47.191119,
       "inputs": {
         "ebit_adj": 3208000000.0,
         "tax": 0.252582,
-        "wacc": 0.055649,
+        "wacc": 0.055521,
         "net_debt": 8642000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 59.949486,
-      "central": 47.055198,
-      "plus_100bps": 38.089157
+      "minus_100bps": 60.151583,
+      "central": 47.191119,
+      "plus_100bps": 38.18679
     },
     "RE_valuation": {
-      "re_value_equity": 17552308638.38533,
-      "re_value_per_share": 23.978564,
+      "re_value_equity": 17600712169.684372,
+      "re_value_per_share": 24.044689,
       "inputs": {
         "B0": 10855000000.0,
-        "RE": 464361969.746262,
-        "ke": 0.069336,
+        "RE": 466431791.586596,
+        "ke": 0.069145,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.0337
+        "g_cap": 0.0335
       }
     },
     "consensus": {
@@ -63,13 +63,13 @@
       "severity": "high",
       "message": "Altman Z = 0.88 < 1.81 : zone de détresse financière",
       "details": {
-        "z": 0.880911,
+        "z": 0.880375,
         "zone": "distress",
         "components": {
           "WC/TA": -0.059077,
           "RE/TA": -0.071387,
           "EBIT/TA": 0.045393,
-          "MVE/TL": 0.456233,
+          "MVE/TL": 0.45534,
           "Sales/TA": 0.628207
         }
       }
@@ -77,13 +77,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.37%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.35%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
-        "rf": 0.0337,
+        "rf": 0.0335,
         "rf_currency": "EUR",
-        "rf_common": 0.05064,
+        "rf_common": 0.05056,
         "common_currency": "USD",
-        "gap": -0.016939999999999997,
+        "gap": -0.01706,
         "threshold": 0.01
       }
     }
@@ -193,45 +193,45 @@
     "g_axis": [
       0.0,
       0.0084,
-      0.0169,
-      0.0253,
-      0.0337
+      0.0168,
+      0.0251,
+      0.0335
     ],
     "matrix": [
       [
-        29.46,
-        31.01,
-        33.05,
-        35.88,
-        40.04
+        29.54,
+        31.09,
+        33.14,
+        35.96,
+        40.12
       ],
       [
-        32.36,
-        34.22,
-        36.67,
-        40.06,
-        45.05
+        32.45,
+        34.31,
+        36.76,
+        40.15,
+        45.13
       ],
       [
-        39.73,
-        42.37,
-        45.85,
-        50.66,
-        57.75
+        39.84,
+        42.48,
+        45.96,
+        50.77,
+        57.83
       ],
       [
-        44.27,
-        47.38,
-        51.49,
-        57.18,
-        65.56
+        44.39,
+        47.51,
+        51.62,
+        57.3,
+        65.65
       ],
       [
-        50.22,
-        53.96,
-        58.91,
-        65.74,
-        75.81
+        50.36,
+        54.1,
+        59.05,
+        65.88,
+        75.91
       ]
     ]
   },
@@ -251,13 +251,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.055649,
-      "ke": 0.069336,
+      "wacc": 0.055521,
+      "ke": 0.069145,
       "kd": 0.048113,
       "tax_rate": 0.252582,
-      "E": 26190960000.0,
+      "E": 26139720000.0,
       "D": 18207000000.0,
-      "rf": 0.0337,
+      "rf": 0.0335,
       "rf_source": "sainhe macro.json bund_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "EUR",
       "rf_proxy": false,
@@ -267,8 +267,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.897622,
-      "beta_raw": 0.847198,
+      "beta": 0.897857,
+      "beta_raw": 0.847548,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
     },
@@ -917,9 +917,9 @@
     "source": "Yahoo Finance statements (secondary) — ESEF report of fiscal 2025 not indexed on filings.xbrl.org",
     "listing_currency": "EUR",
     "reporting_currency": "EUR",
-    "price_listing": 35.78,
-    "price_in_reporting_currency": 35.78,
-    "price_date": "2026-12-29",
+    "price_listing": 35.71,
+    "price_in_reporting_currency": 35.71,
+    "price_date": "2026-12-30",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "VIE.PA",
@@ -934,6 +934,7 @@
   },
   "missing_reasons": {
     "bloc_A_verdict.RE_valuation.inputs.g_sgr": "Sustainable growth needs capital expenditure: the Yahoo Finance statements used for this company do not give it for fiscal year 2025.",
+    "bloc_A_verdict.reverse_dcf.implied_g": "The reverse DCF needs a positive free cash flow (this year or in the median of the last years), a share count and a known net debt.",
     "bloc_A_verdict.SGR.sgr": "Sustainable growth needs capital expenditure: the Yahoo Finance statements used for this company do not give it for fiscal year 2025.",
     "bloc_A_verdict.SGR.rr": "Sustainable growth needs capital expenditure: the Yahoo Finance statements used for this company do not give it for fiscal year 2025.",
     "bloc_A_verdict.flag_growth_unfinanceable": "Sustainable growth needs capital expenditure: the Yahoo Finance statements used for this company do not give it for fiscal year 2025.",
