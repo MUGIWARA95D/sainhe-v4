@@ -572,15 +572,17 @@ function keepCompareLink(){
 }
 function compareFromLink(){
   const m = /^#compare=(.*)$/.exec(location.hash); if(!m) return false;
-  let raw = m[1]; try{ raw = decodeURIComponent(raw); }catch(e){}
-  const list = related(raw.split(',').map(t => t.trim()).filter((t, i, a) => a.indexOf(t) === i)).slice(0, 4), first = list.find(t => ROW[t]);
-  if(!first) return false;
+  const asked = unhash(m[1]).split(',').map(t => t.trim()).map(t => named(t) || t).filter((t, i, a) => t && a.indexOf(t) === i);
+  const list = related(asked).slice(0, 4), first = list.find(t => ROW[t]), gone = asked.filter(t => !named(t) && list.indexOf(t) < 0);
+  if(!first){ if(gone.length) noFile(gone.join(', ')); return !!gone.length; }
   setCompare(related(list), !isPair(list));
+  if(gone.length){ const p = $('#sa-fcmp-say'); p.innerHTML = lacks(gone.join(', ')) + ' The comparison goes on without ' + (gone.length > 1 ? 'them.' : 'it.'); p.hidden = false; }
   if(selected !== first) openFile(first, false, true);   // the file above is the first company compared, not an unrelated one
   keepCompareLink();
   return true;
 }
 function setCompare(list, mode){
+  $('#sa-fcmp-say').hidden = true;
   st.compare = list; st.cmpMode = mode; labErr = ''; if(accErr){ accErr = ''; rivalsMap = null; }
   const mb = $('#sa-pick-cmp'); if(mb){ mb.classList.toggle('on', mode); mb.setAttribute('aria-pressed', mode); }
   syncCompareBoxes(); renderCompare(); syncPickChips();
