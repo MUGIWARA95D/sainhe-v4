@@ -41,8 +41,11 @@ async function run(name, w, h, touch) {
     const cmp = () => js(`return {cols:a("#sa-fcmp thead .sa-tk").map(e=>e.textContent).join(),say:vis(q("#sa-fcmp-say"))?q("#sa-fcmp-say").innerText:"",open:vis(q("#sa-fcmp"))}`);
     await open("#file=ZZZZ"); for (const b of ["#sa-pick-cmp", '[data-pick="KO"]', '[data-pick="XOM"]']) { await js(`q(${JSON.stringify(b)}).click()`); await sleep(300); }
     ok("« Compare up to 4 » still works after an unknown link", await js(`return vis(q("#sa-fcmp"))&&a("#sa-fcmp thead .sa-tk").map(e=>e.textContent).join()==="KO,XOM"`));
+    ok("then the sentence above the table goes", await js(`return !/ZZZZ/.test(q("#sa-sec-file").innerText)`), await js(`return q("#sa-head").innerText`));
     await open("#compare=ko,pep"); ok("small letters, the rival's too", (await cmp()).cols === "KO,PEP", await cmp());
     await open("#compare=KO,ZZZZ"); ok("one company left: the sentence speaks of no comparison, and the address keeps what was asked", await js(`const t=q("#sa-fcmp-say").innerText;return t.includes("ZZZZ")&&!/goes on/.test(t)&&/Coca-Cola/.test(t)&&location.hash==="#compare=KO,ZZZZ"`), await cmp());
+    await js(`q('#sa-pick [data-pick="MSFT"]').click()`); await sleep(300); let g = await cmp(); ok("a company added to it: « shown alone » goes", g.cols === "KO,MSFT" && !g.say, g);
+    await open("#compare=KO,ZZZZ,MSFT"); await js(`q('#sa-fcmp [data-uncmp="MSFT"]').click()`); await sleep(300); g = await cmp(); ok("a company taken out: « goes on without it » goes", !g.say, g);
     await open("#compare=KO,ZZZZ,MSFT"); let c = await cmp(); ok("#compare= with an unknown name: the others are compared, the missing one is named", c.cols === "KO,MSFT" && c.say.includes("ZZZZ"), c);
     await js(`location.hash="#compare=KO,XOM"`); await sleep(600); c = await cmp(); ok("the next comparison no longer says it", c.cols === "KO,XOM" && !c.say, c);
     await open("#compare=ZZZZ,YYYY"); f = await file(); c = await cmp(); ok("#compare= with no known name: said, nothing shown in its place", none(f, "ZZZZ, YYYY") && !c.open, { f, c });

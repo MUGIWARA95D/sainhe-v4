@@ -557,6 +557,7 @@ function syncCompareBoxes(){
   $$('#sa-tbl .sa-cmp').forEach(c => { const on = st.compare.indexOf(c.dataset.cmp) >= 0; c.checked = on; c.disabled = full && !on; });
 }
 function toggleCompare(t, on){
+  $('#sa-fcmp-say').hidden = true; if(!selected) $('#sa-head').innerHTML = '';   // the reader chose: what the link lacked is no longer the question
   const i = st.compare.indexOf(t);
   if(on && i < 0 && st.compare.length < 4) st.compare.push(t);
   if(!on && i >= 0){ const pair = isPair(st.compare) && !st.cmpMode; st.compare.splice(i, 1); st.compare = pair ? [] : related(st.compare); }   // half a pair is no comparison
