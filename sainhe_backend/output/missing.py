@@ -34,6 +34,10 @@ def _lack(r: dict, what: str, *lines: str) -> str | None:
         return None
     names = gone[0] if len(gone) == 1 else ", ".join(gone[:-1]) + " and " + gone[-1]
     src = str((r.get("meta") or {}).get("source") or "")
+    down = (r.get("meta") or {}).get("esef_unreachable") or {}
+    if any(x in down.get("lines", ()) for x in lines if not _has(r, x)):
+        return (f"{what} needs {names}: on {down['on']} the filings repository (filings.xbrl.org) did not answer for the last annual "
+                f"report, so the line could not be read for fiscal year {r.get('fiscal_year')}. It is asked again at the next reading.")
     who = ("the Yahoo Finance statements used for this company do not give it" if src.startswith("Yahoo") else
            "the filed accounts do not carry it under the tags SAINHE reads")
     return f"{what} needs {names}: {who} for fiscal year {r.get('fiscal_year')}."

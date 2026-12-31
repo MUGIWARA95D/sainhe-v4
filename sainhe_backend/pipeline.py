@@ -12,7 +12,7 @@ JSON de sortie → output/data/stock/{TICKER}_report.json  (lu par le front)
                  output/data/stock/valuation_map.json
 """
 from __future__ import annotations
-import sys, os, logging, dataclasses, datetime
+import sys, os, json, logging, dataclasses, datetime
 
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -194,6 +194,21 @@ def _add_custom_tags(client: EdgarClient, ticker: str, cik: int, cd, subs: dict,
              ", ".join(spec), {k: sorted(cd.series.get(k, {}))[-4:] for k in spec})
 
 
+def _read_before(ticker: str, internal: str, tags: list, filings: list[str]):
+    """The figure published in our last report for this line, when it was read in one of these very filings under the same tag. Its value,
+    date and source are those of the filing, which never changes: only the reading failed today."""
+    path = os.path.join(config.RIVAL_DIR if ticker in config.RIVAL_TICKERS else OUT_DIR, f"{ticker}_report.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            p = json.load(f)["drill_down"]["source_map_per_tag"][internal]
+        names = {"+".join(t) if isinstance(t, tuple) else t for t in tags}
+        if p["filing_form"] == "ESEF" and p["accession"] in filings and p["xbrl_tag"] in names:
+            return DataPoint(value=p["value"], fy=p["fiscal_year"], end=p["end_date"], accn=p["accession"], form="ESEF", tag=p["xbrl_tag"], unit=p["unit"])
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None
+
+
 def _add_esef_custom(esef, ticker: str, lei: str, cd) -> None:
     """Complète les séries avec les éléments ESEF propres à la société (config.ESEF_CUSTOM_CONCEPTS),
     lus dans les rapports eux-mêmes. Une valeur ifrs-full publiée prime toujours."""
@@ -202,9 +217,13 @@ def _add_esef_custom(esef, ticker: str, lei: str, cd) -> None:
         return
     try:
         found = esef.custom_facts(lei, [t for tags in spec.values() for x in tags for t in (x if isinstance(x, tuple) else (x,))])
+        # only the newest report can hold the last fiscal year: when it was read, a line it does not carry is truly absent
+        newest = [f"ESEF|{a.get('date_added', '')}|{a.get('viewer_url', '')}" for a in esef.filings(lei)[-1:]]
+        silent = [a for a in newest if a in esef.unreachable]
     except Exception as e:
         log.warning("%s : éléments ESEF propres illisibles (%s)", ticker, e)
-        return
+        found, silent = {}, ["the list of the reports"]
+    last, lost = max(cd.series.get("revenue") or {0: None}), []
     for internal, tags in spec.items():
         series = cd.series.setdefault(internal, {})
         for tag in tags:
@@ -214,6 +233,15 @@ def _add_esef_custom(esef, ticker: str, lei: str, cd) -> None:
                 if y not in series and all(vals):
                     series[y] = DataPoint(value=sum(v[0] for v in vals), fy=y, end=end, accn=accn, form="ESEF", tag="+".join(parts),
                                           unit=unit or "EUR")
+        if silent and last not in series:
+            old = _read_before(ticker, internal, tags, silent)
+            if old and old.fy == last:
+                series[last] = old
+                log.info("%s : %s %s kept from the last report published, same filing", ticker, internal, last)
+            else:
+                lost.append(internal)
+    if lost:                                    # said as it is by output/missing.py: the report was not read, the line may well be in it
+        cd.esef_unreachable = {"on": datetime.date.today().isoformat(), "lines": lost}
     if "eps_diluted" in spec:
         _derive_shares_and_liabilities(cd)      # diluted shares = net income / diluted earnings per share, as for the others
     log.info("%s : éléments ESEF propres → %s", ticker, {k: sorted(cd.series.get(k, {})) for k in spec})
@@ -586,6 +614,8 @@ def run_ticker(client: EdgarClient, ticker: str, esef=None, out_dir: str | None 
         "stale_financials": bool(months is not None and months > config.STALE_FINANCIALS_MONTHS),
         "disclaimer": config.DISCLAIMER,
     }
+    if getattr(cd, "esef_unreachable", None):
+        report["meta"]["esef_unreachable"] = cd.esef_unreachable
     t4 = getattr(cd, "ttm", None)
     if t4:
         report["ttm"] = {"available": True, **t4}

@@ -363,6 +363,54 @@ check_true("ESEF propre : exercice entier gardé, fin au 31 déc.", _cf.get(_C, 
 check_true("ESEF propre : semestre, fait à dimension et autre élément ignorés", list(_cf) == [_C] and len(_cf[_C]) == 1)
 check_true("ESEF propre : unité et dépôt tracés", _cf[_C]["2025-12-31"][1:] == ["EUR", "ESEF|t"])
 
+print("\nESEF : un rapport injoignable n'efface pas les autres (esef_unreachable, Hermès, 26 et 31 déc. 2026)")
+import json as _js, tempfile as _tf, pathlib as _pp
+from esef.esef_client import EsefClient as _EC
+from edgar.xbrl_parser import CompanyData as _CD, DataPoint as _DP
+_ACC = lambda y: f"ESEF|{y + 1}-03-24|/h/{y}/viewer.html"
+def _esef(down, values, prev=None, listing=True):
+    """Hermès' D&A as read on a day when the reports of the years `down` do not answer; prev: the source map of the last published report."""
+    tmp = _tf.mkdtemp(); c = _EC(os.path.join(tmp, "c.sqlite")); asked = []
+    def fetch(url, api):
+        if api:
+            if not listing: raise RuntimeError("SSLError")
+            return {"data": [{"attributes": {"json_url": f"/h/{y}.json", "fxo_id": f"h-{y}-ESEF-FR-0", "date_added": f"{y + 1}-03-24", "viewer_url": f"/h/{y}/viewer.html"}} for y in values]}
+        y = int(url[-9:-5]); asked.append(y)
+        if y in down: raise RuntimeError("SSLError")
+        return {"facts": {str(k): {"value": str(v), "dimensions": {"concept": _C, "entity": "x", "unit": "iso4217:EUR", "period": f"{k}-01-01T00:00:00/{k + 1}-01-01T00:00:00"}}
+                          for k, v in values[y].items()}}
+    c._fetch = fetch
+    cd = _CD("RMS.PA", "lei"); cd.series["revenue"] = {2025: _DP(16e9, 2025, "2025-12-31", _ACC(2025), "ESEF", "Revenue", "EUR")}
+    if prev: _pp.Path(tmp, "RMS.PA_report.json").write_text(_js.dumps({"drill_down": {"source_map_per_tag": {"dep_amort": prev}}}))
+    old = _pl.OUT_DIR; _pl.OUT_DIR = tmp
+    try: _pl._add_esef_custom(c, "RMS.PA", "lei", cd)
+    finally: _pl.OUT_DIR = old
+    return cd, asked
+_RV = {2020: {}, 2021: {}, 2022: {2022: 730e6}, 2023: {2022: 730e6, 2023: 772e6}, 2024: {2023: 772e6, 2024: 840e6}, 2025: {2024: 844e6, 2025: 926e6}}     # each report carries the year before
+_val = lambda cd: {y: p.value for y, p in sorted(cd.series.get("dep_amort", {}).items())}
+_ALL4 = {2022: 730e6, 2023: 772e6, 2024: 844e6, 2025: 926e6}
+_PREV = {"value": 926e6, "fiscal_year": 2025, "end_date": "2025-12-31", "accession": _ACC(2025), "filing_form": "ESEF", "xbrl_tag": _C, "unit": "EUR"}
+check_true("esef_unreachable : tout répond, le rapport le plus récent prime", _val(_esef((), _RV)[0]) == _ALL4)
+check_true("esef_unreachable : rapport 2021 muet (31 déc.) → les quatre exercices restent", _val(_esef((2021,), _RV)[0]) == _ALL4)
+check_true("esef_unreachable : rapport 2024 muet (26 déc.) → les quatre exercices restent", _val(_esef((2024,), _RV)[0]) == _ALL4)
+_c, _ = _esef((2025,), _RV, _PREV)
+check_true("esef_unreachable : dernier rapport muet → chiffre déjà lu dans ce même dépôt, avec sa date et sa source",
+           _c.value("dep_amort", 2025) == 926e6 and _c.series["dep_amort"][2025].accn == _ACC(2025) and _c.series["dep_amort"][2025].tag == _C and not getattr(_c, "esef_unreachable", None))
+for _n, _bad in (("d'un autre dépôt", dict(_PREV, accession=_ACC(2019))), ("d'un autre élément", dict(_PREV, xbrl_tag="hermes:Other")), ("venu de Yahoo", dict(_PREV, filing_form="YAHOO"))):
+    check_true(f"esef_unreachable : un chiffre {_n} n'est pas repris", _esef((2025,), _RV, _bad)[0].value("dep_amort", 2025) is None)
+_c, _ = _esef((2025,), _RV)
+check_true("esef_unreachable : rien de gardé → N/D, et la ligne est dite injoignable", _c.value("dep_amort", 2025) is None and _c.esef_unreachable["lines"] == ["dep_amort"])
+check_true("esef_unreachable : la liste des rapports muette compte aussi", _esef((), _RV, listing=False)[0].esef_unreachable["lines"] == ["dep_amort"])
+check_true("esef_unreachable : dépôt en panne, on n'insiste pas rapport après rapport", _esef(tuple(_RV), _RV)[1] == [2025, 2024])
+check_true("esef_unreachable : un rapport lu sans la ligne n'est pas « injoignable »", not getattr(_esef((), {2025: {}})[0], "esef_unreachable", None))
+check_true("esef_unreachable : dernier rapport lu sans la ligne, un ancien muet : la ligne est absente, pas injoignable",
+           not getattr(_esef((2021,), {2021: {}, 2025: {}})[0], "esef_unreachable", None))
+from output import missing as _ms
+_r = {"fiscal_year": 2025, "meta": {"source": "ESEF (filings.xbrl.org)", "esef_unreachable": {"on": "2026-12-31", "lines": ["dep_amort"]}}, "drill_down": {"three_statement_10y": {"ebit": {"2025": 1.0}}}}
+_w = _ms._lack(_r, "Net debt / EBITDA", "ebit", "dep_amort")
+check_true("esef_unreachable : la raison dit la panne, plus « the filed accounts do not carry it »", "2026-12-31" in _w and "did not answer" in _w and "do not carry" not in _w)
+check_true("esef_unreachable : une ligne vraiment absente garde sa raison", "do not carry it" in _ms._lack(_r, "Interest coverage", "ebit", "interest_expense"))
+
 print("\nRapport complet end-to-end")
 rep = report_builder.build_report(
     cd, price=15.0, yf_info={"targetMeanPrice": 16.0, "targetMedianPrice": 15.5,
