@@ -1,7 +1,7 @@
 {
   "ticker": "BAYN.DE",
   "cik": 0,
-  "as_of": "2026-12-31",
+  "as_of": "2027-01-01",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
     "prix": 55.74,
@@ -17,12 +17,12 @@
       "plus_100bps": "N/D"
     },
     "RE_valuation": {
-      "re_value_equity": -57558033073.50495,
-      "re_value_per_share": -58.58801,
+      "re_value_equity": -57550329204.72631,
+      "re_value_per_share": -58.580169,
       "inputs": {
         "B0": 25947000000.0,
-        "RE": -5251885854.751992,
-        "ke": 0.062893,
+        "RE": -5252104304.145077,
+        "ke": 0.062901,
         "g": 0.0,
         "g_sgr": "N/D",
         "g_cap": 0.0335
@@ -39,13 +39,13 @@
       "dispersion": 0.418605
     },
     "reverse_dcf": {
-      "implied_g": 0.020667,
+      "implied_g": 0.020672,
       "flag_unrealistic": false,
       "inputs": {
         "ev": 82071090800.0,
         "stakes": 0.0,
         "fcf_adj": 3443000000.0,
-        "wacc": 0.063485,
+        "wacc": 0.06349,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -75,13 +75,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.35%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.35%) against the common USD rate (5.20%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.0335,
         "rf_currency": "EUR",
-        "rf_common": 0.05056,
+        "rf_common": 0.052,
         "common_currency": "USD",
-        "gap": -0.01706,
+        "gap": -0.018499999999999996,
         "threshold": 0.01
       }
     }
@@ -175,8 +175,8 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.063485,
-      "ke": 0.062893,
+      "wacc": 0.06349,
+      "ke": 0.062901,
       "kd": 0.064407,
       "tax_rate": 0.0,
       "E": 54760090800.0,
@@ -191,8 +191,8 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.740379,
-      "beta_raw": 0.612506,
+      "beta": 0.740591,
+      "beta_raw": 0.612822,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
@@ -798,7 +798,7 @@
     "adr_ratio": 1.0,
     "quote_ticker": "BAYN.DE",
     "fiscal_year_end": "2025-12-31",
-    "months_since_fiscal_year_end": 12,
+    "months_since_fiscal_year_end": 13,
     "stale_financials": false,
     "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
   },

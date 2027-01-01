@@ -1,14 +1,14 @@
 {
   "ticker": "6301.T",
   "cik": 0,
-  "as_of": "2026-12-31",
+  "as_of": "2027-01-01",
   "fiscal_year": 2026,
   "bloc_A_verdict": {
     "prix": 6270.0,
     "EPV": {
-      "epv_ev": 7536946206177.47,
-      "epv_equity": 6635616206177.47,
-      "epv_per_share": 7296.884218,
+      "epv_ev": 7536946964579.357,
+      "epv_equity": 6635616964579.357,
+      "epv_per_share": 7296.885052,
       "inputs": {
         "ebit_adj": 567323000000.0,
         "tax": 0.271022,
@@ -18,16 +18,16 @@
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 9143.932481,
-      "central": 7296.884218,
-      "plus_100bps": 6019.281732
+      "minus_100bps": 9143.933728,
+      "central": 7296.885052,
+      "plus_100bps": 6019.282328
     },
     "RE_valuation": {
-      "re_value_equity": 7919729034600.791,
-      "re_value_per_share": 8708.964475,
+      "re_value_equity": 7919730580208.307,
+      "re_value_per_share": 8708.966174,
       "inputs": {
         "B0": 3510768000000.0,
-        "RE": 162379656003.48566,
+        "RE": 162379679947.14868,
         "ke": 0.060959,
         "g": 0.02765,
         "g_sgr": 0.080985,
@@ -72,13 +72,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the JPY risk-free rate (2.77%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the JPY risk-free rate (2.77%) against the common USD rate (5.20%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.02765,
         "rf_currency": "JPY",
-        "rf_common": 0.05056,
+        "rf_common": 0.052,
         "common_currency": "USD",
-        "gap": -0.02291,
+        "gap": -0.024349999999999997,
         "threshold": 0.01
       }
     }
@@ -195,8 +195,8 @@
     "matrix": [
       [
         7349.6,
-        7701.78,
-        8157.27,
+        7701.79,
+        8157.28,
         8769.33,
         9635.42
       ],
@@ -218,15 +218,15 @@
         8682.31,
         9169.02,
         9798.5,
-        10644.34,
-        11841.26
+        10644.35,
+        11841.27
       ],
       [
         9442.06,
         10005.47,
         10734.13,
         11713.26,
-        13098.77
+        13098.78
       ]
     ]
   },
@@ -334,9 +334,6 @@
         "2024": 596906000000.0,
         "2025": 663227000000.0,
         "2026": 688679000000.0
-      },
-      "sga": {
-        "2026": 688688000000.0
       },
       "ebit": {
         "2023": 490685000000.0,
@@ -554,16 +551,6 @@
         "accession": "YAHOO|6301.T",
         "filing_form": "Yahoo",
         "xbrl_tag": "yahoo:Operating Expense",
-        "unit": "JPY",
-        "edgar_filing_url": "https://finance.yahoo.com/quote/6301.T/financials"
-      },
-      "sga": {
-        "value": 688688000000.0,
-        "fiscal_year": 2026,
-        "end_date": "2026-03-31",
-        "accession": "YAHOO|6301.T",
-        "filing_form": "Yahoo",
-        "xbrl_tag": "yahoo:Selling General And Administration",
         "unit": "JPY",
         "edgar_filing_url": "https://finance.yahoo.com/quote/6301.T/financials"
       },
@@ -881,7 +868,7 @@
     "adr_ratio": 1.0,
     "quote_ticker": "6301.T",
     "fiscal_year_end": "2026-03-31",
-    "months_since_fiscal_year_end": 9,
+    "months_since_fiscal_year_end": 10,
     "stale_financials": false,
     "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
   },

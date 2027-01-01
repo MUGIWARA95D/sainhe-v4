@@ -1,14 +1,14 @@
 {
   "ticker": "ROP.SW",
   "cik": 0,
-  "as_of": "2026-12-31",
+  "as_of": "2027-01-01",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
     "prix": 409.1,
     "EPV": {
-      "epv_ev": 483078624953.57227,
-      "epv_equity": 466918624953.57227,
-      "epv_per_share": 581.467777,
+      "epv_ev": 483078419635.71686,
+      "epv_equity": 466918419635.71686,
+      "epv_per_share": 581.467521,
       "inputs": {
         "ebit_adj": 18476000000.0,
         "tax": 0.187003,
@@ -18,16 +18,16 @@
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 866.661254,
-      "central": 581.467777,
-      "plus_100bps": 435.074229
+      "minus_100bps": 866.660699,
+      "central": 581.467521,
+      "plus_100bps": 435.074083
     },
     "RE_valuation": {
-      "re_value_equity": 498012077225.8627,
-      "re_value_per_share": 620.189386,
+      "re_value_equity": 498011788895.6366,
+      "re_value_per_share": 620.189027,
       "inputs": {
         "B0": 33802000000.0,
-        "RE": 11840334583.223806,
+        "RE": 11840334093.489046,
         "ke": 0.030758,
         "g": 0.0058,
         "g_sgr": 0.048016,
@@ -72,13 +72,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the CHF risk-free rate (0.58%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the CHF risk-free rate (0.58%) against the common USD rate (5.20%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.0058,
         "rf_currency": "CHF",
-        "rf_common": 0.05056,
+        "rf_common": 0.052,
         "common_currency": "USD",
-        "gap": -0.04476,
+        "gap": -0.0462,
         "threshold": 0.01
       }
     }
@@ -209,7 +209,7 @@
       ],
       [
         569.01,
-        592.11,
+        592.1,
         617.6,
         645.9,
         677.49
@@ -263,7 +263,7 @@
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 0.628653,
-      "beta_raw": 0.44575,
+      "beta_raw": 0.445751,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
@@ -916,7 +916,7 @@
     "adr_ratio": 1.0,
     "quote_ticker": "ROP.SW",
     "fiscal_year_end": "2025-12-31",
-    "months_since_fiscal_year_end": 12,
+    "months_since_fiscal_year_end": 13,
     "stale_financials": false,
     "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
   },

@@ -1,14 +1,14 @@
 {
   "ticker": "6954.T",
   "cik": 0,
-  "as_of": "2026-12-31",
+  "as_of": "2027-01-01",
   "fiscal_year": 2026,
   "bloc_A_verdict": {
     "prix": 6275.0,
     "EPV": {
-      "epv_ev": 2010068106396.0852,
-      "epv_equity": 2763939106396.085,
-      "epv_per_share": 2961.853247,
+      "epv_ev": 2010067910363.7678,
+      "epv_equity": 2763938910363.7676,
+      "epv_per_share": 2961.853037,
       "inputs": {
         "ebit_adj": 183763000000.0,
         "tax": 0.255349,
@@ -18,16 +18,16 @@
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 3332.740453,
-      "central": 2961.853247,
-      "plus_100bps": 2685.971568
+      "minus_100bps": 3332.740164,
+      "central": 2961.853037,
+      "plus_100bps": 2685.971409
     },
     "RE_valuation": {
-      "re_value_equity": 2446392487564.5566,
-      "re_value_per_share": 2621.568441,
+      "re_value_equity": 2446392248979.6113,
+      "re_value_per_share": 2621.568185,
       "inputs": {
         "B0": 1864871000000.0,
-        "RE": 39588223719.52214,
+        "RE": 39588211338.22951,
         "ke": 0.068077,
         "g": 0.0,
         "g_sgr": "N/D",
@@ -82,13 +82,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the JPY risk-free rate (2.77%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the JPY risk-free rate (2.77%) against the common USD rate (5.20%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.02765,
         "rf_currency": "JPY",
-        "rf_common": 0.05056,
+        "rf_common": 0.052,
         "common_currency": "USD",
-        "gap": -0.02291,
+        "gap": -0.024349999999999997,
         "threshold": 0.01
       }
     }
@@ -801,7 +801,7 @@
     "adr_ratio": 1.0,
     "quote_ticker": "6954.T",
     "fiscal_year_end": "2026-03-31",
-    "months_since_fiscal_year_end": 9,
+    "months_since_fiscal_year_end": 10,
     "stale_financials": false,
     "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
   },

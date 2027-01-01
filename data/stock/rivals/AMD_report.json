@@ -1,57 +1,57 @@
 {
   "ticker": "AMD",
   "cik": 2488,
-  "as_of": "2026-12-31",
+  "as_of": "2027-01-01",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 473.05,
+    "prix": 466.37,
     "EPV": {
-      "epv_ev": 27076557006.35342,
-      "epv_equity": 35506557006.353424,
-      "epv_per_share": 21.703274,
+      "epv_ev": 26791605070.062283,
+      "epv_equity": 35221605070.06229,
+      "epv_per_share": 21.529098,
       "inputs": {
         "ebit_adj": 3741000000.0,
         "tax": 0.16401,
-        "wacc": 0.115504,
+        "wacc": 0.116732,
         "net_debt": -7330000000.0,
         "stakes": 1100000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 23.271985,
-      "central": 21.703274,
-      "plus_100bps": 20.38455
+      "minus_100bps": 23.063434,
+      "central": 21.529098,
+      "plus_100bps": 20.236901
     },
     "RE_valuation": {
-      "re_value_equity": 37837096739.470215,
-      "re_value_per_share": 23.12781,
+      "re_value_equity": 37436842535.873024,
+      "re_value_per_share": 22.883156,
       "inputs": {
         "B0": 62999000000.0,
-        "RE": -2914829846.246692,
-        "ke": 0.115843,
+        "RE": -2992855975.77018,
+        "ke": 0.117082,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.05056
+        "g_cap": 0.052
       }
     },
     "consensus": {
       "available": true,
-      "target_mean": 643.3347,
+      "target_mean": 644.2375,
       "target_median": 650.0,
       "target_high": 1250.0,
       "target_low": 500.0,
-      "n_analysts": 49,
+      "n_analysts": 48,
       "warning_few_analysts": false,
-      "dispersion": 1.165801
+      "dispersion": 1.164167
     },
     "reverse_dcf": {
-      "implied_g": 0.108125,
+      "implied_g": 0.109239,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 765479800000.0,
+        "ev": 754551320000.0,
         "stakes": 1100000000.0,
         "fcf_adj": 5097000000.0,
-        "wacc": 0.115504,
+        "wacc": 0.116732,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -114,9 +114,9 @@
       "severity": "info",
       "message": "Croissance implicite à moins d'un point du coût du capital : elle suit le taux d'actualisation plus que le flux de trésorerie",
       "details": {
-        "implied_g": 0.108125,
-        "wacc": 0.115504,
-        "gap": 0.007379
+        "implied_g": 0.109239,
+        "wacc": 0.116732,
+        "gap": 0.007493
       }
     },
     {
@@ -347,46 +347,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0126,
-      0.0253,
-      0.0379,
-      0.0506
+      0.013,
+      0.026,
+      0.039,
+      0.052
     ],
     "matrix": [
       [
-        1.71,
-        -1.2,
-        -4.92,
-        -9.85,
-        -16.68
+        1.69,
+        -1.27,
+        -5.06,
+        -10.12,
+        -17.2
       ],
       [
-        6.37,
-        3.83,
-        0.58,
-        -3.72,
-        -9.69
+        6.3,
+        3.72,
+        0.4,
+        -4.03,
+        -10.23
       ],
       [
-        15.71,
-        13.9,
-        11.6,
-        8.55,
-        4.32
+        15.54,
+        13.7,
+        11.33,
+        8.17,
+        3.76
       ],
       [
-        21.8,
-        20.48,
-        18.79,
-        16.55,
-        13.45
+        21.57,
+        20.21,
+        18.46,
+        16.14,
+        12.88
       ],
       [
-        36.8,
-        36.66,
-        36.49,
-        36.26,
-        35.94
+        36.41,
+        36.24,
+        36.02,
+        35.73,
+        35.33
       ]
     ]
   },
@@ -406,13 +406,13 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.115504,
-      "ke": 0.115843,
+      "wacc": 0.116732,
+      "ke": 0.117082,
       "kd": 0.040658,
       "tax_rate": 0.16401,
-      "E": 773909800000.0,
+      "E": 762981320000.0,
       "D": 3222000000.0,
-      "rf": 0.05056,
+      "rf": 0.052,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
       "rf_proxy": false,
@@ -422,10 +422,10 @@
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.644408,
-      "beta_raw": 1.961802,
+      "beta": 1.639333,
+      "beta_raw": 1.954228,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -1457,14 +1457,14 @@
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 473.05,
-    "price_in_reporting_currency": 473.05,
-    "price_date": "2026-12-30",
+    "price_listing": 466.37,
+    "price_in_reporting_currency": 466.37,
+    "price_date": "2026-12-31",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "AMD",
     "fiscal_year_end": "2025-12-27",
-    "months_since_fiscal_year_end": 12,
+    "months_since_fiscal_year_end": 13,
     "stale_financials": false,
     "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
   },

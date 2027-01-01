@@ -1,14 +1,14 @@
 {
   "ticker": "6506.T",
   "cik": 0,
-  "as_of": "2026-12-31",
+  "as_of": "2027-01-01",
   "fiscal_year": 2026,
   "bloc_A_verdict": {
     "prix": 4483.0,
     "EPV": {
-      "epv_ev": 488707377818.7137,
-      "epv_equity": 443063377818.7137,
-      "epv_per_share": 1706.242405,
+      "epv_ev": 488707423010.6522,
+      "epv_equity": 443063423010.6522,
+      "epv_per_share": 1706.242579,
       "inputs": {
         "ebit_adj": 47307000000.0,
         "tax": 0.261909,
@@ -18,16 +18,16 @@
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 2012.523596,
-      "central": 1706.242405,
-      "plus_100bps": 1475.170791
+      "minus_100bps": 2012.523832,
+      "central": 1706.242579,
+      "plus_100bps": 1475.170925
     },
     "RE_valuation": {
-      "re_value_equity": 462128549958.58026,
-      "re_value_per_share": 1779.662613,
+      "re_value_equity": 462128593782.473,
+      "re_value_per_share": 1779.662781,
       "inputs": {
         "B0": 483542000000.0,
-        "RE": -1632900584.755615,
+        "RE": -1632897088.079453,
         "ke": 0.076256,
         "g": 0.0,
         "g_sgr": "N/D",
@@ -92,13 +92,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the JPY risk-free rate (2.77%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the JPY risk-free rate (2.77%) against the common USD rate (5.20%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.02765,
         "rf_currency": "JPY",
-        "rf_common": 0.05056,
+        "rf_common": 0.052,
         "common_currency": "USD",
-        "gap": -0.02291,
+        "gap": -0.024349999999999997,
         "threshold": 0.01
       }
     }
@@ -222,7 +222,7 @@
       ],
       [
         1763.34,
-        1756.0,
+        1756.01,
         1747.04,
         1735.84,
         1721.46
@@ -283,7 +283,7 @@
       "erp_date": "2026-12-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 1.224328,
-      "beta_raw": 1.334819,
+      "beta_raw": 1.334818,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
@@ -907,7 +907,7 @@
     "adr_ratio": 1.0,
     "quote_ticker": "6506.T",
     "fiscal_year_end": "2026-02-28",
-    "months_since_fiscal_year_end": 10,
+    "months_since_fiscal_year_end": 11,
     "stale_financials": false,
     "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
   },
