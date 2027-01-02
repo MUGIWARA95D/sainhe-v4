@@ -42,4 +42,7 @@ with tempfile.TemporaryDirectory() as tmp:
     except FileExistsError: ok(True, "two lines with the same address: refused")
 from config import INDICES, WATCHLIST
 names = [t.replace("^", "") for t in [*INDICES, *WATCHLIST]]; ok(len(set(names)) == len(names), "the lists of the site: no two lines share an address"); ok(dma_chart.RATES <= set(INDICES), "the two rates are in the list of indices")
+page = (ROOT / "templates/partials/learn/_topics_dashboard.html").read_text(encoding="utf-8"); k = page.index("The 4 regions"); lesson = page[k:page.index("lrn-panel-row-lbl", k)]      # 2 Jan 2027: it named five indices that are not in the table
+ok(not [v["nom"] for v in INDICES.values() if v["nom"].replace("&", "&amp;") not in lesson] and len(INDICES) == 15 and "fifteen" in lesson, "Learn names the fifteen lines of the table", [v["nom"] for v in INDICES.values() if v["nom"].replace("&", "&amp;") not in lesson])
+ok(not [x for x in ("Nasdaq", "Dow Jones", "Euro Stoxx", "CSI 300", "MSCI World") if x in lesson], "Learn names no index the table does not have")
 print("dma chart:", "all good" if not bad else f"{bad} to fix"); sys.exit(1 if bad else 0)

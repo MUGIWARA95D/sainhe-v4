@@ -557,6 +557,7 @@ function syncCompareBoxes(){
   $$('#sa-tbl .sa-cmp').forEach(c => { const on = st.compare.indexOf(c.dataset.cmp) >= 0; c.checked = on; c.disabled = full && !on; });
 }
 function toggleCompare(t, on){
+  $('#sa-fcmp-say').hidden = true; if(!selected) $('#sa-head').innerHTML = '';   // the reader chose: what the link lacked is no longer the question
   const i = st.compare.indexOf(t);
   if(on && i < 0 && st.compare.length < 4) st.compare.push(t);
   if(!on && i >= 0){ const pair = isPair(st.compare) && !st.cmpMode; st.compare.splice(i, 1); st.compare = pair ? [] : related(st.compare); }   // half a pair is no comparison
@@ -572,15 +573,17 @@ function keepCompareLink(){
 }
 function compareFromLink(){
   const m = /^#compare=(.*)$/.exec(location.hash); if(!m) return false;
-  let raw = m[1]; try{ raw = decodeURIComponent(raw); }catch(e){}
-  const list = related(raw.split(',').map(t => t.trim()).filter((t, i, a) => a.indexOf(t) === i)).slice(0, 4), first = list.find(t => ROW[t]);
-  if(!first) return false;
+  const asked = unhash(m[1]).split(',').map(t => t.trim()).map(t => named(t) || (Object.hasOwn(RIV, t.toUpperCase()) ? t.toUpperCase() : t)).filter((t, i, a) => t && a.indexOf(t) === i);
+  const list = related(asked).slice(0, 4), first = list.find(t => ROW[t]), gone = asked.filter(t => !named(t) && list.indexOf(t) < 0);
+  if(!first){ if(gone.length) noFile(gone.join(', ')); return !!gone.length; }
   setCompare(related(list), !isPair(list));
+  if(gone.length){ const p = $('#sa-fcmp-say'); p.innerHTML = lacks(gone.join(', ')) + (list.length > 1 ? ' The comparison goes on without ' + (gone.length > 1 ? 'them.' : 'it.') : ' ' + esc(ROW[first].name) + ' is shown alone.'); p.hidden = false; }
   if(selected !== first) openFile(first, false, true);   // the file above is the first company compared, not an unrelated one
-  keepCompareLink();
+  if(!gone.length) keepCompareLink();   // the address keeps the name that is missing: a reload says it again
   return true;
 }
 function setCompare(list, mode){
+  $('#sa-fcmp-say').hidden = true;
   st.compare = list; st.cmpMode = mode; labErr = ''; if(accErr){ accErr = ''; rivalsMap = null; }
   const mb = $('#sa-pick-cmp'); if(mb){ mb.classList.toggle('on', mode); mb.setAttribute('aria-pressed', mode); }
   syncCompareBoxes(); renderCompare(); syncPickChips();

@@ -93,6 +93,7 @@ class EsefClient:
         self._db.execute("CREATE TABLE IF NOT EXISTS esef_cache ("
                          " key TEXT PRIMARY KEY, fetched_at REAL, payload TEXT)")
         self._docs: dict[str, dict] = {}      # raw reports of the company being read: custom_facts() asks for the same files
+        self.unreachable: list[str] = []      # accn of the reports that the last custom_facts() could not read
 
     def _cached(self, key: str, max_age_days: float | None):
         """Payload en cache s'il est assez récent (max_age_days=None : sans expiration)."""
@@ -160,15 +161,27 @@ class EsefClient:
 
     def custom_facts(self, lei: str, concepts: list[str]) -> dict[str, dict[str, tuple]]:
         """{concept: {fin: (valeur, unité, accn)}} sur tous les rapports annuels ; le rapport le plus récent
-        prime (comparatifs retraités). Rapports publiés = immuables : extraction gardée sans expiration."""
-        wanted, out = set(concepts), {}
-        for a in self.filings(lei):                    # triés par date de dépôt croissante
+        prime (comparatifs retraités). Rapports publiés = immuables : extraction gardée sans expiration.
+        A report that does not answer never erases the others (Hermès, 26 and 31 Dec 2026: the 2024, then the 2021 report): it is
+        named in self.unreachable. The newest is asked first, and after two without an answer the repository is taken as down."""
+        wanted, out, read, self.unreachable = set(concepts), {}, [], []
+        for a in reversed(self.filings(lei)):          # newest first
+            accn = f"ESEF|{a.get('date_added', '')}|{a.get('viewer_url', '')}"
             key = f"esef_custom:{a['json_url']}:{'|'.join(sorted(wanted))}"
             facts = self._cached(key, max_age_days=None)
             if facts is None:
-                doc = self._docs.get(a["json_url"]) or self._fetch(API + a["json_url"], api=False)
-                facts = custom_facts_from_doc(doc, wanted, f"ESEF|{a.get('date_added', '')}|{a.get('viewer_url', '')}")
+                try:
+                    doc = self._docs.get(a["json_url"]) or (self._fetch(API + a["json_url"], api=False) if len(self.unreachable) < 2 else None)
+                except RuntimeError as e:              # what _fetch raises after its three attempts
+                    log.warning("%s", e)
+                    doc = None
+                if doc is None:
+                    self.unreachable.append(accn)
+                    continue
+                facts = custom_facts_from_doc(doc, wanted, accn)
                 self._store(key, facts)
+            read.append(facts)
+        for facts in reversed(read):                   # triés par date de dépôt croissante
             for concept, by_end in facts.items():
                 out.setdefault(concept, {}).update({end: tuple(v) for end, v in by_end.items()})
         return out

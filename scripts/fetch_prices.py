@@ -652,11 +652,12 @@ def missing_closes(con: sqlite3.Connection, tickers: list[str], now: datetime) -
     {ticker: the recent days without a close}. A ticker's trading days are the weekdays of its own last two months: Bitcoin
     trades on Sunday, Riyadh is closed on Friday. Left out: prices frozen for a month, tickers too new (the full fetch's
     business), other sources (MOEX), and a day that most tickers miss (a holiday, or a full fetch that failed: filling a few
-    tickers of it would compare returns that do not end on the same day).
+    tickers of it would compare returns that do not end on the same day). An asset that trades all seven days has no holiday:
+    the closed shares say nothing of it (Bitcoin, 25 Dec 2026: the change of the 26th was computed against the 24th).
     """
     last = now.date() - timedelta(days=1 if now.hour >= CATCH_UP_HOUR else 2)
     first = last - timedelta(days=CATCH_UP_DAYS - 1)
-    out, usual_on, missed_on = {}, {}, {}
+    out, usual_on, missed_on, every_day = {}, {}, {}, set()
     for t in tickers:
         if t in PRICE_SOURCES:
             continue
@@ -666,6 +667,8 @@ def missing_closes(con: sqlite3.Connection, tickers: list[str], now: datetime) -
             continue
         seen = [datetime.strptime(d, "%Y-%m-%d").weekday() for d in have if d < first.isoformat()]
         usual = {w for w in range(7) if seen.count(w) >= 4}
+        if len(usual) == 7:
+            every_day.add(t)
         for d in (first + timedelta(days=i) for i in range(CATCH_UP_DAYS)):
             if d.weekday() in usual:
                 k = d.isoformat(); usual_on[k] = usual_on.get(k, 0) + 1
@@ -673,7 +676,7 @@ def missing_closes(con: sqlite3.Connection, tickers: list[str], now: datetime) -
                     missed_on[k] = missed_on.get(k, 0) + 1
                     out.setdefault(t, []).append(k)
     shared = {k for k, n in missed_on.items() if usual_on[k] >= 10 and n > CATCH_UP_SHARED * usual_on[k]}
-    return {t: days for t, ds in out.items() if (days := [d for d in ds if d not in shared])}
+    return {t: days for t, ds in out.items() if (days := [d for d in ds if t in every_day or d not in shared])}
 
 
 def _due(con: sqlite3.Connection, t: str, days: list[str], now: datetime) -> bool:

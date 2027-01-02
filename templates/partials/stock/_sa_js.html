@@ -107,6 +107,9 @@ function readRow(r){
 }
 ROWS.forEach(readRow);
 const ROW = {}; ROWS.forEach(r => { ROW[r.ticker] = r; });
+/* a name read in a link: the covered company it means, in capitals or not, or undefined */
+const unhash = s => { try{ return decodeURIComponent(s); }catch(e){ return s; } };
+const named = t => [t, t.toUpperCase()].find(x => Object.hasOwn(ROW, x));
 /* The direct listed rival of each company (r.rival, from config.COMPETITORS). RIV: rivals known by their prices only.
  * A rival enters a comparison only beside its own competitor: no unrelated pair (owner, 23 Dec 2026). */
 const RIV = {}; ROWS.forEach(r => { if(r.rival && !ROW[r.rival.t]) RIV[r.rival.t] = {ticker: r.rival.t, name: r.rival.name, cur: r.rival.cur}; });
@@ -165,11 +168,12 @@ buildPicker();
 renderS1(true);
 bindBrush();
 const hf = /^#file=([^&]+)(?:&view=(.*))?$/.exec(location.hash);
-const first = hf && ROW[decodeURIComponent(hf[1])] ? decodeURIComponent(hf[1]) : (ROW.NVDA ? 'NVDA' : (ROWS[0] || {}).ticker);
-if(hf && hf[2] && first === decodeURIComponent(hf[1])){ let raw = hf[2]; try{ raw = decodeURIComponent(raw); }catch(e){} pendingView = {t: first, v: parseView(raw)}; }
+const first = hf ? named(unhash(hf[1])) : (ROW.NVDA ? 'NVDA' : (ROWS[0] || {}).ticker);
+if(hf && hf[2] && first) pendingView = {t: first, v: parseView(unhash(hf[2]))};
 if(first) openFile(first, false, !hf || !!hf[2]);   // a shared view keeps its link in the address bar
+else if(hf) noFile(unhash(hf[1]));
 if(hf) holdInView($('#sa-sec-file'), 20000);
-if(!hf && compareFromLink()) holdInView($('#sa-fcmp-card'), 6000);
+if(!hf && compareFromLink()) holdInView($(selected ? '#sa-fcmp-card' : '#sa-sec-file'), 6000);
 /* keep a linked section in view while what sits above it loads (company file, route), until the reader moves */
 function holdInView(el, ms){
   if(!el) return;
