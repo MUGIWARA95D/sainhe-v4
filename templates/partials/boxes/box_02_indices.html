@@ -1,5 +1,13 @@
 <!-- ═══ BOX_02 — INDICES ════════════════════════════════════ -->
 <!-- DATA: box_indices = {par_region: {USA:[{ticker,nom,close,chg_pct,sparkline,above_dma200,...}],...}, total:int} -->
+<style>
+/* opened line: one year of closes and their 200-day average, as wide as what is seen (the table slides sideways on a phone) */
+.idx-scroll{overflow-x:auto;container-type:inline-size}
+#idx-tb tr[id]{cursor:pointer}
+#box-indices #idx-tb td.idx-open{position:static;max-width:none;padding:0;border-left:3px solid var(--gold);background:var(--gold-bg);box-shadow:none}
+.idx-open .pt-dma{position:sticky;left:0;box-sizing:border-box;width:calc(100cqw - 3px);padding:12px 18px}
+@media(max-width:700px){ .idx-open .pt-dma{padding:10px 12px} }
+</style>
 <section class="card" id="box-indices">
   <div class="card-h">
     <span class="card-t">Global Indices</span>
@@ -8,7 +16,7 @@
       <span class="badge badge-gold">{{ box_indices.total }} <span>Indices · Price-volume bias</span></span>
     </div>
   </div>
-  <div style="overflow-x:auto"><table><thead><tr>
+  <div class="idx-scroll"><table><thead><tr>
     <th style="min-width:130px" id="th-index"></th>
     <th style="min-width:56px" id="th-7d"></th>
     <th id="th-price"></th>
@@ -34,6 +42,16 @@
   /* sparkline registry — destroyed before each re-render */
   var idxSparks = {};
 
+  /* opened line: one at a time, closed by a second click or Escape */
+  var open = null;
+  function shut(){ if(open){ open.chart.close(); open.panel.remove(); open = null; } }
+  function toggle(tr, x){
+    var same = open && open.tr === tr; shut(); if(same) return;
+    var panel = document.createElement("tr"), td = panel.appendChild(document.createElement("td")), box = td.appendChild(document.createElement("div"));
+    td.colSpan = 6; td.className = "idx-open"; box.className = "pt-dma"; tr.after(panel);
+    open = { tr: tr, panel: panel, chart: window.SAINHE_DMA(box, { ticker: x.ticker, close: x.close, what: "line", list: "the indices of SAINHE’s own list" }) };
+  }
+
   function renderIndices(){
     var I18N = window.SAINHE_I18N || {};
     var LOC  = window.SAINHE_LOCALE || 'en';
@@ -47,6 +65,7 @@
       "th-sm":    I18N.col_smart_money||"Price × Volume"
     };
     var colTips = {
+      "th-index":"Click a line: one year of closes with their 200-day average.",
       "th-7d":   "Price trend over the last 7 trading sessions.",
       "th-price":"Closing level in points, as the exchange publishes it. The badge gives the currency of its companies. A level is not an amount: it is not converted.",
       "th-day":  "Last close against the close before it. The two days compared are written under the figure.",
@@ -54,7 +73,7 @@
       "th-sm":   "Price × volume — ACC when the price rises on above-average volume, DIST when it falls on above-average volume. A reading of price and volume only: it does not identify who is buying or selling."
     };
     var colRows = {
-      "th-7d":"7d", "th-price":"price", "th-day":"price", "th-rvol":"rvol", "th-sm":"sm"
+      "th-index":"dma", "th-7d":"7d", "th-price":"price", "th-day":"price", "th-rvol":"rvol", "th-sm":"sm"
     };
     Object.keys(colMap).forEach(function(id){
       var el = document.getElementById(id);
@@ -62,6 +81,7 @@
       el.textContent = colMap[id];
       if(colTips[id] && window._ci) el.appendChild(window._ci(colTips[id],'indices',colRows[id]||null));
     });
+    shut();
     Object.values(idxSparks).forEach(function(c){ try{ c.destroy(); }catch(e){} });
     Object.keys(idxSparks).forEach(function(k){ delete idxSparks[k]; });
 
@@ -125,6 +145,14 @@
 
     all.forEach(({uid, x}) => {
       const cv = document.getElementById("isp_" + uid);
+      const tr = cv && cv.closest("tr");
+      if (tr) {
+        tr.tabIndex = 0; tr.addEventListener("click", () => toggle(tr, x));
+        tr.addEventListener("keydown", e => {
+          if (e.target === tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(tr, x); }
+          else if (e.key === "Escape" && open && open.tr === tr) shut();
+        });
+      }
       if (!cv) return;
       let raw = [];
       try { if(x.sparkline) raw = JSON.parse(x.sparkline); } catch(e) {}

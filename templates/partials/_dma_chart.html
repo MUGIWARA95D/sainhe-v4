@@ -1,0 +1,63 @@
+<!-- ═══ A PRICE AND ITS 200-DAY AVERAGE — the chart of an opened row, in Indices and in Portfolio (dma_chart.py writes the figures) ═══ -->
+<style>
+.pt-cap{font-size:11px;color:var(--muted);line-height:1.5}
+.pt-dma{--dma-p:#0F6CA6;--dma-a:#96480F;flex:1 1 280px;min-width:0;font-variant-numeric:tabular-nums}
+[data-theme="dark"] .pt-dma{--dma-p:#3FA3DC;--dma-a:#D0813F}
+.pt-dma-key{display:flex;flex-wrap:wrap;gap:2px 16px;min-height:18px;font-size:12px;color:var(--p);line-height:1.5}
+.pt-dma>.pt-cap{min-height:17px}
+.pt-dma-key b{color:var(--h)}
+.pt-dma-key i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.pt-dma-plot{position:relative;height:150px;margin:6px 0 2px}
+.pt-dma-plot canvas{position:absolute;inset:0}
+.pt-dma-plot .pt-cap{position:absolute;inset:0;display:flex;align-items:center}
+</style>
+<script>
+/* SAINHE_DMA(box, {ticker, close, what, list}) draws in « box » and returns {close()}. Closes and averages come worked out from
+   dma_chart.py, one file per line, read at the first click and kept: nothing is computed here but the gap of the day. */
+(function(){
+  var fmt=window.SAINHE_FMT.fmt, files={};
+  function mk(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
+  function day(iso,o,l){ return new Date(iso+"T00:00:00Z").toLocaleDateString(l||"en-GB",Object.assign({month:"short",timeZone:"UTC"},o||{day:"numeric",year:"numeric"})); }
+  window.SAINHE_DMA=function(box,o){
+    var key=box.appendChild(mk("div","pt-dma-key")), plot=box.appendChild(mk("div","pt-dma-plot")), note=box.appendChild(mk("div","pt-cap")), chart=null, closed=false, eye=null;
+    var say=function(t){ plot.replaceChildren(mk("div","pt-cap",t)); };
+    var me={close:function(){ closed=true; if(eye) eye.disconnect(); if(chart) chart.destroy(); chart=null; }};
+    if(o.close==null){ say("N/D: no daily close has been collected for this "+o.what+" yet."); return me; }
+    (files[o.ticker]||(files[o.ticker]=fetch("/data/dma200/"+encodeURIComponent(o.ticker.replace("^",""))+".json").then(function(r){ if(r.status===404) return null; if(!r.ok) throw new Error(r.status); return r.json(); }))).then(function(d){
+      if(closed||!box.isConnected) return;
+      if(!d) return say("N/D: this chart exists for "+o.list+" only.");
+      if(!d.close.length) return say("N/D: no daily close on record.");
+      /* a rate is compared in percentage points: « 10 % above 4.72 % » would read as a rate */
+      var rate=d.unit==="Percent", n=d.close.length-1, price=d.close[n], avg=d.dma[n], name=d.name||o.ticker, gap=function(i){ var g=d.close[i]-d.dma[i]; return rate?(window.SAINHE_FMT.zero(g,2)?"0.00":(g>0?"+":"")+g.toFixed(2))+" pts":window.SAINHE_FMT.pc(g/d.dma[i]*100,1,true); };
+      function item(color,label,value){ var s=key.appendChild(mk("span")); if(color) s.appendChild(mk("i")).style.background="var("+color+")"; s.appendChild(document.createTextNode(label+" ")); s.appendChild(mk("b",null,value)); }
+      item("--dma-p","Close",fmt(price));
+      item("--dma-a",d.window+"-day average",avg!=null?fmt(avg):"N/D");
+      if(avg!=null) item(null,"Close vs average",gap(n));
+      note.textContent=(avg==null?d.n+" closes on record, "+d.window+" needed for the average. ":"")+(d.unit||d.currency)+", "+day(d.dates[0])+" to "+day(d.dates[n])+"."+(d.adjusted?" Adjusted for dividends and splits.":"");
+      var cv=plot.appendChild(document.createElement("canvas")); cv.setAttribute("role","img");
+      cv.setAttribute("aria-label",name+": close "+fmt(price)+" "+(d.unit||d.currency)+" on "+day(d.dates[n])+", "+d.window+"-day average "+(avg!=null?fmt(avg)+", close vs average "+gap(n):"N/D"));
+      var css=function(v){ return getComputedStyle(box).getPropertyValue(v).trim(); }, set=function(label,data,w){ return {label:label,data:data,borderWidth:w,pointRadius:0,pointHoverRadius:4,tension:0,spanGaps:false}; };
+      /* one mark at the first close of a month, as many as the width takes; a history of a few weeks: marks on days */
+      var months=d.dates.map(function(x,i){ return i&&x.slice(0,7)!==d.dates[i-1].slice(0,7)?i:-1; }).filter(function(i){ return i>0; }), many=months.length>3;
+      var x={grid:{display:false},ticks:{maxTicksLimit:5,autoSkip:!many,maxRotation:0,font:{size:11},callback:function(v){ var l=this.getLabelForValue(v); return many?day(l,{year:"2-digit"},"en-US"):day(l,{day:"numeric"}); }}};
+      if(many) x.afterBuildTicks=function(ax){ var step=Math.ceil(months.length/Math.max(3,Math.floor(box.clientWidth/75))); ax.ticks=months.filter(function(_,i){ return i%step===0; }).map(function(v){ return {value:v}; }); };
+      chart=new Chart(cv,{type:"line",data:{labels:d.dates,datasets:[set("Close",d.close,1.5),set(d.window+"-day average",d.dma,2)]},options:{
+        responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},
+        scales:{x:x,
+                y:{border:{display:false},ticks:{maxTicksLimit:5,font:{size:11}}}},
+        plugins:{legend:{display:false},tooltip:{callbacks:{title:function(t){ return day(t[0].label); },
+          label:function(t){ return t.dataset.label+"  "+(t.raw!=null?fmt(t.raw):"N/D"); },
+          footer:function(t){ var i=t[0].dataIndex; return d.dma[i]!=null?"Close vs average  "+gap(i):""; }}}}}});
+      function paint(){
+        var o=chart.options, c=[css("--dma-p"),css("--dma-a")];
+        chart.data.datasets.forEach(function(s,i){ s.borderColor=s.backgroundColor=s.pointBackgroundColor=c[i]; });
+        ["x","y"].forEach(function(k){ o.scales[k].ticks.color=css("--muted"); }); o.scales.y.grid={color:css("--border")}; o.scales.x.border={color:css("--border")};
+        Object.assign(o.plugins.tooltip,{backgroundColor:css("--card"),titleColor:css("--h"),bodyColor:css("--p"),footerColor:css("--p"),borderColor:css("--border"),borderWidth:1,boxHeight:2,boxWidth:12});
+        chart.update("none");
+      }
+      paint(); eye=new MutationObserver(function(){ if(box.isConnected) paint(); else me.close(); }); eye.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+    }).catch(function(e){ delete files[o.ticker]; if(!closed) say("The chart could not be loaded. Close the row and open it again."); console.error(e); });
+    return me;
+  };
+})();
+</script>
