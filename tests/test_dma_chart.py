@@ -34,4 +34,12 @@ with tempfile.TemporaryDirectory() as tmp:
     dma_chart.write(Path(tmp), con, [{"ticker": "LONG", "native_devise": "EUR", "price_date": None}, {"ticker": "GAZP", "native_devise": "RUB", "price_date": None}]); f = {p.stem: json.loads(p.read_text()) for p in old.parent.glob("*.json")}
     ok(set(f) == {"LONG", "GAZP"} and f["LONG"]["currency"] == "EUR" and f["LONG"]["window"] == DMA_LONG, "one file per company of the day, with its currency; a company taken out leaves none", list(f))
     ok(f["LONG"]["adjusted"] and not f["GAZP"]["adjusted"], "« adjusted » is not said of Moscow's bare closes")
+put("^GSPC", 260); put("^TNX", 260); IDX = dma_chart.indices({"USA": [{"ticker": "^GSPC", "nom": "S&P 500", "native_devise": "USD", "price_date": None}, {"ticker": "^TNX", "nom": "US 10Y", "native_devise": "USD", "price_date": None}]})
+with tempfile.TemporaryDirectory() as tmp:
+    dma_chart.write(Path(tmp), con, IDX); f = {p.stem: json.loads(p.read_text()) for p in Path(tmp).glob("data/dma200/*.json")}
+    ok(set(f) == {"GSPC", "TNX"} and [f[k]["unit"] for k in ("GSPC", "TNX")] == ["Points", "Percent"] and not f["GSPC"]["adjusted"] and f["GSPC"]["name"] == "S&P 500", "indices: levels in points, rates in percent, no ^ in the address, « adjusted » not said", f.keys())
+    try: dma_chart.write(Path(tmp), con, IDX + [IDX[0] | {"ticker": "GSPC"}]); ok(False, "two lines with the same address: refused")
+    except FileExistsError: ok(True, "two lines with the same address: refused")
+from config import INDICES, WATCHLIST
+names = [t.replace("^", "") for t in [*INDICES, *WATCHLIST]]; ok(len(set(names)) == len(names), "the lists of the site: no two lines share an address"); ok(dma_chart.RATES <= set(INDICES), "the two rates are in the list of indices")
 print("dma chart:", "all good" if not bad else f"{bad} to fix"); sys.exit(1 if bad else 0)
