@@ -293,6 +293,8 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
 - **Cours et moyenne 200 jours (2 janv. 2027, demandé par l'utilisateur)** : une ligne ouverte de Portfolio montre à droite un an de clôtures et leur DMA200. `dma_chart.py` écrit un petit
   fichier par société au rendu (`output/data/dma200/<TICKER>.json`, lu au clic ; ni dans `portfolio.json`, ni dans l'API), avec `calc.dma_long`, la formule du tableau : mêmes prix
   ajustés, devise de cotation, arrêt au jour du prix affiché. Moins de 200 clôtures → N/D et le compte, jamais une moyenne sur moins de jours. `tests/test_dma_chart.py`, `tests_front/test_dma_chart.mjs`.
+  Même graphe sous une ligne cliquée d'**Indices** (2 janv. 2027) : un seul code, `partials/_dma_chart.html` (`SAINHE_DMA`). Niveaux en points ; US 10Y et US 3M en pour cent, écart à la moyenne en
+  points (`dma_chart.RATES`). Adresse sans « ^ » (`GSPC.json`). Ligne ajoutée par un invité : pas de fichier, N/D avec la raison.
 
 ## Tickers
 
