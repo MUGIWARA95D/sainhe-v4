@@ -1,34 +1,34 @@
 {
   "ticker": "600111.SS",
   "cik": 0,
-  "as_of": "2027-01-01",
+  "as_of": "2027-01-02",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
     "prix": 36.47,
     "EPV": {
-      "epv_ev": 86841936305.33994,
-      "epv_equity": 86163726838.11993,
-      "epv_per_share": 23.832816,
+      "epv_ev": 88696897699.89471,
+      "epv_equity": 88018688232.67471,
+      "epv_per_share": 24.345897,
       "inputs": {
         "ebit_adj": 3793866616.36,
         "tax": 0.155272,
-        "wacc": 0.036904,
+        "wacc": 0.036132,
         "net_debt": 678209467.22,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 32.761115,
-      "central": 23.832816,
-      "plus_100bps": 18.711595
+      "minus_100bps": 33.734229,
+      "central": 24.345897,
+      "plus_100bps": 19.027778
     },
     "RE_valuation": {
-      "re_value_equity": 83872097856.60487,
-      "re_value_per_share": 23.198953,
+      "re_value_equity": 87102930215.85556,
+      "re_value_per_share": 24.092599,
       "inputs": {
         "B0": 24660969712.52,
-        "RE": 1339559689.056534,
-        "ke": 0.03697,
+        "RE": 1359434493.741232,
+        "ke": 0.036164,
         "g": 0.01564,
         "g_sgr": 0.102769,
         "g_cap": 0.01564
@@ -45,13 +45,13 @@
       "dispersion": 0.660483
     },
     "reverse_dcf": {
-      "implied_g": 0.032528,
+      "implied_g": 0.031759,
       "flag_unrealistic": false,
       "inputs": {
         "ev": 132529650806.18,
         "stakes": 0.0,
         "fcf_adj": 561662295.295,
-        "wacc": 0.036904,
+        "wacc": 0.036132,
         "fcf_basis": "median_5y",
         "fcf_years": [
           2022,
@@ -91,9 +91,9 @@
       "severity": "info",
       "message": "Croissance implicite à moins d'un point du coût du capital : elle suit le taux d'actualisation plus que le flux de trésorerie",
       "details": {
-        "implied_g": 0.032528,
-        "wacc": 0.036904,
-        "gap": 0.004376
+        "implied_g": 0.031759,
+        "wacc": 0.036132,
+        "gap": 0.004373
       }
     },
     {
@@ -221,39 +221,39 @@
     ],
     "matrix": [
       [
-        17.5,
-        18.59,
-        19.97,
-        21.79,
-        24.27
+        17.89,
+        19.05,
+        20.54,
+        22.5,
+        25.2
       ],
       [
-        19.66,
-        20.97,
-        22.64,
-        24.82,
-        27.8
+        20.1,
+        21.49,
+        23.27,
+        25.62,
+        28.87
       ],
       [
-        27.14,
-        29.22,
-        31.86,
-        35.31,
-        40.03
+        27.75,
+        29.95,
+        32.76,
+        36.47,
+        41.58
       ],
       [
-        47.82,
-        52.01,
-        57.33,
-        64.3,
-        73.82
+        48.88,
+        53.31,
+        58.95,
+        66.4,
+        76.69
       ],
       [
-        82.83,
-        90.61,
-        100.47,
-        113.39,
-        131.04
+        84.68,
+        92.87,
+        103.32,
+        117.11,
+        136.15
       ]
     ]
   },
@@ -273,8 +273,8 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.036904,
-      "ke": 0.03697,
+      "wacc": 0.036132,
+      "ke": 0.036164,
       "kd": 0.041916,
       "tax_rate": 0.155272,
       "E": 131851441338.95999,
@@ -285,9 +285,9 @@
       "rf_proxy": false,
       "rf_proxy_reason": "N/D",
       "rf_inflation": "N/D",
-      "erp": 0.0397,
+      "erp": 0.0382,
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
-      "erp_date": "2026-12-01",
+      "erp_date": "2027-01-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 0.537276,
       "beta_raw": 0.309367,
