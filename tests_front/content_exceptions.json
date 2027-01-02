@@ -1789,7 +1789,7 @@
   "page": "/learn",
   "kind": "text",
   "item": "Long- and short-term debt + finance leases − cash − short-term investments. Short-term investments are deducted only when filed for that year; otherwise net debt is overstated, never understated. Each component's tag is audited for migrations at every refresh. Holdings in other companies are counted at the amount filed for the same year as the debt. They are added to the no-growth value, because their profit is not in the operating income; where the operating income is derived from pre-tax income (Exxon Mobil, Chevron), companies held by the equity method are already in it and are not added. For implied growth, only shares of unlisted companies are taken off the enterprise value: the dividends of the others are inside the cash flow. Read in accounts filed at the SEC under US rules; not read elsewhere.",
-  "now": "Long- and short-term debt + finance leases − cash − short-term investments. Short-term investments are deducted only when filed for that year; otherwise net debt is overstated, never understated. Each component's tag is audited for migrations at every refresh. Holdings in other companies are counted at the amount filed for the same year as the debt. They are added to the no-growth value, because their profit is not in the operating income. Where the operating income is derived from pre-tax income (Exxon Mobil, Chevron), companies held by the equity method are already in it and are not added. For implied growth, only shares of unlisted companies are taken off the enterprise value: the dividends of the others are inside the cash flow. Read in accounts filed at the SEC under US rules; not read elsewhere.",
+  "now": "Long- and short-term debt + finance leases − cash − short-term investments. Short-term investments are deducted only when filed for that year; otherwise net debt is overstated, never understated. Each component's tag is audited for migrations at every refresh. Minority interests, the share of the other owners in the subsidiaries a company controls, are taken off the no-growth value and added to the enterprise value, at the book value of the balance sheet: operating income and cash flow include their part. Book value is not market value: where those subsidiaries earn a high return on it, the amount is too small; where they earn little, too large. Holdings in other companies are counted at the amount filed for the same year as the debt. They are added to the no-growth value, because their profit is not in the operating income. Where the operating income is derived from pre-tax income (Exxon Mobil, Chevron), companies held by the equity method are already in it and are not added. For implied growth, only shares of unlisted companies are taken off the enterprise value: the dividends of the others are inside the cash flow. Read in accounts filed at the SEC under US rules; not read elsewhere.",
   "reason": "Sentence of more than 35 words cut, same facts",
   "agreed": "2026-12-23, owner: « FAIS TOUT les points » (point 28: sentences too long)"
  },
@@ -2318,5 +2318,29 @@
   "now": "Select a topic on the left. In short: a personal, non-commercial project — general information, not investment advice, and no data collected about you unless you open an account.",
   "reason": "invited guests can open an account on sainhe.com: a page that says « no account » would be wrong",
   "agreed": "2027-01-02, owner: « Ok par contre en ligne t'as encore rien poussé pour les invités. Pousse sur .com »"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "text",
+  "item": "EPV: value with zero growth, EBIT × (1 − t) / WACC − net debt.",
+  "now": "EPV: value with zero growth, EBIT × (1 − t) / WACC − net debt − minority interests.",
+  "reason": "the share of the minority owners now counts in the no-growth value and in the implied growth, for every company",
+  "agreed": "2027-01-02, owner: « Oui corrige »"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "string",
+  "item": "EPV = EBIT × (1 − t) / WACC − net debt =",
+  "now": "EPV = EBIT × (1 − t) / WACC − net debt",
+  "reason": "the share of the minority owners now counts in the no-growth value and in the implied growth, for every company",
+  "agreed": "2027-01-02, owner: « Oui corrige »"
+ },
+ {
+  "page": "/stock-analysis",
+  "kind": "string",
+  "item": "EPV = [EBIT_adj × (1 − t) / WACC − net debt] / diluted shares Value of today's earnings with zero growth (Greenwald).",
+  "now": "EPV = [EBIT_adj × (1 − t) / WACC − net debt",
+  "reason": "the share of the minority owners now counts in the no-growth value and in the implied growth, for every company",
+  "agreed": "2027-01-02, owner: « Oui corrige »"
  }
 ]
