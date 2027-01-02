@@ -1,4 +1,4 @@
-/* Portfolio, opened row: the price and its 200-day average (2 Jan 2027).
+/* Portfolio and Indices, opened row: the price and its 200-day average (2 Jan 2027).
  *   node tests_front/test_dma_chart.mjs [url]          No dependency: Node 22+ and Chrome. About 15 s.
  * The figures written and drawn are those of the file, the last day is on the screen of a phone, both themes, and a file that is missing or
  * does not arrive is said. */
@@ -31,6 +31,19 @@ async function visit(w) {
   const ink = `const c=Chart.getChart(document.querySelector(".pt-dma canvas"));return c.data.datasets.map(x=>x.borderColor).join()`, a = await js(ink);
   await js(`const e=document.documentElement;e.dataset.theme=e.dataset.theme==="dark"?"light":"dark"`); await sleep(200); const b = await js(ink); ok(T + "another theme: both lines take its colours", a !== b && !/,,|^,|,$/.test(a + "," + b), [a, b]);
   await js(`rows().find(r=>tk(r)===T1).click()`); ok(T + "closed: no chart is left behind", await js(`return !document.querySelector(".pt-dma")`));
+  /* Indices: the same chart under a clicked line, as wide as what is seen; a rate is compared in points, a level in percent */
+  const idx = await js(`const out=[],f=x=>x.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}),all=[...document.querySelectorAll("#idx-tb tr[id]")];
+    for(const r of all){const t=r.querySelector("td span").textContent,a=await fetch("/data/dma200/"+encodeURIComponent(t.replace("^",""))+".json");if(!a.ok){out.push([t,a.status]);continue}const d=await a.json();
+      r.click();for(let i=0;i<40&&!document.querySelector(".idx-open canvas,.idx-open .pt-dma-plot .pt-cap");i++)await new Promise(z=>setTimeout(z,50));
+      const b=document.querySelectorAll(".idx-open"),cv=b[0]?.querySelector("canvas"),c=cv&&Chart.getChart(cv),k=b[0]?.textContent||"",n=d.close.length-1,av=d.dma[n],g=av===null?"N/D":d.unit==="Percent"?Math.abs(d.close[n]-av).toFixed(2)+" pts":Math.abs((d.close[n]-av)/av*100).toFixed(1)+"%";
+      if(b.length!==1||r.nextElementSibling!==b[0].parentNode||!c||JSON.stringify(c.data.datasets.map(x=>x.data))!==JSON.stringify([d.close,d.dma])||!k.includes(f(d.close[n]))||!k.includes(g)||!k.includes(d.unit+", ")||/Adjusted/.test(k))out.push([t,k])}
+    const p=document.querySelector(".idx-open .pt-dma-plot").getBoundingClientRect(),v=document.querySelector(".idx-scroll").getBoundingClientRect(),h=document.querySelector(".idx-open").offsetHeight,last=all.at(-1);
+    const see={l:p.left>=v.left,r:p.right<=v.right+1,h,page:document.documentElement.scrollWidth-innerWidth};last.click();const shut=!document.querySelector(".idx-open");
+    const key=k=>last.dispatchEvent(new KeyboardEvent("keydown",{key:k,bubbles:true,cancelable:true}));key("Enter");const on=!!document.querySelector(".idx-open");key("Escape");
+    const hole=document.querySelector("#th-index .ci");hole.click();const quiet=!document.querySelector(".idx-open");return{n:all.length,out,see,shut,keys:on&&!document.querySelector(".idx-open"),quiet}`);
+  ok(T + "Indices, each line: one chart under it, its figures are those of its file", idx.n > 9 && !idx.out.length, [idx.n, idx.out]);
+  ok(T + "Indices: the last day is in what is seen, the page does not widen, the line stays under 260 px", idx.see.l && idx.see.r && idx.see.page <= 0 && idx.see.h < 260, idx.see);
+  ok(T + "Indices: a second click closes, so does Escape, Enter opens", idx.shut && idx.keys && idx.quiet, idx);
   if (w > 1000) {
     /* the files already read are kept: a new visit is needed to meet an error */
     await s("Page.navigate", { url: URL0 + "/?again" }); await sleep(2500);
