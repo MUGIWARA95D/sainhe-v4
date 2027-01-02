@@ -421,10 +421,10 @@ def publish_stock_data(live: bool) -> int:
 #  RENDER
 # ============================================================
 
-# Accounts are written and tested, not open (23 Dec 2026): the profile page and the privacy text that goes with it are built
-# on the night branch only. Opening them on sainhe.com = SAINHE_ACCOUNTS=open in the workflow, once the owner has set the
-# sign-in door, the database, and had the text read by a lawyer.
-ACCOUNTS = os.environ.get("SAINHE_ACCOUNTS") or ("draft" if os.environ.get("GITHUB_REF_NAME") == "night" else "")
+# Accounts are open for invited guests, on both addresses (the owner, 2 Jan 2027: « Pousse sur .com »): the profile page, the door in
+# the menu, the guests' lists and the privacy text are built everywhere. To take them off the pages: SAINHE_ACCOUNTS=closed.
+# To shut the door itself at once, without a build: python scripts/open_accounts.py sainhe.com --close.
+ACCOUNTS = os.environ.get("SAINHE_ACCOUNTS", "open") == "open"
 
 
 def _render_page(env: Environment, template_name: str, out_path: Path, ctx: dict):
@@ -600,7 +600,7 @@ def render(currency: str = DEFAULT_CURRENCY):
         "page_robots"     : "noindex",
     })
 
-    # ── Profile (23 Dec 2026): on the night address only, until accounts open (ACCOUNTS above) ──
+    # ── Profile (23 Dec 2026), open since 2 Jan 2027 (ACCOUNTS above) ──
     if ACCOUNTS:
         _render_page(env, "profile.html", OUTPUT_DIR / "profile.html", {
             **base_ctx,
