@@ -148,11 +148,16 @@ def load_all_tickers(con: sqlite3.Connection) -> list[str]:
 #  INDICATEURS TECHNIQUES
 # ============================================================
 
+def dma_long(close: pd.Series) -> pd.Series:
+    """Average of the last DMA_LONG closes, for every day. NaN until DMA_LONG closes exist: never an average of fewer."""
+    return close.rolling(DMA_LONG).mean()
+
+
 def calc_dma(df: pd.DataFrame) -> tuple:
     """Retourne (dma_50, dma_200, above_dma200) pour la dernière date."""
     close = df["close"]
     dma50  = close.rolling(DMA_SHORT).mean().iloc[-1]
-    dma200 = close.rolling(DMA_LONG).mean().iloc[-1]
+    dma200 = dma_long(close).iloc[-1]
     above  = int(close.iloc[-1] > dma200) if not np.isnan(dma200) else None
     return _f(dma50), _f(dma200), above
 

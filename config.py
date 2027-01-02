@@ -254,6 +254,7 @@ COMPETITORS = {
 RVOL_WINDOW          = 20     # jours — standard Bloomberg
 DMA_SHORT            = 50     # 50-DMA
 DMA_LONG             = 200    # 200-DMA
+DMA_CHART_SESSIONS   = 252    # Portfolio, opened row: sessions drawn with their 200-DMA (about one year)
 MFI_PERIOD           = 50     # Money Flow Index — long-term window (was 14)
 MFI_COMPARE_DAYS     = 50     # calendar days: the « 50d ago » of box_05
 OBV_DIR_WINDOW       = 90     # jours pour direction OBV — long-term (was 20)
