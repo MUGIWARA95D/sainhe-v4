@@ -1,11 +1,11 @@
 /* The lists of an invited guest over the real pages (guest/layer.js), in a real browser, with the real account code and a local database:
  * a visitor sees nothing of it; a guest changes, finds the same again on another device, is told what SAINHE changed, goes back in one click.
- *   node tests_front/test_guest.mjs [output folder]        No network. Node 22.13+ and Chrome. Build with GITHUB_REF_NAME=night. */
+ *   node tests_front/test_guest.mjs [output folder]        No network. Node 22.13+ and Chrome. */
 import { existsSync, readFileSync, writeFileSync } from "node:fs"; import { join } from "node:path";
 import { openChrome } from "./content_contract.mjs"; import { site } from "./local_accounts.mjs"; import { NOTICE } from "../edge/accounts.js";
 
 const OUT = process.argv[2] || "output", SIZES = { desktop: [1280, 900, false], phone: [390, 844, true] }; let fails = 0; const ok = (c, n, w = "") => { fails += !c; console.log(c ? "✓" : "✗", n, c ? "" : "→ " + JSON.stringify(w)?.slice(0, 600)); };
-if (!existsSync(join(OUT, "guest/data.js"))) { console.log("✗ no guest/data.js: build with GITHUB_REF_NAME=night"); process.exit(1); }
+if (!existsSync(join(OUT, "guest/data.js"))) { console.log("✗ no guest/data.js: build without SAINHE_ACCOUNTS=closed"); process.exit(1); }
 const raw = readFileSync(join(OUT, "guest/data.js"), "utf8"), D = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf(";"))), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LINES = Object.keys(D.picks), IND = Object.keys(D.indices), GONE = LINES.find((t) => t === "BTC-USD") || LINES[0], KEPT = LINES.filter((t) => t !== GONE), FUND = D.funds[0], UP = JSON.parse(readFileSync(join(OUT, "data/portfolio.json"), "utf8")).data.tickers.filter((x) => x.above_dma200 === 1 && x.ticker !== GONE).length, OWN = D.owners.length - D.owners.includes(GONE.split(".")[0]);
 const row = { name: "<img src=x onerror=window.bad=1> Novo Nordisk", close: 273.95, chg_pct: 0.0018, ret_1m: 0.0039, ret_3m: 0.0163, ret_1y: -0.216, above_dma200: 0, rvol: 0.72, mfi: 55.6, obv_dir: -1, sparkline: "[270.1,271.2,273.95]", native_devise: "DKK", price_date: "2026-12-23", previous_price_date: "2026-12-22", change_days: "22 → 23 Dec", signal: "DOWNTREND" };

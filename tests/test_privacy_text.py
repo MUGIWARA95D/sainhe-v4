@@ -34,5 +34,7 @@ code = "".join(read(f"scripts/{f}.py") for f in ("user_tickers", "user_valuation
 for host in {re.sub(r"^(?:.*\.)?([\w-]+\.\w+)$", r"\1", h) for h in re.findall(r"https?://([\w.-]+)", code)} | {"yahoo"}:
     check(f"called: {host}", HOSTS.get(host, "\0") in draft, "name it in « Who handles it »")
 check("the cookie of the sign-in is announced", "cookie" in draft)
-check("nothing is promised as already open", '{% if accounts == "draft" %}Once accounts are open, your{% else %}Your{% endif %} profile page' in draft)
+check("the backups of the free plan are said as they are: 7 days", "overwritten within 7 days" in draft)
+check("the author's own reach is said", "can read what it holds" in draft)
+check("the short answer no longer denies accounts", "{% if accounts %}Reading SAINHE takes no account" in page and "about you{% if accounts %} unless you open an account" in page)
 print("privacy text:", "all good" if not bad else f"{bad} to fix"); sys.exit(1 if bad else 0)

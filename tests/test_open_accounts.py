@@ -39,7 +39,7 @@ def stopped(cloud, **k):
 said = []; c = Cloud(); r = O.run(c, say=said.append); ok(not c.orders and r["aud"] is None, "a reading creates nothing", c.orders)
 for wrong in ("", "nobody", "a@b.ch, <x>@y.ch"): ok("ACCOUNTS_GUESTS" in stopped(c, do="open", mails=wrong) and not c.orders, f"a wrong list ({wrong!r}) stops before anything is created", c.orders)
 ok("free plan" in stopped(Cloud(team=None), do="open", mails="a@example.test") , "without Zero Trust it stops: a person chooses the plan")
-c2 = Cloud(base=O.NAME, where=None); ok("jurisdiction" in stopped(c2, do="open", mails="a@example.test") and not c2.orders, "a database outside Europe stops everything", c2.orders)
+c2 = Cloud(base=O.SITES["night"][0], where=None); ok("jurisdiction" in stopped(c2, do="open", mails="a@example.test") and not c2.orders, "a database outside Europe stops everything", c2.orders)
 r = O.run(c, do="open", mails=" Owner@example.test, guest@example.test,", say=said.append); a = c.apps[0]
 ok(r == {"team": "t.cloudflareaccess.com", "database": "u1", "aud": "AUD"} and c.where == "eu", "the database is made in Europe, the three values are given back", r)
 ok([d["uri"] for d in a["destinations"]] == ["night.sainhe.workers.dev/profile", "night.sainhe.workers.dev/api/me"], "the door covers the profile and the account, nothing else", a["destinations"])
@@ -48,5 +48,12 @@ ok(not any("@" in t for t in said), "no address is printed", said)
 n = len(c.orders); O.run(c, do="open", mails="owner@example.test", say=said.append); new = [v for v, p, b in c.orders[n:]]
 ok(new == ["POST", "PUT"] and len(c.pins) == 1 and len(c.apps[0]["policies"][0]["include"]) == 1, "a second run creates nothing twice and follows the new list", c.orders[n:])
 O.run(c, do="close", say=said.append); ok(not c.apps and c.bases, "closing takes the door away and keeps the database")
+p = Cloud(); O.run(p, do="open", mails="owner@example.test", say=said.append, site="sainhe.com"); a = p.apps[0]
+ok([d["uri"] for d in a["destinations"]] == ["sainhe.com/profile", "sainhe.com/api/me"] and p.bases == ["sainhe-accounts-public"] and a["name"] == p.bases[0], "sainhe.com has its own door and its own base", (a["destinations"], p.bases))
+n = len(p.orders); O.run(p, do="close", say=said.append); ok(len(p.orders) == n and p.apps, "closing night leaves the door of sainhe.com alone", p.orders[n:])
+ok("orders are" in stopped(p, do="opne", site="sainhe.com") and "addresses are" in stopped(p, site="sainhe.ch"), "a misspelt order or address does nothing")
+import tomllib; toml = tomllib.loads((O.SCHEMA.parent.parent / "wrangler.toml").read_text(encoding="utf-8")); night = (O.SCHEMA.parent.parent / "wrangler.night.jsonc").read_text(encoding="utf-8")
+ok(toml["d1_databases"][0]["database_name"] == O.SITES["sainhe.com"][0] and toml["d1_databases"][0]["database_id"] not in night and toml["vars"]["ACCESS_AUD"] not in night, "sainhe.com never shares night's base or door")
+ok(toml["env"]["preview"]["vars"]["REGISTRATION_MODE"] == "closed" and not toml["env"]["preview"].get("d1_databases"), "a preview of the site has no account")
 sql = O.SCHEMA.read_text(encoding="utf-8"); ok("CREATE" in sql and all("IF NOT EXISTS" in line for line in sql.splitlines() if line.startswith("CREATE")) and "DROP" not in sql, "the tables can be written twice without loss")
 print("open accounts:", "all good" if not bad else f"{bad} to fix"); sys.exit(1 if bad else 0)

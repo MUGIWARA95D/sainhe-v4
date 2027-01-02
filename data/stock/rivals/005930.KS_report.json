@@ -1,34 +1,34 @@
 {
   "ticker": "005930.KS",
   "cik": 0,
-  "as_of": "2026-12-31",
+  "as_of": "2027-01-02",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
     "prix": 176100.0,
     "EPV": {
-      "epv_ev": 531049650739782.56,
-      "epv_equity": 636499566739782.5,
-      "epv_per_share": 108039.257867,
+      "epv_ev": 540918398448721.0,
+      "epv_equity": 646368314448721.0,
+      "epv_per_share": 109714.376334,
       "inputs": {
         "ebit_adj": 43601051000000.0,
         "tax": 0.086389,
-        "wacc": 0.075011,
+        "wacc": 0.073642,
         "net_debt": -105449916000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 121904.707825,
-      "central": 108039.257867,
-      "plus_100bps": 97435.857253
+      "minus_100bps": 124141.190574,
+      "central": 109714.376334,
+      "plus_100bps": 98737.214091
     },
     "RE_valuation": {
-      "re_value_equity": 707650886763642.0,
-      "re_value_per_share": 120116.462964,
+      "re_value_equity": 733120610552706.5,
+      "re_value_per_share": 124439.686734,
       "inputs": {
         "B0": 424313255000000.0,
-        "RE": 12033534102191.86,
-        "ke": 0.075952,
+        "RE": 12625634743976.781,
+        "ke": 0.074557,
         "g": 0.03902,
         "g_sgr": 0.040594,
         "g_cap": 0.03902
@@ -36,22 +36,22 @@
     },
     "consensus": {
       "available": true,
-      "target_mean": 418777.78,
-      "target_median": 400000.0,
+      "target_mean": 416833.34,
+      "target_median": 395000.0,
       "target_high": 690000.0,
       "target_low": 213000.0,
       "n_analysts": 36,
       "warning_few_analysts": false,
-      "dispersion": 1.139029
+      "dispersion": 1.144342
     },
     "reverse_dcf": {
-      "implied_g": 0.038075,
+      "implied_g": 0.036754,
       "flag_unrealistic": false,
       "inputs": {
         "ev": 932020869300000.0,
         "stakes": 0.0,
         "fcf_adj": 33161999000000.0,
-        "wacc": 0.075011,
+        "wacc": 0.073642,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -72,13 +72,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the KRW risk-free rate (3.90%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the KRW risk-free rate (3.90%) against the common USD rate (5.20%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.03902,
         "rf_currency": "KRW",
-        "rf_common": 0.05056,
+        "rf_common": 0.052,
         "common_currency": "USD",
-        "gap": -0.011540000000000002,
+        "gap": -0.012979999999999998,
         "threshold": 0.01
       }
     }
@@ -191,8 +191,8 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.075011,
-      "ke": 0.075952,
+      "wacc": 0.073642,
+      "ke": 0.074557,
       "kd": 0.029699,
       "tax_rate": 0.086389,
       "E": 1037470785300000.0,
@@ -203,11 +203,11 @@
       "rf_proxy": false,
       "rf_proxy_reason": "N/D",
       "rf_inflation": "N/D",
-      "erp": 0.0397,
+      "erp": 0.0382,
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
-      "erp_date": "2026-12-01",
+      "erp_date": "2027-01-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.930276,
+      "beta": 0.930275,
       "beta_raw": 0.895934,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
@@ -846,7 +846,7 @@
     "adr_ratio": 1.0,
     "quote_ticker": "005930.KS",
     "fiscal_year_end": "2025-12-31",
-    "months_since_fiscal_year_end": 12,
+    "months_since_fiscal_year_end": 13,
     "stale_financials": false,
     "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
   },

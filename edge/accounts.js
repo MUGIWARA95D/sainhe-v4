@@ -10,7 +10,7 @@
 import { whoIs } from "./auth.js";
 
 export const LIMITS = { users: 50, tickers_per_user: 10, tickers_in_all: 150, adds_per_day: 5 };
-export const NOTICE = "2026-12-26";                         // date of the privacy notice accepted
+export const NOTICE = "2027-01-02";                         // date of the privacy notice accepted
 const TICKER = /^[A-Z0-9^][A-Z0-9.^=-]{0,14}$/;
 /* The lists of a guest. null = follows SAINHE's own; a list = the guest's, which SAINHE's later changes never touch. `seen` = SAINHE's two lists as
  * the guest last saw them: what changed since is said once. A list may hold a company of SAINHE: only what the night must fetch counts in LIMITS. */
