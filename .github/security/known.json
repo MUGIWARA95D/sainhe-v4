@@ -99,5 +99,13 @@
    "trivy | CVE-2026-126193 | requirements.txt | soupsieve 2.10",
    "trivy | CVE-2026-126193 | sainhe_backend/requirements.txt | soupsieve 2.10"
   ]
+ },
+ {
+  "read": "2027-01-02",
+  "why": "On the High-Yield line of Learn: |safe is on a constant separator written in the template, and the href is a FRED URL built by the code (hy.peaks.url), never a visitor's input.",
+  "findings": [
+   "semgrep | template-unescaped-with-safe | templates/partials/learn/_topics_dashboard.html | 3d89723fcdd4",
+   "semgrep | var-in-href | templates/partials/learn/_topics_dashboard.html | 3d89723fcdd4"
+  ]
  }
 ]
