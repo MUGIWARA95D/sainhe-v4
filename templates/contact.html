@@ -394,7 +394,7 @@ a.ct-road-step:hover{border-color:#3F9BCB;background:rgba(143,203,235,.14)}a.ct-
           <div class="lrn-panel-rows">
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">In short</div>
-              <div class="lrn-panel-row-val">No account, no form, no advertising, no analytics, no tracking, no cookies set by this site. The site does not know who you are.</div>
+              <div class="lrn-panel-row-val">{% if accounts %}Reading SAINHE takes no account: no form, no advertising, no analytics, no tracking, no cookies set by this site, and the site does not know who you are. Invited guests can open an account: what it keeps is written below.{% else %}No account, no form, no advertising, no analytics, no tracking, no cookies set by this site. The site does not know who you are.{% endif %}</div>
             </div>
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">In your browser</div>
@@ -408,10 +408,10 @@ a.ct-road-step:hover{border-color:#3F9BCB;background:rgba(143,203,235,.14)}a.ct-
               <div class="lrn-panel-row-lbl">Third parties</div>
               <div class="lrn-panel-row-val">The pages load nothing from another company: the chart libraries (Chart.js and D3) are served by sainhe.com itself. Links to Instagram, GitHub, filings or news articles take you to sites with their own policies.</div>
             </div>
-            {% if accounts %}{# Draft for the day accounts open (23 Dec 2026): a lawyer reads it first. « In short » above changes that day. #}
+            {% if accounts %}{# Written on 23 Dec 2026, shown since 2 Jan 2027. No lawyer has read it. What it says is held to the code by tests/test_privacy_text.py. #}
             <div class="lrn-panel-row">
-              <div class="lrn-panel-row-lbl">If you open an account{% if accounts == "draft" %} (draft, accounts are not open){% endif %}</div>
-              <div class="lrn-panel-row-val">An account serves one purpose: to show you SAINHE with the companies, indices and currencies you chose. It is optional, and the whole site can be read without one. It rests on your consent, given when you create it.</div>
+              <div class="lrn-panel-row-lbl">If you open an account</div>
+              <div class="lrn-panel-row-val">An account serves one purpose: to show you SAINHE with the companies, indices and currencies you chose. It is optional, for invited guests, and the whole site can be read without one. It rests on your consent, given when you create it.</div>
             </div>
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">What an account keeps</div>
@@ -419,15 +419,15 @@ a.ct-road-step:hover{border-color:#3F9BCB;background:rgba(143,203,235,.14)}a.ct-
             </div>
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Who handles it</div>
-              <div class="lrn-panel-row-val">Cloudflare, for the sign-in and the database, which is placed in Europe. The night job runs on GitHub. It asks Yahoo Finance for the prices and accounts of each ticker, and the SEC, the American market authority, for the filings of American companies. All three see tickers, never who follows them. Nothing is sold, and nothing is passed to anyone else.</div>
+              <div class="lrn-panel-row-val">Cloudflare, for the sign-in and the database, which is placed in Europe. The night job runs on GitHub. It asks Yahoo Finance for the prices and accounts of each ticker, and the SEC, the American market authority, for the filings of American companies. GitHub, Yahoo and the SEC see tickers, never who follows them. The author runs the database and can read what it holds, and holds the list of invited addresses. Nothing is sold, and nothing is passed to anyone else.</div>
             </div>
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">How long</div>
-              <div class="lrn-panel-row-val">Until you write « delete my account » on your profile page: your lines are erased at once. The automatic backups of the database are overwritten within 30 days, and a ticker nobody follows any more is removed after 30 days. The sign-in service keeps its own record of sign-ins; write to have your address taken off the list of guests.</div>
+              <div class="lrn-panel-row-val">Until you write « delete my account » on your profile page: your lines are erased at once. The automatic backups of the database are overwritten within 7 days, and a ticker nobody follows any more is removed after 30 days. The sign-in service keeps its own record of sign-ins; write to have your address taken off the list of guests.</div>
             </div>
             <div class="lrn-panel-row">
               <div class="lrn-panel-row-lbl">Your rights</div>
-              <div class="lrn-panel-row-val">Under the Swiss data protection act and the GDPR you can read, correct, export or erase what is kept about you, and withdraw your consent at any time. {% if accounts == "draft" %}Once accounts are open, your{% else %}Your{% endif %} profile page does the export and the deletion by itself. You can also complain to the Swiss data protection commissioner (FDPIC) or to the authority of your country.</div>
+              <div class="lrn-panel-row-val">Under the Swiss data protection act and the GDPR you can read, correct, export or erase what is kept about you, and withdraw your consent at any time. Your profile page does the export and the deletion by itself. You can also complain to the Swiss data protection commissioner (FDPIC) or to the authority of your country.</div>
             </div>
             {% endif %}
             <div class="lrn-panel-row">
@@ -503,7 +503,7 @@ a.ct-road-step:hover{border-color:#3F9BCB;background:rgba(143,203,235,.14)}a.ct-
 
         <div class="lrn-empty">
           <div class="lrn-empty-icon" aria-hidden="true">←</div>
-          <p class="lrn-empty-txt"><span class="lrn-wide">Select a topic on the left. </span>In short: a personal, non-commercial project — general information, not investment advice, and no data collected about you.</p>
+          <p class="lrn-empty-txt"><span class="lrn-wide">Select a topic on the left. </span>In short: a personal, non-commercial project — general information, not investment advice, and no data collected about you{% if accounts %} unless you open an account{% endif %}.</p>
         </div>
 
       </div><!-- /lrn-body -->

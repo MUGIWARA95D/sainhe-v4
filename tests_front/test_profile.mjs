@@ -5,7 +5,7 @@ import { writeFileSync, existsSync } from "node:fs"; import { join } from "node:
 import { openChrome } from "./content_contract.mjs"; import { site } from "./local_accounts.mjs";
 
 const OUT = process.argv[2] || "output"; let fails = 0; const ok = (c, n, w = "") => { fails += !c; console.log(c ? "✓" : "✗", n, c ? "" : "→ " + JSON.stringify(w)); };
-if (!existsSync(join(OUT, "profile.html"))) { console.log("✗ no profile.html: build with GITHUB_REF_NAME=night"); process.exit(1); }
+if (!existsSync(join(OUT, "profile.html"))) { console.log("✗ no profile.html: build without SAINHE_ACCOUNTS=closed"); process.exit(1); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function run(name, w, h, touch) {
   const S = await site(OUT), C = await openChrome(), errs = [], say = (c, n, x) => ok(c, `${name}: ${n}`, x);
