@@ -153,9 +153,9 @@ def _roic_years(r: dict) -> str | None:
 _EPV, _RD, _RE = _block("EPV"), _block("reverse_dcf"), _block("RE_valuation")
 _GAP = lambda r: _RD(r) or _sgr(r)
 ROW_RULES = {
-    "epv_per_share": _EPV, "epv_vs_price_pct": _EPV, "ecart_pct": _EPV, "epv_inputs.nopat": _EPV, "epv_inputs.net_debt": _EPV, "epv_inputs.shares": _EPV,
+    "epv_per_share": _EPV, "epv_vs_price_pct": _EPV, "ecart_pct": _EPV, "epv_inputs.nopat": _EPV, "epv_inputs.net_debt": _EPV, "epv_inputs.minority": _EPV, "epv_inputs.shares": _EPV,
     "common_rate.epv_per_share": _EPV, "common_rate.epv_vs_price_pct": _EPV,
-    "implied_growth": _RD, "common_rate.implied_growth": _RD, "rdcf.ev": _RD, "rdcf.fcf_adj": _RD, "rdcf.market_cap": _RD, "rdcf.net_debt": _RD,
+    "implied_growth": _RD, "common_rate.implied_growth": _RD, "rdcf.ev": _RD, "rdcf.fcf_adj": _RD, "rdcf.market_cap": _RD, "rdcf.net_debt": _RD, "rdcf.minority": _RD,
     "re_per_share": _RE, "sgr": _sgr, "sgr_rr": _sgr, "sgr_status": _sgr,
     "sgr_nm_reason": lambda r: _sgr(r) or RULES["bloc_A_verdict.SGR.nm_reason"](r),
     "implied_minus_sustainable_pts": _GAP, "common_rate.implied_minus_sustainable_pts": _GAP,

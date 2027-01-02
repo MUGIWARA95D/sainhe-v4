@@ -93,6 +93,8 @@ def reasons(report: dict, row: dict, notes: dict | None = None) -> dict:
     notes, out = notes or {}, {}
     fy, dd, a = report.get("fiscal_year"), report["drill_down"], report["bloc_A_verdict"]
     nd_why = _net_debt_why(report, fy, notes) if num((dd.get("net_debt_detail") or {}).get("net_debt")) is None else None
+    mi = dd.get("minority_detail")
+    mi_why = f"the share of the other owners of its subsidiaries, filed until {mi.get('last_filed_year')}, is not found for fiscal {fy}" if mi and num(mi.get("value")) is None else None
     tax_why = None
     if num((dd.get("tax_detail") or {}).get("rate")) is None:
         tax_why = _why(report, ("tax_expense", "pretax_income"), fy, notes) or "no usable tax rate: loss before tax, or tax outside the normal range, in every year read"
@@ -110,7 +112,7 @@ def reasons(report: dict, row: dict, notes: dict | None = None) -> dict:
         put("price", price_why)
     if num(row.get("implied_growth")) is None:
         fcf_why = _why(report, ("ocf", "capex"), fy, notes)
-        put("implied_growth", split, price_why, fcf_why, nd_why, _why(report, ("shares_diluted",), fy, notes),
+        put("implied_growth", split, price_why, fcf_why, nd_why, mi_why, _why(report, ("shares_diluted",), fy, notes),
             "free cash flow after share-based pay is zero or negative, in the last year and in the middle of the last five: no growth rate can be read in the price")
     if num(row.get("implied_minus_risk_free")) is None:
         put("implied_minus_risk_free", out.get("implied_growth"), out.get("rf"))
@@ -122,7 +124,7 @@ def reasons(report: dict, row: dict, notes: dict | None = None) -> dict:
     if num(row.get("implied_minus_sustainable_pts")) is None:
         put("implied_minus_sustainable_pts", out.get("implied_growth"), out.get("sgr") and ("sustainable growth is " if out["sgr"].startswith("not meaningful") else "no sustainable growth: ") + out["sgr"])
     if num(row.get("epv_per_share")) is None:
-        put("epv_per_share", split, _why(report, ("ebit",), fy, notes), tax_why, nd_why, _why(report, ("shares_diluted",), fy, notes))
+        put("epv_per_share", split, _why(report, ("ebit",), fy, notes), tax_why, nd_why, mi_why, _why(report, ("shares_diluted",), fy, notes))
     if num(row.get("epv_vs_price_pct")) is None:
         put("epv_vs_price_pct", out.get("epv_per_share"), price_why)
     for f in ("wacc", "no_growth_multiple", "rf"):

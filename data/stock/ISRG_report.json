@@ -1,37 +1,38 @@
 {
   "ticker": "ISRG",
   "cik": 1035267,
-  "as_of": "2026-12-31",
+  "as_of": "2027-01-02",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 429.76,
+    "prix": 430.44,
     "EPV": {
-      "epv_ev": 26004631058.165718,
-      "epv_equity": 31939531058.165718,
-      "epv_per_share": 88.060466,
+      "epv_ev": 26182977092.01617,
+      "epv_equity": 32000177092.01617,
+      "epv_per_share": 88.227673,
       "inputs": {
         "ebit_adj": 2945500000.0,
         "tax": 0.131304,
-        "wacc": 0.098396,
+        "wacc": 0.097725,
         "net_debt": -5934900000.0,
+        "minority": 117700000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 96.17142,
-      "central": 88.060466,
-      "plus_100bps": 81.446057
+      "minus_100bps": 96.456647,
+      "central": 88.227673,
+      "plus_100bps": 81.526466
     },
     "RE_valuation": {
-      "re_value_equity": 35175225904.219986,
-      "re_value_per_share": 96.981599,
+      "re_value_equity": 35576715620.56864,
+      "re_value_per_share": 98.088546,
       "inputs": {
         "B0": 17824000000.0,
-        "RE": 1102194871.748963,
-        "ke": 0.098396,
+        "RE": 1114140961.28916,
+        "ke": 0.097725,
         "g": 0.043704,
         "g_sgr": 0.043704,
-        "g_cap": 0.05056
+        "g_cap": 0.052
       }
     },
     "consensus": {
@@ -45,13 +46,14 @@
       "dispersion": 0.73881
     },
     "reverse_dcf": {
-      "implied_g": 0.086064,
+      "implied_g": 0.08543,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 149939052000.0,
+        "ev": 150303388000.0,
+        "minority": 117700000.0,
         "stakes": 0.0,
         "fcf_adj": 1702500000.0,
-        "wacc": 0.098396,
+        "wacc": 0.097725,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -318,46 +320,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0126,
-      0.0253,
-      0.0379,
-      0.0506
+      0.013,
+      0.026,
+      0.039,
+      0.052
     ],
     "matrix": [
       [
-        58.19,
-        59.1,
-        60.33,
-        62.08,
-        64.75
-      ],
-      [
-        59.85,
+        58.58,
+        59.58,
         60.94,
-        62.4,
-        64.47,
-        67.63
+        62.9,
+        65.98
       ],
       [
-        70.52,
-        72.68,
-        75.59,
-        79.73,
-        86.04
+        60.26,
+        61.44,
+        63.04,
+        65.35,
+        68.98
       ],
       [
-        77.98,
-        80.9,
-        84.83,
-        90.4,
-        98.92
+        71.0,
+        73.31,
+        76.46,
+        81.0,
+        88.12
       ],
       [
-        81.98,
-        85.31,
-        89.79,
-        96.13,
-        105.83
+        78.51,
+        81.62,
+        85.84,
+        91.94,
+        101.51
+      ],
+      [
+        82.55,
+        86.08,
+        90.89,
+        97.82,
+        108.71
       ]
     ]
   },
@@ -377,26 +379,26 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.098396,
-      "ke": 0.098396,
+      "wacc": 0.097725,
+      "ke": 0.097725,
       "kd": "N/D",
       "tax_rate": 0.131304,
-      "E": 155873952000.0,
+      "E": 156120588000.0,
       "D": 0,
-      "rf": 0.05056,
+      "rf": 0.052,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
       "rf_proxy": false,
       "rf_proxy_reason": "N/D",
       "rf_inflation": "N/D",
-      "erp": 0.0397,
+      "erp": 0.0382,
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
-      "erp_date": "2026-12-01",
+      "erp_date": "2027-01-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.20493,
-      "beta_raw": 1.305865,
+      "beta": 1.197002,
+      "beta_raw": 1.294033,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -426,6 +428,11 @@
       "st_investments": 2566900000.0,
       "st_investments_deducted": true,
       "net_debt": -5934900000.0
+    },
+    "minority_detail": {
+      "fy": 2025,
+      "value": 117700000.0,
+      "source": "filed"
     },
     "stakes_detail": {
       "fy": 2025,
@@ -1259,14 +1266,14 @@
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 429.76,
-    "price_in_reporting_currency": 429.76,
-    "price_date": "2026-12-30",
+    "price_listing": 430.44,
+    "price_in_reporting_currency": 430.44,
+    "price_date": "2026-12-31",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "ISRG",
     "fiscal_year_end": "2025-12-31",
-    "months_since_fiscal_year_end": 12,
+    "months_since_fiscal_year_end": 13,
     "stale_financials": false,
     "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
   },

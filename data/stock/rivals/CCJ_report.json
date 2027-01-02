@@ -1,34 +1,35 @@
 {
   "ticker": "CCJ",
   "cik": 1009001,
-  "as_of": "2026-12-31",
+  "as_of": "2027-01-02",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 94.389417,
+    "prix": 95.332227,
     "EPV": {
-      "epv_ev": 5354524560.774288,
-      "epv_equity": 5473036560.774288,
-      "epv_per_share": 12.532035,
+      "epv_ev": 5451452403.601086,
+      "epv_equity": 5569949403.601086,
+      "epv_per_share": 12.753944,
       "inputs": {
         "ebit_adj": 618142000.0,
         "tax": 0.241513,
-        "wacc": 0.087562,
+        "wacc": 0.086005,
         "net_debt": -118512000.0,
+        "minority": 15000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 14.112794,
-      "central": 12.532035,
-      "plus_100bps": 11.275328
+      "minus_100bps": 14.396284,
+      "central": 12.753944,
+      "plus_100bps": 11.45374
     },
     "RE_valuation": {
-      "re_value_equity": 6733476452.59076,
-      "re_value_per_share": 15.418161,
+      "re_value_equity": 6858339077.304818,
+      "re_value_per_share": 15.704069,
       "inputs": {
         "B0": 6903363000.0,
-        "RE": -14875109.709986,
-        "ke": 0.087559,
+        "RE": -3870480.734716,
+        "ke": 0.085965,
         "g": 0.0,
         "g_sgr": "N/D",
         "g_cap": 0.03723
@@ -36,22 +37,23 @@
     },
     "consensus": {
       "available": true,
-      "target_mean": 165.034778,
-      "target_median": 169.49289,
-      "target_high": 250.896699,
-      "target_low": 117.164164,
-      "n_analysts": 8,
+      "target_mean": 159.699329,
+      "target_median": 160.955007,
+      "target_high": 250.982012,
+      "target_low": 116.567007,
+      "n_analysts": 9,
       "warning_few_analysts": false,
-      "dispersion": 0.810329
+      "dispersion": 0.841675
     },
     "reverse_dcf": {
-      "implied_g": 0.060076,
+      "implied_g": 0.058824,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 41103583620.16142,
+        "ev": 41515346281.70969,
+        "minority": 15000.0,
         "stakes": 0.0,
         "fcf_adj": 1065751000.0,
-        "wacc": 0.087562,
+        "wacc": 0.086005,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -82,13 +84,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the CAD risk-free rate (3.72%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the CAD risk-free rate (3.72%) against the common USD rate (5.20%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.03723,
         "rf_currency": "CAD",
-        "rf_common": 0.05056,
+        "rf_common": 0.052,
         "common_currency": "USD",
-        "gap": -0.013330000000000002,
+        "gap": -0.014769999999999998,
         "threshold": 0.01
       }
     }
@@ -212,9 +214,9 @@
     "ocf_ni": 2.388886,
     "accruals_pct_rev": -0.235173,
     "retained_earnings_test": {
-      "ratio": 59.676482,
+      "ratio": 59.676483,
       "retained_5y": 799148000.0,
-      "delta_mcap": 47690341207.17022,
+      "delta_mcap": 47690341704.50546,
       "passes": true,
       "window": [
         2020,
@@ -248,38 +250,38 @@
     "matrix": [
       [
         0.5,
-        -0.81,
-        -2.46,
-        -4.63,
-        -7.6
+        -0.83,
+        -2.54,
+        -4.79,
+        -7.9
       ],
       [
-        1.02,
-        -0.24,
-        -1.83,
-        -3.93,
-        -6.8
+        1.04,
+        -0.25,
+        -1.89,
+        -4.07,
+        -7.07
       ],
       [
-        4.92,
-        4.0,
-        2.82,
+        5.01,
+        4.07,
+        2.87,
         1.28,
-        -0.83
+        -0.91
       ],
       [
-        9.66,
-        9.14,
-        8.47,
-        7.6,
-        6.41
+        9.84,
+        9.32,
+        8.65,
+        7.78,
+        6.56
       ],
       [
-        12.96,
-        12.72,
-        12.42,
-        12.01,
-        11.46
+        13.21,
+        12.98,
+        12.69,
+        12.31,
+        11.78
       ]
     ]
   },
@@ -299,11 +301,11 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.087562,
-      "ke": 0.087559,
+      "wacc": 0.086005,
+      "ke": 0.085965,
       "kd": 0.115597,
       "tax_rate": 0.241513,
-      "E": 41222095620.16142,
+      "E": 41633843281.70969,
       "D": 996348000.0,
       "rf": 0.03723,
       "rf_source": "FRED IRLTLT01CAM156N (OECD long-term yield, 2026-11-01)",
@@ -311,14 +313,14 @@
       "rf_proxy": false,
       "rf_proxy_reason": "N/D",
       "rf_inflation": "N/D",
-      "erp": 0.0397,
+      "erp": 0.0382,
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
-      "erp_date": "2026-12-01",
+      "erp_date": "2027-01-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.267735,
-      "beta_raw": 1.399604,
+      "beta": 1.275785,
+      "beta_raw": 1.411619,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -348,6 +350,11 @@
       "st_investments": "N/D",
       "st_investments_deducted": false,
       "net_debt": -118512000.0
+    },
+    "minority_detail": {
+      "fy": 2025,
+      "value": 15000.0,
+      "source": "filed"
     },
     "stakes_detail": {
       "fy": 2025,
@@ -1052,14 +1059,14 @@
     "source": "SEC EDGAR 40-F",
     "listing_currency": "USD",
     "reporting_currency": "CAD",
-    "price_listing": 65.48,
-    "price_in_reporting_currency": 94.38941662788392,
-    "price_date": "2026-12-30",
-    "fx_listing_to_reporting": 1.441499948501587,
+    "price_listing": 65.91,
+    "price_in_reporting_currency": 95.33222705483436,
+    "price_date": "2026-12-31",
+    "fx_listing_to_reporting": 1.4464000463485718,
     "adr_ratio": 1.0,
     "quote_ticker": "CCJ",
     "fiscal_year_end": "2025-12-31",
-    "months_since_fiscal_year_end": 12,
+    "months_since_fiscal_year_end": 13,
     "stale_financials": false,
     "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
   },

@@ -104,7 +104,7 @@ def start():
     C, P, R, yf = C_, P_, R_, yf_
     C.SECONDARY_FILL_FIELDS = ()                             # one set of accounts comes from one source
     C.EDGAR_RATE_LIMIT_PER_SEC = min(C.EDGAR_RATE_LIMIT_PER_SEC, float(os.environ.get("SAINHE_SEC_RATE") or 4))
-    R.LABEL.update(fcf="free cash flow after share-based pay", nopat="operating income after tax", capital="invested capital", reinvested="net reinvestment", net="net debt")
+    R.LABEL.update(fcf="free cash flow after share-based pay", nopat="operating income after tax", capital="invested capital", reinvested="net reinvestment", net="net debt with minority interests")
     epv = ("epv_per_share", "epv_vs_price_pct")              # a gap empties a figure when it moves the sum it is built on by more than 3 %, not when one line differs
     R.BUILT_ON.update(cash=("accounts.cash",), total_debt=("accounts.total_debt",), total_assets=(), fcf=R.CASHFLOW, nopat=R.RETURNS + epv, capital=R.RETURNS, reinvested=("sgr", "implied_minus_sustainable_pts"), net=R.CASHFLOW + epv, shares_diluted=R.CASHFLOW + epv + ("wacc",))
     after = P._corporate_action
@@ -438,7 +438,8 @@ def compare(r, ticker):
     put("total_debt", debt, other)
     net, eq, cash = num(nd.get("net_debt")), B.get("Stockholders Equity", B.get("Common Stock Equity")), B.get("Cash Cash Equivalents And Short Term Investments", B.get("Cash And Cash Equivalents"))
     if None not in (net, other, cash):
-        if E: put("net", net, other + fl - cash, scale=E, of="the market value")
+        mine = num((r["drill_down"].get("minority_detail") or {}).get("value")) or 0      # with the share of the other owners: what stands between the business and the shares
+        if E: put("net", net + mine, other + fl - cash + (B.get("Minority Interest") or 0), scale=E, of="the market value")
         if None not in (own("equity"), eq): put("capital", own("equity") + net, eq + other + fl - cash)
     put("shares_diluted", own("shares_diluted"), same_shares(own("shares_diluted"), I.get("Diluted Average Shares"), r))
     again, paid = None, I.get("Interest Expense", I.get("Interest Expense Non Operating"))

@@ -1,34 +1,35 @@
 {
   "ticker": "ROP.SW",
   "cik": 0,
-  "as_of": "2026-12-31",
+  "as_of": "2027-01-02",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
     "prix": 409.1,
     "EPV": {
-      "epv_ev": 483078624953.57227,
-      "epv_equity": 466918624953.57227,
-      "epv_per_share": 581.467777,
+      "epv_ev": 496821997577.22894,
+      "epv_equity": 476583997577.22894,
+      "epv_per_share": 593.504355,
       "inputs": {
         "ebit_adj": 18476000000.0,
         "tax": 0.187003,
-        "wacc": 0.031094,
+        "wacc": 0.030234,
         "net_debt": 16160000000.0,
+        "minority": 4078000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 866.661254,
-      "central": 581.467777,
-      "plus_100bps": 435.074229
+      "minus_100bps": 899.279888,
+      "central": 593.504355,
+      "plus_100bps": 439.727258
     },
     "RE_valuation": {
-      "re_value_equity": 498012077225.8627,
-      "re_value_per_share": 620.189386,
+      "re_value_equity": 517514949862.13245,
+      "re_value_per_share": 644.476899,
       "inputs": {
         "B0": 33802000000.0,
-        "RE": 11840334583.223806,
-        "ke": 0.030758,
+        "RE": 11872209154.560461,
+        "ke": 0.029815,
         "g": 0.0058,
         "g_sgr": 0.048016,
         "g_cap": 0.0058
@@ -45,13 +46,14 @@
       "dispersion": 0.61485
     },
     "reverse_dcf": {
-      "implied_g": -0.0042,
+      "implied_g": -0.004632,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 344667300000.0,
+        "ev": 348745300000.0,
+        "minority": 4078000000.0,
         "stakes": 0.0,
         "fcf_adj": 12216000000.0,
-        "wacc": 0.031094,
+        "wacc": 0.030234,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -72,13 +74,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the CHF risk-free rate (0.58%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the CHF risk-free rate (0.58%) against the common USD rate (5.20%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.0058,
         "rf_currency": "CHF",
-        "rf_common": 0.05056,
+        "rf_common": 0.052,
         "common_currency": "USD",
-        "gap": -0.04476,
+        "gap": -0.0462,
         "threshold": 0.01
       }
     }
@@ -194,39 +196,39 @@
     ],
     "matrix": [
       [
-        362.31,
-        376.35,
-        391.84,
-        409.04,
-        428.24
+        373.77,
+        388.85,
+        405.55,
+        424.15,
+        445.0
       ],
       [
-        429.71,
-        446.7,
-        465.46,
-        486.27,
-        509.51
+        443.3,
+        461.54,
+        481.74,
+        504.24,
+        529.46
       ],
       [
-        569.01,
-        592.11,
-        617.6,
-        645.9,
-        677.49
+        587.01,
+        611.78,
+        639.21,
+        669.77,
+        704.02
       ],
       [
-        590.85,
-        614.9,
-        641.45,
-        670.92,
-        703.82
+        609.53,
+        635.33,
+        663.9,
+        695.72,
+        731.39
       ],
       [
-        625.51,
-        651.08,
-        679.31,
-        710.64,
-        745.62
+        645.29,
+        672.71,
+        703.08,
+        736.91,
+        774.82
       ]
     ]
   },
@@ -246,8 +248,8 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.031094,
-      "ke": 0.030758,
+      "wacc": 0.030234,
+      "ke": 0.029815,
       "kd": 0.042546,
       "tax_rate": 0.187003,
       "E": 328507300000.0,
@@ -258,9 +260,9 @@
       "rf_proxy": false,
       "rf_proxy_reason": "N/D",
       "rf_inflation": "N/D",
-      "erp": 0.0397,
+      "erp": 0.0382,
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
-      "erp_date": "2026-12-01",
+      "erp_date": "2027-01-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 0.628653,
       "beta_raw": 0.44575,
@@ -295,6 +297,11 @@
       "st_investments": 9894000000.0,
       "st_investments_deducted": true,
       "net_debt": 16160000000.0
+    },
+    "minority_detail": {
+      "fy": 2025,
+      "value": 4078000000.0,
+      "source": "filed"
     },
     "stakes_detail": {
       "fy": 2025,
@@ -916,7 +923,7 @@
     "adr_ratio": 1.0,
     "quote_ticker": "ROP.SW",
     "fiscal_year_end": "2025-12-31",
-    "months_since_fiscal_year_end": 12,
+    "months_since_fiscal_year_end": 13,
     "stale_financials": false,
     "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
   },

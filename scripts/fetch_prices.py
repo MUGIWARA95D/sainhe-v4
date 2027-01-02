@@ -48,6 +48,7 @@ from config import (
     ALL_INDEX_TICKERS,
     WATCHLIST,
     PRICE_SOURCES,
+    CLOSED_DAYS,
 )
 
 # ============================================================
@@ -335,6 +336,23 @@ def _delete_orphans(con: sqlite3.Connection, ticker: str, rows: list[tuple], lis
     con.executemany("DELETE FROM prices WHERE ticker=? AND date=?", [(ticker, d) for d in old])
     log.info("%s — %d row(s) removed, dates Yahoo does not list: %s", ticker, len(old), ", ".join(sorted(old)))
     return len(old)
+
+
+def _delete_closed_days(con: sqlite3.Connection, ticker: str, rows: list[tuple], listed: set[str] = frozenset()) -> int:
+    """False prices of days on which the market was closed (`config.CLOSED_DAYS`), older than what `_delete_orphans` looks at.
+    2 Jan 2027: five of them, 24 to 28 May 2026, put Saudi Aramco's 200-day average at 26.05 instead of 26.00.
+    A day goes only if Yahoo's answer covers it (a session before, a session after) and does not list it."""
+    if not rows:
+        return 0
+    have = {r[1] for r in rows} | set(listed); gone = []
+    for suffix, spans in CLOSED_DAYS.items():
+        for first, last, _ in spans if ticker.endswith(suffix) else []:
+            if min(have) < first and max(have) > last:
+                gone += [d for (d,) in con.execute("SELECT date FROM prices WHERE ticker=? AND date BETWEEN ? AND ?", (ticker, first, last)) if d not in have]
+    if gone:
+        con.executemany("DELETE FROM prices WHERE ticker=? AND date=?", [(ticker, d) for d in gone])
+        log.info("%s — %d false price(s) removed, market closed: %s", ticker, len(gone), ", ".join(sorted(gone)))
+    return len(gone)
 
 
 def _misdated(con: sqlite3.Connection, ticker: str) -> int:
@@ -818,6 +836,7 @@ def main(mode: str = "update", half: int = -1, tickers_filter: list[str] | None 
                 _replace_window(con, ticker, rows, listed)
             elif mode == "update" and ticker not in PRICE_SOURCES:
                 _delete_orphans(con, ticker, rows, listed)
+                _delete_closed_days(con, ticker, rows, listed)
             n = insert_prices(con, rows, overwrite=bool(split or repair))
             total_inserted += n
             total_ok       += 1

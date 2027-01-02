@@ -450,7 +450,7 @@ COMMON_RF_CURRENCY = "USD"
 # 1 pt d'écart déplace la valeur sans croissance d'environ 15 % pour un WACC de 7 % (1/0,07 vs 1/0,08).
 CURRENCY_RATE_GAP = 0.01
 # Contrat publié de valuation_map.json (version + journal des changements de champs)
-VALUATION_MAP_SCHEMA_VERSION = "2.0"
+VALUATION_MAP_SCHEMA_VERSION = "2.1"
 
 # Peers
 PEER_MARKET_CAP_BUCKETS = [(0, 2e9), (2e9, 10e9), (10e9, 200e9), (200e9, float("inf"))]

@@ -1,34 +1,35 @@
 {
   "ticker": "GEBN.SW",
   "cik": 0,
-  "as_of": "2026-12-31",
+  "as_of": "2027-01-02",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
     "prix": 577.0,
     "EPV": {
-      "epv_ev": 14728305999.21993,
-      "epv_equity": 14016305999.21993,
-      "epv_per_share": 422.916722,
+      "epv_ev": 15211974047.046768,
+      "epv_equity": 14499974047.046768,
+      "epv_per_share": 437.510532,
       "inputs": {
         "ebit_adj": 767200000.0,
         "tax": 0.186224,
-        "wacc": 0.04239,
+        "wacc": 0.041042,
         "net_debt": 712000000.0,
+        "minority": 0.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 560.120663,
-      "central": 422.916722,
-      "plus_100bps": 338.09095
+      "minus_100bps": 585.372963,
+      "central": 437.510532,
+      "plus_100bps": 347.585709
     },
     "RE_valuation": {
-      "re_value_equity": 15097711249.817501,
-      "re_value_per_share": 455.546173,
+      "re_value_equity": 15685290115.801838,
+      "re_value_per_share": 473.275304,
       "inputs": {
         "B0": 1517100000.0,
-        "RE": 530927312.789857,
-        "ke": 0.044079,
+        "RE": 533110814.994778,
+        "ke": 0.04264,
         "g": 0.0058,
         "g_sgr": 0.012875,
         "g_cap": 0.0058
@@ -45,13 +46,14 @@
       "dispersion": 0.292589
     },
     "reverse_dcf": {
-      "implied_g": 0.006758,
+      "implied_g": 0.005457,
       "flag_unrealistic": false,
       "inputs": {
         "ev": 19834934000.0,
+        "minority": 0.0,
         "stakes": 0.0,
         "fcf_adj": 702000000.0,
-        "wacc": 0.04239,
+        "wacc": 0.041042,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -72,13 +74,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the CHF risk-free rate (0.58%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the CHF risk-free rate (0.58%) against the common USD rate (5.20%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.0058,
         "rf_currency": "CHF",
-        "rf_common": 0.05056,
+        "rf_common": 0.052,
         "common_currency": "USD",
-        "gap": -0.04476,
+        "gap": -0.0462,
         "threshold": 0.01
       }
     }
@@ -194,39 +196,39 @@
     ],
     "matrix": [
       [
-        424.63,
-        435.47,
-        447.08,
-        459.53,
-        472.93
+        438.96,
+        450.67,
+        463.24,
+        476.76,
+        491.34
       ],
       [
-        427.37,
-        438.29,
-        449.98,
-        462.53,
-        476.02
+        441.79,
+        453.59,
+        466.25,
+        479.86,
+        494.55
       ],
       [
-        440.8,
-        452.11,
-        464.21,
-        477.2,
-        491.17
+        455.68,
+        467.89,
+        480.99,
+        495.09,
+        510.29
       ],
       [
-        454.09,
-        465.78,
-        478.29,
-        491.71,
-        506.15
+        469.41,
+        482.03,
+        495.57,
+        510.14,
+        525.85
       ],
       [
-        464.74,
-        476.74,
-        489.57,
-        503.35,
-        518.16
+        480.43,
+        493.38,
+        507.27,
+        522.21,
+        538.34
       ]
     ]
   },
@@ -246,8 +248,8 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.04239,
-      "ke": 0.044079,
+      "wacc": 0.041042,
+      "ke": 0.04264,
       "kd": 0.021498,
       "tax_rate": 0.186224,
       "E": 19122934000.0,
@@ -258,12 +260,12 @@
       "rf_proxy": false,
       "rf_proxy_reason": "N/D",
       "rf_inflation": "N/D",
-      "erp": 0.0397,
+      "erp": 0.0382,
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
-      "erp_date": "2026-12-01",
+      "erp_date": "2027-01-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.964214,
-      "beta_raw": 0.946588,
+      "beta": 0.964399,
+      "beta_raw": 0.946864,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
@@ -295,6 +297,11 @@
       "st_investments": "N/D",
       "st_investments_deducted": false,
       "net_debt": 712000000.0
+    },
+    "minority_detail": {
+      "fy": 2025,
+      "value": 0.0,
+      "source": "balance"
     },
     "stakes_detail": {
       "fy": 2025,
@@ -839,7 +846,7 @@
     "adr_ratio": 1.0,
     "quote_ticker": "GEBN.SW",
     "fiscal_year_end": "2025-12-31",
-    "months_since_fiscal_year_end": 12,
+    "months_since_fiscal_year_end": 13,
     "stale_financials": false,
     "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
   },

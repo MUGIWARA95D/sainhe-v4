@@ -621,7 +621,7 @@ def company_facts(reg: Registry, data: Path, vmap: dict, watch: dict) -> tuple[l
         add("valuation.beta", "Beta (Blume-adjusted, vs MSCI World)", wd.get("beta"), "ratio", source=wd.get("beta_source") or "SAINHE",
             term="beta", extra={"beta_raw": wd.get("beta_raw")})
         add("valuation.epv_per_share", "Earnings power value per share (no growth)", row.get("epv_per_share"), "per_share", currency=cur,
-            term="epv", method="EBIT_adj × (1 − t) / WACC − net debt, per diluted share")
+            term="epv", method="EBIT_adj × (1 − t) / WACC − net debt − minority interests + holdings in other companies, per diluted share")
         add("valuation.epv_vs_price", "EPV per share vs price (positive = price below the no-growth value)", _vm(row, "epv_vs_price_pct", "ecart_pct"),
             "fraction", term="epv", method="EPV per share / price − 1")
         add("valuation.no_growth_multiple", "No-growth multiple: 1 / WACC", row.get("no_growth_multiple"), "multiple", term="epv",
@@ -649,6 +649,9 @@ def company_facts(reg: Registry, data: Path, vmap: dict, watch: dict) -> tuple[l
         nd = dd.get("net_debt_detail") or {}
         add("balance.net_debt", f"Net debt, fiscal year {nd.get('fy')}", nd.get("net_debt"), "currency", currency=cur, term="net_debt",
             source=acc, method="long-term debt + short-term debt + finance leases − cash")
+        mi = dd.get("minority_detail") or {}
+        add("balance.minority_interests", f"Minority interests, fiscal year {mi.get('fy')}", mi.get("value"), "currency", currency=cur, term="minority_interests",
+            source=acc, method="line of the balance sheet, at book value" if mi.get("source") == "filed" else "no such line this year: total assets − liabilities − shareholders' equity")
         E = rep.get("bloc_E_health") or {}
         add("health.net_debt_to_ebitda", "Net debt / EBITDA", E.get("net_debt_ebitda"), "multiple", source=acc)
         add("health.interest_coverage", "Interest coverage (EBIT / interest expense)", E.get("interest_coverage"), "multiple", source=acc)

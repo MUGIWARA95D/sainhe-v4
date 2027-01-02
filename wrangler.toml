@@ -1,0 +1,22 @@
+# sainhe.com (Cloudflare Pages, project « sainhe »): read by `wrangler pages deploy output`, which publishes the site. Since 2 Jan 2027 this file,
+# not the Cloudflare dashboard, holds the settings of the project. night has its own: wrangler.night.jsonc.
+# The accounts of invited guests, open on the owner's word of 2 Jan 2027 (« Pousse sur .com »). Their addresses are kept in Cloudflare, never here.
+# None of these values is a secret: whoever knows them still has to pass the sign-in. To close: REGISTRATION_MODE = "closed", or at once
+# `python scripts/open_accounts.py sainhe.com --close`.
+name = "sainhe"
+pages_build_output_dir = "output"
+compatibility_date = "2026-04-23"
+
+[[d1_databases]]
+binding = "ACCOUNTS_DB"
+database_name = "sainhe-accounts-public"
+database_id = "aaf2db1f-9433-42c6-9079-d5565762083b"
+
+[vars]
+ACCESS_TEAM_DOMAIN = "bitter-river-9526.cloudflareaccess.com"
+ACCESS_AUD = "20e2292786ca68c635166ea95c6f5fb90ae808d6457bf94f7b44ea9e640485f2"
+REGISTRATION_MODE = "invite"
+
+# A preview of the site never reaches the accounts.
+[env.preview.vars]
+REGISTRATION_MODE = "closed"

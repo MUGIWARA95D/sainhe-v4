@@ -59,7 +59,7 @@ def wacc(cd: CompanyData, price: float | None, beta: float | None = None,
 
 # ------------------------------------------------------------------ EPV (Greenwald)
 def epv(cd: CompanyData, wacc_value: float, fy: int | None = None) -> dict:
-    """EPV = Adjusted EBIT × (1−T) / WACC → enterprise ; equity = EPV − Net Debt + holdings in other companies ; /shares."""
+    """EPV = Adjusted EBIT × (1−T) / WACC → enterprise ; equity = EPV − Net Debt − minority interests + holdings in other companies ; /shares."""
     adj = adjust(cd, fy)
     fy = adj["fy"]
     t = metrics.derive(cd, fy).get("effective_tax_rate")
@@ -73,12 +73,16 @@ def epv(cd: CompanyData, wacc_value: float, fy: int | None = None) -> dict:
         return {"epv_ev": ev, "epv_equity": None, "epv_per_share": None,
                 "note": "Net debt is absent from the accounts of this year, so the value left to shareholders cannot be computed.",
                 "inputs": {"ebit_adj": ebit_adj, "tax": t, "wacc": wacc_value, "net_debt": None}}
+    minority = metrics.minority_detail(cd, fy)["value"]
+    if minority is None:
+        return {"epv_ev": ev, "epv_equity": None, "epv_per_share": None, "note": metrics.NO_MINORITY,
+                "inputs": {"ebit_adj": ebit_adj, "tax": t, "wacc": wacc_value, "net_debt": nd, "minority": None}}
     stakes = metrics.stakes_detail(cd, fy)["in_epv"]
-    eq_val = ev - nd + stakes
+    eq_val = ev - nd - minority + stakes
     shares = cd.value("shares_diluted", fy) or cd.value("shares_outstanding", fy)
     return {"epv_ev": ev, "epv_equity": eq_val,
             "epv_per_share": (eq_val / shares) if shares else None,
-            "inputs": {"ebit_adj": ebit_adj, "tax": t, "wacc": wacc_value, "net_debt": nd, "stakes": stakes}}
+            "inputs": {"ebit_adj": ebit_adj, "tax": t, "wacc": wacc_value, "net_debt": nd, "minority": minority, "stakes": stakes}}
 
 
 # ------------------------------------------------------------------ Reverse DCF
@@ -103,14 +107,17 @@ def reverse_dcf(cd: CompanyData, price: float, wacc_value: float) -> dict:
     if None in (fcf, shares, nd) or price is None or fcf <= 0:
         return {"implied_g": None, "flag_unrealistic": False,
                 "note": "The reverse DCF needs a positive free cash flow (this year or in the median of the last years), a share count and a known net debt."}
+    minority = metrics.minority_detail(cd, fy)["value"]
+    if minority is None:
+        return {"implied_g": None, "flag_unrealistic": False, "note": metrics.NO_MINORITY}
     stakes = metrics.stakes_detail(cd, fy)["in_ev"]
-    ev = price * shares + nd - stakes
+    ev = price * shares + nd + minority - stakes
     if ev <= 0:
         return {"implied_g": None, "flag_unrealistic": False,
                 "note": "The market value is below the net cash and the holdings: the price leaves nothing for the business, so no growth can be read from it."}
     g = (wacc_value * ev - fcf) / (ev + fcf)
     return {"implied_g": g, "flag_unrealistic": g > config.REVERSE_DCF_IMPLIED_G_FLAG,
-            "inputs": {"ev": ev, "stakes": stakes, "fcf_adj": fcf, "wacc": wacc_value, "fcf_basis": basis, "fcf_years": years}}
+            "inputs": {"ev": ev, "minority": minority, "stakes": stakes, "fcf_adj": fcf, "wacc": wacc_value, "fcf_basis": basis, "fcf_years": years}}
 
 
 # ------------------------------------------------------------------ SGR

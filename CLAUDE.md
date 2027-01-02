@@ -275,18 +275,23 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
 - **Premier écran (26 déc. 2026, choisi par l'utilisateur : « Sept sections, un chiffre chacune »)** : `first_screen.py` ne calcule rien, il choisit un chiffre déjà affiché par chaque
   section, avec ses jours (`partials/_today.html`, N/D avec la raison). En-tête court : la présentation est dans « What is SAINHE? » (`_hero.html`). Sur téléphone, un paquet de cartes à la
   fois (boutons `#dk-tabs`) et My desk glisse de côté. Tests : `tests/test_first_screen.py`, `tests_front/test_home.mjs` (`pick(paquet)` avant tout clic dans un paquet).
+- **Intérêts minoritaires (2 janv. 2027, demandé par l'utilisateur)** : la part des autres actionnaires dans les filiales contrôlées (`metrics.minority_detail`, valeur comptable du bilan de l'exercice) est retirée de
+  l'EPV et ajoutée à l'EV du DCF inverse, pour toutes les sociétés et les concurrents : EBIT et flux sont ceux du groupe entier. Pas de ligne cette année → actif − passif − capitaux propres ; publiée il y a deux ans au plus
+  et bilan incalculable → N/D. Le ROIC (capital = capitaux propres part du groupe + dette nette) ne les compte toujours pas. `valuation_map` 2.1 : champ `minority` dans `rdcf` et `epv_inputs`.
 - **Labo, part écrite au clavier (26 déc. 2026)** : chaque société a une case (`.sa-pc`). Un nombre posé à la main (case ou curseur, `lab.held`) ne bouge plus ;
   les autres se partagent le reste selon les proportions du dernier départ (`lab.ref`, `shareRest`) : le total reste à 100 %. Au-dessus de 100 %, rien n'est changé en silence.
   Case vidée = retour au partage ; 0 = exclue. Le lien `#lab=` porte une 4e partie (nombres posés à la main) ; les anciens liens s'ouvrent. `tests_front/test_lab_percent.mjs`.
 - **Listes des invités (26 déc. 2026)** : un invité connecté part des listes de SAINHE et en fait les siennes (entreprises, indices et ETF, devises,
   bureau) ; les chiffres « Portfolio » et « Ownership » du premier écran suivent (`counts`, même compte que `first_screen.py`). Tout est dans `guest/` : `build.py` écrit `output/guest/` au rendu (seulement si `ACCOUNTS`, sinon le dossier est supprimé), `layer.js` se pose sur
-  les pages. Un visiteur sans compte ne demande aucun de ces fichiers, et le rendu de sainhe.com est identique au caractère près. Dans les gabarits : les
+  les pages. Un visiteur sans compte ne demande aucun de ces fichiers. Dans les gabarits : les
   seules lignes marquées « guest ». Serveur : `POST /api/me/settings`, table `settings` (null = suit SAINHE ; une liste = la sienne, figée ; `seen` = ce que
   SAINHE proposait à sa dernière visite, d'où l'avis). Une société ajoutée passe par `user_tickers.py`, dont `site_row` calcule la ligne avec les fonctions
   de `calc.py` : rendements en dollars, comme le tableau. Devises : fichier de la BCE (`scripts/ecb_rates.py`), un appel par rendu. Manque encore : l'exécution
-  planifiée de `user_tickers.py` (à ajouter à l'ouverture des comptes). Ouverture sur night : `scripts/open_accounts.py`
+  planifiée de `user_tickers.py` (il lui faut une clé D1 dans les secrets GitHub). Ouverture : `scripts/open_accounts.py`
   (lecture seule sans option ; `--open` crée la base en juridiction « eu » et la porte Access ; `--close` retire la porte), lancé à la main, jamais par un workflow. **Ouvert sur night le 26 déc. 2026** pour deux adresses de
-  l'utilisateur, avec un code par e-mail ; la liaison est dans `wrangler.night.jsonc`. sainhe.com : toujours fermé. Tests : `tests/test_guest_build.py`, `tests_front/test_guest.mjs`.
+  l'utilisateur, avec un code par e-mail ; la liaison est dans `wrangler.night.jsonc`. **Ouvert sur sainhe.com le 2 janv. 2027** (« Pousse sur .com »), mêmes
+  deux adresses, avec sa propre base et sa propre porte (`sainhe-accounts-public`, `open_accounts.py sainhe.com`) : rien de ce qui est essayé sur night n'y arrive. La liaison est dans `wrangler.toml`, qui tient
+  désormais les réglages du projet Pages à la place du tableau de bord Cloudflare. Fermer : `open_accounts.py sainhe.com --close` (tout de suite) ou `SAINHE_ACCOUNTS=closed` au rendu. Tests : `tests/test_guest_build.py`, `tests_front/test_guest.mjs`.
 - **Ne pas dire deux fois (26 déc. 2026, demandé par l'utilisateur)** : pas de texte pour ce que le titre, le libellé ou le chiffre à côté disent déjà (« News » suivi de « Live Market
   Intelligence »). On garde ce qui n'est pas instinctif : lecture de la carte Quality × Price, définitions, limites (biais de sélection, sociétés absentes et pourquoi), gestes cachés, sources,
   dates, N/D, mentions légales. Une règle utile dans un seul cas s'affiche dans ce cas (parts du Labo : au-dessus des curseurs quand le total n'est pas à 100 %), sinon dans le (i) ou Learn.

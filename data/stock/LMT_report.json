@@ -1,57 +1,59 @@
 {
   "ticker": "LMT",
   "cik": 936468,
-  "as_of": "2026-12-31",
+  "as_of": "2027-01-02",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 634.31,
+    "prix": 628.87,
     "EPV": {
-      "epv_ev": 94734469266.47522,
-      "epv_equity": 78477469266.47522,
-      "epv_per_share": 336.091945,
+      "epv_ev": 94030165349.47838,
+      "epv_equity": 77773165349.47838,
+      "epv_per_share": 333.075655,
       "inputs": {
         "ebit_adj": 7797000000.0,
         "tax": 0.15282,
-        "wacc": 0.069726,
+        "wacc": 0.070248,
         "net_debt": 17579000000.0,
+        "minority": 0.0,
         "stakes": 1322000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 404.021252,
-      "central": 336.091945,
-      "plus_100bps": 285.203314
+      "minus_100bps": 399.915474,
+      "central": 333.075655,
+      "plus_100bps": 282.89408
     },
     "RE_valuation": {
-      "re_value_equity": 73394675862.73196,
-      "re_value_per_share": 314.324094,
+      "re_value_equity": 72713786965.84148,
+      "re_value_per_share": 311.408081,
       "inputs": {
         "B0": 6721000000.0,
-        "RE": 4578605140.80846,
-        "ke": 0.073547,
+        "RE": 4574354157.790962,
+        "ke": 0.074179,
         "g": 0.006337,
         "g_sgr": 0.006337,
-        "g_cap": 0.05056
+        "g_cap": 0.052
       }
     },
     "consensus": {
       "available": true,
-      "target_mean": 665.25,
-      "target_median": 674.0,
+      "target_mean": 665.92,
+      "target_median": 678.0,
       "target_high": 765.0,
       "target_low": 498.0,
-      "n_analysts": 24,
+      "n_analysts": 25,
       "warning_few_analysts": false,
-      "dispersion": 0.401353
+      "dispersion": 0.400949
     },
     "reverse_dcf": {
-      "implied_g": 0.028564,
+      "implied_g": 0.028759,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 165021385000.0,
+        "ev": 163751145000.0,
+        "minority": 0.0,
         "stakes": 669000000.0,
         "fcf_adj": 6604000000.0,
-        "wacc": 0.069726,
+        "wacc": 0.070248,
         "fcf_basis": "last_year",
         "fcf_years": [
           2025
@@ -276,46 +278,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0126,
-      0.0253,
-      0.0379,
-      0.0506
+      0.013,
+      0.026,
+      0.039,
+      0.052
     ],
     "matrix": [
       [
-        371.21,
-        424.71,
-        506.23,
-        645.6,
-        938.25
+        368.05,
+        422.19,
+        505.56,
+        650.54,
+        965.47
       ],
       [
-        383.88,
-        439.36,
-        523.9,
-        668.43,
-        971.9
+        380.61,
+        436.76,
+        523.21,
+        673.56,
+        1000.15
       ],
       [
-        472.28,
-        541.57,
-        647.16,
-        827.67,
-        1206.68
+        468.25,
+        538.39,
+        646.38,
+        834.19,
+        1242.14
       ],
       [
-        493.11,
-        565.66,
-        676.2,
-        865.18,
-        1262.0
+        488.9,
+        562.34,
+        675.4,
+        872.03,
+        1299.15
       ],
       [
-        534.97,
-        614.06,
-        734.56,
-        940.58,
-        1373.18
+        530.41,
+        610.47,
+        733.73,
+        948.09,
+        1413.74
       ]
     ]
   },
@@ -335,26 +337,26 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.069726,
-      "ke": 0.073547,
+      "wacc": 0.070248,
+      "ke": 0.074179,
       "kd": 0.051521,
       "tax_rate": 0.15282,
-      "E": 148111385000.0,
+      "E": 146841145000.0,
       "D": 21700000000.0,
-      "rf": 0.05056,
+      "rf": 0.052,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
       "rf_proxy": false,
       "rf_proxy_reason": "N/D",
       "rf_inflation": "N/D",
-      "erp": 0.0397,
+      "erp": 0.0382,
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
-      "erp_date": "2026-12-01",
+      "erp_date": "2027-01-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 0.579015,
-      "beta_raw": 0.371664,
+      "beta": 0.580612,
+      "beta_raw": 0.374048,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -392,6 +394,11 @@
       "st_investments": "N/D",
       "st_investments_deducted": false,
       "net_debt": 17579000000.0
+    },
+    "minority_detail": {
+      "fy": 2025,
+      "value": 0.0,
+      "source": "balance"
     },
     "stakes_detail": {
       "fy": 2025,
@@ -1367,14 +1374,14 @@
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 634.31,
-    "price_in_reporting_currency": 634.31,
-    "price_date": "2026-12-30",
+    "price_listing": 628.87,
+    "price_in_reporting_currency": 628.87,
+    "price_date": "2026-12-31",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "LMT",
     "fiscal_year_end": "2025-12-31",
-    "months_since_fiscal_year_end": 12,
+    "months_since_fiscal_year_end": 13,
     "stale_financials": false,
     "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
   },

@@ -1,34 +1,35 @@
 {
   "ticker": "5938.T",
   "cik": 0,
-  "as_of": "2026-12-31",
+  "as_of": "2027-01-02",
   "fiscal_year": 2026,
   "bloc_A_verdict": {
     "prix": 1694.0,
     "EPV": {
-      "epv_ev": 453755729545.9087,
-      "epv_equity": -2578270454.091309,
-      "epv_per_share": -8.969962,
+      "epv_ev": 460477171439.6882,
+      "epv_equity": 620171439.688171,
+      "epv_per_share": 2.157614,
       "inputs": {
         "ebit_adj": 28403000000.0,
         "tax": 0.441558,
-        "wacc": 0.034956,
+        "wacc": 0.034446,
         "net_debt": 456334000000.0,
+        "minority": 3523000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 623.60494,
-      "central": -8.969962,
-      "plus_100bps": -360.124336
+      "minus_100bps": 657.501757,
+      "central": 2.157614,
+      "plus_100bps": -358.289376
     },
     "RE_valuation": {
-      "re_value_equity": 142269221713.62714,
-      "re_value_per_share": 494.96341,
+      "re_value_equity": 145103269281.8744,
+      "re_value_per_share": 504.823237,
       "inputs": {
         "B0": 664838000000.0,
-        "RE": -29910036129.608917,
-        "ke": 0.057237,
+        "RE": -29166812940.76375,
+        "ke": 0.056119,
         "g": 0.0,
         "g_sgr": "N/D",
         "g_cap": 0.02765
@@ -45,13 +46,14 @@
       "dispersion": 0.275374
     },
     "reverse_dcf": {
-      "implied_g": -0.007011,
+      "implied_g": -0.007351,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 943246884304.0,
+        "ev": 946769884304.0,
+        "minority": 3523000000.0,
         "stakes": 0.0,
         "fcf_adj": 39865000000.0,
-        "wacc": 0.034956,
+        "wacc": 0.034446,
         "fcf_basis": "last_year",
         "fcf_years": [
           2026
@@ -98,13 +100,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the JPY risk-free rate (2.77%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the JPY risk-free rate (2.77%) against the common USD rate (5.20%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.02765,
         "rf_currency": "JPY",
-        "rf_common": 0.05056,
+        "rf_common": 0.052,
         "common_currency": "USD",
-        "gap": -0.02291,
+        "gap": -0.024349999999999997,
         "threshold": 0.01
       }
     }
@@ -217,8 +219,8 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.034956,
-      "ke": 0.057237,
+      "wacc": 0.034446,
+      "ke": 0.056119,
       "kd": 0.029094,
       "tax_rate": 0.441558,
       "E": 486912884304.0,
@@ -229,12 +231,12 @@
       "rf_proxy": false,
       "rf_proxy_reason": "N/D",
       "rf_inflation": "N/D",
-      "erp": 0.0397,
+      "erp": 0.0382,
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
-      "erp_date": "2026-12-01",
+      "erp_date": "2027-01-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
       "beta": 0.745253,
-      "beta_raw": 0.619781,
+      "beta_raw": 0.61978,
       "mode": "complet",
       "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
@@ -266,6 +268,11 @@
       "st_investments": 7923000000.0,
       "st_investments_deducted": true,
       "net_debt": 456334000000.0
+    },
+    "minority_detail": {
+      "fy": 2026,
+      "value": 3523000000.0,
+      "source": "filed"
     },
     "stakes_detail": {
       "fy": 2026,
@@ -825,7 +832,7 @@
     "adr_ratio": 1.0,
     "quote_ticker": "5938.T",
     "fiscal_year_end": "2026-03-31",
-    "months_since_fiscal_year_end": 9,
+    "months_since_fiscal_year_end": 10,
     "stale_financials": false,
     "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
   },

@@ -1,37 +1,38 @@
 {
   "ticker": "AMZN",
   "cik": 1018724,
-  "as_of": "2026-12-31",
+  "as_of": "2027-01-02",
   "fiscal_year": 2025,
   "bloc_A_verdict": {
-    "prix": 271.84,
+    "prix": 270.02,
     "EPV": {
-      "epv_ev": 648914072337.4543,
-      "epv_equity": 707665072337.4543,
-      "epv_per_share": 65.361141,
+      "epv_ev": 652225273867.5009,
+      "epv_equity": 710976273867.5009,
+      "epv_per_share": 65.666969,
       "inputs": {
         "ebit_adj": 79975000000.0,
         "tax": 0.196144,
-        "wacc": 0.099071,
+        "wacc": 0.098568,
         "net_debt": -41892000000.0,
+        "minority": 0.0,
         "stakes": 16859000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 72.090044,
-      "central": 65.361141,
-      "plus_100bps": 59.866099
+      "minus_100bps": 72.468615,
+      "central": 65.666969,
+      "plus_100bps": 60.118301
     },
     "RE_valuation": {
-      "re_value_equity": 768478023552.5747,
-      "re_value_per_share": 70.977928,
+      "re_value_equity": 772325081635.9297,
+      "re_value_per_share": 71.333249,
       "inputs": {
         "B0": 411065000000.0,
-        "RE": 36123699947.848,
-        "ke": 0.10107,
+        "RE": 36330647816.36804,
+        "ke": 0.100566,
         "g": 0.0,
         "g_sgr": "N/D",
-        "g_cap": 0.05056
+        "g_cap": 0.052
       }
     },
     "consensus": {
@@ -327,46 +328,46 @@
     ],
     "g_axis": [
       0.0,
-      0.0126,
-      0.0253,
-      0.0379,
-      0.0506
+      0.013,
+      0.026,
+      0.039,
+      0.052
     ],
     "matrix": [
       [
-        12.14,
-        9.63,
-        6.28,
-        1.59,
-        -5.45
+        12.2,
+        9.59,
+        6.08,
+        1.08,
+        -6.6
       ],
       [
-        12.96,
-        10.52,
-        7.28,
-        2.74,
-        -4.08
+        13.02,
+        10.5,
+        7.09,
+        2.25,
+        -5.18
       ],
       [
-        30.78,
-        30.08,
-        29.15,
-        27.85,
-        25.89
+        30.94,
+        30.23,
+        29.27,
+        27.9,
+        25.81
       ],
       [
-        34.19,
-        33.83,
-        33.34,
-        32.65,
-        31.62
+        34.36,
+        34.0,
+        33.51,
+        32.81,
+        31.74
       ],
       [
-        60.71,
-        62.92,
-        65.87,
-        70.0,
-        76.2
+        61.02,
+        63.35,
+        66.49,
+        70.97,
+        77.84
       ]
     ]
   },
@@ -386,26 +387,26 @@
   },
   "drill_down": {
     "wacc_detail": {
-      "wacc": 0.099071,
-      "ke": 0.10107,
+      "wacc": 0.098568,
+      "ke": 0.100566,
       "kd": 0.033028,
       "tax_rate": 0.196144,
-      "E": 2943211679999.9995,
+      "E": 2923506540000.0,
       "D": 81137000000.0,
-      "rf": 0.05056,
+      "rf": 0.052,
       "rf_source": "sainhe macro.json us_10y (https://sainhe.pages.dev/data/macro.json)",
       "rf_currency": "USD",
       "rf_proxy": false,
       "rf_proxy_reason": "N/D",
       "rf_inflation": "N/D",
-      "erp": 0.0397,
+      "erp": 0.0382,
       "erp_source": "Damodaran implied ERP (trailing 12-month cash yield, S&P 500)",
-      "erp_date": "2026-12-01",
+      "erp_date": "2027-01-01",
       "erp_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx",
-      "beta": 1.27229,
-      "beta_raw": 1.406403,
+      "beta": 1.271373,
+      "beta_raw": 1.405035,
       "mode": "complet",
-      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 261 weeks"
+      "beta_source": "weekly returns in USD vs MSCI World (iShares URTH ETF), 260 weeks"
     },
     "adjustments": {
       "fy": 2025,
@@ -435,6 +436,11 @@
       "st_investments": 36219000000.0,
       "st_investments_deducted": true,
       "net_debt": -41892000000.0
+    },
+    "minority_detail": {
+      "fy": 2025,
+      "value": 0.0,
+      "source": "balance"
     },
     "stakes_detail": {
       "fy": 2025,
@@ -1364,14 +1370,14 @@
     "source": "SEC EDGAR 10-K",
     "listing_currency": "USD",
     "reporting_currency": "USD",
-    "price_listing": 271.84,
-    "price_in_reporting_currency": 271.84,
-    "price_date": "2026-12-30",
+    "price_listing": 270.02,
+    "price_in_reporting_currency": 270.02,
+    "price_date": "2026-12-31",
     "fx_listing_to_reporting": 1.0,
     "adr_ratio": 1.0,
     "quote_ticker": "AMZN",
     "fiscal_year_end": "2025-12-31",
-    "months_since_fiscal_year_end": 12,
+    "months_since_fiscal_year_end": 13,
     "stale_financials": false,
     "disclaimer": "Informational only, not investment advice. SAINHE publishes measurements and flags computed from public filings; it does not recommend buying or selling any security."
   },

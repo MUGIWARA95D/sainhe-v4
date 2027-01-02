@@ -100,12 +100,12 @@ function buildSpecs(row, rep){
                {l: 'ADR ratio', v: num(meta.adr_ratio, 0)}],
       note: 'Source: Yahoo Finance daily close (free source). Not a filed figure.'},
     epv: {k: 'Computed', t: 'Earnings power value per share', v: money(E.epv_per_share, cur), d: [E.epv_per_share, 'money'],
-      formula: ei.stakes ? 'EPV = [EBIT_adj × (1 − t) / WACC − net debt + holdings] / diluted shares\nValue of today\'s earnings with zero growth (Greenwald), plus what it holds in other companies.'
-        : 'EPV = [EBIT_adj × (1 − t) / WACC − net debt] / diluted shares\nValue of today\'s earnings with zero growth (Greenwald).',
+      formula: 'EPV = [EBIT_adj × (1 − t) / WACC − net debt' + (ei.minority ? ' − minority interests' : '') + (ei.stakes ? ' + holdings' : '') + '] / diluted shares\nValue of today\'s earnings with zero growth (Greenwald)' + (ei.stakes ? ', plus what it holds in other companies.' : '.'),
       inputs: [{l: 'Adjusted EBIT', v: big(ei.ebit_adj, cur), fact: f('ebit'), m: adj.length ? adj.length + ' adjustment(s) applied' : 'no adjustment'},
                {l: 'Effective tax rate t', v: pct(ei.tax), fact: f('tax_expense'), m: (objOf(dd.tax_detail).source === 'median' ? 'this year outside the normal range: median of the normal years ' + (objOf(dd.tax_detail).years || []).join(', ') : 'tax expense / pre-tax income')},
                {l: 'WACC', v: pct(ei.wacc), open: 'wacc'},
                {l: 'Net debt', v: big(ei.net_debt, cur), open: 'debt', m: 'debt + leases − cash − short-term investments'},
+               ...(ei.minority ? [{l: 'Minority interests', v: big(ei.minority, cur), fact: f('minority_interest'), m: 'share of the other owners in its subsidiaries, at book value'}] : []),
                ...(ei.stakes ? [{l: 'Holdings in other companies', v: big(ei.stakes, cur), fact: f('stake_unlisted') || f('stake_equity_method'), m: 'as filed, same fiscal year as the debt'}] : []),
                {l: 'Diluted shares', v: big(sh && sh.value), fact: sh}]},
     re: {k: 'Computed', t: 'Residual-earnings value per share', v: money(R.re_value_per_share, cur), d: [R.re_value_per_share, 'money'],
@@ -115,7 +115,7 @@ function buildSpecs(row, rep){
                {l: 'Cost of equity ke', v: pct(ri.ke), open: 'wacc'},
                {l: 'Terminal growth g', v: pct(ri.g), m: 'capped at min(risk-free, ke − 2 pts); sustainable growth was ' + pct(ri.g_sgr)}]},
     implied: {k: 'Computed', t: 'Implied perpetual growth (reverse DCF)', v: pct(rd.implied_g),
-      formula: 'Solve EV = FCF × (1 + g) / (WACC − g)\n→ g = (WACC × EV − FCF) / (EV + FCF)\nEV = price × diluted shares + net debt' + (rdi.stakes ? ' − shares of unlisted companies (' + big(rdi.stakes, cur) + ')' : ''),
+      formula: 'Solve EV = FCF × (1 + g) / (WACC − g)\n→ g = (WACC × EV − FCF) / (EV + FCF)\nEV = price × diluted shares + net debt' + (rdi.minority ? ' + minority interests (' + big(rdi.minority, cur) + ')' : '') + (rdi.stakes ? ' − shares of unlisted companies (' + big(rdi.stakes, cur) + ')' : ''),
       inputs: [{l: 'Enterprise value EV', v: big(rdi.ev, cur), open: 'price'},
                {l: 'Adjusted FCF', v: big(rdi.fcf_adj, cur), open: 'fcf'},
                {l: 'WACC', v: pct(isNum(rdi.wacc) ? rdi.wacc : wd.wacc), open: 'wacc'}],
@@ -528,8 +528,8 @@ function simInputs(rep){
   const price = isNum(meta.price_in_reporting_currency) ? meta.price_in_reporting_currency : (isNum(A.prix) ? A.prix : null);
   const sh = fact(rep, 'shares_diluted') || fact(rep, 'shares_outstanding');
   const shares = isNum(wd.E) && price ? wd.E / price : (sh && isNum(sh.value) ? sh.value : null);
-  // the simulator's bridge from the business to the shares: net debt minus the shares of unlisted companies, as in the engine
-  const nd = isNum(ei.net_debt) ? ei.net_debt - (isNum(rdi.stakes) ? rdi.stakes : 0) : (isNum(rdi.ev) && isNum(wd.E) ? rdi.ev - wd.E : null);
+  // the simulator's bridge from the business to the shares: net debt + minority interests − shares of unlisted companies, as in the engine
+  const nd = isNum(ei.net_debt) ? ei.net_debt + (isNum(ei.minority) ? ei.minority : 0) - (isNum(rdi.stakes) ? rdi.stakes : 0) : (isNum(rdi.ev) && isNum(wd.E) ? rdi.ev - wd.E : null);
   const fs = series((rep.bloc_D_trends || {}).fcf_adj_10y);
   const fcfLast = fs.length ? fs[fs.length - 1][1] : null;
   const last5 = fs.slice(-5).map(x => x[1]);
