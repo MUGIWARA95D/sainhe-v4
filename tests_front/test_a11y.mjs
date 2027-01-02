@@ -62,5 +62,6 @@ async function page(path, w) {
   await C.send("Target.disposeBrowserContext", { browserContextId });
 }
 const jobs = ["/", "/stock-analysis", "/learn", "/contact", "/profile", "/404"].filter((p) => !process.env.PAGE || p === process.env.PAGE).flatMap((p) => [[p, 390], [p, 1440]]);
-try { await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift());) await page(...j).catch((e) => ok(j.join(" "), false, e.message)); })); } finally { await C.close(); }
+// two pages at a time (31 Dec 2026): with four, beside two other tests, a stop was judged before the page had drawn it
+try { await Promise.all([0, 1].map(async () => { for (let j; (j = jobs.shift());) await page(...j).catch((e) => ok(j.join(" "), false, e.message)); })); } finally { await C.close(); }
 console.log(bad ? `a11y: ${bad} to fix of ${n}` : `a11y: all good (${n})`, `· ${((Date.now() - T0) / 1000).toFixed(0)} s`); process.exit(bad ? 1 : 0);

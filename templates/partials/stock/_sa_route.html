@@ -17,7 +17,7 @@
 .rt-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;min-height:var(--dk-h)}.rt-row>*{max-width:340px}
 .rt-fact{height:var(--dk-h);border-radius:var(--r-l);background:var(--card);color:var(--p);box-shadow:var(--sh);padding:18px 18px 16px;display:flex;flex-direction:column;overflow:hidden}
 #rt .rt-fact h3{font:400 16px/1.3 var(--sans);color:var(--soft)}.rt-fact .rt-src{margin-top:auto;font-size:13px;color:var(--soft)}
-#rt .dk-acts{margin-top:22px}.rt-end{margin-top:18px;color:var(--oncr)}.rt-say{min-height:24px;margin-top:10px;color:var(--oncr)}#rt .rt-say a{color:var(--skyt);display:inline-flex;align-items:center;min-height:44px}
+#rt .dk-acts{margin-top:22px}.rt-end{margin-top:18px;color:var(--oncr)}.rt-miss{margin:-6px 0 18px;color:var(--oncr)}.rt-say{min-height:24px;margin-top:10px;color:var(--oncr)}#rt .rt-say a{color:var(--skyt);display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:1100px){#rt .rt-row{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(290px,80%);overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 18px;margin:0 -4px}.rt-row>*{scroll-snap-align:start}}
 @media(prefers-reduced-motion:no-preference){.rt-in>*{animation:rt-in .42s var(--ease) both;animation-delay:calc(var(--n,0)*60ms)}.rt-in>:nth-child(2){--n:1}.rt-in>:nth-child(3){--n:2}.rt-in>:nth-child(4){--n:3}@keyframes rt-in{from{transform:translateY(14px);opacity:0}}}
 /* the card at the top of a company's panel (_sa_js_map.html): as tall as its text, no taller */
@@ -31,13 +31,13 @@
   const STOPS = ["Macro check", "Sector health", "Volume validation", "SEC analysis"];   /* the steps of the roadmap, Contact page */
   const MACRO = ["m:vix", "m:erp", "m:yield_curve_10y_3m", "m:global_cb_trend"], FIRST = "NVDA";
   const desk = () => SainheCards.read() || START, cap = v => v && v !== "na" ? v[0].toUpperCase() + v.slice(1) : "N/D";
-  let D, C, co = FIRST, stop = 1, seen = 1;
+  let D, C, co = FIRST, stop = 1, seen = 1, miss = "";
 
-  /* #route=KO&stop=3 · a wrong company or stop falls back to the first */
+  /* #route=KO&stop=3 · a wrong stop falls back to the first; a company without a file here too, and the page says so */
   function fromLink(){
     const m = /^#route(?:=([^&]*))?(?:&stop=([1-4]))?/.exec(location.hash); if(!m) return false;
     let t = ""; try{ t = decodeURIComponent(m[1] || ""); }catch(e){}
-    if(C && Object.hasOwn(C.CO, t)) co = t;
+    if(C){ const k = [t, t.toUpperCase()].find(x => Object.hasOwn(C.CO, x)); miss = k ? "" : t; if(k) co = k; }
     stop = seen = +m[2] || 1; return true;
   }
   const fact = (t, v, w, s) => `<article class="rt-fact"><h3>${esc(t)}</h3><div class="dk-big s">${esc(v)}</div><p class="dk-sub">${esc(w)}</p><p class="rt-src">${esc(s)}</p></article>`;
@@ -60,11 +60,11 @@
   function show(anim){
     seen = Math.max(seen, stop); path(stop, seen);
     const c = C.CO[co], i = stop - 1;
-    box.innerHTML = `<h3 tabindex="-1">${esc(STOPS[i])} <span>for ${esc(c.n)}</span></h3><div class="rt-row${anim ? " rt-in" : ""}" tabindex="0" role="group" aria-label="Figures of this stop">${body()}</div>
+    box.innerHTML = `<h3 tabindex="-1">${esc(STOPS[i])} <span>for ${esc(c.n)}</span></h3>${miss ? `<p class="rt-miss" role="status">SAINHE has no company file for <strong>${esc(miss.slice(0, 40))}</strong>: this is the route of ${esc(c.n)}. Choose another company in the list.</p>` : ""}<div class="rt-row${anim ? " rt-in" : ""}" tabindex="0" role="group" aria-label="Figures of this stop">${body()}</div>
       <div class="dk-acts">${i ? `<button type="button" class="dk-btn" data-stop="${i}">Back to ${esc(STOPS[i - 1])}</button>` : ""}${i < 3 ? `<button type="button" class="dk-btn dk-main" data-stop="${stop + 1}">Next: ${esc(STOPS[i + 1])}</button>` : `<button type="button" class="dk-btn dk-main" data-file>Open the file of ${esc(c.n)}</button><button type="button" class="dk-btn" data-keep>Keep this route on my desk</button>`}</div>
       ${i === 3 ? '<p class="rt-end">You have read the four stops. SAINHE measures; it does not recommend buying or selling.</p>' : ""}<p class="rt-say" role="status"></p>`;
   }
-  function go(n){ if(!D) return; stop = n; show(true); keepLink(); }
+  function go(n){ if(!D) return; stop = n; miss = ""; show(true); keepLink(); }
   function keepLink(){ try{ history.replaceState(history.state, "", `#route=${encodeURIComponent(co)}&stop=${stop}`); }catch(e){} }
   let sayIn = null;   /* the message appears in the band that was clicked: the route's or the deck's */
   const say = h => { (sayIn || $(".rt-say")).innerHTML = h; }, refused = "This browser does not let SAINHE keep a desk.";
@@ -98,7 +98,7 @@
     drawer.addEventListener("click", e => { if(root.isConnected && e.target.closest("#sa-card")) onClick(e); });
     const open = document.getElementById("sa-card"); if(open) open.innerHTML = window._saCard(open.dataset.card);
   }
-  sel.addEventListener("change", () => { co = sel.value; show(true); keepLink(); });
+  sel.addEventListener("change", () => { co = sel.value; miss = ""; show(true); keepLink(); });
   const hash = () => { if(!root.isConnected) return removeEventListener("hashchange", hash); if(D && fromLink()){ sel.value = co; show(true); $("#nav-route").scrollIntoView(); } };
   addEventListener("hashchange", hash);
 

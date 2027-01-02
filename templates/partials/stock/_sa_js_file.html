@@ -51,8 +51,18 @@ function whyEmpty(key){
 }
 let fileTok = 0, sim = null, simChart = null, trendCharts = [], SPECS = {}, curRep = null;
 
+/* A link that names a company without a file here: said, and no other company shown in its place (it opened NVIDIA without a word, 27 Dec 2026). */
+const lacks = t => 'SAINHE has no company file for <strong>' + esc(t.length > 40 ? t.slice(0, 40) + '…' : t) + '</strong>.';
+function noFile(t){
+  if(st.compare.length) setCompare([], false);
+  selected = curRep = null; ++fileTok;
+  renderRival(); syncPickChips(); syncSelected();
+  $('#sa-sec-file').classList.add('sa-nofile');
+  $('#sa-head').innerHTML = '<p class="sa-lede" role="status">' + lacks(t) + ' The ' + ROWS.length + ' companies it covers are listed above: choose one.</p>';
+}
 function openFile(t, scroll, quiet){
   if(!ROW[t]) return;
+  $('#sa-sec-file').classList.remove('sa-nofile');
   if(st.compare.some(c => !ROW[c]) && st.compare.indexOf(t) < 0) setCompare([], false);   // another company: the pair of the last one goes
   selected = t; renderRival();
   $$('#sa-pick .sa-chip').forEach(b => { const on = b.dataset.pick === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
@@ -452,11 +462,12 @@ onDoc('click', e => {   // ✕ of the side-by-side table in the company file (it
 });
 let bare = null;   // the file that was open when a search of the menu opened another one, if the address named none
 onWin('hashchange', e => {   // a #compare= link typed or followed in a tab already on this page
-  if(/^#compare=/.test(location.hash)){ if(compareFromLink()) holdInView($('#sa-fcmp-card'), 3000); return; }
+  if(/^#compare=/.test(location.hash)){ if(compareFromLink()) holdInView($(selected ? '#sa-fcmp-card' : '#sa-sec-file'), 3000); return; }
   const m = /^(?:#file=([^&]+).*)?$/.exec(location.hash), cmp = st.compare.length; if(!m) return;
-  let t = m[1] || (cmp ? '' : bare); try{ t = decodeURIComponent(t); }catch(x){}
+  const t = m[1] ? named(unhash(m[1])) : cmp ? '' : bare;
   if(!m[1]) bare = null; else if(!cmp && !/^#file=/.test(new URL(e.oldURL).hash)) bare = selected;
   if(cmp) setCompare([], false);   // Back: the comparison closes, the company stays
+  if(m[1] && !t){ noFile(unhash(m[1])); return holdInView($('#sa-sec-file'), 3000); }
   if(ROW[t] && t !== selected) openFile(t, false, true);
   if(!e.isTrusted) return holdInView($('#sa-sec-file'), 6000);   // chosen in the search of the menu (static/search.js); on Back the browser puts the scroll back itself
   if(!cmp) return;

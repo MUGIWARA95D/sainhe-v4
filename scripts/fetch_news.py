@@ -8,6 +8,7 @@ Lancement :
 """
 
 import hashlib
+import re
 import sqlite3
 import subprocess
 import sys
@@ -69,12 +70,18 @@ def active_sources(hour: int | None = None) -> list[int]:
 # ============================================================
 
 def _parse_date(entry) -> str | None:
-    """Tente d'extraire une date ISO 8601 depuis un entry feedparser."""
+    """The date of an entry, in universal time. The Korea Herald writes its offset with a colon (+09:00), which Python's mail reader drops without a
+    word: 09:32 in Seoul was published as 09:32 universal time (29 Dec 2026). DW writes ISO dates. A time without any offset is not guessed."""
     for field in ("published", "updated", "created"):
         raw = entry.get(field)
         if raw:
             try:
-                dt = parsedate_to_datetime(raw)
+                raw = re.sub(r"([+-]\d\d):(\d\d)$", r"\1\2", raw.strip())
+                dt = datetime.fromisoformat(raw) if re.match(r"\d{4}-", raw) else parsedate_to_datetime(raw)
+                if dt.tzinfo is None:
+                    if not raw.endswith("-0000"):        # universal time, said without a place (RFC 5322): the only case that is known
+                        continue
+                    dt = dt.replace(tzinfo=timezone.utc)
                 return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             except Exception:
                 pass
@@ -167,9 +174,10 @@ def _why_empty(feed, blurbs: int) -> str:
 # ============================================================
 
 def insert_articles(con: sqlite3.Connection, articles: list[dict], now: datetime | None = None) -> int:
-    """INSERT OR IGNORE — dédupliqué par hash MD5. Retourne le nb inséré. A feed still carries the days before: only today's enter."""
-    since = today_from(now)
-    articles = [a for a in articles if (a["ts_pub"] or "") >= since]
+    """INSERT OR IGNORE — dédupliqué par hash MD5. Retourne le nb inséré. A feed still carries the days before: only today's enter.
+    A headline dated later than now waits for the next reading: it would sit on top of « Just published » before its time."""
+    since, until = today_from(now), (now or datetime.now(timezone.utc)).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    articles = [a for a in articles if since <= (a["ts_pub"] or "") <= until]
     if not articles:
         return 0
 
