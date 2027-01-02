@@ -7,20 +7,21 @@
     "prix": 35.71,
     "EPV": {
       "epv_ev": 43185899327.83691,
-      "epv_equity": 34543899327.83691,
-      "epv_per_share": 47.191119,
+      "epv_equity": 32134899327.836906,
+      "epv_per_share": 43.900135,
       "inputs": {
         "ebit_adj": 3208000000.0,
         "tax": 0.252582,
         "wacc": 0.055521,
         "net_debt": 8642000000.0,
+        "minority": 2409000000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 60.151583,
-      "central": 47.191119,
-      "plus_100bps": 38.18679
+      "minus_100bps": 56.860599,
+      "central": 43.900135,
+      "plus_100bps": 34.895806
     },
     "RE_valuation": {
       "re_value_equity": 17600712169.684372,
@@ -77,13 +78,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.35%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.35%) against the common USD rate (5.20%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.0335,
         "rf_currency": "EUR",
-        "rf_common": 0.05056,
+        "rf_common": 0.052,
         "common_currency": "USD",
-        "gap": -0.01706,
+        "gap": -0.018499999999999996,
         "threshold": 0.01
       }
     }
@@ -300,6 +301,11 @@
       "st_investments": 2125000000.0,
       "st_investments_deducted": true,
       "net_debt": 8642000000.0
+    },
+    "minority_detail": {
+      "fy": 2025,
+      "value": 2409000000.0,
+      "source": "filed"
     },
     "stakes_detail": {
       "fy": 2025,

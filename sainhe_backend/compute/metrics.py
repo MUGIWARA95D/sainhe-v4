@@ -121,6 +121,33 @@ def stakes_detail(cd: CompanyData, fy: int | None = None) -> dict:
     return out
 
 
+def minority_detail(cd: CompanyData, fy: int | None = None) -> dict:
+    """Share of the other owners in the subsidiaries the company controls but does not own whole, at book value.
+    Operating income, free cash flow, debt and cash are those of the whole group: that share is taken off the no-growth value and
+    added to the enterprise value of the reverse DCF (2 Jan 2027; it was in neither).
+      source « filed »    the line of the balance sheet for that year;
+      source « balance »  no line that year: what the balance sheet leaves, total assets − liabilities − shareholders' equity
+                          (zero for most; preferred shares for MP Materials, which also rank before the shareholders);
+      source « none »     no line, no balance to do, and none filed in the last NET_DEBT_TAG_GAP_YEARS years: zero;
+      value None          the line was filed lately and is gone, with no balance to do: unknown, never zero.
+    Book value: the accounts publish no market value. Redeemable interests, on a line of their own at Tesla and RTX, are not read."""
+    if fy is None:
+        fy = (cd.years("revenue") or cd.years("net_income") or [None])[-1]
+    v = cd.value("minority_interest", fy)
+    if v is not None:
+        return {"fy": fy, "value": v, "source": "filed"}
+    ta, tl, eq = (cd.value(n, fy) for n in ("total_assets", "total_liabilities", "equity"))
+    if None not in (ta, tl, eq):
+        return {"fy": fy, "value": max(0.0, ta - tl - eq), "source": "balance"}
+    last = max(cd.years("minority_interest"), default=None)
+    if last is None or fy is None or last < fy - config.NET_DEBT_TAG_GAP_YEARS:
+        return {"fy": fy, "value": 0.0, "source": "none"}
+    return {"fy": fy, "value": None, "source": None, "last_filed_year": last}
+
+
+NO_MINORITY = "The share of the other owners of its subsidiaries is absent from the accounts of this year, so the value left to shareholders cannot be computed."
+
+
 # ------------------------------------------------------------------ Reformulation Penman
 def reformulate(cd: CompanyData, fy: int | None = None) -> dict:
     """OA/FA/OO/FO → NOA, NFO (.txt REFORMULATION DU BILAN).

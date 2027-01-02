@@ -20,7 +20,7 @@ KINDS = ["Company", "Section", "Indicator", "Market", "Term"]                  #
 WHERE = {
     "implied_growth": "sa-map--sa-x", "sgr": "sa-map--sa-table", "roic": "sa-method--sa-roic", "wacc": "sa-method--sa-wacc-m", "cost_of_equity": "sa-method--sa-wacc-m",
     "beta": "sa-method--sa-wacc-m", "erp": "sa-method--sa-wacc-m", "earnings_yield_gap": "macro--erp", "risk_free_rate": "sa-map--sa-rf", "epv": "sa-file--sa-four",
-    "residual_earnings": "sa-file--sa-four", "consensus": "sa-file--sa-four", "net_debt": "sa-method--sa-netdebt", "fcf_adj": "sa-method--sa-rdcf", "flags": "sa-map--sa-table",
+    "residual_earnings": "sa-file--sa-four", "consensus": "sa-file--sa-four", "net_debt": "sa-method--sa-netdebt", "minority_interests": "sa-method--sa-netdebt", "fcf_adj": "sa-method--sa-rdcf", "flags": "sa-map--sa-table",
     "n_d": "sa-overview", "n_m": "sa-method--sa-roic", "dma200": "rotation--rot-signals", "mfi": "rotation--rot-signals", "obv": "rotation--rot-signals",
     "momentum_label": "portfolio--pt-score", "breadth": "rotation--rot-breadth", "alpha": "rotation--rot-alpha", "yield_curve": "macro--yc", "hy_oas": "macro--hy", "cape": "macro--val",
     "vix": "macro--vix", "dxy": "macro--dxy", "hrp": "sa-lab--sa-presets", "block_bootstrap": "sa-mc--sa-bootstrap", "turbulence": "sa-crisis--sa-turbulence",

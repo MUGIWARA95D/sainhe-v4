@@ -206,6 +206,29 @@ check("Holdings: none filed, nothing changes", valuation.epv(_h, w["wacc"], 2023
 _h.series["stake_unlisted"] = {2023: copy.deepcopy(_p)}; _h.series["stake_unlisted"][2023].value = 5000.0
 check_true("Holdings above the enterprise value: no implied growth, and a reason", (lambda q: q["implied_g"] is None and "holdings" in q["note"])(valuation.reverse_dcf(_h, price=15.0, wacc_value=w["wacc"])))
 
+# Minority interests: the same company with 80 belonging to the other owners of its subsidiaries
+_m = copy.deepcopy(cd); _q0 = copy.deepcopy(_m.series["equity"][2023])
+def _mi(name, **years):
+    _m.series[name] = {int(y[1:]): copy.deepcopy(_q0) for y in years}
+    for y, v in years.items(): _m.series[name][int(y[1:])].value = v
+_mi("minority_interest", y2023=80.0)
+_em, _rm = valuation.epv(_m, w["wacc"], 2023), valuation.reverse_dcf(_m, price=15.0, wacc_value=w["wacc"])
+check("Minority: EPV per share − 80 / 100 shares", _em["epv_per_share"] - e["epv_per_share"], -0.8, tol=1e-9)
+check("Minority: EV of the reverse DCF = 1725 + 80", _rm["inputs"]["ev"], 1805.0, tol=1e-9)
+check("Minority: implied growth on that EV", _rm["implied_g"], (w["wacc"] * 1805 - 165.0) / (1805.0 + 165.0), tol=1e-9)
+check("Minority: net debt unchanged", _em["inputs"]["net_debt"], e["inputs"]["net_debt"], tol=1e-9)
+_md = lambda: metrics.minority_detail(_m, 2023)
+check_true("Minority: the line of the year is the one used", _md() == {"fy": 2023, "value": 80.0, "source": "filed"})
+_mi("total_assets", y2023=2000.0); _mi("total_liabilities", y2023=1270.0); _mi("equity", y2023=700.0); del _m.series["minority_interest"]
+check_true("Minority: no line, what the balance sheet leaves (2000 − 1270 − 700)", _md()["value"] == 30.0 and _md()["source"] == "balance")
+del _m.series["total_liabilities"]
+check_true("Minority: never filed and no balance to do, zero", _md()["value"] == 0.0 and _md()["source"] == "none")
+_mi("minority_interest", y2018=5.0)
+check_true("Minority: not filed for five years, zero", _md()["value"] == 0.0)
+_mi("minority_interest", y2022=5.0)
+check_true("Minority: filed last year, gone this year: unknown, never zero", _md()["value"] is None and valuation.epv(_m, w["wacc"], 2023)["epv_per_share"] is None
+           and valuation.reverse_dcf(_m, price=15.0, wacc_value=w["wacc"])["implied_g"] is None)
+
 s = valuation.sgr(cd, 2023)
 check_true("SGR calculé (non-None)", s["sgr"] is not None)
 check_true("SGR : statut publié", s.get("status") in ("ok", "n/m", "N/D"))
@@ -462,7 +485,7 @@ c = row["common_rate"]
 check_true("vue à taux commun publiée", isinstance(c, dict) and {"wacc", "epv_per_share", "implied_growth"} <= set(c))
 if isinstance(c, dict) and isinstance(c["epv_per_share"], float) and isinstance(row["epv_per_share"], float):
     check_true("EPV recalculé depuis epv_inputs au WACC du rapport = EPV publié",
-               abs((row["epv_inputs"]["nopat"] / row["wacc"] - row["epv_inputs"]["net_debt"]) / row["epv_inputs"]["shares"]
+               abs((row["epv_inputs"]["nopat"] / row["wacc"] - row["epv_inputs"]["net_debt"] - row["epv_inputs"]["minority"]) / row["epv_inputs"]["shares"]
                    - row["epv_per_share"]) < 1e-4 * max(1, abs(row["epv_per_share"])))
 gapf = report_builder.currency_rate_gap_flag(0.005, "CHF", 0.0485)
 check_true("flag currency_rate_gap : CHF 0,5 % vs USD 4,85 %", gapf and gapf["severity"] == "medium" and "raises EPV" in gapf["message"])

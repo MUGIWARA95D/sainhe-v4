@@ -13,7 +13,7 @@ GLOSSARY = [
      "aliases": ["reverse dcf", "reverse discounted cash flow", "market implied growth", "implied g"],
      "definition": "The perpetual growth rate of free cash flow that the current share price already assumes. SAINHE "
                    "solves it from the enterprise value: EV = FCF × (1 + g) / (WACC − g), so g = (EV × WACC − FCF) / (EV + FCF).",
-     "inputs": "EV = market capitalisation + net debt − shares of unlisted companies, when filed; FCF = adjusted free cash flow of the last fiscal year (operating cash "
+     "inputs": "EV = market capitalisation + net debt + minority interests − shares of unlisted companies, when filed; FCF = adjusted free cash flow of the last fiscal year (operating cash "
                "flow − capex − stock-based pay), or the median of recent years when last year is negative; WACC below.",
      "reading": "Compare it with sustainable growth: a price that needs more growth than the company can fund on its own is "
                 "a high bar, not a forecast that it will fail."},
@@ -59,7 +59,7 @@ GLOSSARY = [
     {"term": "epv", "name": "Earnings power value (EPV)",
      "aliases": ["earnings power value", "no-growth value", "epv per share"],
      "definition": "Value of today's profits with zero growth: EPV of the firm = EBIT_adj × (1 − tax rate) / WACC; equity "
-                   "EPV = firm EPV − net debt + holdings in other companies, when filed; per share = equity EPV / diluted shares.",
+                   "EPV = firm EPV − net debt − minority interests + holdings in other companies, when filed; per share = equity EPV / diluted shares.",
      "reading": "'EPV vs price' = EPV per share / price − 1. A large negative gap means most of the price rests on growth."},
     {"term": "residual_earnings", "name": "Residual earnings value",
      "aliases": ["residual income", "re value", "re per share"],
@@ -74,6 +74,13 @@ GLOSSARY = [
      "aliases": ["net cash"],
      "definition": "Long-term debt + short-term debt + finance leases − cash (short-term investments deducted only when the "
                    "filing tags them). Negative = net cash."},
+    {"term": "minority_interests", "name": "Minority interests",
+     "aliases": ["minority interest", "non-controlling interests", "noncontrolling interests"],
+     "definition": "Share of the other owners in the subsidiaries a company controls without owning them whole, at the book value of "
+                   "the balance sheet. Operating income and free cash flow include their share, so it is taken off the no-growth value and "
+                   "added to the enterprise value.",
+     "reading": "Book value is not market value: where those subsidiaries earn a high return on it, the amount taken off is too small; "
+                "where they earn little, it is too large."},
     {"term": "fcf_adj", "name": "Adjusted free cash flow",
      "aliases": ["free cash flow", "fcf"],
      "definition": "Operating cash flow − capital expenditure − stock-based compensation, from the cash-flow statement."},
@@ -173,7 +180,7 @@ GLOSSARY = [
                    "clusters preset (HRP) of the Allocation Lab groups the holdings by it."},
     {"term": "market_cap", "name": "Market capitalisation",
      "aliases": ["market cap", "market value", "equity value"],
-     "definition": "Share price × number of shares. SAINHE adds net debt to it to get the enterprise value used by the reverse DCF."},
+     "definition": "Share price × number of shares. SAINHE adds net debt and minority interests to it to get the enterprise value used by the reverse DCF."},
     {"term": "inflation", "name": "Inflation (expected by the market)",
      "aliases": ["breakeven", "breakeven inflation", "cpi"],
      "definition": "SAINHE publishes no consumer price index. It shows the 10-year breakeven: the yield of the US 10-year Treasury "

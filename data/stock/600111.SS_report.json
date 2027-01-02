@@ -7,20 +7,21 @@
     "prix": 36.47,
     "EPV": {
       "epv_ev": 88696897699.89471,
-      "epv_equity": 88018688232.67471,
-      "epv_per_share": 24.345897,
+      "epv_equity": 81822534754.05472,
+      "epv_per_share": 22.632046,
       "inputs": {
         "ebit_adj": 3793866616.36,
         "tax": 0.155272,
         "wacc": 0.036132,
         "net_debt": 678209467.22,
+        "minority": 6196153478.62,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 33.734229,
-      "central": 24.345897,
-      "plus_100bps": 19.027778
+      "minus_100bps": 32.020378,
+      "central": 22.632046,
+      "plus_100bps": 17.313927
     },
     "RE_valuation": {
       "re_value_equity": 87102930215.85556,
@@ -45,10 +46,11 @@
       "dispersion": 0.660483
     },
     "reverse_dcf": {
-      "implied_g": 0.031759,
+      "implied_g": 0.031954,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 132529650806.18,
+        "ev": 138725804284.8,
+        "minority": 6196153478.62,
         "stakes": 0.0,
         "fcf_adj": 561662295.295,
         "wacc": 0.036132,
@@ -91,9 +93,9 @@
       "severity": "info",
       "message": "Croissance implicite à moins d'un point du coût du capital : elle suit le taux d'actualisation plus que le flux de trésorerie",
       "details": {
-        "implied_g": 0.031759,
+        "implied_g": 0.031954,
         "wacc": 0.036132,
-        "gap": 0.004373
+        "gap": 0.004178
       }
     },
     {
@@ -322,6 +324,11 @@
       "st_investments": 626138254.0,
       "st_investments_deducted": true,
       "net_debt": 678209467.22
+    },
+    "minority_detail": {
+      "fy": 2025,
+      "value": 6196153478.62,
+      "source": "filed"
     },
     "stakes_detail": {
       "fy": 2025,

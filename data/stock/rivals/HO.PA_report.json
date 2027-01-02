@@ -7,20 +7,21 @@
     "prix": 288.1,
     "EPV": {
       "epv_ev": 30328022729.368546,
-      "epv_equity": 28645022729.368546,
-      "epv_per_share": 139.07676,
+      "epv_equity": 28625722729.368546,
+      "epv_per_share": 138.983055,
       "inputs": {
         "ebit_adj": 2064100000.0,
         "tax": 0.194668,
         "wacc": 0.05481,
         "net_debt": 1683000000.0,
+        "minority": 19300000.0,
         "stakes": 0.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 171.937128,
-      "central": 139.07676,
-      "plus_100bps": 116.356882
+      "minus_100bps": 171.843423,
+      "central": 138.983055,
+      "plus_100bps": 116.263177
     },
     "RE_valuation": {
       "re_value_equity": 29216355264.467392,
@@ -45,10 +46,11 @@
       "dispersion": 0.279412
     },
     "reverse_dcf": {
-      "implied_g": 0.012259,
+      "implied_g": 0.012272,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 61021677736.77737,
+        "ev": 61040977736.77737,
+        "minority": 19300000.0,
         "stakes": 0.0,
         "fcf_adj": 2565100000.0,
         "wacc": 0.05481,
@@ -82,13 +84,13 @@
     {
       "id": "currency_rate_gap",
       "severity": "medium",
-      "message": "Discount rate built on the EUR risk-free rate (3.35%) against the common USD rate (5.06%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
+      "message": "Discount rate built on the EUR risk-free rate (3.35%) against the common USD rate (5.20%). A lower rate mechanically raises EPV and lowers implied growth. Compare it with companies in the same currency, or use the common-rate view.",
       "details": {
         "rf": 0.0335,
         "rf_currency": "EUR",
-        "rf_common": 0.05056,
+        "rf_common": 0.052,
         "common_currency": "USD",
-        "gap": -0.01706,
+        "gap": -0.018499999999999996,
         "threshold": 0.01
       }
     }
@@ -327,6 +329,11 @@
       "st_investments": "N/D",
       "st_investments_deducted": false,
       "net_debt": 1683000000.0
+    },
+    "minority_detail": {
+      "fy": 2025,
+      "value": 19300000.0,
+      "source": "filed"
     },
     "stakes_detail": {
       "fy": 2025,

@@ -275,6 +275,9 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
 - **Premier écran (26 déc. 2026, choisi par l'utilisateur : « Sept sections, un chiffre chacune »)** : `first_screen.py` ne calcule rien, il choisit un chiffre déjà affiché par chaque
   section, avec ses jours (`partials/_today.html`, N/D avec la raison). En-tête court : la présentation est dans « What is SAINHE? » (`_hero.html`). Sur téléphone, un paquet de cartes à la
   fois (boutons `#dk-tabs`) et My desk glisse de côté. Tests : `tests/test_first_screen.py`, `tests_front/test_home.mjs` (`pick(paquet)` avant tout clic dans un paquet).
+- **Intérêts minoritaires (2 janv. 2027, demandé par l'utilisateur)** : la part des autres actionnaires dans les filiales contrôlées (`metrics.minority_detail`, valeur comptable du bilan de l'exercice) est retirée de
+  l'EPV et ajoutée à l'EV du DCF inverse, pour toutes les sociétés et les concurrents : EBIT et flux sont ceux du groupe entier. Pas de ligne cette année → actif − passif − capitaux propres ; publiée il y a deux ans au plus
+  et bilan incalculable → N/D. Le ROIC (capital = capitaux propres part du groupe + dette nette) ne les compte toujours pas. `valuation_map` 2.1 : champ `minority` dans `rdcf` et `epv_inputs`.
 - **Labo, part écrite au clavier (26 déc. 2026)** : chaque société a une case (`.sa-pc`). Un nombre posé à la main (case ou curseur, `lab.held`) ne bouge plus ;
   les autres se partagent le reste selon les proportions du dernier départ (`lab.ref`, `shareRest`) : le total reste à 100 %. Au-dessus de 100 %, rien n'est changé en silence.
   Case vidée = retour au partage ; 0 = exclue. Le lien `#lab=` porte une 4e partie (nombres posés à la main) ; les anciens liens s'ouvrent. `tests_front/test_lab_percent.mjs`.

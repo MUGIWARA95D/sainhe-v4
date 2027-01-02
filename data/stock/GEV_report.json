@@ -7,20 +7,21 @@
     "prix": 796.68,
     "EPV": {
       "epv_ev": 10741498942.52434,
-      "epv_equity": 21082498942.524338,
-      "epv_per_share": 76.385866,
+      "epv_equity": 19964498942.524338,
+      "epv_per_share": 72.335141,
       "inputs": {
         "ebit_adj": 1564000000.0,
         "tax": 0.293494,
         "wacc": 0.10287,
         "net_debt": -8507000000.0,
+        "minority": 1118000000.0,
         "stakes": 1834000000.0
       }
     },
     "EPV_wacc_sensitivity": {
-      "minus_100bps": 80.576514,
-      "central": 76.385866,
-      "plus_100bps": 72.93778
+      "minus_100bps": 76.525789,
+      "central": 72.335141,
+      "plus_100bps": 68.887055
     },
     "RE_valuation": {
       "re_value_equity": 50429213071.81172,
@@ -45,10 +46,11 @@
       "dispersion": 0.821895
     },
     "reverse_dcf": {
-      "implied_g": 0.083847,
+      "implied_g": 0.083945,
       "flag_unrealistic": false,
       "inputs": {
-        "ev": 211376680000.0,
+        "ev": 212494680000.0,
+        "minority": 1118000000.0,
         "stakes": 0.0,
         "fcf_adj": 3710000000.0,
         "wacc": 0.10287,
@@ -277,6 +279,11 @@
       "st_investments": "N/D",
       "st_investments_deducted": false,
       "net_debt": -8507000000.0
+    },
+    "minority_detail": {
+      "fy": 2025,
+      "value": 1118000000.0,
+      "source": "filed"
     },
     "stakes_detail": {
       "fy": 2025,

@@ -33,6 +33,18 @@ vmap.rows.forEach(r => {
     ok('higher WACC → higher implied growth (' + r.ticker + ')', C.derive(r, 0.01).g > C.derive(r, 0).g);
   }
 });
+// the published figures again from the accounts of each report: EV = market value + net debt + minority interests − unlisted shares; EPV the same bridge
+let nMi = 0;
+const files = [['data/stock/valuation_map.json', 'data/stock/'], ['data/stock/rivals/rivals_map.json', 'data/stock/rivals/']];
+files.forEach(([m, d]) => JSON.parse(read(m)).rows.forEach(r => {
+  const R = r.rdcf || {}, E = r.epv_inputs || {}, p = d + r.ticker + '_report.json', n = v => typeof v === 'number';
+  if(!fs.existsSync(path.join(ROOT, p))) return;
+  const rep = JSON.parse(read(p)), filed = ((rep.drill_down.three_statement_10y.minority_interest) || {})[String(rep.fiscal_year)];
+  if(n(R.ev) && n(R.minority) && n(R.net_debt)) ok('EV = market value + net debt + minority − holdings (' + r.ticker + ')', near(R.ev / (R.market_cap + R.net_debt + R.minority - R.stakes), 1, 1e-6));
+  if(n(E.shares) && n(r.epv_per_share) && n(r.wacc)) ok('EPV with the minority share taken off (' + r.ticker + ')', near((E.nopat / r.wacc - E.net_debt - E.minority + E.stakes) / E.shares, r.epv_per_share, Math.abs(E.nopat / r.wacc / E.shares) * 2e-4));
+  if(n(filed) && filed > 0 && n(E.minority)){ nMi++; ok('minority interests = the line of the accounts (' + r.ticker + ')', E.minority === filed, E.minority + ' vs ' + filed); }
+}));
+ok('minority interests counted for most companies that file them', nMi >= 20, nMi);
 ok('implied growth compared for most companies', nG >= 20, nG);
 ok('ROIC counts compared for most companies', nShare >= 20, nShare);
 
