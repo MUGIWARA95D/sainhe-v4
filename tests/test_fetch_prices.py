@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import scripts.fetch_prices as fp
 from scripts import db_init
-from scripts.fetch_prices import _delete_orphans, _session_day, _settle_last_bar
+from scripts.fetch_prices import _delete_closed_days, _delete_orphans, _session_day, _settle_last_bar
 
 T = lambda s: int(datetime.strptime("2026-" + s, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc).timestamp())
 D = lambda t: datetime.fromtimestamp(t, tz=timezone.utc).strftime("%m-%d")
@@ -47,6 +47,22 @@ rows = [("X", d) for d in good]
 n = _delete_orphans(con, "X", rows); left = con.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
 few = _delete_orphans(con, "X", rows[-3:])          # truncated answer: nothing may be deleted
 ok = (n, left, few) == (1, 19, 0); fails += not ok; print("✓" if ok else "✗", "orphan rows: one removed, other tickers and truncated answers untouched", (n, left, few))
+# 2 Jan 2027: five prices of Saudi Aramco on days when its market was closed.
+def closed(ticker, rows, listed=frozenset()):
+    con = sqlite3.connect(":memory:"); con.execute("CREATE TABLE prices (ticker TEXT, date TEXT, close REAL, PRIMARY KEY(ticker, date))")
+    con.executemany("INSERT INTO prices VALUES (?, ?, 1)", [(ticker, d) for d in EID_BASE])
+    return _delete_closed_days(con, ticker, [(ticker, d) for d in rows], listed), con.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
+
+
+EID_BASE = ["2026-05-20", "2026-05-21", "2026-05-24", "2026-05-25", "2026-05-26", "2026-05-27", "2026-05-28", "2026-05-31", "2026-06-01"]
+EID_TRUE = ["2026-05-20", "2026-05-21", "2026-05-31", "2026-06-01"]
+for name, got, want in [
+    ("closed days: the five false prices go, the sessions stay", closed("2222.SR", EID_TRUE), (5, 4)),
+    ("closed days: a day that Yahoo lists is kept", closed("2222.SR", EID_TRUE, {"2026-05-26"}), (4, 5)),
+    ("closed days: an answer that starts later removes nothing", closed("2222.SR", EID_TRUE[2:]), (0, 9)),
+    ("closed days: another market is not touched", closed("SHEL.L", EID_TRUE), (0, 9)),
+]:
+    ok = got == want; fails += not ok; print("✓" if ok else "✗", name, "" if ok else f"got {got}, want {want}")
 # 22 Dec 2026: a session is dated by the day of the place that trades it (ASX 18 Dec was stored as 17 Dec).
 for name, ts, meta, want in [
     ("ASX opens 23:00 UTC: the day in Sydney", T("12-17 23:00"), {"exchangeTimezoneName": "Australia/Sydney", "gmtoffset": 39600}, "2026-12-18"),

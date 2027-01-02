@@ -501,6 +501,8 @@ def render(currency: str = DEFAULT_CURRENCY):
 
     # ── Agent-facing JSON data layer (/data/*.json + llms.txt) ──
     write_data_layer(boxes_by_id, ts_render)
+    import dma_chart                            # here and not above: scripts/calc.py, which it reads, sets the name written in the log
+    log.info("Price and 200-day average → %d files", dma_chart.write(OUTPUT_DIR, con, _data("box_06_portfolio").get("tickers", [])))
 
     # Feature flags
     stock_analysis_live = os.getenv("STOCK_ANALYSIS_LIVE", "false").strip().lower() == "true"

@@ -290,6 +290,9 @@ Pour tout script qui affiche des caractères Unicode (✓, ≥, €) : `$env:PYT
 - **Ne pas dire deux fois (26 déc. 2026, demandé par l'utilisateur)** : pas de texte pour ce que le titre, le libellé ou le chiffre à côté disent déjà (« News » suivi de « Live Market
   Intelligence »). On garde ce qui n'est pas instinctif : lecture de la carte Quality × Price, définitions, limites (biais de sélection, sociétés absentes et pourquoi), gestes cachés, sources,
   dates, N/D, mentions légales. Une règle utile dans un seul cas s'affiche dans ce cas (parts du Labo : au-dessus des curseurs quand le total n'est pas à 100 %), sinon dans le (i) ou Learn.
+- **Cours et moyenne 200 jours (2 janv. 2027, demandé par l'utilisateur)** : une ligne ouverte de Portfolio montre à droite un an de clôtures et leur DMA200. `dma_chart.py` écrit un petit
+  fichier par société au rendu (`output/data/dma200/<TICKER>.json`, lu au clic ; ni dans `portfolio.json`, ni dans l'API), avec `calc.dma_long`, la formule du tableau : mêmes prix
+  ajustés, devise de cotation, arrêt au jour du prix affiché. Moins de 200 clôtures → N/D et le compte, jamais une moyenne sur moins de jours. `tests/test_dma_chart.py`, `tests_front/test_dma_chart.mjs`.
 
 ## Tickers
 

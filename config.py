@@ -173,6 +173,12 @@ PE_PLAUSIBLE_RANGE = (5.0, 80.0)   # P/E d'un indice ou d'un ETF large hors de c
 # Source de prix autre que Yahoo, par ticker : "moex" = Bourse de Moscou (moex.py)
 PRICE_SOURCES = {"GAZP": "moex"}
 
+# Days on which a market was closed and for which the base holds a false price: Yahoo listed them once, and no longer does.
+# {suffix of the ticker: [(first day, last day, why)]}. fetch_prices.py removes them only if Yahoo still does not list them.
+CLOSED_DAYS = {
+    ".SR": [("2026-05-24", "2026-05-28", "Eid al-Adha: Saudi Exchange closed after 21 May, open again on 31 May 2026 (Mubasher, Argaam)")],
+}
+
 # ============================================================
 #  4b. TICKERS RETIRÉS — désactivés en base (ticker_info.actif = 0) par db_init.py
 #  db_init fait INSERT OR IGNORE : sans cette liste, un ticker retiré de config.py
@@ -254,6 +260,7 @@ COMPETITORS = {
 RVOL_WINDOW          = 20     # jours — standard Bloomberg
 DMA_SHORT            = 50     # 50-DMA
 DMA_LONG             = 200    # 200-DMA
+DMA_CHART_SESSIONS   = 252    # Portfolio, opened row: sessions drawn with their 200-DMA (about one year)
 MFI_PERIOD           = 50     # Money Flow Index — long-term window (was 14)
 MFI_COMPARE_DAYS     = 50     # calendar days: the « 50d ago » of box_05
 OBV_DIR_WINDOW       = 90     # jours pour direction OBV — long-term (was 20)
